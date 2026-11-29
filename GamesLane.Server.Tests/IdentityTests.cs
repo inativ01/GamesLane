@@ -331,6 +331,17 @@ public class IdentityTests
         Assert.Null(TvEndpoints.QrSvg(new string('a', TvEndpoints.MaxQrTextLength + 1)));
     }
 
+    // A TV's QR code opens /pair/CODE, an app link (iPhone and Android apps) that leads to the main screen with the code.
+    [Theory]
+    [InlineData("AB12CD", "/?tv=AB12CD")]
+    [InlineData(" ab12cd ", "/?tv=AB12CD")]
+    [InlineData("AB12CD&x=1", "/")]
+    [InlineData("", "/")]
+    [InlineData(null, "/")]
+    [InlineData("ABCDEFGHJKLMNPQRS", "/")]
+    public void A_tv_pairing_link_leads_to_the_main_screen_with_its_code(string? code, string expected) =>
+        Assert.Equal(expected, TvEndpoints.PairingRedirect(code));
+
     [Fact]
     public void A_tv_pairing_code_works_once_while_the_tv_is_open_and_until_it_expires()
     {
@@ -542,14 +553,14 @@ public class IdentityTests
     }
 
     [Fact]
-    public void The_site_association_lets_join_links_and_the_sign_in_window_open_the_iPhone_app()
+    public void The_site_association_lets_join_links_tv_pairing_links_and_the_sign_in_window_open_the_iPhone_app()
     {
         var apple = new AppleSettings("7Z69JFQYCV", "com.gameslane.app", "com.gameslane.web", null, null);
 
         var json = System.Text.Json.JsonSerializer.Serialize(apple.SiteAssociation());
 
         Assert.Equal(
-            """{"applinks":{"details":[{"appIDs":["7Z69JFQYCV.com.gameslane.app"],"components":[{"/":"/join/*"}]}]},"webcredentials":{"apps":["7Z69JFQYCV.com.gameslane.app"]}}""",
+            """{"applinks":{"details":[{"appIDs":["7Z69JFQYCV.com.gameslane.app"],"components":[{"/":"/join/*"},{"/":"/pair/*"},{"/":"/","?":{"tv":"*"}}]}]},"webcredentials":{"apps":["7Z69JFQYCV.com.gameslane.app"]}}""",
             json);
         Assert.False(apple.CanSignInOnWebsite);
         Assert.True((apple with { KeyId = "ABC123DEFG", PrivateKey = "-----BEGIN PRIVATE KEY-----" }).CanSignInOnWebsite);

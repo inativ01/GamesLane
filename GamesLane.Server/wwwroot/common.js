@@ -102,7 +102,7 @@ const APP_SIGNIN_VERIFIER_KEY = "appSignInVerifier";
 const APP_SIGNIN_NAME_KEY = "appSignInName";
 const APP_SIGNIN_AUTHORIZATION_KEY = "appSignInAuthorization";
 
-// The code of a TV to pair, from the QR code the Apple TV app shows (/?tv=CODE). It is kept until the TV is paired, also
+// The code of a TV to pair, from the QR code a TV shows (/pair/CODE, which the server sends to /?tv=CODE). It is kept until the TV is paired, also
 // through logging in, and the profile dialog opens with it filled in (see setUpTvs).
 const PENDING_TV_KEY = "pendingTvCode";
 if (params.get("tv")) {
