@@ -31,12 +31,12 @@ enum ServerAddress {
         return parts.url!
     }
 
-    /// The address the TV's QR code opens: the site's main screen with the pairing code, which opens the profile with
-    /// the code filled in.
+    /// The address the TV's QR code opens: `/pair/<code>`, an app link that opens the GamesLane app on a phone that has
+    /// it; the site then opens the profile with the code filled in.
     static func pairingURL(_ server: URL, code: String) -> URL {
         var parts = URLComponents(url: server, resolvingAgainstBaseURL: false)!
-        parts.path = "/"
-        parts.queryItems = [URLQueryItem(name: "tv", value: code)]
+        parts.path = "/pair/\(code)"
+        parts.query = nil
         return parts.url!
     }
 

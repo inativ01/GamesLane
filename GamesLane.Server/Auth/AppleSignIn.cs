@@ -46,8 +46,9 @@ public record AppleSettings(string TeamId, string BundleId, string ServicesId, s
     public bool CanSignInOnWebsite => HasKey && ServicesId.Length > 0;
 
     /// <summary>
-    /// The site's <c>/.well-known/apple-app-site-association</c>: join links (<c>/join/...</c>) open the iPhone app, and
-    /// the app may end its sign-in window at an address on the site (<c>webcredentials</c>).
+    /// The site's <c>/.well-known/apple-app-site-association</c>: join links (<c>/join/...</c>) and TV pairing links
+    /// (<c>/pair/...</c>, and <c>/?tv=...</c> from earlier Apple TV builds) open the iPhone app, and the app may end its
+    /// sign-in window at an address on the site (<c>webcredentials</c>).
     /// </summary>
     public object SiteAssociation() => new
     {
@@ -55,7 +56,16 @@ public record AppleSettings(string TeamId, string BundleId, string ServicesId, s
         {
             details = new[]
             {
-                new { appIDs = new[] { AppId }, components = new[] { new Dictionary<string, string> { ["/"] = "/join/*" } } },
+                new
+                {
+                    appIDs = new[] { AppId },
+                    components = new Dictionary<string, object>[]
+                    {
+                        new() { ["/"] = "/join/*" },
+                        new() { ["/"] = "/pair/*" },
+                        new() { ["/"] = "/", ["?"] = new Dictionary<string, string> { ["tv"] = "*" } },
+                    },
+                },
             },
         },
         webcredentials = new { apps = new[] { AppId } },
