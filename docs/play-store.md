@@ -95,14 +95,17 @@ gh secret set ANDROID_UPLOAD_KEY_PASSWORD
 
 Once the first release is uploaded by hand (step 5; Google Play refuses an app's first upload through its API), every push to `main` that changes `GamesLane.Mobile/` builds the app and uploads it to **Internal testing** by itself, as Xcode Cloud does to TestFlight. The upload uses a service account (a login for tools, without a password), signed in with the Android account:
 
-1. https://console.cloud.google.com, with the Firebase project's Cloud project chosen (`GamesLane Android`): **APIs & Services → Library → Google Play Android Developer API → Enable**.
-2. **IAM & Admin → Service accounts → Create service account**: name `github-play-upload`, no roles (**Done** without granting any). Open it → **Keys → Add key → Create new key → JSON**: the key file downloads.
-3. Play Console → **Users and permissions → Invite new users**: the service account's email (`github-play-upload@….iam.gserviceaccount.com`), **App permissions → Add app → GamesLane**, with **Release apps to testing tracks** ticked (nothing else is needed) → **Invite user**. It takes effect at once; there is no invitation to accept.
-4. Give the key to GitHub without showing it, in PowerShell (the file's path as downloaded), then delete the file:
+1. https://console.cloud.google.com, with the Firebase project's Cloud project chosen at the top (`GamesLane Android`): **☰ → APIs & Services → Library**, search for **Google Play Android Developer API** (or type it in the search bar at the top, or open https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com) → **Enable**. Its page then shows **Status: Enabled**. The API is free; the free trial banner can be dismissed.
+2. **☰ → IAM & Admin → Service accounts** (or https://console.cloud.google.com/iam-admin/serviceaccounts). The list already has `firebase-adminsdk-…`, the account whose key is `firebase-key.json` on Render (turn notifications): leave it alone, and make a new one, so each key lives in one place and can be replaced without breaking the other. **+ Create service account**: name `github-play-upload` → **Create and continue**, no roles → **Continue** → **Done**. Open it → **Keys → Add key → Create new key → JSON → Create**: the key file downloads. Copy the account's email (`github-play-upload@gameslane-android.iam.gserviceaccount.com`) for the next step.
+3. Play Console → **Manage account** (in the left menu, under Home; **Users and permissions** is an account setting, not in an app's menu) → **Users and permissions** → **Invite new users**: the service account's email; no **Account permissions**; **App permissions → Add app → GamesLane → Apply**, with only **Release apps to testing tracks** ticked → **Apply** → **Invite user**. It takes effect at once; there is no invitation to accept.
+4. Give the key to GitHub without showing it, in PowerShell (the file's name as downloaded, e.g. `gameslane-android-….json`), then delete the file:
 
    ```
    Get-Content -Raw "$env:USERPROFILE\Downloads\<key file>.json" | gh secret set PLAY_SERVICE_ACCOUNT_JSON
+   Remove-Item "$env:USERPROFILE\Downloads\<key file>.json"
    ```
+
+5. Check it: GitHub → **Actions → Android app → Run workflow** on `main`. The run's **Upload to Google Play** step succeeds, and Play Console → **Test and release → Internal testing** lists a release named after the run's number.
 
 The workflow's **Upload to Google Play** step then runs on `main`, on every push and on **Actions → Android app → Run workflow** (not on pull requests, nor without the secret or the upload key), as a completed release of the internal testing track named after the run's number, which testers get within about an hour. Releasing to closed testing or production stays in Play Console: **Test and release → Internal testing → Promote release**.
 
