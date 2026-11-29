@@ -89,11 +89,24 @@ public static class TvEndpoints
         text is { Length: > 0 and <= MaxQrTextLength } ? QrCode.Encode(text)?.ToSvg() : null;
 
     /// <summary>
-    /// Maps <c>/api/tv/register</c>, <c>/api/tv/texts/{language}</c>, <c>/api/tv/qr</c>, <c>/api/tv/pair</c>,
-    /// <c>/api/tv</c> and <c>/api/tv/{tvId}</c>.
+    /// Where <c>/pair/{code}</c>, the address a TV's QR code opens (an app link, so it opens the GamesLane app on a phone
+    /// that has it), leads: the main screen with the code (<c>/?tv=</c>), which opens the profile with the
+    /// code filled in; the main screen alone for a code that is not one of a pairing code's characters.
+    /// </summary>
+    public static string PairingRedirect(string? code)
+    {
+        var clean = (code ?? "").Trim().ToUpperInvariant();
+        return clean.Length is > 0 and <= 16 && clean.All(char.IsAsciiLetterOrDigit) ? $"/?tv={clean}" : "/";
+    }
+
+    /// <summary>
+    /// Maps <c>/pair/{code}</c>, <c>/api/tv/register</c>, <c>/api/tv/texts/{language}</c>, <c>/api/tv/qr</c>,
+    /// <c>/api/tv/pair</c>, <c>/api/tv</c> and <c>/api/tv/{tvId}</c>.
     /// </summary>
     public static void MapTvEndpoints(this WebApplication app)
     {
+        app.MapGet("/pair/{code}", (string code) => Results.Redirect(PairingRedirect(code)));
+
         // A TV registers once and keeps its login token, which does not expire.
         app.MapPost("/api/tv/register", (TvRegisterRequest request, HttpContext context) =>
         {

@@ -73,7 +73,7 @@ function render() {
     if (!status) {
         panel.replaceChildren(node("p", "tv-message", say("Connecting…")));
     } else if (!viewer) {
-        const pairUrl = `${location.origin}/?tv=${status.code}`;
+        const pairUrl = `${location.origin}/pair/${encodeURIComponent(status.code)}`;
         const qr = Object.assign(node("img", "tv-qr"), { src: `/api/tv/qr?text=${encodeURIComponent(pairUrl)}`, alt: "" });
         const lines = [
             node("p", "tv-message", say("Scan the QR code with your phone, or enter this code in your GamesLane profile.")),
