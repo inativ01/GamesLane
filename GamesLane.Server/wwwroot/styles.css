@@ -6126,16 +6126,29 @@ html.tv-display .status-bar {
 }
 
 /* The web TV app (tv.html, see tv.js): the splash picture with a panel (connecting, the pairing code, waiting for the
-   user), or the game page in a frame over the whole screen. Sized for a TV seen from a sofa. */
+   user), or the game page in a frame over the whole screen. Sized for a TV seen from a sofa. The picture is on its own
+   layer covering the screen: a body's own background would be drawn over the page's canvas, sized to the page (which
+   has no height here, since the body is fixed), not to the screen. */
 body.tv-app {
     position: fixed;
     inset: 0;
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background: #000 url("images/splash-landscape.jpg") center / cover no-repeat;
+    background: #000;
     color: #1f1a15;
     font-size: clamp(16px, 1.6vw, 40px);
+}
+
+body.tv-app::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: url("images/splash-landscape.jpg") center / cover no-repeat;
+}
+
+.tv-panel p {
+    margin: 0;
 }
 
 .tv-panel {
@@ -6162,8 +6175,8 @@ body.tv-app {
 
 .tv-pairing {
     display: grid;
-    gap: 0.5em;
-    max-width: 36em;
+    gap: 0.8em;
+    max-width: 30em;
 }
 
 .tv-code {
