@@ -84,7 +84,7 @@ function bidControls(game, hand) {
 }
 
 // One of the user's hands: face down until it looks at them (with Blind Nil); the bid on its turn to bid; the cards it
-// may play on its turn, and Claim all when its cards win every remaining trick (it can still play them one by one).
+// may play on its turn.
 function handPanel(game, state, view, hand) {
     const bidding = game.phase === "Bidding" && game.bidder === hand.seat;
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
@@ -96,8 +96,7 @@ function handPanel(game, state, view, hand) {
         onPick: (card) => send("PlayTrickCard", hand.seat, card),
         foot: bidding ? bidControls(game, hand)
             : game.phase === "Bidding" && !hand.looked ? [trickButton(t("Show my cards"), () => send("LookAtCards", hand.seat), "secondary")]
-                : myTurn && hand.canClaim ? [trickButton(t("Claim all"), () => send("ClaimTricks", hand.seat))]
-                    : [],
+                : [],
     });
 }
 
@@ -155,11 +154,9 @@ const spades = startSessionPage("Spades", (game, state, view) => {
         facts: (seat) => facts(game, seat),
         arrived: trickArrival(game, view),
     }));
-    const message = game.claim ? claimText(game, state, view) : game.phase === "Playing" ? lastTrickText(game, state, view) : "";
+    const message = game.phase === "Playing" ? lastTrickText(game, state, view) : "";
     $("spades-message").textContent = message;
     $("spades-message").hidden = !message;
-    $("spades-claim").replaceChildren(...claimHands(game, state, view));
-    $("spades-claim").hidden = !game.claim;
     renderResult(game, state);
     $("spades-hands").replaceChildren(...myHands(game, view).map((hand) => handPanel(game, state, view, hand)));
     renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS,

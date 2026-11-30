@@ -1,5 +1,7 @@
 using System.Threading.RateLimiting;
 using GamesLane.Server.Auth;
+using GamesLane.Server.Data;
+using GamesLane.Server.Users;
 
 namespace GamesLane.Server.Stats;
 
@@ -38,10 +40,10 @@ public static class StatsEndpoints
     {
         // Admins only (anyone else gets "not found"): the games started per day over the last `days` days (UTC, today
         // included; 30 by default, 1 to 365), and each game's total.
-        app.MapGet("/api/admin/stats", async (int? days, HttpContext context, AdminUsers admins, IGamePlayRepository plays,
+        app.MapGet("/api/admin/stats", async (int? days, HttpContext context, IUserService users, IGamePlayRepository plays,
             TimeProvider timeProvider) =>
         {
-            if (!admins.IsAdmin(context.User))
+            if (!await IsAdminAsync(context, users))
             {
                 return Results.NotFound();
             }
@@ -58,10 +60,10 @@ public static class StatsEndpoints
 
         // Admins only (anyone else gets "not found"): the activity over the same days as /api/admin/stats (see
         // ActivityReport).
-        app.MapGet("/api/admin/activity", async (int? days, HttpContext context, AdminUsers admins, IActivityRepository activity,
+        app.MapGet("/api/admin/activity", async (int? days, HttpContext context, IUserService users, IActivityRepository activity,
             IGamePlayRepository plays, TimeProvider timeProvider) =>
         {
-            if (!admins.IsAdmin(context.User))
+            if (!await IsAdminAsync(context, users))
             {
                 return Results.NotFound();
             }
@@ -103,6 +105,10 @@ public static class StatsEndpoints
     }
 
     private static DateOnly Today(TimeProvider timeProvider) => DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+
+    private static async Task<bool> IsAdminAsync(HttpContext context, IUserService users) =>
+        AuthSetup.GetSavedUserId(context.User) is { } id &&
+        UserLevelRules.IsAdmin(await users.GetUserLevelAsync(id));
 
     // The days a report covers: `days`, 30 by default; a "bad request" unless 1 to 365.
     private static bool TryGetDays(int? days, out int count, out IResult error)

@@ -18,8 +18,8 @@ namespace GamesLane.Server.Hubs;
 /// Players are logged-in users, identified by their user ID, so they keep their seats after a refresh or reconnect.
 /// Games created and players joining someone else's game are counted in <see cref="ActivityCounter"/>. After every
 /// change, <see cref="ITurnNotifier"/> notifies the iPhone app's users whose turn it has become. TVs (the TV apps)
-/// connect here too, and show the games of the user who links them (<see cref="TvService"/>). Only admins can start, or
-/// join as a public game, the <see cref="AdminUsers.AdminOnlyGames"/>.
+/// connect here too, and show the games of the user who links them (<see cref="TvService"/>). Premium and Admin users
+/// can start, or join as a public game, the <see cref="UserLevelRules.RestrictedGames"/>.
 /// </summary>
 public class GameHub(
     IGameSessionStore store,
@@ -29,7 +29,7 @@ public class GameHub(
     ActivityCounter activity,
     ITurnNotifier notifier,
     TvService tvs,
-    AdminUsers admins,
+    IUserService users,
     ILogger<GameHub> logger) : Hub, IGameHub
 {
     /// <summary>
@@ -146,7 +146,7 @@ public class GameHub(
     public async Task<string> CreateSession(GameType gameType, bool isPublic)
     {
         var profile = RequireProfile("Log in to start a game.");
-        if (!Enum.IsDefined(gameType) || !admins.CanStart(Context.User, gameType))
+        if (!Enum.IsDefined(gameType) || !await CanStart(gameType))
         {
             throw new HubException("Unknown game type.");
         }
@@ -183,7 +183,7 @@ public class GameHub(
     public async Task<string?> JoinPublicGame(GameType gameType)
     {
         var profile = RequireProfile("Log in to join a game.");
-        if (!admins.CanStart(Context.User, gameType))
+        if (!Enum.IsDefined(gameType) || !await CanStart(gameType))
         {
             throw new HubException("Unknown game type.");
         }
@@ -202,6 +202,18 @@ public class GameHub(
         }
 
         return null;
+    }
+
+    private async Task<bool> CanStart(GameType gameType)
+    {
+        if (!UserLevelRules.RestrictedGames.Contains(gameType) && !UserLevelRules.AdminOnlyGames.Contains(gameType))
+        {
+            return true;
+        }
+
+        var userId = AuthSetup.GetSavedUserId(Context.User);
+        var level = userId is { } id ? await users.GetUserLevelAsync(id) : null;
+        return UserLevelRules.CanStart(level, gameType);
     }
 
     /// <inheritdoc />
@@ -235,6 +247,21 @@ public class GameHub(
     }
 
     /// <inheritdoc />
+    public async Task ReplaceSavedGame(string sessionId, string replacedSessionId)
+    {
+        if (AuthSetup.GetSavedUserId(Context.User) is not { } userId)
+        {
+            throw new HubException("Create an account or sign in to save games.");
+        }
+
+        var session = await GetSession(sessionId);
+        if (await savedGames.ReplaceAsync(userId, session, replacedSessionId) is { } error)
+        {
+            throw new HubException(error);
+        }
+    }
+
+    /// <inheritdoc />
     public async Task RemoveSavedGame(string sessionId)
     {
         if (AuthSetup.GetSavedUserId(Context.User) is { } userId)
@@ -244,7 +271,20 @@ public class GameHub(
     }
 
     /// <inheritdoc />
-    public async Task TakeSeat(string sessionId)
+    public Task TakeSeat(string sessionId) =>
+        TakePrivateSeat(sessionId, (s, profile) => (s.TryTakeNextSeat(UserKey, profile, Context.ConnectionId, out var error), error));
+
+    /// <inheritdoc />
+    public Task ChooseSeat(string sessionId, int seat) =>
+        TakePrivateSeat(sessionId, (s, profile) => (s.TryTakeSeat(UserKey, profile, Context.ConnectionId, seat, out var error), error));
+
+    /// <inheritdoc />
+    public Task MoveSeat(string sessionId, int from, int to) =>
+        Act(sessionId, (IGameSession s, out string? error) => s.TryMoveSeat(UserKey, from, to, out error));
+
+    // Takes a seat of a private game with `take`. A first seat beside others is joining a game one was invited to; the
+    // first seat of all is the creator's.
+    private async Task TakePrivateSeat(string sessionId, Func<IGameSession, PlayerProfile, (bool, string?)> take)
     {
         var profile = RequireProfile("Log in to take a seat.");
         var session = await GetSession(sessionId);
@@ -253,9 +293,12 @@ public class GameHub(
             throw new HubException("Public games are joined from the main screen.");
         }
 
-        // A first seat beside others is joining a game one was invited to; the first seat of all is the creator's.
         var joinsOthers = session.HasSeatedPlayers && !session.IsSeated(UserKey);
-        await Act(sessionId, (IGameSession s, out string? error) => s.TryTakeNextSeat(UserKey, profile, Context.ConnectionId, out error));
+        await Act(sessionId, (IGameSession s, out string? error) =>
+        {
+            (var taken, error) = take(s, profile);
+            return taken;
+        });
         if (joinsOthers)
         {
             await activity.CountAsync(ActivityEvent.JoinGame, session.Type, ActivityCounter.Private);
@@ -496,10 +539,6 @@ public class GameHub(
     /// <inheritdoc />
     public Task PlayTrickCard(string sessionId, int seat, string? card) =>
         Act(sessionId, (ITrickTakingSession s, out string? error) => s.TryPlayCard(UserKey, seat, card, out error));
-
-    /// <inheritdoc />
-    public Task ClaimTricks(string sessionId, int seat) =>
-        Act(sessionId, (ITrickTakingSession s, out string? error) => s.TryClaim(UserKey, seat, out error));
 
     /// <inheritdoc />
     public Task PassCards(string sessionId, int seat, string[]? cards) =>

@@ -98,6 +98,31 @@ public class SessionRepository(IServiceScopeFactory scopeFactory) : ISessionRepo
     public Task RemoveSavedGameAsync(Guid userId, string id) =>
         Use(db => db.SavedGames.Where(g => g.UserId == userId && g.SessionId == id).ExecuteDeleteAsync());
 
+    /// <inheritdoc />
+    public Task<bool> ReplaceSavedGameAsync(Guid userId, string replacedId, string id, DateTimeOffset savedAt) => Use(async db =>
+    {
+        if (await db.SavedGames.AnyAsync(g => g.UserId == userId && g.SessionId == id))
+        {
+            return true;
+        }
+
+        if (!await db.Sessions.AnyAsync(s => s.Id == id))
+        {
+            return false;
+        }
+
+        var replaced = await db.SavedGames.FirstOrDefaultAsync(g => g.UserId == userId && g.SessionId == replacedId);
+        if (replaced is null)
+        {
+            return false;
+        }
+
+        db.SavedGames.Remove(replaced);
+        db.SavedGames.Add(new SavedGame { UserId = userId, SessionId = id, SavedAt = savedAt });
+        await db.SaveChangesAsync();
+        return true;
+    });
+
     private async Task<T> Use<T>(Func<GamesLaneDbContext, Task<T>> action)
     {
         await using var scope = scopeFactory.CreateAsyncScope();

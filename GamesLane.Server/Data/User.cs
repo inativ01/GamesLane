@@ -1,6 +1,16 @@
 namespace GamesLane.Server.Data;
 
 /// <summary>
+/// The user's access level. Guests have no database record and are treated as Basic.
+/// </summary>
+public enum UserLevel
+{
+    Basic,
+    Premium,
+    Admin,
+}
+
+/// <summary>
 /// A saved user: a registered user (username and password) or a user who signs in with an external account.
 /// Guests are not saved. Users who are inactive for 30 days are deleted.
 /// </summary>
@@ -50,6 +60,11 @@ public class User
     /// When the user last logged in or opened the site, updated at most once a day.
     /// </summary>
     public DateTimeOffset LastActiveAt { get; set; }
+
+    /// <summary>
+    /// What the user can access: Basic, Premium, or Admin.
+    /// </summary>
+    public UserLevel UserLevel { get; set; } = UserLevel.Basic;
 
     /// <summary>
     /// The order of the games on the user's main screen: game names separated by commas, e.g. <c>Backgammon,PokerHeist</c>,

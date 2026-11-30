@@ -148,6 +148,79 @@ public class GameSessionTests
     }
 
     [Fact]
+    public void Games_whose_seats_have_roles_name_them()
+    {
+        Assert.Equal(["X", "O"], new TicTacToeSession("ABC123").GetPublicState().SeatNames);
+        Assert.Equal(["White", "Black"], new BackgammonSession("ABC123").GetPublicState().SeatNames);
+        Assert.Equal(["North", "East", "South", "West"], new HeartsSession("ABC123").GetPublicState().SeatNames);
+        Assert.Equal(["North", "East", "South", "West"], new SpadesSession("ABC123").GetPublicState().SeatNames);
+        Assert.Empty(new RichManPoorManSession("ABC123").GetPublicState().SeatNames);
+        Assert.Empty(new PokerHeistSession("ABC123").GetPublicState().SeatNames);
+
+        // Dominoes only with teams, partners across.
+        var dominoes = new DominoesSession("ABC123");
+        Assert.Empty(dominoes.GetPublicState().SeatNames);
+        Assert.True(dominoes.TrySetOptions(Alice, new Dictionary<string, string> { [DominoesOptions.Teams] = "Yes" }, out var error), error);
+        Assert.Equal(["North", "East", "South", "West"], dominoes.GetPublicState().SeatNames);
+    }
+
+    [Fact]
+    public void In_a_private_lobby_with_named_seats_users_keep_their_seat_and_can_move_to_an_empty_one()
+    {
+        var session = new HeartsSession("ABC123", _ => { });
+        Assert.True(session.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out _));
+        Assert.True(session.TryTakeSeat(Bob, BobProfile, "conn-b", 2, out var error), error);
+
+        Assert.True(session.TryMoveSeat(Alice, 0, 3, out error), error);
+        Assert.Equal([null, null, "Bob", "Alice"], session.GetPublicState().Seats.Select(s => s?.Name));
+        Assert.False(session.TryMoveSeat(Alice, 3, 2, out error));
+        Assert.Equal("That seat is taken.", error);
+        Assert.False(session.TryMoveSeat(Alice, 2, 1, out error));
+        Assert.Equal("That is not your seat.", error);
+        Assert.False(session.TryMoveSeat(Alice, 3, 4, out error));
+        Assert.Equal("There is no such seat.", error);
+
+        // Leaving a seat does not move the others up, and the game keeps everyone where they sat.
+        Assert.True(session.TryLeaveSeat(Bob, 2, out error), error);
+        Assert.Equal([null, null, null, "Alice"], session.GetPublicState().Seats.Select(s => s?.Name));
+        session.TryTakeSeat(Bob, BobProfile, "conn-b", 0, out _);
+        session.TryTakeSeat(Carol, CarolProfile, "conn-c", 1, out _);
+        session.TryTakeSeat("user:dan", new PlayerProfile("Dan", "🐻"), "conn-d", 2, out _);
+        Assert.True(session.TryNewGame(Alice, 0, out error), error);
+        Assert.Equal(["Bob", "Carol", "Dan", "Alice"], session.GetPublicState().Seats.Select(s => s?.Name));
+        Assert.False(session.TryMoveSeat(Alice, 3, 0, out error));
+        Assert.Equal("Seats can be changed only in the lobby.", error);
+    }
+
+    [Fact]
+    public void Seats_can_be_moved_only_in_private_games_whose_seats_have_roles()
+    {
+        var heist = PokerHeist();
+        heist.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out _);
+        Assert.False(heist.TryMoveSeat(Alice, 0, 1, out var error));
+        Assert.Equal("This game has no seats to choose.", error);
+
+        var hearts = Public(new HeartsSession("ABC123", _ => { }));
+        hearts.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out _);
+        Assert.False(hearts.TryMoveSeat(Alice, 0, 1, out error));
+        Assert.Equal("Public games are joined from the main screen.", error);
+    }
+
+    [Fact]
+    public void A_player_who_moves_to_o_plays_o()
+    {
+        var session = new TicTacToeSession("ABC123");
+        session.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out _);
+        Assert.True(session.TryMoveSeat(Alice, 0, 1, out var error), error);
+        session.TryTakeNextSeat(Bob, BobProfile, "conn-b", out _);
+        Assert.True(session.TryNewGame(Alice, 0, out error), error);
+
+        Assert.True(session.TryMove(Bob, 0, 4, out error), error);
+        Assert.True(session.TryMove(Alice, 1, 0, out error), error);
+        Assert.Equal([Mark.O, Mark.X], new[] { session.GetState().Board[0], session.GetState().Board[4] });
+    }
+
+    [Fact]
     public void In_the_lobby_a_disconnected_users_seat_is_kept_for_the_reconnect_window_then_freed()
     {
         var session = new TicTacToeSession("ABC123");
@@ -678,7 +751,7 @@ public class GameSessionTests
     }
 
     [Fact]
-    public void Any_seated_player_can_end_a_game_in_progress_which_moves_the_seats_up_and_lets_others_join()
+    public void Any_seated_player_can_end_a_game_in_progress_which_lets_others_join()
     {
         var session = Started(new TicTacToeSession("ABC123"));
         session.TryMove(Alice, 0, 0, out _);
@@ -691,7 +764,8 @@ public class GameSessionTests
         var state = session.GetPublicState();
         Assert.Equal(SessionPhase.Lobby, state.Phase);
         Assert.Empty(state.AbsentSeats);
-        Assert.Equal(["Bob", null], state.Seats.Select(s => s?.Name));
+        // Tic-tac-toe's seats are X and O: Bob keeps O.
+        Assert.Equal([null, "Bob"], state.Seats.Select(s => s?.Name));
         Assert.False(session.TryEndGame(Bob, out error));
         Assert.Equal("There is no game in progress to end.", error);
         Assert.True(session.TryTakeNextSeat(Carol, CarolProfile, "conn-c", out _));

@@ -83,6 +83,11 @@ const GAME_PAGES = {
     Dominoes: "/dominoes.html",
     Rummy: "/rummy.html",
 };
+const GAME_TITLES = {
+    TicTacToe: "Tic-tac-toe", PokerHeist: "Poker Heist", Backgammon: "Backgammon",
+    RichManPoorMan: "Rich man, poor man", Wazoo: "Wazoo", FinalCard: "Final Card", Yaniv: "Yaniv",
+    Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes",
+};
 
 const help = startHelp();
 
@@ -156,10 +161,10 @@ let busyElement = null;
 let busyTimer = null;
 
 // The current user, set once accountReady resolves:
-// { signedIn, kind, name, icon, uploadedIcon, gameOrder, settings, providers, icons, feedback, isAdmin }. kind is "Guest", "Registered" or a
-// provider such as "Google"; gameOrder is a saved user's order of the games on the main screen, or null; settings is a
-// saved user's { chat, sound, cards } (see userSettings), or null. Everyone is logged in, as a guest at least; signedIn is
-// false only if the server could not be reached.
+// { signedIn, kind, name, icon, uploadedIcon, gameOrder, settings, providers, icons, feedback, userLevel, isAdmin }. kind
+// is "Guest", "Registered" or a provider such as "Google"; gameOrder is a saved user's order of games on the main screen,
+// or null; settings is a saved user's { chat, sound, cards } (see userSettings), or null. Everyone is logged in, as a
+// guest at least; signedIn is false only if the server could not be reached.
 let account = null;
 let isNewExternalUser = false;
 
@@ -259,6 +264,18 @@ const accountReady = (async () => {
     }
     return account;
 })();
+
+// Static page navigation does not send the stored bearer token, so privileged pages stay hidden until /auth/me confirms
+// that the current user is an Admin.
+if (document.documentElement.classList.contains("admin-only-page")) {
+    accountReady.then(() => {
+        if (account.userLevel !== "Admin") {
+            location.replace("/");
+            return;
+        }
+        document.documentElement.classList.add("admin-authorized");
+    });
+}
 
 // A keep-alive message every 5 seconds, and 10 seconds of silence from the server count as a lost connection (matching
 // the server's settings in Program.cs).
@@ -705,18 +722,23 @@ function accountKindText(kind) {
     return t("{provider} account", { provider: kind });
 }
 
-// The profile: the user's icon and display name (each changed with its own button), the chat and sound switches, and
-// the card style (see userSettings). Changes are kept only when saved. Saved users can also upload a picture as their
-// icon, pair TVs and watch their games on them (see setUpTvs), and log out (to become a new guest, with a random name
-// and icon); admins also get links to the admin and cards pages. Guests see a button on top that opens logging in,
-// creating an account (with the name and icon chosen below), and signing in with an external provider, already open
-// when they came to pair a TV. The new user keeps the seats the previous one held.
+// The profile: the user's icon and display name, and the folded Preferences: the chat and sound switches, and the card
+// style (see userSettings). Every change is saved at once: choosing an icon, the name with ✓ (Enter; ✕ or Esc keeps the old one), and each
+// preference (put back if it could not be saved). Saved users can also upload a picture as their icon, log out (to
+// become a new guest, with a random name and icon) from the account card, pair TVs and watch their games on them in
+// the folded TVs section (see setUpTvs), and delete their account; admins also get links to the admin and cards
+// pages. Guests see a button on top that opens logging in, creating an account (with their name and icon), and signing
+// in with an external provider, already open when they came to pair a TV. The new user keeps the seats the previous
+// one held.
 function openProfileDialog() {
     const isGuest = account.kind === "Guest";
     const pairingTv = Boolean(sessionStorage.getItem(PENDING_TV_KEY));
     const icons = account.uploadedIcon ? [account.uploadedIcon, ...account.icons] : account.icons;
     const dialog = createDialog(`
-        <h2 class="profile-title">${t("Your profile")}</h2>
+        <div class="profile-header">
+            <h2 class="profile-title">${t("Your profile")}</h2>
+            <button type="button" class="profile-close" data-close title="${t("Close")}" aria-label="${t("Close")}">✕</button>
+        </div>
         ${isGuest ? `
         <section class="profile-guest">
             <p class="hint">${t("Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device.")}</p>
@@ -755,53 +777,64 @@ function openProfileDialog() {
                         <strong class="profile-name" data-name-text></strong>
                         <button type="button" class="profile-edit" data-edit-name title="${t("Change name")}" aria-label="${t("Change name")}">✎</button>
                     </div>
-                    <label class="profile-name-edit" data-name-edit hidden>${t("Display name")} <input name="name" maxlength="30" autocomplete="nickname" required></label>
-                    <span class="profile-badge">${accountKindText(account.kind)}</span>
+                    <div class="profile-name-edit" data-name-edit hidden>
+                        <input name="name" maxlength="30" autocomplete="nickname" required aria-label="${t("Display name")}">
+                        <button type="submit" class="small" title="${t("Save")}" aria-label="${t("Save")}">✓</button>
+                        <button type="button" class="secondary small" data-cancel-name title="${t("Cancel")}" aria-label="${t("Cancel")}">✕</button>
+                    </div>
+                    <div class="profile-badge-row">
+                        <span class="profile-badge">${accountKindText(account.kind)}</span>
+                        ${isGuest ? "" : `<button type="button" class="secondary small" data-logout>${t("Log out")}</button>`}
+                    </div>
                 </div>
             </div>
             <div class="profile-icons" data-icons hidden>
                 <div class="icon-picker"></div>
-                <label class="upload" ${isGuest ? "hidden" : ""}>${t("Upload a picture")} <input name="picture" type="file" accept="image/*"></label>
+                <label class="upload" ${isGuest ? "hidden" : ""}><span data-upload-text>${t("Upload a picture")}</span> <input name="picture" type="file" accept="image/*"></label>
             </div>
-            <section class="profile-section">
-                <h3>${t("Preferences")}</h3>
-                <label class="switch"><span>${t("Chat in games")}</span><input type="checkbox" role="switch" name="chat"></label>
-                <label class="switch"><span>${t("Sounds (chat, games and reading aloud)")}</span><input type="checkbox" role="switch" name="sound"></label>
-                <fieldset class="card-style">
-                    <legend>${t("Card style")}</legend>
-                    <label class="card-style-choice" data-style="New"><input type="radio" name="cards" value="New"><span class="card-style-preview"></span><span>GamesLane</span></label>
-                    <label class="card-style-choice" data-style="Classic"><input type="radio" name="cards" value="Classic"><span class="card-style-preview"></span><span>${t("Classic cards")}</span></label>
-                </fieldset>
-            </section>
-            <p class="error" role="alert"></p>
-            <div class="actions profile-actions"><button type="submit" disabled>${t("Save")}</button><button type="button" class="secondary" data-close>${t("Cancel")}</button></div>
+            <p class="error" role="alert" data-profile-error></p>
+            <details class="profile-fold" data-preferences>
+                <summary><h3>${t("Preferences")}</h3></summary>
+                <div class="profile-section">
+                    <label class="switch"><span>${t("Chat in games")}</span><input type="checkbox" role="switch" name="chat"></label>
+                    <label class="switch"><span>${t("Sounds (chat, games and reading aloud)")}</span><input type="checkbox" role="switch" name="sound"></label>
+                    <fieldset class="card-style">
+                        <legend>${t("Card style")}</legend>
+                        <label class="card-style-choice" data-style="New"><input type="radio" name="cards" value="New"><span class="card-style-preview"></span><span>GamesLane</span></label>
+                        <label class="card-style-choice" data-style="Classic"><input type="radio" name="cards" value="Classic"><span class="card-style-preview"></span><span>${t("Classic cards")}</span></label>
+                    </fieldset>
+                    <p class="error" role="alert" data-preferences-error></p>
+                </div>
+            </details>
         </form>
         ${isGuest ? "" : `
-        <section class="profile-section profile-tvs" data-tvs>
-            <h3>${t("TVs")}</h3>
-            <p class="hint">${t("Open GamesLane on a TV and pair it with the code it shows. Then turn on Watch on TV: the games you open in this tab also show on the TV.")}</p>
-            <ul class="tv-list" data-tv-list hidden></ul>
-            <p class="hint" data-tv-empty hidden>${t("No TVs paired yet.")}</p>
-            <form class="tv-pair" data-tv-pair>
-                <label>${t("TV code")} <input name="code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
-                <button type="submit" class="secondary">${t("Pair TV")}</button>
-            </form>
-            <p class="error" role="alert"></p>
-        </section>
+        <details class="profile-fold profile-tvs" data-tvs>
+            <summary><h3>${t("TVs")}</h3><span class="tv-summary" data-tv-summary></span></summary>
+            <div class="profile-section">
+                <p class="hint">${t("Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it.")}</p>
+                <ul class="tv-list" data-tv-list hidden></ul>
+                <p class="hint" data-tv-empty hidden>${t("No TVs paired yet.")}</p>
+                <button type="button" class="secondary small tv-show-pair" data-show-pair hidden>+ ${t("Pair a TV")}</button>
+                <form class="tv-pair" data-tv-pair hidden>
+                    <label>${t("TV code")} <input name="code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+                    <button type="submit" class="secondary">${t("Pair TV")}</button>
+                </form>
+                <p class="error" role="alert"></p>
+            </div>
+        </details>
         <div class="profile-footer">
             ${account.isAdmin ? '<span class="profile-admin"><a class="button secondary small" href="/admin.html">Admin page</a><a class="button secondary small" href="/cards.html">All cards</a></span>' : ""}
-            <button type="button" class="secondary small" data-logout>${t("Log out")}</button>
             <button type="button" class="small danger" data-delete-account>${t("Delete account")}</button>
         </div>`}`);
     dialog.classList.add("profile-dialog");
     const form = dialog.querySelector("[data-profile]");
-    const error = form.querySelector(".error");
-    const save = form.querySelector('[type="submit"]');
-    const initial = { name: account.name, ...userSettings() };
+    const error = form.querySelector("[data-profile-error]");
+    const preferencesError = form.querySelector("[data-preferences-error]");
+    const settings = userSettings();
     form.elements.name.value = account.name;
-    form.elements.chat.checked = initial.chat;
-    form.elements.sound.checked = initial.sound;
-    form.elements.cards.value = initial.cards;
+    form.elements.chat.checked = settings.chat;
+    form.elements.sound.checked = settings.sound;
+    form.elements.cards.value = settings.cards;
     form.querySelector("[data-welcome]").hidden = !isNewExternalUser;
     form.querySelector("[data-name-text]").textContent = account.name;
     form.querySelectorAll(".card-style-choice").forEach((choice) =>
@@ -809,20 +842,11 @@ function openProfileDialog() {
 
     const avatar = form.querySelector(".profile-avatar-icon");
     const showIcon = (icon) => avatar.replaceChildren(iconElement(icon));
-    // Save is enabled once something differs from what was saved.
-    const updateSave = () => {
-        save.disabled = form.elements.name.value.trim() === initial.name && picker.value === account.icon
-            && form.elements.chat.checked === initial.chat && form.elements.sound.checked === initial.sound
-            && form.elements.cards.value === initial.cards;
-    };
     const picker = iconPicker(form.querySelector(".icon-picker"), icons, account.icon, (icon) => {
         showIcon(icon);
-        updateSave();
+        submitAccount("/auth/profile", { name: account.name, icon }, error);
     });
     showIcon(picker.value);
-    updateSave();
-    form.addEventListener("input", updateSave);
-    form.addEventListener("change", updateSave);
 
     const iconPanel = form.querySelector("[data-icons]");
     const editIcon = form.querySelector("[data-edit-icon]");
@@ -830,31 +854,67 @@ function openProfileDialog() {
         iconPanel.hidden = !iconPanel.hidden;
         editIcon.setAttribute("aria-expanded", String(!iconPanel.hidden));
     });
-    form.querySelector("[data-edit-name]").addEventListener("click", () => {
-        form.querySelector("[data-name-view]").hidden = true;
-        form.querySelector("[data-name-edit]").hidden = false;
-        form.elements.name.focus();
-        form.elements.name.select();
+
+    const nameView = form.querySelector("[data-name-view]");
+    const nameEdit = form.querySelector("[data-name-edit]");
+    const editName = (editing) => {
+        nameView.hidden = editing;
+        nameEdit.hidden = !editing;
+        form.elements.name.value = account.name;
+        error.textContent = "";
+        if (editing) {
+            form.elements.name.focus();
+            form.elements.name.select();
+        }
+    };
+    form.querySelector("[data-edit-name]").addEventListener("click", () => editName(true));
+    form.querySelector("[data-cancel-name]").addEventListener("click", () => editName(false));
+    // Esc leaves the name as it was, without closing the dialog.
+    form.elements.name.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            editName(false);
+        }
+    });
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (form.elements.name.value.trim() === account.name) {
+            editName(false);
+            return;
+        }
+        withBusyButton(form.querySelector('[type="submit"]'), t("Saving…"),
+            () => submitAccount("/auth/profile", { name: form.elements.name.value, icon: account.icon }, error));
     });
 
     form.elements.picture.addEventListener("change", async () => {
         const file = form.elements.picture.files[0];
         if (file) {
-            await withBusyButton(save, t("Uploading…"), () => uploadIcon(file, error));
-            updateSave();
+            const text = form.querySelector("[data-upload-text]");
+            text.textContent = t("Uploading…");
+            form.elements.picture.disabled = true;
+            if (!(await uploadIcon(file, error))) {
+                text.textContent = t("Upload a picture");
+                form.elements.picture.disabled = false;
+            }
         }
     });
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const settings = { chat: form.elements.chat.checked, sound: form.elements.sound.checked, cards: form.elements.cards.value };
-        withBusyButton(save, t("Saving…"), async () => {
-            if (!(await saveSettings(settings))) {
-                error.textContent = t("Something went wrong.");
-                return false;
-            }
-            return submitAccount("/auth/profile", { name: form.elements.name.value, icon: picker.value }, error);
-        });
-    });
+
+    // Each preference is saved as soon as it changes, and put back if it could not be.
+    const preferences = [form.elements.chat, form.elements.sound, ...form.elements.cards];
+    const savePreferences = async () => {
+        const previous = userSettings();
+        preferencesError.textContent = "";
+        preferences.forEach((input) => { input.disabled = true; });
+        const saved = await saveSettings({ chat: form.elements.chat.checked, sound: form.elements.sound.checked, cards: form.elements.cards.value });
+        if (!saved) {
+            form.elements.chat.checked = previous.chat;
+            form.elements.sound.checked = previous.sound;
+            form.elements.cards.value = previous.cards;
+            preferencesError.textContent = t("Something went wrong.");
+        }
+        preferences.forEach((input) => { input.disabled = false; });
+    };
+    preferences.forEach((input) => input.addEventListener("change", savePreferences));
     if (isGuest) {
         const showLogin = dialog.querySelector("[data-show-login]");
         showLogin.addEventListener("click", () => {
@@ -884,15 +944,22 @@ function openProfileDialog() {
     dialog.showModal();
 }
 
-// The profile's TVs: the TVs paired with the saved user, each with what it is for them now, Watch on TV (the games they
-// open in this tab show on it; one TV at a time, and a TV shows one user's games at a time) and Unpair; and pairing a TV
-// with the code it shows, filled in when the page was opened from the TV's QR code.
+// The profile's TVs, a folded section whose title says which TV shows the user's games, or how many are paired. It
+// opens by itself while Watch on TV is on, or when the page was opened from a TV's QR code. Inside: the TVs paired with
+// the saved user, each with what it is for them now, Watch on TV (the games they open in this tab show on it; one TV at
+// a time, and a TV shows one user's games at a time) and Unpair; and pairing a TV with the code it shows (behind
+// "+ Pair a TV" once a TV is paired), filled in when the page was opened from the TV's QR code.
 function setUpTvs(dialog) {
     const section = dialog.querySelector("[data-tvs]");
+    const summary = section.querySelector("[data-tv-summary]");
     const list = section.querySelector("[data-tv-list]");
     const empty = section.querySelector("[data-tv-empty]");
+    const showPair = section.querySelector("[data-show-pair]");
     const form = section.querySelector("[data-tv-pair]");
     const error = section.querySelector(".error");
+    let pairing = Boolean(sessionStorage.getItem(PENDING_TV_KEY));
+    section.open = pairing || Boolean(sessionStorage.getItem(WATCH_TV_KEY));
+    form.hidden = !pairing;
     const statusTexts = {
         Offline: t("Not open"),
         Available: t("Ready"),
@@ -904,13 +971,19 @@ function setUpTvs(dialog) {
         const response = await authFetch("/api/tv").catch(() => null);
         if (!response?.ok) {
             error.textContent = t("Something went wrong.");
+            section.open = true;
             return;
         }
         const tvs = await response.json();
-        if (!tvs.some((tv) => tv.status === "Watching")) sessionStorage.removeItem(WATCH_TV_KEY);
+        const watching = tvs.find((tv) => tv.status === "Watching");
+        if (!watching) sessionStorage.removeItem(WATCH_TV_KEY);
+        summary.textContent = watching ? t("Watching on {name}", { name: watching.name })
+            : tvs.length ? t("{n} paired", { n: tvs.length }) : "";
         list.replaceChildren(...tvs.map(tvItem));
         list.hidden = tvs.length === 0;
         empty.hidden = tvs.length > 0;
+        form.hidden = tvs.length > 0 && !pairing;
+        showPair.hidden = !form.hidden;
     }
 
     function tvItem(tv) {
@@ -968,9 +1041,16 @@ function setUpTvs(dialog) {
             }
             sessionStorage.removeItem(PENDING_TV_KEY);
             form.elements.code.value = "";
+            pairing = false;
             await show();
             return false;
         });
+    });
+    showPair.addEventListener("click", () => {
+        pairing = true;
+        form.hidden = false;
+        showPair.hidden = true;
+        form.elements.code.focus();
     });
     show();
     if (form.elements.code.value) pair.focus();
@@ -1906,6 +1986,12 @@ function seatName(state, seat, view) {
     return info.name + (view.isMe(seat) ? ` ${t("(you)")}` : "") + (info.status === "Away" ? ` ${t("(away)")}` : "");
 }
 
+// A seat's title: its name with the chosen options (state.seatNames, e.g. "North"), otherwise "Seat 2".
+function seatTitle(state, seat) {
+    const name = state?.seatNames?.[seat];
+    return name ? t(name) : t("Seat {n}", { n: seat + 1 });
+}
+
 // A small spinner for a seat whose holder is disconnected.
 function reconnectingSpinner(label = t("Reconnecting…")) {
     const spinner = el("span", "seat-spinner");
@@ -2301,8 +2387,8 @@ function optionsList(state) {
  * played, the game screen (#game-screen) is shown and render(game, state, view) is called on every update.
  * view.mySeats lists the seats this tab's user holds; view.isMe(seat) tells whether they hold a seat.
  * view.private is this user's private game information (e.g. their cards), for games that have it, or null.
- * The session bar shows the user's role ("You: …"): seatRole(seat, state) gives a seat's name (by default "Seat 2"), or
- * "Watching" for an observer. While a game is on, the status bar under it shows #status; while the game waits for
+ * The session bar shows the user's role ("You: …"): seatRole(seat, state) gives a seat's name (by default its name in
+ * state.seatNames, such as "North", or "Seat 2"), or "Watching" for an observer. While a game is on, the status bar under it shows #status; while the game waits for
  * disconnected players, its players see a "Waiting for …" pop-up (see updateWaiting), and a user watching it without a
  * seat is offered their seats as soon as there are any (see updateSeatOffer).
  * view.changed(name, value) tells a page whether something it shows with a sound or an animation (e.g. the cards on
@@ -2310,7 +2396,7 @@ function optionsList(state) {
  * the first one after the lobby (the start of a game). When the status bar turns gold for the user, a short chime
  * plays, unless the page sets view.turnSound to false (it plays its own).
  */
-function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", { n: seat + 1 })) {
+function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitle(state, seat)) {
     const sessionId = (params.get("session") ?? "").toUpperCase();
     let lastState = null;
     const seen = new Map();
@@ -2354,11 +2440,12 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
     const holderName = (state, seat) => state.seats[seat]?.name ?? t("Empty seat");
 
     // While the game waits for disconnected players (state.waitingSeats), its players see a pop-up "Waiting for …" with
-    // one button: Skip player where the game can skip them (state.canSkipWaiting), otherwise End game (after
-    // confirming). It closes by itself once the game no longer waits, e.g. when the player comes back.
+    // Skip player where the game can skip them (state.canSkipWaiting), otherwise End game and Leave game. It closes by
+    // itself once the game no longer waits, e.g. when the player comes back.
     const waiting = el("dialog", "dialog waiting-dialog");
     waiting.addEventListener("cancel", (event) => event.preventDefault());
     document.body.append(waiting);
+    const leaveLink = document.querySelector("[data-leave]");
 
     function updateWaiting(state) {
         const seats = state.phase === "Playing" && view.isPlayer ? state.waitingSeats : [];
@@ -2375,13 +2462,20 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
                 act("EndGame");
             }
         });
+        const actions = [button];
+        if (!state.canSkipWaiting && leaveLink) {
+            const leave = el("button", "secondary", t("Exit to main lobby"));
+            leave.type = "button";
+            leave.addEventListener("click", () => openLeaveDialog(leaveLink));
+            actions.push(leave);
+        }
         waiting.replaceChildren(
             el("h2", null, t("Waiting for {name}", { name: seats.map((seat) => holderName(state, seat)).join(", ") }),
                 reconnectingSpinner(t("Away"))),
             el("p", "hint", t(state.canSkipWaiting
                 ? "This player is disconnected. Wait for them to come back, or skip their turn."
                 : "This player is disconnected. Wait for them to come back, or end the game.")),
-            el("div", "actions center", button));
+            el("div", "actions center", ...actions));
         if (!waiting.open) waiting.showModal();
     }
 
@@ -2530,22 +2624,44 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
     }
     addEventListener("resize", fitSessionInfo);
 
-    // A seat tile: a big icon, the name, and a note such as "Seat 2 · You". The user's own seat is a button to leave
-    // it; the empty seat is a button to sit there (the server gives the next available seat, which is this one). A user
-    // already seated is asked first, as they then hold one more seat. In a public game, leaving a seat leaves the game,
-    // and no empty seat is shown: players join from the main screen, which the lobby's status says it waits for.
-    function takeSeat() {
+    // A seat tile: a big icon, the name, and a note such as "Seat 2 · You" (or the seat's name, such as "North"). The
+    // user's own seat is a button to leave it; an empty seat is a button to sit there (the server gives the next available
+    // seat, which is this one, or with named seats this very seat). A user already seated is asked first, as they then
+    // hold one more seat; with named seats, a user holding one seat can instead move to the empty seat. In a public game,
+    // leaving a seat leaves the game, and no empty seat is shown: players join from the main screen, which the lobby's
+    // status says it waits for.
+    const namedSeats = (state) => !state.isPublic && state.seatNames.length > 0;
+
+    function takeSeat(state, seat) {
         if (view.mySeats.length > 0 && !confirm(t("You already have a seat. Take this seat too, to play for one more player on this device?"))) {
             return;
         }
-        act("TakeSeat");
+        if (namedSeats(state)) {
+            act("ChooseSeat", seat);
+        } else {
+            act("TakeSeat");
+        }
+    }
+
+    function seatActions(state, seat) {
+        const info = state.seats[seat];
+        if (view.isMe(seat)) {
+            return [state.isPublic ? { text: t("Exit to main lobby"), run: leaveGame } : { text: t("Leave seat"), run: () => act("LeaveSeat", seat) }];
+        }
+        if (info || state.isPublic) {
+            return [];
+        }
+        if (namedSeats(state) && view.mySeats.length === 1) {
+            return [{ text: t("Move here"), run: () => act("MoveSeat", view.mySeats[0], seat) },
+                { text: t("Sit here too"), run: () => takeSeat(state, seat), secondary: true }];
+        }
+        return [{ text: t("Sit here"), run: () => takeSeat(state, seat) }];
     }
 
     function seatItem(state, seat) {
         const info = state.seats[seat];
-        const action = view.isMe(seat) ? (state.isPublic ? { text: t("Leave game"), run: leaveGame } : { text: t("Leave seat"), run: () => act("LeaveSeat", seat) })
-            : !info && !state.isPublic ? { text: t("Sit here"), run: takeSeat }
-                : null;
+        const actions = seatActions(state, seat);
+        const action = actions.length === 1 ? actions[0] : null;
 
         const tile = document.createElement(action ? "button" : "div");
         tile.className = "seat";
@@ -2559,7 +2675,7 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
         name.textContent = info ? info.name : t("Empty seat");
         const note = document.createElement("span");
         note.className = "seat-note";
-        note.textContent = [t("Seat {n}", { n: seat + 1 }), view.isMe(seat) && t("You"),
+        note.textContent = [seatTitle(state, seat), view.isMe(seat) && t("You"),
             state.isPublic && info && info.playerId === state.hostPlayerId && t("Creator"), info?.status === "Away" && t("Away"),
             info?.status === "Reconnecting" && t("Reconnecting…")]
             .filter(Boolean)
@@ -2576,6 +2692,13 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
             label.textContent = action.text;
             tile.append(label);
             tile.addEventListener("click", action.run);
+        } else if (actions.length > 1) {
+            tile.append(el("span", "seat-actions", ...actions.map((choice) => {
+                const button = el("button", `seat-action${choice.secondary ? " secondary" : ""}`, choice.text);
+                button.type = "button";
+                button.addEventListener("click", choice.run);
+                return button;
+            })));
         }
 
         const item = document.createElement("li");
@@ -2730,6 +2853,7 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
 
     // Leaving a public game gives up the user's seats and goes back to the main screen, since nobody watches it.
     let leaving = false;
+    let openingLeaveDialog = false;
     async function leaveGame() {
         leaving = true;
         await call("LeaveSession", sessionId).catch(() => {});
@@ -2757,7 +2881,7 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
         $("status-bar").hidden = inLobby;
         $("session-code").closest(".code").hidden = state.isPublic;
         updateSessionInfo(state);
-        standUp.textContent = state.isPublic ? t("Leave game") : t("Leave my seat (watch)");
+        standUp.textContent = state.isPublic ? t("Exit to main lobby") : t("Leave my seat (watch)");
         standUp.hidden = !view.isPlayer;
         endGame.hidden = inLobby || !view.isPlayer || state.phase === "Over";
         updateSaveGame();
@@ -2767,8 +2891,10 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
         if (inLobby) {
             $("lobby-status").textContent = [translateServerText(state.notice), lobbyStatus(state, taken)].filter(Boolean).join(" ");
             $("seat-count").textContent = `${taken} / ${state.maxSeats}`;
+            // With named seats, every seat the options allow, so users choose theirs; otherwise the next empty one only.
             const next = state.isPublic ? -1 : nextSeat(state);
-            $("seats").replaceChildren(...state.seats.flatMap((info, seat) => (info || seat === next ? [seatItem(state, seat)] : [])));
+            const shown = (info, seat) => info || seat === next || (namedSeats(state) && seat < state.maxSeats);
+            $("seats").replaceChildren(...state.seats.flatMap((info, seat) => (shown(info, seat) ? [seatItem(state, seat)] : [])));
             $("lobby-options").hidden = state.optionList.length === 0;
             $("options-summary").replaceChildren(...optionsList(state));
             $("start-game").hidden = !(view.isPlayer && taken >= state.minSeats && (!state.isPublic || isHost(state)));
@@ -2878,17 +3004,161 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
     // Going back to the main screen gives up this user's seats. The page waits for the server at most LEAVE_WAIT_MS (the
     // connection may be broken without the page knowing yet, e.g. after the phone was locked); without an answer by then,
     // the main screen gives them up instead (?leave=<code>, see home.js).
+    async function leaveToMain(link) {
+        if (leaving) return false;
+        leaving = true;
+        let left = false;
+        const leave = call("LeaveSession", sessionId).then(() => { left = true; }, () => {});
+        await Promise.race([leave, new Promise((resolve) => setTimeout(resolve, LEAVE_WAIT_MS))]);
+        const url = new URL(link.href);
+        if (!left) url.searchParams.set("leave", sessionId);
+        location.href = url.href;
+        return true;
+    }
+
+    function showReplaceSavedGameDialog(dialog, link, saved) {
+        const candidates = saved.games.filter((game) => game.canOpen && game.sessionId !== sessionId);
+        const rows = candidates.map((game) => {
+            const replace = el("button", "secondary small", t("Replace"));
+            replace.type = "button";
+            replace.addEventListener("click", () => withBusyButton(replace, t("Saving…"), async () => {
+                try {
+                    await call("ReplaceSavedGame", sessionId, game.sessionId);
+                } catch {
+                    return false;
+                }
+                savedGame = true;
+                updateSaveGame();
+                dialog.close();
+                return await leaveToMain(link);
+            }));
+            const phase = { Lobby: "In the lobby", Playing: "Game in progress", Over: "Game over" }[game.phase] ?? "";
+            const details = [phase && t(phase), game.players.join(", ")].filter(Boolean).join(" · ");
+            const title = GAME_TITLES[game.gameType] ?? game.gameType;
+            return el("li", "saved-game",
+                el("span", "saved-info", el("strong", null, `${title ? `${t(title)} · ` : ""}${game.sessionId}`),
+                    el("span", "saved-details", details)),
+                replace);
+        });
+        const leave = el("button", "secondary", t("Exit without saving"));
+        leave.type = "button";
+        leave.addEventListener("click", () => {
+            dialog.close();
+            leaveToMain(link);
+        });
+        const cancel = el("button", "secondary", t("Cancel"));
+        cancel.type = "button";
+        cancel.addEventListener("click", () => dialog.close());
+        dialog.replaceChildren(
+            el("h2", null, t("Save game")),
+            el("p", "hint", t("Choose a saved game to replace with this one.")),
+            ...(rows.length ? [el("ul", "saved-list", ...rows)] : [el("p", "hint", t("None of your saved games can be replaced."))]),
+            el("div", "actions center", leave, cancel));
+    }
+
+    async function saveAndLeave(dialog, link, button) {
+        return withBusyButton(button, t("Saving…"), async () => {
+            let saved;
+            try {
+                saved = await call("SavedGames");
+            } catch {
+                return false;
+            }
+            if (saved.games.some((game) => game.sessionId === sessionId)) {
+                savedGame = true;
+                updateSaveGame();
+                dialog.close();
+                return await leaveToMain(link);
+            }
+            const canOpen = saved.games.filter((game) => game.canOpen);
+            if (canOpen.length >= saved.limit) {
+                showReplaceSavedGameDialog(dialog, link, saved);
+                return false;
+            }
+            try {
+                await call("SaveGame", sessionId);
+            } catch (error) {
+                if (errorText(error) === t("You reached your saved games limit. Please delete one of your existing saved games to save a new one.")) {
+                    try {
+                        saved = await call("SavedGames");
+                    } catch {
+                        return false;
+                    }
+                    if (saved.games.some((game) => game.sessionId === sessionId)) {
+                        savedGame = true;
+                        updateSaveGame();
+                        dialog.close();
+                        return await leaveToMain(link);
+                    }
+                    if (saved.games.filter((game) => game.canOpen).length >= saved.limit) {
+                        showReplaceSavedGameDialog(dialog, link, saved);
+                        return false;
+                    }
+                    showError(t("You reached your saved games limit. Please delete one of your existing saved games to save a new one."));
+                }
+                return false;
+            }
+            savedGame = true;
+            updateSaveGame();
+            dialog.close();
+            return await leaveToMain(link);
+        });
+    }
+
+    async function openLeaveDialog(link) {
+        if (openingLeaveDialog || leaving) return;
+        openingLeaveDialog = true;
+        try {
+            await accountReady;
+            const canCheckSaved = account.signedIn && account.kind !== "Guest" && lastState && !lastState.isPublic;
+            if (canCheckSaved) {
+                try {
+                    const saved = await call("SavedGames");
+                    savedGame = saved.games.some((game) => game.sessionId === sessionId);
+                    updateSaveGame();
+                } catch {
+                    // call already shows the error; use the last known save status.
+                }
+                if (savedGame === true) {
+                    await leaveToMain(link);
+                    return;
+                }
+            }
+            const canSave = Boolean(canCheckSaved && savedGame === false);
+            const dialog = createDialog("");
+            const actions = [];
+            if (canSave) {
+                const save = el("button", null, t("Save game"));
+                save.type = "button";
+                save.addEventListener("click", () => saveAndLeave(dialog, link, save));
+                actions.push(save);
+            }
+            const leave = el("button", "secondary", t(canSave ? "Exit without saving" : "Exit to main lobby"));
+            leave.type = "button";
+            leave.addEventListener("click", () => {
+                dialog.close();
+                leaveToMain(link);
+            });
+            const cancel = el("button", "secondary", t("Cancel"));
+            cancel.type = "button";
+            cancel.addEventListener("click", () => dialog.close());
+            actions.push(leave, cancel);
+            dialog.append(
+                el("h2", null, t("Exit to main lobby")),
+                ...(canSave ? [el("p", "hint", t("Save this game before leaving?"))] : []),
+                el("div", "actions center", ...actions));
+            dialog.addEventListener("close", () => dialog.remove());
+            dialog.showModal();
+        } finally {
+            openingLeaveDialog = false;
+        }
+    }
+
     document.querySelectorAll("[data-leave]").forEach((link) => {
-        link.addEventListener("click", async (event) => {
+        link.addEventListener("click", (event) => {
             event.preventDefault();
             if (leaving) return;
-            leaving = true;
-            let left = false;
-            const leave = call("LeaveSession", sessionId).then(() => { left = true; }, () => {});
-            await Promise.race([leave, new Promise((resolve) => setTimeout(resolve, LEAVE_WAIT_MS))]);
-            const url = new URL(link.href);
-            if (!left) url.searchParams.set("leave", sessionId);
-            location.href = url.href;
+            openLeaveDialog(link);
         });
     });
 

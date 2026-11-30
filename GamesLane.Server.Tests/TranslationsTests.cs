@@ -260,6 +260,32 @@ public partial class TranslationsTests
         Assert.True(File.Exists(Path.Combine(Wwwroot, "images", "name.png")));
     }
 
+    // The profile saves each change at once, with no Save or Cancel at the bottom: it closes with ✕, has Log out in the
+    // account card, and folds the preferences (closed when it opens) and the TVs, whose texts are translated in every
+    // language.
+    [Fact]
+    public void The_profile_saves_each_change_and_folds_the_preferences_and_tvs()
+    {
+        var common = File.ReadAllText(Path.Combine(Wwwroot, "common.js"));
+        var profile = Regex.Match(common, @"function openProfileDialog\(\) \{.*?\n\}", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(profile);
+        Assert.DoesNotContain("profile-actions", profile);
+        Assert.Contains("class=\"profile-close\" data-close", profile);
+        Assert.Contains("preferences.forEach((input) => input.addEventListener(\"change\", savePreferences));", profile);
+        Assert.True(profile.IndexOf("data-logout", StringComparison.Ordinal) < profile.IndexOf("data-icons", StringComparison.Ordinal));
+        Assert.Contains("<details class=\"profile-fold\" data-preferences>", profile);
+        Assert.Contains("<details class=\"profile-fold profile-tvs\" data-tvs>", profile);
+        Assert.Contains("section.open = pairing || Boolean(sessionStorage.getItem(WATCH_TV_KEY));", common);
+
+        string[] texts = ["Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it.",
+            "Pair a TV", "Watching on {name}", "{n} paired", "Close", "Save", "Cancel"];
+        foreach (var code in Translated)
+        {
+            var table = Translations(code);
+            Assert.All(texts, text => Assert.True(table.ContainsKey(text), $"{code}: \"{text}\" is not translated."));
+        }
+    }
+
     // On every game page, the game code is a button that opens the invite dialog (the QR code of the invite link, the
     // code, and Share… or Copy link); the lobby and the ☰ menu have no invite box.
     [Fact]

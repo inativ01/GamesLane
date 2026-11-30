@@ -257,6 +257,13 @@ namespace GamesLane.Server.Data.Migrations
                     b.Property<bool>("SoundOn")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("UserLevel")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Basic");
+
                     b.Property<string>("Username")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");

@@ -145,6 +145,12 @@ public interface IGameSession
     bool TryTakeNextSeat(string userKey, PlayerProfile profile, string connectionId, [NotNullWhen(false)] out string? error);
 
     /// <summary>
+    /// In the lobby of a private game whose seats have their own roles (<see cref="SessionState.SeatNames"/>), moves the
+    /// user from their seat <paramref name="from"/> to the empty seat <paramref name="to"/>.
+    /// </summary>
+    bool TryMoveSeat(string userKey, int from, int to, [NotNullWhen(false)] out string? error);
+
+    /// <summary>
     /// Gives up one of the user's seats. During a game, the seat is then absent.
     /// </summary>
     bool TryLeaveSeat(string userKey, int seat, [NotNullWhen(false)] out string? error);
