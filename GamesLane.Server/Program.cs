@@ -26,7 +26,6 @@ builder.AddGamesLaneTv();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IGameOptionsService, GameOptionsService>();
-builder.Services.AddSingleton(AdminUsers.From(builder.Configuration));
 builder.Services.AddHostedService<InactiveUserCleanup>();
 builder.Services.AddSingleton<ISessionRepository, SessionRepository>();
 builder.Services.AddSingleton<IGameSessionStore, GameSessionStore>();

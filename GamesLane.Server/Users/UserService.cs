@@ -166,6 +166,10 @@ public class UserService(
     }
 
     /// <inheritdoc />
+    public Task<UserLevel?> GetUserLevelAsync(Guid userId) =>
+        db.Users.Where(u => u.Id == userId).Select(u => (UserLevel?)u.UserLevel).FirstOrDefaultAsync();
+
+    /// <inheritdoc />
     public async Task<UserResult> UpdateProfileAsync(Guid userId, string? displayName, string? icon)
     {
         if (UserRules.NormalizeName(displayName) is not { } name)
@@ -275,11 +279,8 @@ public class UserService(
     }
 
     /// <inheritdoc />
-    public Task<int> DeleteInactiveUsersAsync(DateTimeOffset cutoff, IReadOnlySet<Guid> kept)
-    {
-        var keptIds = kept.ToList();
-        return db.Users.Where(u => u.LastActiveAt < cutoff && !keptIds.Contains(u.Id)).ExecuteDeleteAsync();
-    }
+    public Task<int> DeleteInactiveUsersAsync(DateTimeOffset cutoff) =>
+        db.Users.Where(u => u.LastActiveAt < cutoff && u.UserLevel != UserLevel.Admin).ExecuteDeleteAsync();
 
     /// <inheritdoc />
     public async Task<bool> DeleteUserAsync(Guid userId) =>

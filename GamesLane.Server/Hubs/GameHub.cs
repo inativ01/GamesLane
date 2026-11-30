@@ -18,8 +18,8 @@ namespace GamesLane.Server.Hubs;
 /// Players are logged-in users, identified by their user ID, so they keep their seats after a refresh or reconnect.
 /// Games created and players joining someone else's game are counted in <see cref="ActivityCounter"/>. After every
 /// change, <see cref="ITurnNotifier"/> notifies the iPhone app's users whose turn it has become. TVs (the TV apps)
-/// connect here too, and show the games of the user who links them (<see cref="TvService"/>). Only admins can start, or
-/// join as a public game, the <see cref="AdminUsers.AdminOnlyGames"/>.
+/// connect here too, and show the games of the user who links them (<see cref="TvService"/>). Premium and Admin users
+/// can start, or join as a public game, the <see cref="UserLevelRules.RestrictedGames"/>.
 /// </summary>
 public class GameHub(
     IGameSessionStore store,
@@ -29,7 +29,7 @@ public class GameHub(
     ActivityCounter activity,
     ITurnNotifier notifier,
     TvService tvs,
-    AdminUsers admins,
+    IUserService users,
     ILogger<GameHub> logger) : Hub, IGameHub
 {
     /// <summary>
@@ -146,7 +146,7 @@ public class GameHub(
     public async Task<string> CreateSession(GameType gameType, bool isPublic)
     {
         var profile = RequireProfile("Log in to start a game.");
-        if (!Enum.IsDefined(gameType) || !admins.CanStart(Context.User, gameType))
+        if (!Enum.IsDefined(gameType) || !await CanStart(gameType))
         {
             throw new HubException("Unknown game type.");
         }
@@ -183,7 +183,7 @@ public class GameHub(
     public async Task<string?> JoinPublicGame(GameType gameType)
     {
         var profile = RequireProfile("Log in to join a game.");
-        if (!admins.CanStart(Context.User, gameType))
+        if (!Enum.IsDefined(gameType) || !await CanStart(gameType))
         {
             throw new HubException("Unknown game type.");
         }
@@ -202,6 +202,18 @@ public class GameHub(
         }
 
         return null;
+    }
+
+    private async Task<bool> CanStart(GameType gameType)
+    {
+        if (!UserLevelRules.RestrictedGames.Contains(gameType))
+        {
+            return true;
+        }
+
+        var userId = AuthSetup.GetSavedUserId(Context.User);
+        var level = userId is { } id ? await users.GetUserLevelAsync(id) : null;
+        return UserLevelRules.CanStart(level, gameType);
     }
 
     /// <inheritdoc />

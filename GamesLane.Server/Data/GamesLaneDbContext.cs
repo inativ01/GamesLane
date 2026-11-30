@@ -79,6 +79,7 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
             user.Property(u => u.DisplayName).HasMaxLength(30);
             user.Property(u => u.Icon).HasMaxLength(100);
             user.Property(u => u.GameOrder).HasMaxLength(200);
+            user.Property(u => u.UserLevel).HasConversion<string>().HasMaxLength(20).HasDefaultValue(UserLevel.Basic);
             user.Property(u => u.CardStyle).HasMaxLength(20);
             user.Property(u => u.SavedGameLimit).HasDefaultValue(User.DefaultSavedGameLimit);
             user.HasIndex(u => u.LastActiveAt);

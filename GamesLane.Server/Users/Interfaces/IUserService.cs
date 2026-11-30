@@ -62,6 +62,11 @@ public interface IUserService
     Task<User?> GetActiveUserAsync(Guid userId);
 
     /// <summary>
+    /// The access level of the user with this ID, or null if they no longer exist.
+    /// </summary>
+    Task<UserLevel?> GetUserLevelAsync(Guid userId);
+
+    /// <summary>
     /// Changes the display name and icon. The icon is a built-in icon or the user's uploaded icon.
     /// </summary>
     Task<UserResult> UpdateProfileAsync(Guid userId, string? displayName, string? icon);
@@ -104,10 +109,10 @@ public interface IUserService
     Task<string?> SetSettingsAsync(Guid userId, UserSettings settings);
 
     /// <summary>
-    /// Deletes users (with their external accounts and icons) last active before <paramref name="cutoff"/>, except those
-    /// in <paramref name="kept"/>. Returns how many.
+    /// Deletes users (with their external accounts and icons) last active before <paramref name="cutoff"/>, except Admin
+    /// users. Returns how many.
     /// </summary>
-    Task<int> DeleteInactiveUsersAsync(DateTimeOffset cutoff, IReadOnlySet<Guid> kept);
+    Task<int> DeleteInactiveUsersAsync(DateTimeOffset cutoff);
 
     /// <summary>
     /// Deletes the user with their external accounts, icons, saved game options and saved games, at their request.
