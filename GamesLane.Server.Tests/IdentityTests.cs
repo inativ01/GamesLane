@@ -923,43 +923,32 @@ public class IdentityTests
     }
 
     [Fact]
-    public void Only_saved_users_listed_in_the_admin_setting_are_admins()
+    public void User_levels_control_admin_and_restricted_game_access()
     {
-        var other = Guid.Parse("1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b");
-        var admins = AdminUsers.From(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Admin:UserIds:0"] = SavedId.ToString(),
-                ["Admin:UserIds:1"] = "not-a-guid",
-            })
-            .Build());
+        Assert.True(UserLevelRules.IsAdmin(UserLevel.Admin));
+        Assert.False(UserLevelRules.IsAdmin(UserLevel.Premium));
+        Assert.False(UserLevelRules.IsAdmin(UserLevel.Basic));
+        Assert.False(UserLevelRules.IsAdmin(null));
 
-        Assert.Equal([SavedId], admins.Ids);
-        Assert.True(admins.IsAdmin(AuthSetup.CreateUser(SavedId.ToString(), "Ada", "🦊", AuthSetup.RegisteredKind)));
-        Assert.False(admins.IsAdmin(AuthSetup.CreateUser(other.ToString(), "Bob", "🐼", AuthSetup.Google)));
-        Assert.False(admins.IsAdmin(AuthSetup.CreateUser($"guest:{SavedId:N}", "Guest", "🐼", AuthSetup.GuestKind)));
-        Assert.False(admins.IsAdmin(null));
-        Assert.Empty(AdminUsers.From(new ConfigurationBuilder().Build()).Ids);
+        Assert.Equal([GameType.Spades, GameType.Dominoes], UserLevelRules.RestrictedGames.Order());
+        foreach (var gameType in UserLevelRules.RestrictedGames)
+        {
+            Assert.True(UserLevelRules.CanStart(UserLevel.Admin, gameType));
+            Assert.True(UserLevelRules.CanStart(UserLevel.Premium, gameType));
+            Assert.False(UserLevelRules.CanStart(UserLevel.Basic, gameType));
+            Assert.False(UserLevelRules.CanStart(null, gameType));
+        }
+
+        Assert.True(UserLevelRules.CanStart(UserLevel.Basic, GameType.FinalCard));
+        Assert.True(UserLevelRules.CanStart(null, GameType.Hearts));
     }
 
     [Fact]
-    public void Only_admins_can_start_Spades_and_Dominoes()
+    public void New_saved_users_are_basic_by_default()
     {
-        var admins = new AdminUsers([SavedId]);
-        var admin = AuthSetup.CreateUser(SavedId.ToString(), "Ada", "🦊", AuthSetup.RegisteredKind);
-        var other = AuthSetup.CreateUser(Guid.Parse("1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b").ToString(), "Bob", "🐼", AuthSetup.Google);
-        var guest = AuthSetup.CreateUser($"guest:{SavedId:N}", "Guest", "🐼", AuthSetup.GuestKind);
+        var user = new User { DisplayName = "Ada", Icon = "🦊" };
 
-        Assert.Equal([GameType.Spades, GameType.Dominoes], AdminUsers.AdminOnlyGames.Order());
-        foreach (var gameType in AdminUsers.AdminOnlyGames)
-        {
-            Assert.True(admins.CanStart(admin, gameType));
-            Assert.False(admins.CanStart(other, gameType));
-            Assert.False(admins.CanStart(guest, gameType));
-        }
-
-        Assert.True(admins.CanStart(other, GameType.FinalCard));
-        Assert.True(admins.CanStart(guest, GameType.Hearts));
+        Assert.Equal(UserLevel.Basic, user.UserLevel);
     }
 
     // accountReady runs completeExternalSignIn as common.js loads; until its first await, it may read only constants

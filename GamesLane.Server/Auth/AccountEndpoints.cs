@@ -45,12 +45,14 @@ public static class AccountEndpoints
     /// </summary>
     public static void MapAccountEndpoints(this WebApplication app)
     {
-        app.MapGet("/auth/me", async (HttpContext context, IUserService users, AuthProviders providers, IIssueTracker issues,
-            AdminUsers admins) =>
+        app.MapGet("/auth/me", async (HttpContext context, IUserService users, AuthProviders providers, IIssueTracker issues) =>
         {
             var user = await RefreshAsync(context.User, users);
             var savedId = AuthSetup.GetSavedUserId(user);
             var profile = AuthSetup.GetProfile(user);
+            var userLevel = savedId is { } levelId
+                ? await users.GetUserLevelAsync(levelId) ?? UserLevel.Basic
+                : UserLevel.Basic;
             return Results.Ok(new
             {
                 signedIn = user is not null,
@@ -64,7 +66,8 @@ public static class AccountEndpoints
                 providers = providers.Names,
                 icons = UserRules.BuiltInIcons,
                 feedback = issues.IsConfigured,
-                isAdmin = admins.IsAdmin(user),
+                userLevel,
+                isAdmin = UserLevelRules.IsAdmin(userLevel),
             });
         });
 

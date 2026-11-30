@@ -1,3 +1,7 @@
+html.admin-only-page:not(.admin-authorized) body {
+    visibility: hidden;
+}
+
 /* Colors taken from the GamesLane logo: gold, orange and dark red on black. */
 :root {
     --black: #0d0c0b;

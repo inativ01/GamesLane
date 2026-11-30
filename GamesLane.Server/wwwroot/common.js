@@ -160,10 +160,10 @@ let busyElement = null;
 let busyTimer = null;
 
 // The current user, set once accountReady resolves:
-// { signedIn, kind, name, icon, uploadedIcon, gameOrder, settings, providers, icons, feedback, isAdmin }. kind is "Guest", "Registered" or a
-// provider such as "Google"; gameOrder is a saved user's order of the games on the main screen, or null; settings is a
-// saved user's { chat, sound, cards } (see userSettings), or null. Everyone is logged in, as a guest at least; signedIn is
-// false only if the server could not be reached.
+// { signedIn, kind, name, icon, uploadedIcon, gameOrder, settings, providers, icons, feedback, userLevel, isAdmin }. kind
+// is "Guest", "Registered" or a provider such as "Google"; gameOrder is a saved user's order of games on the main screen,
+// or null; settings is a saved user's { chat, sound, cards } (see userSettings), or null. Everyone is logged in, as a
+// guest at least; signedIn is false only if the server could not be reached.
 let account = null;
 let isNewExternalUser = false;
 
@@ -263,6 +263,18 @@ const accountReady = (async () => {
     }
     return account;
 })();
+
+// Static page navigation does not send the stored bearer token, so privileged pages stay hidden until /auth/me confirms
+// that the current user is an Admin.
+if (document.documentElement.classList.contains("admin-only-page")) {
+    accountReady.then(() => {
+        if (account.userLevel !== "Admin") {
+            location.replace("/");
+            return;
+        }
+        document.documentElement.classList.add("admin-authorized");
+    });
+}
 
 // A keep-alive message every 5 seconds, and 10 seconds of silence from the server count as a lost connection (matching
 // the server's settings in Program.cs).
