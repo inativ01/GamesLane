@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The screen for the TV's state: connecting, the pairing code, waiting for the user to open a game, the session lobby,
-/// the game, or the splash picture for a game the TV cannot show yet; with confetti and the shuffle on top.
+/// the game, or the TV background for a game the TV cannot show yet; with confetti and the shuffle on top.
 struct RootView: View {
     let model: TvModel
 
@@ -48,8 +48,8 @@ struct RootView: View {
     }
 }
 
-/// Not linked: the splash picture with the QR code of the site's address with the pairing code, the code in large
-/// letters, and the users already paired with the TV.
+/// Not linked: the TV background and the GamesLane name with the QR code of the site's address with the pairing code,
+/// the code in large letters, and the users already paired with the TV.
 struct PairingView: View {
     let status: TvStatus
     let texts: Texts
@@ -86,7 +86,7 @@ struct PairingView: View {
     }
 }
 
-/// Linked, no game open: the splash picture with the user's icon and "Waiting for {name} to open a game…".
+/// Linked, no game open: the TV background with the user's icon and "Waiting for {name} to open a game…".
 struct WaitingView: View {
     let viewer: TvViewer
     let texts: Texts
@@ -105,7 +105,7 @@ struct WaitingView: View {
     }
 }
 
-/// A game the TV cannot show yet: the splash picture with the game's name and a note.
+/// A game the TV cannot show yet: the TV background with the game's name and a note.
 struct UnsupportedGameView: View {
     let gameType: String
     let texts: Texts

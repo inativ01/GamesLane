@@ -3,8 +3,8 @@ using System.Text;
 namespace GamesLane.Server.Tv;
 
 /// <summary>
-/// A QR code (ISO/IEC 18004) of a short text, for the web TV app's pairing screen (<c>GET /api/tv/qr</c>): byte mode
-/// (UTF-8), error correction level M, the smallest version from 1 to <see cref="MaxVersion"/> that holds the text, and
+/// A QR code (ISO/IEC 18004) of a short text, for the web TV app's pairing screen and the game pages' invite dialog
+/// (<c>GET /api/tv/qr</c>): byte mode (UTF-8), error correction level M, the smallest version from 1 to <see cref="MaxVersion"/> that holds the text, and
 /// the mask with the lowest penalty.
 /// </summary>
 public sealed class QrCode

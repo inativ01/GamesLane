@@ -168,7 +168,7 @@ Suggested screens, each in a game in progress with a few players seated (several
 2. Backgammon.
 3. A card game with the hand showing (Hearts, Yaniv or Final Card).
 4. Dominoes, Mexican Train.
-5. The lobby with the invite link and the players seated.
+5. The lobby with the players seated, or the invite dialog (tap the game code) with its QR code.
 6. A turn notification on the lock screen.
 7. The same game in Hebrew or Chinese, to show the languages.
 
