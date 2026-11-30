@@ -704,18 +704,23 @@ function accountKindText(kind) {
     return t("{provider} account", { provider: kind });
 }
 
-// The profile: the user's icon and display name (each changed with its own button), the chat and sound switches, and
-// the card style (see userSettings). Changes are kept only when saved. Saved users can also upload a picture as their
-// icon, pair TVs and watch their games on them (see setUpTvs), and log out (to become a new guest, with a random name
-// and icon); admins also get links to the admin and cards pages. Guests see a button on top that opens logging in,
-// creating an account (with the name and icon chosen below), and signing in with an external provider, already open
-// when they came to pair a TV. The new user keeps the seats the previous one held.
+// The profile: the user's icon and display name, and the folded Preferences: the chat and sound switches, and the card
+// style (see userSettings). Every change is saved at once: choosing an icon, the name with ✓ (Enter; ✕ or Esc keeps the old one), and each
+// preference (put back if it could not be saved). Saved users can also upload a picture as their icon, log out (to
+// become a new guest, with a random name and icon) from the account card, pair TVs and watch their games on them in
+// the folded TVs section (see setUpTvs), and delete their account; admins also get links to the admin and cards
+// pages. Guests see a button on top that opens logging in, creating an account (with their name and icon), and signing
+// in with an external provider, already open when they came to pair a TV. The new user keeps the seats the previous
+// one held.
 function openProfileDialog() {
     const isGuest = account.kind === "Guest";
     const pairingTv = Boolean(sessionStorage.getItem(PENDING_TV_KEY));
     const icons = account.uploadedIcon ? [account.uploadedIcon, ...account.icons] : account.icons;
     const dialog = createDialog(`
-        <h2 class="profile-title">${t("Your profile")}</h2>
+        <div class="profile-header">
+            <h2 class="profile-title">${t("Your profile")}</h2>
+            <button type="button" class="profile-close" data-close title="${t("Close")}" aria-label="${t("Close")}">✕</button>
+        </div>
         ${isGuest ? `
         <section class="profile-guest">
             <p class="hint">${t("Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device.")}</p>
@@ -754,53 +759,64 @@ function openProfileDialog() {
                         <strong class="profile-name" data-name-text></strong>
                         <button type="button" class="profile-edit" data-edit-name title="${t("Change name")}" aria-label="${t("Change name")}">✎</button>
                     </div>
-                    <label class="profile-name-edit" data-name-edit hidden>${t("Display name")} <input name="name" maxlength="30" autocomplete="nickname" required></label>
-                    <span class="profile-badge">${accountKindText(account.kind)}</span>
+                    <div class="profile-name-edit" data-name-edit hidden>
+                        <input name="name" maxlength="30" autocomplete="nickname" required aria-label="${t("Display name")}">
+                        <button type="submit" class="small" title="${t("Save")}" aria-label="${t("Save")}">✓</button>
+                        <button type="button" class="secondary small" data-cancel-name title="${t("Cancel")}" aria-label="${t("Cancel")}">✕</button>
+                    </div>
+                    <div class="profile-badge-row">
+                        <span class="profile-badge">${accountKindText(account.kind)}</span>
+                        ${isGuest ? "" : `<button type="button" class="secondary small" data-logout>${t("Log out")}</button>`}
+                    </div>
                 </div>
             </div>
             <div class="profile-icons" data-icons hidden>
                 <div class="icon-picker"></div>
-                <label class="upload" ${isGuest ? "hidden" : ""}>${t("Upload a picture")} <input name="picture" type="file" accept="image/*"></label>
+                <label class="upload" ${isGuest ? "hidden" : ""}><span data-upload-text>${t("Upload a picture")}</span> <input name="picture" type="file" accept="image/*"></label>
             </div>
-            <section class="profile-section">
-                <h3>${t("Preferences")}</h3>
-                <label class="switch"><span>${t("Chat in games")}</span><input type="checkbox" role="switch" name="chat"></label>
-                <label class="switch"><span>${t("Sounds (chat, games and reading aloud)")}</span><input type="checkbox" role="switch" name="sound"></label>
-                <fieldset class="card-style">
-                    <legend>${t("Card style")}</legend>
-                    <label class="card-style-choice" data-style="New"><input type="radio" name="cards" value="New"><span class="card-style-preview"></span><span>GamesLane</span></label>
-                    <label class="card-style-choice" data-style="Classic"><input type="radio" name="cards" value="Classic"><span class="card-style-preview"></span><span>${t("Classic cards")}</span></label>
-                </fieldset>
-            </section>
-            <p class="error" role="alert"></p>
-            <div class="actions profile-actions"><button type="submit" disabled>${t("Save")}</button><button type="button" class="secondary" data-close>${t("Cancel")}</button></div>
+            <p class="error" role="alert" data-profile-error></p>
+            <details class="profile-fold" data-preferences>
+                <summary><h3>${t("Preferences")}</h3></summary>
+                <div class="profile-section">
+                    <label class="switch"><span>${t("Chat in games")}</span><input type="checkbox" role="switch" name="chat"></label>
+                    <label class="switch"><span>${t("Sounds (chat, games and reading aloud)")}</span><input type="checkbox" role="switch" name="sound"></label>
+                    <fieldset class="card-style">
+                        <legend>${t("Card style")}</legend>
+                        <label class="card-style-choice" data-style="New"><input type="radio" name="cards" value="New"><span class="card-style-preview"></span><span>GamesLane</span></label>
+                        <label class="card-style-choice" data-style="Classic"><input type="radio" name="cards" value="Classic"><span class="card-style-preview"></span><span>${t("Classic cards")}</span></label>
+                    </fieldset>
+                    <p class="error" role="alert" data-preferences-error></p>
+                </div>
+            </details>
         </form>
         ${isGuest ? "" : `
-        <section class="profile-section profile-tvs" data-tvs>
-            <h3>${t("TVs")}</h3>
-            <p class="hint">${t("Open GamesLane on a TV and pair it with the code it shows. Then turn on Watch on TV: the games you open in this tab also show on the TV.")}</p>
-            <ul class="tv-list" data-tv-list hidden></ul>
-            <p class="hint" data-tv-empty hidden>${t("No TVs paired yet.")}</p>
-            <form class="tv-pair" data-tv-pair>
-                <label>${t("TV code")} <input name="code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
-                <button type="submit" class="secondary">${t("Pair TV")}</button>
-            </form>
-            <p class="error" role="alert"></p>
-        </section>
+        <details class="profile-fold profile-tvs" data-tvs>
+            <summary><h3>${t("TVs")}</h3><span class="tv-summary" data-tv-summary></span></summary>
+            <div class="profile-section">
+                <p class="hint">${t("Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it.")}</p>
+                <ul class="tv-list" data-tv-list hidden></ul>
+                <p class="hint" data-tv-empty hidden>${t("No TVs paired yet.")}</p>
+                <button type="button" class="secondary small tv-show-pair" data-show-pair hidden>+ ${t("Pair a TV")}</button>
+                <form class="tv-pair" data-tv-pair hidden>
+                    <label>${t("TV code")} <input name="code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+                    <button type="submit" class="secondary">${t("Pair TV")}</button>
+                </form>
+                <p class="error" role="alert"></p>
+            </div>
+        </details>
         <div class="profile-footer">
             ${account.isAdmin ? '<span class="profile-admin"><a class="button secondary small" href="/admin.html">Admin page</a><a class="button secondary small" href="/cards.html">All cards</a></span>' : ""}
-            <button type="button" class="secondary small" data-logout>${t("Log out")}</button>
             <button type="button" class="small danger" data-delete-account>${t("Delete account")}</button>
         </div>`}`);
     dialog.classList.add("profile-dialog");
     const form = dialog.querySelector("[data-profile]");
-    const error = form.querySelector(".error");
-    const save = form.querySelector('[type="submit"]');
-    const initial = { name: account.name, ...userSettings() };
+    const error = form.querySelector("[data-profile-error]");
+    const preferencesError = form.querySelector("[data-preferences-error]");
+    const settings = userSettings();
     form.elements.name.value = account.name;
-    form.elements.chat.checked = initial.chat;
-    form.elements.sound.checked = initial.sound;
-    form.elements.cards.value = initial.cards;
+    form.elements.chat.checked = settings.chat;
+    form.elements.sound.checked = settings.sound;
+    form.elements.cards.value = settings.cards;
     form.querySelector("[data-welcome]").hidden = !isNewExternalUser;
     form.querySelector("[data-name-text]").textContent = account.name;
     form.querySelectorAll(".card-style-choice").forEach((choice) =>
@@ -808,20 +824,11 @@ function openProfileDialog() {
 
     const avatar = form.querySelector(".profile-avatar-icon");
     const showIcon = (icon) => avatar.replaceChildren(iconElement(icon));
-    // Save is enabled once something differs from what was saved.
-    const updateSave = () => {
-        save.disabled = form.elements.name.value.trim() === initial.name && picker.value === account.icon
-            && form.elements.chat.checked === initial.chat && form.elements.sound.checked === initial.sound
-            && form.elements.cards.value === initial.cards;
-    };
     const picker = iconPicker(form.querySelector(".icon-picker"), icons, account.icon, (icon) => {
         showIcon(icon);
-        updateSave();
+        submitAccount("/auth/profile", { name: account.name, icon }, error);
     });
     showIcon(picker.value);
-    updateSave();
-    form.addEventListener("input", updateSave);
-    form.addEventListener("change", updateSave);
 
     const iconPanel = form.querySelector("[data-icons]");
     const editIcon = form.querySelector("[data-edit-icon]");
@@ -829,31 +836,67 @@ function openProfileDialog() {
         iconPanel.hidden = !iconPanel.hidden;
         editIcon.setAttribute("aria-expanded", String(!iconPanel.hidden));
     });
-    form.querySelector("[data-edit-name]").addEventListener("click", () => {
-        form.querySelector("[data-name-view]").hidden = true;
-        form.querySelector("[data-name-edit]").hidden = false;
-        form.elements.name.focus();
-        form.elements.name.select();
+
+    const nameView = form.querySelector("[data-name-view]");
+    const nameEdit = form.querySelector("[data-name-edit]");
+    const editName = (editing) => {
+        nameView.hidden = editing;
+        nameEdit.hidden = !editing;
+        form.elements.name.value = account.name;
+        error.textContent = "";
+        if (editing) {
+            form.elements.name.focus();
+            form.elements.name.select();
+        }
+    };
+    form.querySelector("[data-edit-name]").addEventListener("click", () => editName(true));
+    form.querySelector("[data-cancel-name]").addEventListener("click", () => editName(false));
+    // Esc leaves the name as it was, without closing the dialog.
+    form.elements.name.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            editName(false);
+        }
+    });
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (form.elements.name.value.trim() === account.name) {
+            editName(false);
+            return;
+        }
+        withBusyButton(form.querySelector('[type="submit"]'), t("Saving…"),
+            () => submitAccount("/auth/profile", { name: form.elements.name.value, icon: account.icon }, error));
     });
 
     form.elements.picture.addEventListener("change", async () => {
         const file = form.elements.picture.files[0];
         if (file) {
-            await withBusyButton(save, t("Uploading…"), () => uploadIcon(file, error));
-            updateSave();
+            const text = form.querySelector("[data-upload-text]");
+            text.textContent = t("Uploading…");
+            form.elements.picture.disabled = true;
+            if (!(await uploadIcon(file, error))) {
+                text.textContent = t("Upload a picture");
+                form.elements.picture.disabled = false;
+            }
         }
     });
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const settings = { chat: form.elements.chat.checked, sound: form.elements.sound.checked, cards: form.elements.cards.value };
-        withBusyButton(save, t("Saving…"), async () => {
-            if (!(await saveSettings(settings))) {
-                error.textContent = t("Something went wrong.");
-                return false;
-            }
-            return submitAccount("/auth/profile", { name: form.elements.name.value, icon: picker.value }, error);
-        });
-    });
+
+    // Each preference is saved as soon as it changes, and put back if it could not be.
+    const preferences = [form.elements.chat, form.elements.sound, ...form.elements.cards];
+    const savePreferences = async () => {
+        const previous = userSettings();
+        preferencesError.textContent = "";
+        preferences.forEach((input) => { input.disabled = true; });
+        const saved = await saveSettings({ chat: form.elements.chat.checked, sound: form.elements.sound.checked, cards: form.elements.cards.value });
+        if (!saved) {
+            form.elements.chat.checked = previous.chat;
+            form.elements.sound.checked = previous.sound;
+            form.elements.cards.value = previous.cards;
+            preferencesError.textContent = t("Something went wrong.");
+        }
+        preferences.forEach((input) => { input.disabled = false; });
+    };
+    preferences.forEach((input) => input.addEventListener("change", savePreferences));
     if (isGuest) {
         const showLogin = dialog.querySelector("[data-show-login]");
         showLogin.addEventListener("click", () => {
@@ -883,15 +926,22 @@ function openProfileDialog() {
     dialog.showModal();
 }
 
-// The profile's TVs: the TVs paired with the saved user, each with what it is for them now, Watch on TV (the games they
-// open in this tab show on it; one TV at a time, and a TV shows one user's games at a time) and Unpair; and pairing a TV
-// with the code it shows, filled in when the page was opened from the TV's QR code.
+// The profile's TVs, a folded section whose title says which TV shows the user's games, or how many are paired. It
+// opens by itself while Watch on TV is on, or when the page was opened from a TV's QR code. Inside: the TVs paired with
+// the saved user, each with what it is for them now, Watch on TV (the games they open in this tab show on it; one TV at
+// a time, and a TV shows one user's games at a time) and Unpair; and pairing a TV with the code it shows (behind
+// "+ Pair a TV" once a TV is paired), filled in when the page was opened from the TV's QR code.
 function setUpTvs(dialog) {
     const section = dialog.querySelector("[data-tvs]");
+    const summary = section.querySelector("[data-tv-summary]");
     const list = section.querySelector("[data-tv-list]");
     const empty = section.querySelector("[data-tv-empty]");
+    const showPair = section.querySelector("[data-show-pair]");
     const form = section.querySelector("[data-tv-pair]");
     const error = section.querySelector(".error");
+    let pairing = Boolean(sessionStorage.getItem(PENDING_TV_KEY));
+    section.open = pairing || Boolean(sessionStorage.getItem(WATCH_TV_KEY));
+    form.hidden = !pairing;
     const statusTexts = {
         Offline: t("Not open"),
         Available: t("Ready"),
@@ -903,13 +953,19 @@ function setUpTvs(dialog) {
         const response = await authFetch("/api/tv").catch(() => null);
         if (!response?.ok) {
             error.textContent = t("Something went wrong.");
+            section.open = true;
             return;
         }
         const tvs = await response.json();
-        if (!tvs.some((tv) => tv.status === "Watching")) sessionStorage.removeItem(WATCH_TV_KEY);
+        const watching = tvs.find((tv) => tv.status === "Watching");
+        if (!watching) sessionStorage.removeItem(WATCH_TV_KEY);
+        summary.textContent = watching ? t("Watching on {name}", { name: watching.name })
+            : tvs.length ? t("{n} paired", { n: tvs.length }) : "";
         list.replaceChildren(...tvs.map(tvItem));
         list.hidden = tvs.length === 0;
         empty.hidden = tvs.length > 0;
+        form.hidden = tvs.length > 0 && !pairing;
+        showPair.hidden = !form.hidden;
     }
 
     function tvItem(tv) {
@@ -967,9 +1023,16 @@ function setUpTvs(dialog) {
             }
             sessionStorage.removeItem(PENDING_TV_KEY);
             form.elements.code.value = "";
+            pairing = false;
             await show();
             return false;
         });
+    });
+    showPair.addEventListener("click", () => {
+        pairing = true;
+        form.hidden = false;
+        showPair.hidden = true;
+        form.elements.code.focus();
     });
     show();
     if (form.elements.code.value) pair.focus();

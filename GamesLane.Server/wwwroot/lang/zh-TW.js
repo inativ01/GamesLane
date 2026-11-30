@@ -1097,9 +1097,12 @@ TRANSLATIONS["zh-TW"] = {
 
     // TVs: pairing the Apple TV app, and Watch on TV
     "TVs": "電視",
-    "Open GamesLane on a TV and pair it with the code it shows. Then turn on Watch on TV: the games you open in this tab also show on the TV.":
-        "請在電視上開啟 GamesLane，並用電視上顯示的代碼配對。接著開啟「在電視上觀看」：您在此分頁中開啟的遊戲也會顯示在電視上。",
+    "Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it.":
+        "用電視上顯示的代碼配對電視，接著開啟「在電視上觀看」：您在此分頁中開啟的遊戲也會顯示在電視上。",
     "No TVs paired yet.": "尚未配對任何電視。",
+    "Pair a TV": "配對一台電視",
+    "Watching on {name}": "正在 {name} 上觀看",
+    "{n} paired": "已配對 {n} 台",
     "TV code": "電視代碼",
     "Pair TV": "配對電視",
     "Pairing…": "正在配對…",

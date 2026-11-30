@@ -497,14 +497,35 @@ button:not(.cell):disabled {
     margin-bottom: 0.75rem;
 }
 
-/* The profile dialog: the title, for guests a box with the button that opens logging in, the icon and name card, the
-   preferences, and at the bottom Log out (with the admin links for admins). */
+/* The profile dialog: the title with ✕, for guests a box with the button that opens logging in, the icon and name card
+   (with Log out), the folded preferences and TVs, and at the bottom Delete account (with the admin links for admins). */
 .profile-dialog {
     width: min(94vw, 420px);
 }
 
-.profile-title {
+.profile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
     margin-bottom: 0.75rem;
+}
+
+button.profile-close {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background: transparent;
+    color: var(--muted);
+    box-shadow: none;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+button.profile-close:not(:disabled):hover {
+    background: var(--tint);
+    color: var(--ink);
 }
 
 .profile-guest {
@@ -631,7 +652,26 @@ button.profile-edit:not(:disabled):hover {
 }
 
 .profile-name-edit {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
     width: 100%;
+}
+
+.profile-name-edit input {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-name-edit button {
+    flex: none;
+}
+
+.profile-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
 }
 
 .profile-badge {
@@ -735,8 +775,8 @@ fieldset.card-style legend {
 label.card-style-choice {
     position: relative;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.6rem 0.4rem;
+    gap: 0.3rem;
+    padding: 0.4rem;
     border: 2px solid var(--line);
     border-radius: var(--radius);
     font-weight: 600;
@@ -766,15 +806,10 @@ label.card-style-choice input {
 }
 
 .card-style-preview .card {
-    font-size: 1.4rem;
+    font-size: 1.15rem;
 }
 
-.profile-actions {
-    justify-content: flex-end;
-}
-
-/* Log out and Delete account, at the bottom of the profile dialog, apart from Save and Cancel; admins also get their
-   pages on the left. */
+/* Delete account, at the bottom of the profile dialog; admins also get their pages on the left. */
 .profile-footer {
     display: flex;
     flex-wrap: wrap;
@@ -793,9 +828,53 @@ label.card-style-choice input {
     margin-inline-end: auto;
 }
 
-/* The profile's TVs: each paired TV with its status, Watch on TV and Unpair, then the code field to pair one more. */
+/* The profile's folded sections (Preferences and TVs), each opened by its title. The TVs' title also says which TV shows
+   the user's games or how many are paired; inside, each paired TV with its status, Watch on TV and Unpair, then
+   "+ Pair a TV" or the code field to pair one more. */
+.profile-fold {
+    border-top: 1px solid var(--line);
+}
+
 .profile-tvs {
     margin-top: 0.75rem;
+}
+
+.profile-fold > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0;
+    cursor: pointer;
+}
+
+.profile-fold > summary h3 {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.tv-summary {
+    flex: 1;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-fold > .profile-section {
+    padding-bottom: 0.25rem;
+}
+
+.profile-tvs > .profile-section {
+    gap: 0.5rem;
+}
+
+button.tv-show-pair {
+    align-self: flex-start;
 }
 
 .tv-list {
@@ -841,6 +920,10 @@ label.card-style-choice input {
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 0.5rem;
+}
+
+.tv-pair[hidden] {
+    display: none;
 }
 
 .tv-pair label {

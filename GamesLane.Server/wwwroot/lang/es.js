@@ -1097,9 +1097,12 @@ TRANSLATIONS.es = {
 
     // TVs: pairing the Apple TV app, and Watch on TV
     "TVs": "Televisores",
-    "Open GamesLane on a TV and pair it with the code it shows. Then turn on Watch on TV: the games you open in this tab also show on the TV.":
-        "Abre GamesLane en un televisor y vincúlalo con el código que muestra. Luego activa Ver en la TV: las partidas que abras en esta pestaña también se verán en el televisor.",
+    "Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it.":
+        "Vincula un televisor con el código que muestra y luego activa Ver en la TV: las partidas que abras en esta pestaña también se verán en él.",
     "No TVs paired yet.": "Aún no hay televisores vinculados.",
+    "Pair a TV": "Vincular un televisor",
+    "Watching on {name}": "Viendo en {name}",
+    "{n} paired": "{n} vinculados",
     "TV code": "Código del televisor",
     "Pair TV": "Vincular televisor",
     "Pairing…": "Vinculando…",
