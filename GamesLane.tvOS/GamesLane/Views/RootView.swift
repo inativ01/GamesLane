@@ -21,6 +21,8 @@ struct RootView: View {
                 LobbyView(state: model.state!, texts: texts, server: model.server)
             case .game:
                 PokerHeistView(game: model.heist!, state: model.state!, texts: texts, server: model.server)
+            case .rummy:
+                TileRummyView(game: model.rummy!, state: model.state!, texts: texts, server: model.server)
             case .unsupported:
                 UnsupportedGameView(gameType: model.state?.gameType ?? "", texts: texts)
             }
@@ -43,7 +45,7 @@ struct RootView: View {
         .environment(\.locale, Locale(identifier: texts.code))
         .onChange(of: model.screen, initial: true) { _, screen in
             // The screen saver stays away while a game or its lobby is on screen.
-            UIApplication.shared.isIdleTimerDisabled = screen == .lobby || screen == .game
+            UIApplication.shared.isIdleTimerDisabled = screen == .lobby || screen == .game || screen == .rummy
         }
     }
 }

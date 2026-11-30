@@ -8,7 +8,7 @@ import Observation
 final class TvModel {
     /// What the screen shows.
     enum Screen: Equatable {
-        case connecting, pairing, waiting, lobby, game, unsupported
+        case connecting, pairing, waiting, lobby, game, rummy, unsupported
     }
 
     let server: URL
@@ -16,6 +16,7 @@ final class TvModel {
     private(set) var texts = Texts(code: Texts.deviceLanguage())
     private(set) var state: SessionState?
     private(set) var heist: PokerHeistState?
+    private(set) var rummy: TileRummyState?
     private(set) var connected = false
     /// Changes each time the crew opens a vault (confetti), and each time the cards are shuffled.
     private(set) var celebration = 0
@@ -61,7 +62,10 @@ final class TvModel {
         if state.inLobby {
             return .lobby
         }
-        return state.gameType == "PokerHeist" && heist != nil ? .game : .unsupported
+        if state.gameType == "PokerHeist" && heist != nil {
+            return .game
+        }
+        return state.gameType == "TileRummy" && rummy != nil ? .rummy : .unsupported
     }
 
     /// Registers the TV if it has no token yet (trying again every 5 seconds), then connects.
@@ -135,6 +139,7 @@ final class TvModel {
         if state?.sessionId != sessionId {
             state = nil
             heist = nil
+            rummy = nil
             tracker.reset()
         }
         if let old {
@@ -153,6 +158,7 @@ final class TvModel {
             if session == sessionId {
                 state = nil
                 heist = nil
+                rummy = nil
             }
         }
     }
@@ -167,16 +173,39 @@ final class TvModel {
         self.state = state
         if state.inLobby {
             heist = nil
+            rummy = nil
             tracker.lobby()
             return
         }
         heist = state.gameType == "PokerHeist"
             ? (try? JSONDecoder.gamesLane.decode(GameEnvelope<PokerHeistState>.self, from: data))?.game
             : nil
+        rummy = state.gameType == "TileRummy"
+            ? (try? JSONDecoder.gamesLane.decode(GameEnvelope<TileRummyState>.self, from: data))?.game
+            : nil
         if let heist {
             notice(heist, state)
         }
+        if let rummy {
+            notice(rummy, state)
+        }
         tracker.rendered()
+    }
+
+    /// Sounds and confetti for what changed, as tile-rummy.js plays them: a tile set down for every turn ended with a
+    /// play, a draw or a timeout, and the fanfare with confetti for a round's winner and once the game is won.
+    private func notice(_ game: TileRummyState, _ state: SessionState) {
+        let sounds = GameSounds.shared
+        if tracker.changed("action", "\(state.gameNumber):\(game.roundNumber):\(game.actions)"),
+           let kind = game.lastAction?.kind, ["Played", "Drew", "TimedOut"].contains(kind) {
+            sounds.play(.card)
+        }
+        let roundWon = game.phase == "RoundOver" && game.lastResult?.winnerSeat != nil
+        let key: String? = game.phase == "GameOver" ? "won" : roundWon ? "round-\(game.roundNumber)" : nil
+        if tracker.changed("success", key ?? ""), let key, celebrated.insert("\(state.sessionId):\(state.gameNumber):\(key)").inserted {
+            celebration += 1
+            sounds.play(.fanfare)
+        }
     }
 
     @ObservationIgnored private var chipsKey = ""
