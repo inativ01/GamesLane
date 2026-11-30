@@ -82,6 +82,11 @@ const GAME_PAGES = {
     Spades: "/spades.html",
     Dominoes: "/dominoes.html",
 };
+const GAME_TITLES = {
+    TicTacToe: "Tic-tac-toe", PokerHeist: "Poker Heist", Backgammon: "Backgammon",
+    RichManPoorMan: "Rich man, poor man", Wazoo: "Wazoo", FinalCard: "Final Card", Yaniv: "Yaniv",
+    Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes",
+};
 
 const help = startHelp();
 
@@ -2446,7 +2451,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         });
         const actions = [button];
         if (!state.canSkipWaiting && leaveLink) {
-            const leave = el("button", "secondary", t("Leave game"));
+            const leave = el("button", "secondary", t("Exit to main lobby"));
             leave.type = "button";
             leave.addEventListener("click", () => openLeaveDialog(leaveLink));
             actions.push(leave);
@@ -2628,7 +2633,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     function seatActions(state, seat) {
         const info = state.seats[seat];
         if (view.isMe(seat)) {
-            return [state.isPublic ? { text: t("Leave game"), run: leaveGame } : { text: t("Leave seat"), run: () => act("LeaveSeat", seat) }];
+            return [state.isPublic ? { text: t("Exit to main lobby"), run: leaveGame } : { text: t("Leave seat"), run: () => act("LeaveSeat", seat) }];
         }
         if (info || state.isPublic) {
             return [];
@@ -2835,6 +2840,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
 
     // Leaving a public game gives up the user's seats and goes back to the main screen, since nobody watches it.
     let leaving = false;
+    let openingLeaveDialog = false;
     async function leaveGame() {
         leaving = true;
         await call("LeaveSession", sessionId).catch(() => {});
@@ -2862,7 +2868,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         $("status-bar").hidden = inLobby;
         $("session-code").closest(".code").hidden = state.isPublic;
         updateSessionInfo(state);
-        standUp.textContent = state.isPublic ? t("Leave game") : t("Leave my seat (watch)");
+        standUp.textContent = state.isPublic ? t("Exit to main lobby") : t("Leave my seat (watch)");
         standUp.hidden = !view.isPlayer;
         endGame.hidden = inLobby || !view.isPlayer || state.phase === "Over";
         updateSaveGame();
@@ -3015,11 +3021,13 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             }));
             const phase = { Lobby: "In the lobby", Playing: "Game in progress", Over: "Game over" }[game.phase] ?? "";
             const details = [phase && t(phase), game.players.join(", ")].filter(Boolean).join(" · ");
+            const title = GAME_TITLES[game.gameType] ?? game.gameType;
             return el("li", "saved-game",
-                el("span", "saved-info", el("strong", null, game.sessionId), el("span", "saved-details", details)),
+                el("span", "saved-info", el("strong", null, `${title ? `${t(title)} · ` : ""}${game.sessionId}`),
+                    el("span", "saved-details", details)),
                 replace);
         });
-        const leave = el("button", "secondary", t("Leave game"));
+        const leave = el("button", "secondary", t("Exit without saving"));
         leave.type = "button";
         leave.addEventListener("click", () => {
             dialog.close();
@@ -3084,32 +3092,53 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         });
     }
 
-    function openLeaveDialog(link) {
-        const canSave = account.signedIn && account.kind !== "Guest" && savedGame === false && lastState && !lastState.isPublic;
-        const dialog = createDialog("");
-        const actions = [];
-        if (canSave) {
-            const save = el("button", null, t("Save game"));
-            save.type = "button";
-            save.addEventListener("click", () => saveAndLeave(dialog, link, save));
-            actions.push(save);
+    async function openLeaveDialog(link) {
+        if (openingLeaveDialog || leaving) return;
+        openingLeaveDialog = true;
+        try {
+            await accountReady;
+            const canCheckSaved = account.signedIn && account.kind !== "Guest" && lastState && !lastState.isPublic;
+            if (canCheckSaved) {
+                try {
+                    const saved = await call("SavedGames");
+                    savedGame = saved.games.some((game) => game.sessionId === sessionId);
+                    updateSaveGame();
+                } catch {
+                    // call already shows the error; use the last known save status.
+                }
+                if (savedGame === true) {
+                    await leaveToMain(link);
+                    return;
+                }
+            }
+            const canSave = Boolean(canCheckSaved && savedGame === false);
+            const dialog = createDialog("");
+            const actions = [];
+            if (canSave) {
+                const save = el("button", null, t("Save game"));
+                save.type = "button";
+                save.addEventListener("click", () => saveAndLeave(dialog, link, save));
+                actions.push(save);
+            }
+            const leave = el("button", "secondary", t(canSave ? "Exit without saving" : "Exit to main lobby"));
+            leave.type = "button";
+            leave.addEventListener("click", () => {
+                dialog.close();
+                leaveToMain(link);
+            });
+            const cancel = el("button", "secondary", t("Cancel"));
+            cancel.type = "button";
+            cancel.addEventListener("click", () => dialog.close());
+            actions.push(leave, cancel);
+            dialog.append(
+                el("h2", null, t("Exit to main lobby")),
+                ...(canSave ? [el("p", "hint", t("Save this game before leaving?"))] : []),
+                el("div", "actions center", ...actions));
+            dialog.addEventListener("close", () => dialog.remove());
+            dialog.showModal();
+        } finally {
+            openingLeaveDialog = false;
         }
-        const leave = el("button", "secondary", t("Leave game"));
-        leave.type = "button";
-        leave.addEventListener("click", () => {
-            dialog.close();
-            leaveToMain(link);
-        });
-        const cancel = el("button", "secondary", t("Cancel"));
-        cancel.type = "button";
-        cancel.addEventListener("click", () => dialog.close());
-        actions.push(leave, cancel);
-        dialog.append(
-            el("h2", null, t("Leave game")),
-            ...(canSave ? [el("p", "hint", t("Save this game before leaving?"))] : []),
-            el("div", "actions center", ...actions));
-        dialog.addEventListener("close", () => dialog.remove());
-        dialog.showModal();
     }
 
     document.querySelectorAll("[data-leave]").forEach((link) => {

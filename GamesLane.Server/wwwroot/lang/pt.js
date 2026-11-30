@@ -125,7 +125,8 @@ TRANSLATIONS.pt = {
     "End the game? Its progress is lost, and everyone goes back to the lobby.":
         "Encerrar a partida? O progresso será perdido e todos voltarão para a sala.",
     "Stand up? You give up your seat and watch the game.": "Levantar? Você deixa seu lugar e assiste à partida.",
-    "Leave game": "Sair da partida",
+    "Exit to main lobby": "Sair para o lobby principal",
+    "Exit without saving": "Sair sem salvar",
     "Creator": "Criador",
     "Waiting for {name} to start the game.": "Esperando {name} começar a partida.",
     "Start now, or wait for more players to join.": "Comece agora ou espere mais jogadores entrarem.",

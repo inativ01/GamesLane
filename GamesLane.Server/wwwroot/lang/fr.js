@@ -125,7 +125,8 @@ TRANSLATIONS.fr = {
     "End the game? Its progress is lost, and everyone goes back to the lobby.":
         "Terminer la partie ? La progression sera perdue et tout le monde retournera au salon.",
     "Stand up? You give up your seat and watch the game.": "Te lever ? Tu libères ta place et tu regardes la partie.",
-    "Leave game": "Quitter la partie",
+    "Exit to main lobby": "Quitter vers le salon principal",
+    "Exit without saving": "Quitter sans enregistrer",
     "Creator": "Créateur",
     "Waiting for {name} to start the game.": "En attente que {name} lance la partie.",
     "Start now, or wait for more players to join.": "Lance maintenant, ou attends que d'autres joueurs rejoignent la partie.",

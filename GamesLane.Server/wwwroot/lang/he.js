@@ -125,7 +125,8 @@ TRANSLATIONS.he = {
     "End the game? Its progress is lost, and everyone goes back to the lobby.":
         "לסיים את המשחק? ההתקדמות בו תאבד, וכולם יחזרו ללובי.",
     "Stand up? You give up your seat and watch the game.": "לקום מהמשחק? המקום שלך יתפנה ותצפו במשחק.",
-    "Leave game": "יציאה מהמשחק",
+    "Exit to main lobby": "יציאה ללובי הראשי",
+    "Exit without saving": "יציאה בלי לשמור",
     "Creator": "יוצר המשחק",
     "Waiting for {name} to start the game.": "ממתינים ש־{name} יתחיל את המשחק.",
     "Start now, or wait for more players to join.": "אפשר להתחיל עכשיו, או לחכות שיצטרפו עוד שחקנים.",

@@ -125,7 +125,8 @@ TRANSLATIONS["zh-TW"] = {
     "End the game? Its progress is lost, and everyone goes back to the lobby.":
         "結束遊戲？遊戲進度將會遺失，所有人將返回大廳。",
     "Stand up? You give up your seat and watch the game.": "起身？您將讓出座位並觀看遊戲。",
-    "Leave game": "離開遊戲",
+    "Exit to main lobby": "退出至主大廳",
+    "Exit without saving": "不儲存並退出",
     "Creator": "建立者",
     "Waiting for {name} to start the game.": "正在等待 {name} 開始遊戲。",
     "Start now, or wait for more players to join.": "現在開始，或等待更多玩家加入。",
