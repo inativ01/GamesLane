@@ -78,7 +78,9 @@ public record SeatInfo(string PlayerId, string Name, string Icon, SeatStatus Sta
 /// the options and starts it), and <see cref="Notice"/> a message for everyone, e.g. that a player left the game.
 /// <see cref="ObserverCount"/> is the number of open connections to the session of users who hold no seat.
 /// <see cref="SeatOffers"/> are the player IDs of the users offered an absent seat of the game in progress (see
-/// <see cref="GameSession.HasSeatOffer"/>).
+/// <see cref="GameSession.HasSeatOffer"/>). <see cref="SeatNames"/> are the English names of the seats of a game whose
+/// seats have their own roles with the chosen options (e.g. "X" and "O"), one per seat up to <see cref="MaxSeats"/>;
+/// empty for a game whose seats are only numbered.
 /// </summary>
 public record SessionState(
     string SessionId,
@@ -98,7 +100,8 @@ public record SessionState(
     string? HostPlayerId,
     string? Notice,
     int ObserverCount,
-    IReadOnlyList<string> SeatOffers);
+    IReadOnlyList<string> SeatOffers,
+    IReadOnlyList<string> SeatNames);
 
 /// <summary>
 /// A game in progress where the user holds a seat but is not connected (Reconnecting or Away), so the other players are
@@ -132,8 +135,10 @@ public record AwaitedPlayer(string UserKey, IReadOnlyList<string> ConnectionIds)
 /// <summary>
 /// One session of a game: its seats, and the game played by the seated users.
 /// Users are identified by a user key; a user may hold several seats. Each game type sets its number of seats.
-/// Users do not choose a seat: they take the next available one. In the lobby, the taken seats are always the first
-/// ones: when a seat is freed, the seats after it move up.
+/// Users take the next available seat. In the lobby, the taken seats are always the first ones: when a seat is freed,
+/// the seats after it move up. A game whose seats have their own roles (see <see cref="SeatNamesFor"/>) keeps every
+/// seat where it is instead, and in a private game's lobby users choose an empty seat, or move to it
+/// (<see cref="TryMoveSeat"/>).
 /// A user who disconnects keeps their seats for <see cref="ReconnectWindow"/>; then they are Away. In the lobby, and once
 /// a game is over, an Away user's seats are freed. During a game, they keep them until they come back or a newcomer
 /// takes them: a logged-in user without a seat watching the game while it has absent seats is offered them, as soon as
@@ -226,6 +231,17 @@ public abstract class GameSession : IGameSession
     /// whose number of players depends on its options (e.g. a style for fewer players). All of them by default.
     /// </summary>
     protected virtual int SeatLimitFor(IReadOnlyDictionary<string, string> options) => MaxSeats;
+
+    /// <summary>
+    /// The English names of the seats with <paramref name="options"/>, for a game whose seats have their own roles
+    /// (e.g. "X" and "O"): one per seat a game can use. Empty by default: the seats are only numbered.
+    /// </summary>
+    protected virtual IReadOnlyList<string> SeatNamesFor(IReadOnlyDictionary<string, string> options) => [];
+
+    /// <summary>
+    /// The names of 4 seats around a table, in turn order (clockwise), for <see cref="SeatNamesFor"/>.
+    /// </summary>
+    protected static IReadOnlyList<string> CompassSeats { get; } = ["North", "East", "South", "West"];
 
     /// <summary>
     /// Whether a public game goes on when one of its players gives up their seat. Otherwise it ends, back in the lobby.
@@ -804,6 +820,33 @@ public abstract class GameSession : IGameSession
     }
 
     /// <summary>
+    /// In the lobby of a private game whose seats have their own roles (see <see cref="SeatNamesFor"/>), moves the user
+    /// from their seat <paramref name="from"/> to the empty seat <paramref name="to"/>.
+    /// </summary>
+    public bool TryMoveSeat(string userKey, int from, int to, [NotNullWhen(false)] out string? error)
+    {
+        lock (Sync)
+        {
+            error = _isPublic ? "Public games are joined from the main screen."
+                : _onGameScreen ? "Seats can be changed only in the lobby."
+                : SeatNames.Count == 0 ? "This game has no seats to choose."
+                : from < 0 || from >= MaxSeats || _seats[from]?.UserKey != userKey ? "That is not your seat."
+                : to < 0 || to >= SeatLimit ? "There is no such seat."
+                : _seats[to] is not null ? "That seat is taken."
+                : null;
+            if (error is not null)
+            {
+                return false;
+            }
+
+            _seats[to] = _seats[from];
+            _seats[from] = null;
+            OnSeatsChanged();
+            return true;
+        }
+    }
+
+    /// <summary>
     /// Gives up one of the user's seats. During a game, the seat is then absent, and a user left without a seat watches
     /// the game (they are not offered the absent seats until they open it again).
     /// </summary>
@@ -882,7 +925,11 @@ public abstract class GameSession : IGameSession
     /// </summary>
     private bool TryStartGame([NotNullWhen(false)] out string? error)
     {
-        MoveSeatsUp();
+        if (SeatNames.Count == 0)
+        {
+            MoveSeatsUp();
+        }
+
         var seats = OccupiedSeats().ToArray();
         if (seats.Length < MinSeats)
         {
@@ -933,6 +980,11 @@ public abstract class GameSession : IGameSession
             }
 
             _options = normalized;
+            if (SeatNames.Count == 0 || OccupiedSeats().Any(s => s >= limit))
+            {
+                MoveSeatsUp();
+            }
+
             return true;
         }
     }
@@ -1026,7 +1078,8 @@ public abstract class GameSession : IGameSession
                 _host is null ? null : PlayerIdFor(_host),
                 _notice,
                 _connections.Values.Count(userKey => !HoldsSeat(userKey)),
-                [.. _connections.Values.Distinct().Where(IsOfferedASeat).Select(PlayerIdFor)]);
+                [.. _connections.Values.Distinct().Where(IsOfferedASeat).Select(PlayerIdFor)],
+                SeatNames);
         }
     }
 
@@ -1346,11 +1399,12 @@ public abstract class GameSession : IGameSession
         : SeatStatus.Reconnecting;
 
     /// <summary>
-    /// In the lobby, moves the taken seats up so they are the first ones, in order.
+    /// In the lobby, moves the taken seats up so they are the first ones, in order; not for a game whose seats have
+    /// their own roles (see <see cref="SeatNamesFor"/>), where each user keeps the seat they chose.
     /// </summary>
     private void CloseGapsInLobby()
     {
-        if (!_onGameScreen)
+        if (!_onGameScreen && SeatNames.Count == 0)
         {
             MoveSeatsUp();
         }
@@ -1415,6 +1469,11 @@ public abstract class GameSession : IGameSession
     /// The number of seats a game can use with the chosen options (see <see cref="SeatLimitFor"/>).
     /// </summary>
     private int SeatLimit => SeatLimitFor(_options);
+
+    /// <summary>
+    /// The names of the seats with the chosen options (see <see cref="SeatNamesFor"/>); empty when they are only numbered.
+    /// </summary>
+    private IReadOnlyList<string> SeatNames => SeatNamesFor(_options);
 
     /// <summary>
     /// Whether <paramref name="userKey"/> holds any seat.

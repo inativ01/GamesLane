@@ -1968,6 +1968,12 @@ function seatName(state, seat, view) {
     return info.name + (view.isMe(seat) ? ` ${t("(you)")}` : "") + (info.status === "Away" ? ` ${t("(away)")}` : "");
 }
 
+// A seat's title: its name with the chosen options (state.seatNames, e.g. "North"), otherwise "Seat 2".
+function seatTitle(state, seat) {
+    const name = state?.seatNames?.[seat];
+    return name ? t(name) : t("Seat {n}", { n: seat + 1 });
+}
+
 // A small spinner for a seat whose holder is disconnected.
 function reconnectingSpinner(label = t("Reconnecting…")) {
     const spinner = el("span", "seat-spinner");
@@ -2363,8 +2369,8 @@ function optionsList(state) {
  * played, the game screen (#game-screen) is shown and render(game, state, view) is called on every update.
  * view.mySeats lists the seats this tab's user holds; view.isMe(seat) tells whether they hold a seat.
  * view.private is this user's private game information (e.g. their cards), for games that have it, or null.
- * The session bar shows the user's role ("You: …"): seatRole(seat, state) gives a seat's name (by default "Seat 2"), or
- * "Watching" for an observer. While a game is on, the status bar under it shows #status; while the game waits for
+ * The session bar shows the user's role ("You: …"): seatRole(seat, state) gives a seat's name (by default its name in
+ * state.seatNames, such as "North", or "Seat 2"), or "Watching" for an observer. While a game is on, the status bar under it shows #status; while the game waits for
  * disconnected players, its players see a "Waiting for …" pop-up (see updateWaiting), and a user watching it without a
  * seat is offered their seats as soon as there are any (see updateSeatOffer).
  * view.changed(name, value) tells a page whether something it shows with a sound or an animation (e.g. the cards on
@@ -2372,7 +2378,7 @@ function optionsList(state) {
  * the first one after the lobby (the start of a game). When the status bar turns gold for the user, a short chime
  * plays, unless the page sets view.turnSound to false (it plays its own).
  */
-function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", { n: seat + 1 })) {
+function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitle(state, seat)) {
     const sessionId = (params.get("session") ?? "").toUpperCase();
     let lastState = null;
     const seen = new Map();
@@ -2592,22 +2598,44 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
     }
     addEventListener("resize", fitSessionInfo);
 
-    // A seat tile: a big icon, the name, and a note such as "Seat 2 · You". The user's own seat is a button to leave
-    // it; the empty seat is a button to sit there (the server gives the next available seat, which is this one). A user
-    // already seated is asked first, as they then hold one more seat. In a public game, leaving a seat leaves the game,
-    // and no empty seat is shown: players join from the main screen, which the lobby's status says it waits for.
-    function takeSeat() {
+    // A seat tile: a big icon, the name, and a note such as "Seat 2 · You" (or the seat's name, such as "North"). The
+    // user's own seat is a button to leave it; an empty seat is a button to sit there (the server gives the next available
+    // seat, which is this one, or with named seats this very seat). A user already seated is asked first, as they then
+    // hold one more seat; with named seats, a user holding one seat can instead move to the empty seat. In a public game,
+    // leaving a seat leaves the game, and no empty seat is shown: players join from the main screen, which the lobby's
+    // status says it waits for.
+    const namedSeats = (state) => !state.isPublic && state.seatNames.length > 0;
+
+    function takeSeat(state, seat) {
         if (view.mySeats.length > 0 && !confirm(t("You already have a seat. Take this seat too, to play for one more player on this device?"))) {
             return;
         }
-        act("TakeSeat");
+        if (namedSeats(state)) {
+            act("ChooseSeat", seat);
+        } else {
+            act("TakeSeat");
+        }
+    }
+
+    function seatActions(state, seat) {
+        const info = state.seats[seat];
+        if (view.isMe(seat)) {
+            return [state.isPublic ? { text: t("Leave game"), run: leaveGame } : { text: t("Leave seat"), run: () => act("LeaveSeat", seat) }];
+        }
+        if (info || state.isPublic) {
+            return [];
+        }
+        if (namedSeats(state) && view.mySeats.length === 1) {
+            return [{ text: t("Move here"), run: () => act("MoveSeat", view.mySeats[0], seat) },
+                { text: t("Sit here too"), run: () => takeSeat(state, seat), secondary: true }];
+        }
+        return [{ text: t("Sit here"), run: () => takeSeat(state, seat) }];
     }
 
     function seatItem(state, seat) {
         const info = state.seats[seat];
-        const action = view.isMe(seat) ? (state.isPublic ? { text: t("Leave game"), run: leaveGame } : { text: t("Leave seat"), run: () => act("LeaveSeat", seat) })
-            : !info && !state.isPublic ? { text: t("Sit here"), run: takeSeat }
-                : null;
+        const actions = seatActions(state, seat);
+        const action = actions.length === 1 ? actions[0] : null;
 
         const tile = document.createElement(action ? "button" : "div");
         tile.className = "seat";
@@ -2621,7 +2649,7 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
         name.textContent = info ? info.name : t("Empty seat");
         const note = document.createElement("span");
         note.className = "seat-note";
-        note.textContent = [t("Seat {n}", { n: seat + 1 }), view.isMe(seat) && t("You"),
+        note.textContent = [seatTitle(state, seat), view.isMe(seat) && t("You"),
             state.isPublic && info && info.playerId === state.hostPlayerId && t("Creator"), info?.status === "Away" && t("Away"),
             info?.status === "Reconnecting" && t("Reconnecting…")]
             .filter(Boolean)
@@ -2638,6 +2666,13 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
             label.textContent = action.text;
             tile.append(label);
             tile.addEventListener("click", action.run);
+        } else if (actions.length > 1) {
+            tile.append(el("span", "seat-actions", ...actions.map((choice) => {
+                const button = el("button", `seat-action${choice.secondary ? " secondary" : ""}`, choice.text);
+                button.type = "button";
+                button.addEventListener("click", choice.run);
+                return button;
+            })));
         }
 
         const item = document.createElement("li");
@@ -2829,8 +2864,10 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
         if (inLobby) {
             $("lobby-status").textContent = [translateServerText(state.notice), lobbyStatus(state, taken)].filter(Boolean).join(" ");
             $("seat-count").textContent = `${taken} / ${state.maxSeats}`;
+            // With named seats, every seat the options allow, so users choose theirs; otherwise the next empty one only.
             const next = state.isPublic ? -1 : nextSeat(state);
-            $("seats").replaceChildren(...state.seats.flatMap((info, seat) => (info || seat === next ? [seatItem(state, seat)] : [])));
+            const shown = (info, seat) => info || seat === next || (namedSeats(state) && seat < state.maxSeats);
+            $("seats").replaceChildren(...state.seats.flatMap((info, seat) => (shown(info, seat) ? [seatItem(state, seat)] : [])));
             $("lobby-options").hidden = state.optionList.length === 0;
             $("options-summary").replaceChildren(...optionsList(state));
             $("start-game").hidden = !(view.isPlayer && taken >= state.minSeats && (!state.isPublic || isHost(state)));

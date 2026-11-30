@@ -98,6 +98,10 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
     /// <inheritdoc />
     protected override int SeatLimitFor(IReadOnlyDictionary<string, string> options) => DominoesOptions.RulesFrom(options).MaxPlayers;
 
+    /// <summary>With teams, the 4 seats around the table, partners across (North and South, East and West).</summary>
+    protected override IReadOnlyList<string> SeatNamesFor(IReadOnlyDictionary<string, string> options) =>
+        DominoesOptions.RulesFrom(options) is { IsLine: true, Teams: true } ? CompassSeats : [];
+
     /// <inheritdoc />
     protected override bool IsGameOver => _game?.IsOver ?? false;
 

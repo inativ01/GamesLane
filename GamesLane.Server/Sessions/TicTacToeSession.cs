@@ -37,6 +37,9 @@ public class TicTacToeSession(string id) : GameSession(id), ITicTacToeSession
     protected override int MaxSeats => 2;
 
     /// <inheritdoc />
+    protected override IReadOnlyList<string> SeatNamesFor(IReadOnlyDictionary<string, string> options) => ["X", "O"];
+
+    /// <inheritdoc />
     protected override bool IsGameOver => false;
 
     /// <inheritdoc />

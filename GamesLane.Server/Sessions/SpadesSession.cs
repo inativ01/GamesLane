@@ -32,9 +32,8 @@ public record SpadesResultState(IReadOnlyList<SpadesTeamResultState> Teams, IRea
 
 /// <summary>
 /// Public Spades state. <see cref="Turn"/>, <see cref="Dealer"/>, <see cref="Bidder"/> and the seats in the tricks,
-/// claim, players and teams are seats; <see cref="Players"/> are in seat order, <see cref="Teams"/> by team, and
-/// <see cref="Winner"/> is a team. <see cref="Claim"/> is the claim of this hand's remaining tricks, or null.
-/// <see cref="Actions"/> counts the actions, so a page can tell a new one, and <see cref="Shuffles"/> the shuffles of
+/// players and teams are seats; <see cref="Players"/> are in seat order, <see cref="Teams"/> by team, and
+/// <see cref="Winner"/> is a team. <see cref="Actions"/> counts the actions, so a page can tell a new one, and <see cref="Shuffles"/> the shuffles of
 /// the deck, so a page can show each one.
 /// </summary>
 public record SpadesState(
@@ -49,7 +48,6 @@ public record SpadesState(
     bool SpadesBroken,
     TrickState Trick,
     TrickState? LastTrick,
-    TrickClaimState? Claim,
     IReadOnlyList<SpadesPlayerState> Players,
     IReadOnlyList<SpadesTeamState> Teams,
     int Actions,
@@ -59,9 +57,9 @@ public record SpadesState(
 
 /// <summary>
 /// A seat's private Spades information: its cards (by suit, from 2 to A; none while it has not looked at them), those it
-/// may play now, whether it has looked at them, and whether it may claim the remaining tricks.
+/// may play now, and whether it has looked at them.
 /// </summary>
-public record SpadesHand(int Seat, IReadOnlyList<string> Cards, IReadOnlyList<string> Playable, bool Looked, bool CanClaim);
+public record SpadesHand(int Seat, IReadOnlyList<string> Cards, IReadOnlyList<string> Playable, bool Looked);
 
 /// <summary>
 /// The private information of a user's seats in the game.
@@ -106,7 +104,6 @@ public class SpadesSession(string id, Action<Card[]>? shuffle = null) : TrickTak
             game.SpadesBroken,
             CurrentTrick(),
             LastTrick(),
-            Claim(),
             [.. players.Select(p => new SpadesPlayerState(SeatOf(p), SpadesRules.TeamOf(p), game.Hand(p).Count,
                 game.BidOf(p)?.Tricks, game.BidOf(p)?.Blind ?? false, game.TricksWon[p]))],
             [.. Enumerable.Range(0, 2).Select(team => new SpadesTeamState(team,
@@ -129,7 +126,6 @@ public class SpadesSession(string id, Action<Card[]>? shuffle = null) : TrickTak
             SeatOf(player),
             game.HasLooked(player) ? Text(game.Hand(player)) : [],
             Text(game.Playable(player)),
-            game.HasLooked(player),
-            game.CanClaim(player)))]);
+            game.HasLooked(player)))]);
     }
 }

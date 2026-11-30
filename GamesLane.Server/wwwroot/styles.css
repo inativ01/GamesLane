@@ -35,7 +35,6 @@
 .yaniv-result-hand,
 button.yaniv-pass,
 .trick-player,
-.trick-claim-hand,
 .trick-result-row,
 .domino-train,
 .game-banner {
@@ -3884,10 +3883,24 @@ button.seat.empty:not(:disabled):hover {
     font-weight: 700;
 }
 
-.seat.mine .seat-action {
+.seat.mine .seat-action,
+button.seat-action.secondary {
     background: var(--surface-soft);
     color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* An empty named seat for a user who already holds one: Move here, or Sit here too. */
+.seat-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem;
+}
+
+button.seat-action {
+    min-height: 0;
+    border: 0;
 }
 
 button.big {
@@ -5919,35 +5932,9 @@ main.spades #game-screen > :not(.rp-top) {
     text-align: center;
 }
 
-/* After a claim, every player's cards face up under the message: a line per player, the claimer's outlined. */
-.trick-claim {
-    display: grid;
-    gap: 0.3rem;
-    margin-top: 0.4rem;
-}
-
-.trick-claim[hidden] {
-    display: none;
-}
-
-.trick-claim-hand {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.2rem 0.5rem;
-    padding: 0.3rem 0.5rem;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--ink);
-    font-size: 0.85rem;
-}
-
-.trick-claim-hand.claimer {
-    box-shadow: inset 0 0 0 3px var(--gold);
-}
-
-.trick-claim-hand .card-row {
-    direction: ltr;
+/* Hearts: the cards received, outlined in green until the first card of the hand is played. */
+.trick-hand .card.received {
+    box-shadow: 0 0 0 3px #2f9e55, 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 /* After a hand: a line per player (or team), with tags and the points. */

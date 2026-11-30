@@ -167,15 +167,14 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Hearts
 
-- To pass, tap 3 cards and **Pass 3 cards**; the status bar says to whom.
+- To pass, tap 3 cards and **Pass 3 cards**; the status bar says to whom. The cards you pass then leave your hand.
+- The cards you receive are outlined in green until you play your first card.
 - On your turn, tap a card to play it; the cards you cannot play are greyed.
-- **Claim all** appears when you lead and your cards win every remaining trick. Everyone's cards are then shown, so all can check.
 
 ### Spades
 
 - On your turn to bid, choose **Your bid** (a number, or **Nil**) and tap **Bid**. With Blind Nil, your cards start face down: tap **Blind Nil**, or **Show my cards**.
 - On your turn, tap a card to play it; the cards you cannot play are greyed. Your partner sits across from you, at the top.
-- **Claim all** works as in Hearts.
 
 ### Dominoes
 

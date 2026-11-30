@@ -101,7 +101,8 @@ TRANSLATIONS.he = {
     "Seat {n}": "מקום {n}",
     "You": "אני",
     "Leave seat": "קימה מהמקום",
-    "Sit here": "לשבת כאן",
+    "Sit here": "שב/י כאן",
+    "Sit here too": "שב/י גם כאן",
     "You already have a seat. Take this seat too, to play for one more player on this device?": "כבר יש לך מקום. לשבת גם במקום הזה, כדי לשחק בשביל שחקן נוסף במכשיר הזה?",
     "all": "הכול",
     "{on} of {total}": "{on} מתוך {total}",
@@ -665,11 +666,6 @@ TRANSLATIONS.he = {
     "The next round cannot start yet.": "הסיבוב הבא עוד לא יכול להתחיל.",
 
     // Trick-taking games
-    "Claim all": "לקיחת כל השאר",
-    "You claimed the remaining tricks.": "לקחת את כל הלקיחות שנותרו.",
-    "{name} claimed the remaining tricks.": "{name} לקח את כל הלקיחות שנותרו.",
-    "You can claim only at the start of a trick.": "אפשר לקחת את כל השאר רק בתחילת לקיחה.",
-    "Your cards do not win every remaining trick.": "הקלפים שלך לא זוכים בכל הלקיחות שנותרו.",
     "You won the trick.": "זכית בלקיחה.",
     "{name} won the trick.": "{name} זכה בלקיחה.",
     "4 players": "4 שחקנים",

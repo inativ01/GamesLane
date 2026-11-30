@@ -84,6 +84,18 @@ public interface IGameHub
     Task TakeSeat(string sessionId);
 
     /// <summary>
+    /// Takes the empty seat <paramref name="seat"/> of a private game's lobby, as <see cref="TakeSeat"/> does (used where
+    /// the seats have their own roles, <see cref="SessionState.SeatNames"/>).
+    /// </summary>
+    Task ChooseSeat(string sessionId, int seat);
+
+    /// <summary>
+    /// In the lobby of a private game whose seats have their own roles (<see cref="SessionState.SeatNames"/>), moves the
+    /// caller from their seat <paramref name="from"/> to the empty seat <paramref name="to"/>.
+    /// </summary>
+    Task MoveSeat(string sessionId, int from, int to);
+
+    /// <summary>
     /// Logged-in users offered a seat of a game in progress they watch (<see cref="SessionState.SeatOffers"/>). Takes the
     /// absent game seat <paramref name="seat"/> and continues that player's game.
     /// </summary>
@@ -370,13 +382,6 @@ public interface IGameHub
     /// such as "10♥") to the trick on its turn, following the suit led if it can.
     /// </summary>
     Task PlayTrickCard(string sessionId, int seat, string? card);
-
-    /// <summary>
-    /// Trick-taking games: <paramref name="seat"/>, which the caller must hold, claims the remaining tricks of the hand at
-    /// the start of a trick it leads, when its cards win every one of them whatever anyone plays (judged from its own
-    /// cards and those already played). It takes every card still in a hand, and the hand is scored.
-    /// </summary>
-    Task ClaimTricks(string sessionId, int seat);
 
     /// <summary>
     /// Hearts: <paramref name="seat"/>, which the caller must hold, passes <paramref name="cards"/> (3 of its cards, short
