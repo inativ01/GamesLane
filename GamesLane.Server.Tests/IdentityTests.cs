@@ -943,14 +943,14 @@ public class IdentityTests
     }
 
     [Fact]
-    public void Only_admins_can_start_Spades_and_Dominoes()
+    public void Only_admins_can_start_Spades_Dominoes_and_Tile_Rummy()
     {
         var admins = new AdminUsers([SavedId]);
         var admin = AuthSetup.CreateUser(SavedId.ToString(), "Ada", "🦊", AuthSetup.RegisteredKind);
         var other = AuthSetup.CreateUser(Guid.Parse("1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b").ToString(), "Bob", "🐼", AuthSetup.Google);
         var guest = AuthSetup.CreateUser($"guest:{SavedId:N}", "Guest", "🐼", AuthSetup.GuestKind);
 
-        Assert.Equal([GameType.Spades, GameType.Dominoes], AdminUsers.AdminOnlyGames.Order());
+        Assert.Equal([GameType.Spades, GameType.Dominoes, GameType.TileRummy], AdminUsers.AdminOnlyGames.Order());
         foreach (var gameType in AdminUsers.AdminOnlyGames)
         {
             Assert.True(admins.CanStart(admin, gameType));

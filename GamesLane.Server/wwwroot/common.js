@@ -81,6 +81,7 @@ const GAME_PAGES = {
     Hearts: "/hearts.html",
     Spades: "/spades.html",
     Dominoes: "/dominoes.html",
+    TileRummy: "/tile-rummy.html",
 };
 
 const help = startHelp();

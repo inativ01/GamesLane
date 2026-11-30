@@ -7,6 +7,7 @@ using GamesLane.Server.Games.TicTacToe;
 using GamesLane.Server.Games.FinalCard;
 using GamesLane.Server.Games.Hearts;
 using GamesLane.Server.Games.Spades;
+using GamesLane.Server.Games.TileRummy;
 using GamesLane.Server.Games.Yaniv;
 using GamesLane.Server.Games.Wazoo;
 using GamesLane.Server.Hubs;
@@ -1067,6 +1068,11 @@ public class GameSessionTests
         dominoes.TryPlayTile(Bob, 1, "2-2", 0, out _);
         AssertSameAfterReload(dominoes, () => new DominoesSession("ABC123", UnshuffledDominoes),
             s => s.TryDraw(Alice, 0, out var e) ? null : e);
+
+        var rummy = Started(new TileRummySession("ABC123", UnshuffledRummy));
+        rummy.TryMoveTile(Alice, 0, "K11-1", -1, out _);
+        AssertSameAfterReload(rummy, () => new TileRummySession("ABC123", UnshuffledRummy),
+            s => s.TryMoveTile(Alice, 0, "K12-1", 0, out var e) ? null : e);
     }
 
     // Saves the session, loads it into a new one, reconnects its users, and checks both give the same public state
@@ -1939,6 +1945,76 @@ public class GameSessionTests
 
     private static DominoesState Dominoes(DominoesSession session) =>
         Assert.IsType<DominoesState>(session.GetPublicState().Game);
+
+    // Tile Rummy
+
+    // Leaves the set in order: seat 0 gets K1-1 to K13-1 and B1-1, seat 1 gets B2-1 to B13-1, R1-1 and R2-1.
+    private static void UnshuffledRummy(RummyTile[] tiles)
+    {
+    }
+
+    [Fact]
+    public void Tile_rummy_seats_change_the_table_on_their_turn_and_everyone_sees_the_draft()
+    {
+        var session = Started(new TileRummySession("ABC123", UnshuffledRummy));
+        var hand = Assert.IsType<TileRummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.Equal((0, 14, true, false), (hand.Seat, hand.Tiles.Count, hand.CanDraw, hand.CanPass));
+        Assert.Equal((0, 78, 30, 120), (Rummy(session).Turn, Rummy(session).Pool, Rummy(session).Opening, Rummy(session).TurnSeconds));
+        Assert.False(session.TryMoveTile(Bob, 1, "B2-1", -1, out var error));
+        Assert.Equal("It is not your turn.", error);
+        Assert.False(session.TryMoveTile(Alice, 0, "Z9", -1, out error));
+        Assert.Equal("Unknown tile.", error);
+
+        foreach (var (tile, target) in new[] { ("K11-1", -1), ("K13-1", 0), ("K12-1", 0) })
+        {
+            Assert.True(session.TryMoveTile(Alice, 0, tile, target, out error), error);
+        }
+
+        var state = Rummy(session);
+        var set = Assert.Single(state.Table);
+        Assert.Equal(["K11-1", "K12-1", "K13-1"], set.Tiles);
+        Assert.True(set.Valid);
+        Assert.Equal((true, true, 36, 3), (state.Changed, state.CanUndo, state.DraftValue, state.Played.Count));
+        Assert.False(Assert.IsType<TileRummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single().CanDraw);
+
+        Assert.True(session.TryEndTurn(Alice, 0, out error), error);
+        state = Rummy(session);
+        Assert.Equal((1, false, 3), (state.Turn, state.Changed, state.LastPlayed.Count));
+        Assert.Equal(new TileRummyPlayerState(0, 11, true, 0), state.Players[0]);
+        Assert.Equal(new TileRummyActionState(0, TileRummyActionKind.Played, 3), state.LastAction);
+
+        session.Disconnect("conn-b", Now);
+        AssertWaiting(session, [1], canSkip: true);
+        Assert.True(session.TrySkipPlayer(Alice, 1, out error), error);
+        Assert.Equal((0, TileRummyActionKind.Skipped), (Rummy(session).Turn, Rummy(session).LastAction!.Kind));
+    }
+
+    [Fact]
+    public void Tile_rummy_turn_timer_draws_three_tiles_when_it_runs_out()
+    {
+        var session = Started(new TileRummySession("ABC123", UnshuffledRummy));
+        Assert.Null(Rummy(session).TurnEndsAt);
+        Assert.True(session.UpdateTimers(Now));
+        Assert.Equal(Now.AddSeconds(120), Rummy(session).TurnEndsAt);
+        Assert.False(session.UpdateTimers(Now.AddSeconds(119)));
+
+        Assert.True(session.TryMoveTile(Alice, 0, "K1-1", -1, out var error), error);
+        Assert.True(session.UpdateTimers(Now.AddSeconds(120)));
+        var state = Rummy(session);
+        Assert.Equal((1, 0, 17), (state.Turn, state.Table.Count, state.Players[0].TileCount));
+        Assert.Equal(new TileRummyActionState(0, TileRummyActionKind.TimedOut, 3), state.LastAction);
+        Assert.Equal(Now.AddSeconds(240), state.TurnEndsAt);
+
+        var untimed = new TileRummySession("ABC123", UnshuffledRummy);
+        Seated(untimed);
+        Assert.True(untimed.TrySetOptions(Alice, new Dictionary<string, string> { [TileRummyOptions.Timer] = "0" }, out error), error);
+        untimed.TryNewGame(Alice, 0, out _);
+        Assert.False(untimed.UpdateTimers(Now.AddHours(1)));
+        Assert.Null(Rummy(untimed).TurnEndsAt);
+    }
+
+    private static TileRummyState Rummy(TileRummySession session) =>
+        Assert.IsType<TileRummyState>(session.GetPublicState().Game);
 
     // Rich man, poor man
 

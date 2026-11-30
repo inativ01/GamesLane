@@ -11,7 +11,7 @@ const TV_TOKEN_KEY = "tvToken";
 const TV_GAME_PAGES = {
     TicTacToe: "/tictactoe.html", PokerHeist: "/poker-heist.html", Backgammon: "/backgammon.html",
     RichManPoorMan: "/rich-man-poor-man.html", Wazoo: "/wazoo.html", FinalCard: "/final-card.html", Yaniv: "/yaniv.html",
-    Hearts: "/hearts.html", Spades: "/spades.html", Dominoes: "/dominoes.html",
+    Hearts: "/hearts.html", Spades: "/spades.html", Dominoes: "/dominoes.html", TileRummy: "/tile-rummy.html",
 };
 const RETRY_DELAYS = [0, 2000, 5000];
 const panel = document.getElementById("tv-panel");

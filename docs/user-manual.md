@@ -8,7 +8,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 - [Public games](#public-games)
 - [During a game](#during-a-game)
 - [Game options](#game-options)
-- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [Wazoo](#wazoo), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes)
+- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [Wazoo](#wazoo), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Tile Rummy](#tile-rummy)
 - [Installing the app](#installing-the-app)
 - [Watching on a TV](#watching-on-a-tv)
 - [Languages](#languages)
@@ -63,6 +63,7 @@ Tap your icon and name in the top bar.
   | Yaniv | 2–4 |
   | Hearts, Spades | 4 |
   | Dominoes | 2–4 (2–8 in Mexican Train) |
+  | Tile Rummy | 2–4 |
 
 - **Coming back:** a game that has started is saved, and you can come back to it up to 6 hours after everyone has left. The main screen offers your games in progress, with **Return** and **Leave**.
 - <a id="saved-games"></a>**Saved games** (with an account): to keep a private game longer, tap **Save game** in its ☰ menu, in the lobby, during a game or after it, whether you have a seat or watch. It then appears first on the main screen, under **Saved games**, with its game, code, state (**In the lobby**, **Game in progress**, **Game over**, or **Waiting for you** when it is in progress and you still have a seat in it), players, **Open game** and **Remove**. A saved game in progress that waits for you appears only there, not among the games in progress.
@@ -100,7 +101,7 @@ Play with other people on GamesLane.
 ### If you lose the connection
 
 - The page reconnects by itself and you keep your seats: in the lobby, if you are back within a minute; during a game, at any time, unless someone else has taken your seat.
-- The game goes on without a missing player until it needs them. Then the others see **Waiting for …**, with **Skip player** (Rich man, poor man, Yaniv and Dominoes) or **End game**.
+- The game goes on without a missing player until it needs them. Then the others see **Waiting for …**, with **Skip player** (Rich man, poor man, Yaniv, Dominoes and Tile Rummy) or **End game**.
 - In a private game, someone who opens the game while a seat is missing its player is offered **Take this seat**, to continue that player's game.
 
 ## Game options
@@ -182,6 +183,14 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 - On your turn, tap a tile to play it; the tiles you cannot play are greyed. When it fits in more than one place, tap where: **Left end** or **Right end**, or **Play here** on a train.
 - When you cannot play, **Draw a tile** or **Pass**.
+
+### Tile Rummy
+
+- On your turn, tap a tile in your rack or on the table to pick it up (it is raised), then tap a set, **New set**, or your rack (for a tile you played this turn) to put it there. Tap the picked tile again to put it down.
+- Everyone, a TV too, sees your changes as you make them: the tiles you played this turn are outlined in gold, and sets that are not complete yet in red. Under the players: the tiles left in the pool, your first play's points so far, and the turn timer, which turns red in its last 10 seconds.
+- **End turn** checks the table and ends your turn. **Undo** takes back your last change, and **Reset** all of them. With no changes, **Draw a tile**, or **Pass** once the pool is empty.
+- **Sort by color** and **Sort by number** order your rack, on this device.
+- Tile Rummy is only in the admins' list of games for now; anyone can join one by its code or invite link.
 
 ## Installing the app
 
@@ -385,3 +394,15 @@ Round after round. The **Style** option chooses the game:
   - **Can't play?** Draw one tile. If you can play it (or any tile), play; otherwise pass, and your train gets a marker so the others may play on it. Playing on your own train removes the marker. Once the boneyard is empty, pass at once.
   - **Doubles:** after playing a double, play again. A double at the end of a train must be covered before any other play, by whoever is to play (draw, then pass, if you cannot).
   - **The end of a round:** a player plays all their tiles, or nobody can play any more (and nothing can be drawn): each player adds the pips left in their hand to their score. After the last round, the lowest score wins.
+
+### Tile Rummy rules
+
+Round after round, for 2–4 players, with 106 tiles: the numbers 1 to 13 in four colors (black, blue, red, orange), twice, and 2 jokers. Each round, every player gets 14 tiles; the rest is the **pool**. The first seat starts round 1, then each round the next seat.
+
+- **Sets:** a **run** is 3 to 13 tiles of one color with numbers in a row (1 does not follow 13); a **group** is 3 or 4 tiles of one number, each in a different color. A joker stands for any tile.
+- **A turn:** change the table as you like: lay new sets from your rack, add tiles to the sets on the table, and move tiles between sets. Then end your turn: you must have played at least one tile from your rack, and every set on the table must be complete. Tiles on the table stay there; a joker taken from a set must be used in another one.
+- **First play** (option: **30 points**, the default, **50 points**, or **Any**): each round, a player's first play must add up to that many points, using only tiles from their own rack, in new sets. Until then, they cannot touch the sets already on the table. A joker counts as the tile it stands for.
+- **Drawing:** instead of playing, draw a tile from the pool; the turn ends. Once the pool is empty, pass instead.
+- **Turn timer** (option: 1, 2 or 3 minutes, 2 by default, or **Off**): when time runs out, the table and the player's rack go back as they were at the start of the turn, the player draws 3 tiles (as many as the pool has), and the turn passes. After a server restart, the turn gets its full time again.
+- **The end of a round:** the first to play all their tiles (**Rummy!**) gains what the tiles left in the other racks count for (their numbers, 30 for a joker), and each of the others loses what their own tiles count for. If the pool is empty and every player passes in a row, the round ends too: each player loses what their tiles count for above the lowest, and the player with the lowest (if only one) gains it all.
+- **The game** ends after the round in which a player reaches the **Score target** (50, 100 or 200 points; 100 by default); the highest score wins (on a tie, all the highest win).

@@ -64,6 +64,12 @@ public interface IGameSession
     bool UpdateAwaySeats(DateTimeOffset now);
 
     /// <summary>
+    /// Checks the game's time limits at <paramref name="now"/>, e.g. a turn timer that ran out; call this regularly.
+    /// Returns true if anything changed.
+    /// </summary>
+    bool UpdateTimers(DateTimeOffset now);
+
+    /// <summary>
     /// Whether nobody has had the session open for at least <paramref name="idleTime"/>. The time is measured from the
     /// first call that finds nobody connected, so call this regularly.
     /// </summary>

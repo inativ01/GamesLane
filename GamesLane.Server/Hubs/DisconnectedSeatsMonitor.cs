@@ -7,6 +7,7 @@ namespace GamesLane.Server.Hubs;
 /// <summary>
 /// Marks users disconnected for <see cref="GameSession.ReconnectWindow"/> as Away; during a game, they keep their seats
 /// (a newcomer can be offered their seats, see <see cref="GameSession"/>); outside a game, their seats are freed.
+/// Also checks the games' time limits (<see cref="IGameSession.UpdateTimers"/>), e.g. Tile Rummy's turn timer.
 /// Also removes the sessions nobody has open (see <see cref="IdleLimit"/>): a session whose game never started is deleted
 /// (unless a user saved it), others are removed from memory and stay saved. A public game with nobody seated is deleted
 /// at once.
@@ -36,8 +37,8 @@ public class DisconnectedSeatsMonitor(
         : NeverStartedLimit;
 
     /// <summary>
-    /// Every few seconds, updates the Away seats in all sessions and sends the new state to each affected session,
-    /// then removes idle sessions from memory.
+    /// Every few seconds, updates the Away seats and the timers in all sessions and sends the new state to each affected
+    /// session, then removes idle sessions from memory.
     /// </summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -49,7 +50,9 @@ public class DisconnectedSeatsMonitor(
             {
                 try
                 {
-                    if (session.UpdateAwaySeats(now))
+                    var changed = session.UpdateAwaySeats(now);
+                    changed |= session.UpdateTimers(now);
+                    if (changed)
                     {
                         await GameHub.BroadcastState(hub.Clients, store, notifier, session);
                     }

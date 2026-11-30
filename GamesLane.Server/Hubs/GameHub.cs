@@ -528,6 +528,26 @@ public class GameHub(
         Act(sessionId, (IDominoesSession s, out string? error) => s.TryPass(UserKey, seat, out error));
 
     /// <inheritdoc />
+    public Task MoveRummyTile(string sessionId, int seat, string? tile, int target) =>
+        Act(sessionId, (ITileRummySession s, out string? error) => s.TryMoveTile(UserKey, seat, tile, target, out error));
+
+    /// <inheritdoc />
+    public Task UndoRummyMove(string sessionId, int seat) =>
+        Act(sessionId, (ITileRummySession s, out string? error) => s.TryUndo(UserKey, seat, out error));
+
+    /// <inheritdoc />
+    public Task ResetRummyTurn(string sessionId, int seat) =>
+        Act(sessionId, (ITileRummySession s, out string? error) => s.TryReset(UserKey, seat, out error));
+
+    /// <inheritdoc />
+    public Task DrawRummyTile(string sessionId, int seat) =>
+        Act(sessionId, (ITileRummySession s, out string? error) => s.TryDraw(UserKey, seat, out error));
+
+    /// <inheritdoc />
+    public Task EndRummyTurn(string sessionId, int seat) =>
+        Act(sessionId, (ITileRummySession s, out string? error) => s.TryEndTurn(UserKey, seat, out error));
+
+    /// <inheritdoc />
     public Task RevealNext(string sessionId, int revealed) =>
         Act(sessionId, (IPokerHeistSession s, out string? error) => s.TryRevealNext(UserKey, revealed, out error));
 

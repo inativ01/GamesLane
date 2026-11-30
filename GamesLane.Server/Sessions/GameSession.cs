@@ -18,6 +18,7 @@ public enum GameType
     Hearts,
     Spades,
     Dominoes,
+    TileRummy,
 }
 
 /// <summary>
@@ -282,6 +283,12 @@ public abstract class GameSession : IGameSession
     protected virtual void OnRestored()
     {
     }
+
+    /// <summary>
+    /// Called by <see cref="UpdateTimers"/> while the game screen shows, holding <see cref="Sync"/>, for a game with time
+    /// limits (e.g. a turn timer). Returns true if anything changed. Nothing by default.
+    /// </summary>
+    protected virtual bool OnTimer(DateTimeOffset now) => false;
 
     /// <summary>
     /// The session's state as JSON, to be loaded again with <see cref="Restore"/> (see <see cref="SessionSnapshot"/>).
@@ -698,6 +705,18 @@ public abstract class GameSession : IGameSession
             }
 
             return newlyAway.Count > 0 || freed > 0;
+        }
+    }
+
+    /// <summary>
+    /// Checks the game's time limits at <paramref name="now"/> (see <see cref="OnTimer"/>); call this regularly. Returns
+    /// true if anything changed.
+    /// </summary>
+    public bool UpdateTimers(DateTimeOffset now)
+    {
+        lock (Sync)
+        {
+            return _onGameScreen && OnTimer(now);
         }
     }
 

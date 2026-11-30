@@ -38,6 +38,7 @@ button.yaniv-pass,
 .trick-claim-hand,
 .trick-result-row,
 .domino-train,
+.rummy-set,
 .game-banner {
     --bg: #f5f1ea;
     --surface: #ffffff;
@@ -6047,6 +6048,110 @@ button.domino-button {
 
 .domino-train-tiles .domino {
     font-size: 0.75rem;
+}
+
+/* Tile Rummy: ivory tiles with a number in its color (or the joker's face), the sets on the table one per row (tiles
+   played this turn marked in gold, unfinished sets outlined in red), and the user's rack under them. A picked tile is
+   raised, and the places it can go are outlined. */
+.rummy-tile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.75em;
+    height: 2.4em;
+    font-size: calc(clamp(0.85rem, min(3.8vw, 2.6vh), 1.2rem) * var(--card-fit, 1));
+    font-weight: 800;
+    border: 1px solid #3b3127;
+    border-radius: 0.3em;
+    background: #fffdf5;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.rummy-tile.black { color: #1d1a17; }
+.rummy-tile.blue { color: #1565c0; }
+.rummy-tile.red { color: #c62828; }
+.rummy-tile.orange { color: #e67e22; }
+.rummy-tile.joker { color: #8e24aa; font-size: calc(clamp(1rem, min(4.4vw, 3vh), 1.4rem) * var(--card-fit, 1)); }
+
+.rummy-tile.new {
+    box-shadow: 0 0 0 2px var(--gold), 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.rummy-tile.picked {
+    transform: translateY(-0.3em);
+    box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+button.rummy-tile-button {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.rummy-info {
+    margin: 0.3rem 0;
+    text-align: center;
+    font-weight: 700;
+}
+
+.rummy-info.hurry {
+    color: #ff6b6b;
+}
+
+.rummy-table {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.4rem 0;
+}
+
+.rummy-set,
+.rummy-rack,
+.rummy-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem;
+    direction: ltr;
+}
+
+.rummy-set {
+    padding: 0.3rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+}
+
+.rummy-set.invalid {
+    box-shadow: inset 0 0 0 2px #e53935;
+}
+
+.rummy-set.target,
+.rummy-rack.target {
+    outline: 2px dashed var(--gold);
+    outline-offset: 2px;
+    cursor: pointer;
+}
+
+.rummy-rack {
+    min-height: 2.6rem;
+}
+
+.rummy-row.small .rummy-tile {
+    font-size: 0.65rem;
+}
+
+.rummy-empty {
+    margin: 0.6rem 0;
+    opacity: 0.8;
+}
+
+/* On a TV (the web TV app), the table fills the screen: bigger tiles. */
+.tv-display .rummy-tile {
+    font-size: 1.6rem;
 }
 
 

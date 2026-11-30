@@ -31,7 +31,8 @@ public class AdminUsers(IEnumerable<Guid> ids)
     /// The games only admins can find: they are not in the others' list of games, and only admins can start one or join
     /// one as a public game. Anyone can join one by its code or invite link.
     /// </summary>
-    public static IReadOnlySet<GameType> AdminOnlyGames { get; } = new HashSet<GameType> { GameType.Spades, GameType.Dominoes };
+    public static IReadOnlySet<GameType> AdminOnlyGames { get; } =
+        new HashSet<GameType> { GameType.Spades, GameType.Dominoes, GameType.TileRummy };
 
     /// <summary>
     /// Whether the logged-in user can start a game of this type, or join one as a public game.
