@@ -72,6 +72,9 @@ public class BackgammonSession(string id, Func<int>? rollDie = null) : GameSessi
     protected override int MaxSeats => 2;
 
     /// <inheritdoc />
+    protected override IReadOnlyList<string> SeatNamesFor(IReadOnlyDictionary<string, string> options) => ["White", "Black"];
+
+    /// <inheritdoc />
     protected override bool IsGameOver => _game?.IsMatchOver ?? false;
 
     private BackgammonGame Game => _game ?? throw new InvalidOperationException("No match has started.");

@@ -20,27 +20,9 @@ function tableSeats(view) {
 }
 
 // The trick on the table: the one being played; between tricks, the last one completed (its winner's card outlined),
-// until the next card is played; none once the remaining tricks were claimed.
+// until the next card is played.
 function shownTrick(game) {
-    if (game.claim) return { cards: [] };
     return game.trick.cards.length > 0 || !game.lastTrick ? game.trick : game.lastTrick;
-}
-
-// Once a player has claimed the remaining tricks (`game.claim`: { seat, hands: [{ seat, cards }] }), who claimed them;
-// otherwise "".
-function claimText(game, state, view) {
-    return game.claim ? aboutSeat(state, view, game.claim.seat, "You claimed the remaining tricks.", "{name} claimed the remaining tricks.") : "";
-}
-
-// Every player's cards when the claim was made, face up so everyone can check it: a line per player, the claimer's
-// first (outlined), then in turn order (none without a claim).
-function claimHands(game, state, view) {
-    return (game.claim?.hands ?? []).filter((hand) => hand.cards.length > 0).map((hand) => {
-        const line = el("div", "trick-claim-hand", seatLabel(state, hand.seat, view),
-            el("div", "card-row small", ...hand.cards.map((card) => cardElement(card))));
-        line.classList.toggle("claimer", hand.seat === game.claim.seat);
-        return line;
-    });
 }
 
 // Between tricks, who won the last one; otherwise "".
@@ -147,13 +129,14 @@ function fitTrickTable() {
 
 addFitter(fitTrickTable);
 
-// One of the user's hands, in a box as in Rich man, poor man that glows while `myTurn`: its cards (sorted by the server;
-// while `active`, those `canPick(card)` allows are buttons calling `onPick(card)`, and the others are greyed; the
-// `chosen` ones are raised), and under them `foot` (e.g. buttons).
-function trickHand(state, view, hand, { myTurn = false, active = false, canPick = () => false, chosen = [], onPick = () => {}, foot = [] }) {
-    const slots = hand.cards.map((card) => {
+// One of the user's hands, in a box as in Rich man, poor man that glows while `myTurn`: its `cards` (by default the
+// hand's, sorted by the server; while `active`, those `canPick(card)` allows are buttons calling `onPick(card)`, and the
+// others are greyed; the `chosen` ones are raised and the `marked` ones outlined), and under them `foot` (e.g. buttons).
+function trickHand(state, view, hand, { cards = hand.cards, myTurn = false, active = false, canPick = () => false, chosen = [], marked = [], onPick = () => {}, foot = [] }) {
+    const slots = cards.map((card) => {
         const face = cardElement(card);
         face.classList.toggle("chosen", chosen.includes(card));
+        face.classList.toggle("received", marked.includes(card));
         if (!active) {
             return el("span", "rp-slot", face);
         }

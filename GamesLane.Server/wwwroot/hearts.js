@@ -55,12 +55,8 @@ function statusText(game, state, view) {
         : `⏳ ${t("Waiting for {name}", { name: trickPlayerName(state, game.turn) })}`;
 }
 
-// Under the table: who won the last trick, that the cards are not passed in this hand, or who claimed the remaining
-// tricks.
+// Under the table: who won the last trick, or that the cards are not passed in this hand.
 function messageText(game, state, view) {
-    if (game.claim) {
-        return claimText(game, state, view);
-    }
     if (game.phase === "Playing" && game.pass === "Hold" && game.trick.cards.length === 0 && !game.lastTrick) {
         return t("No passing in this hand.");
     }
@@ -107,8 +103,7 @@ function playRegalDoom() {
 }
 
 // For everyone with the page open, as soon as the card is played: the glass when the first heart breaks hearts, the
-// doom when the Q♠ is played (or taken by a claim). Only changes seen while the page is open count; a claim does not
-// break hearts.
+// doom when the Q♠ is played. Only changes seen while the page is open count.
 let heard = null;
 function playSounds(game, state) {
     const played = [...game.trick.cards, ...(game.lastTrick?.cards ?? [])].some((c) => c.card === "Q♠");
@@ -140,30 +135,31 @@ function renderResult(game, state, view) {
     }))) : []));
 }
 
-// One of the user's hands: while passing, the cards to choose and Pass; while playing, the cards it may play on its
-// turn, and Claim all when its cards win every remaining trick (it can still play them one by one).
+// One of the user's hands: while passing, the cards to choose and Pass; once passed, the hand without the cards passed;
+// while playing, the cards it may play on its turn, with the cards received outlined until it plays its first card.
 function handPanel(game, state, view, hand) {
     const passing = game.phase === "Passing" && !hand.passed;
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
     const picks = picksOf(hand);
+    const passed = game.phase === "Passing" ? hand.passed ?? [] : [];
+    const received = game.phase === "Playing" && hand.cards.length === 13 ? hand.received : [];
     const foot = [];
     if (passing) {
         const pass = trickButton(t("Pass {n} cards", { n: PASS_COUNT }), () => send("PassCards", hand.seat, picks));
         pass.disabled = picks.length !== PASS_COUNT;
         foot.push(pass);
-    } else if (game.phase === "Passing") {
-        foot.push(el("p", "hint", t("You passed {cards}.", { cards: hand.passed.join(" ") })));
-    } else if (hand.received.length > 0 && game.phase === "Playing" && hand.cards.length === 13) {
-        foot.push(el("p", "hint", t("You received {cards}.", { cards: hand.received.join(" ") })));
-    }
-    if (myTurn && hand.canClaim) {
-        foot.push(trickButton(t("Claim all"), () => send("ClaimTricks", hand.seat)));
+    } else if (passed.length > 0) {
+        foot.push(el("p", "hint", t("You passed {cards}.", { cards: passed.join(" ") })));
+    } else if (received.length > 0) {
+        foot.push(el("p", "hint", t("You received {cards}.", { cards: received.join(" ") })));
     }
     return trickHand(state, view, hand, {
+        cards: hand.cards.filter((card) => !passed.includes(card)),
         myTurn: passing || myTurn,
         active: passing || myTurn,
         canPick: (card) => passing || hand.playable.includes(card),
         chosen: passing ? picks : [],
+        marked: received,
         onPick: (card) => (passing ? pick(hand, card) : send("PlayTrickCard", hand.seat, card)),
         foot,
     });
@@ -209,8 +205,6 @@ const hearts = startSessionPage("Hearts", (game, state, view) => {
     const message = messageText(game, state, view);
     $("hearts-message").textContent = message;
     $("hearts-message").hidden = !message;
-    $("hearts-claim").replaceChildren(...claimHands(game, state, view));
-    $("hearts-claim").hidden = !game.claim;
     renderResult(game, state, view);
     $("hearts-hands").replaceChildren(...myHands(game, view).map((hand) => handPanel(game, state, view, hand)));
     renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS,

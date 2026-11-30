@@ -235,6 +235,21 @@ public class GameHub(
     }
 
     /// <inheritdoc />
+    public async Task ReplaceSavedGame(string sessionId, string replacedSessionId)
+    {
+        if (AuthSetup.GetSavedUserId(Context.User) is not { } userId)
+        {
+            throw new HubException("Create an account or sign in to save games.");
+        }
+
+        var session = await GetSession(sessionId);
+        if (await savedGames.ReplaceAsync(userId, session, replacedSessionId) is { } error)
+        {
+            throw new HubException(error);
+        }
+    }
+
+    /// <inheritdoc />
     public async Task RemoveSavedGame(string sessionId)
     {
         if (AuthSetup.GetSavedUserId(Context.User) is { } userId)
@@ -244,7 +259,20 @@ public class GameHub(
     }
 
     /// <inheritdoc />
-    public async Task TakeSeat(string sessionId)
+    public Task TakeSeat(string sessionId) =>
+        TakePrivateSeat(sessionId, (s, profile) => (s.TryTakeNextSeat(UserKey, profile, Context.ConnectionId, out var error), error));
+
+    /// <inheritdoc />
+    public Task ChooseSeat(string sessionId, int seat) =>
+        TakePrivateSeat(sessionId, (s, profile) => (s.TryTakeSeat(UserKey, profile, Context.ConnectionId, seat, out var error), error));
+
+    /// <inheritdoc />
+    public Task MoveSeat(string sessionId, int from, int to) =>
+        Act(sessionId, (IGameSession s, out string? error) => s.TryMoveSeat(UserKey, from, to, out error));
+
+    // Takes a seat of a private game with `take`. A first seat beside others is joining a game one was invited to; the
+    // first seat of all is the creator's.
+    private async Task TakePrivateSeat(string sessionId, Func<IGameSession, PlayerProfile, (bool, string?)> take)
     {
         var profile = RequireProfile("Log in to take a seat.");
         var session = await GetSession(sessionId);
@@ -253,9 +281,12 @@ public class GameHub(
             throw new HubException("Public games are joined from the main screen.");
         }
 
-        // A first seat beside others is joining a game one was invited to; the first seat of all is the creator's.
         var joinsOthers = session.HasSeatedPlayers && !session.IsSeated(UserKey);
-        await Act(sessionId, (IGameSession s, out string? error) => s.TryTakeNextSeat(UserKey, profile, Context.ConnectionId, out error));
+        await Act(sessionId, (IGameSession s, out string? error) =>
+        {
+            (var taken, error) = take(s, profile);
+            return taken;
+        });
         if (joinsOthers)
         {
             await activity.CountAsync(ActivityEvent.JoinGame, session.Type, ActivityCounter.Private);
@@ -496,10 +527,6 @@ public class GameHub(
     /// <inheritdoc />
     public Task PlayTrickCard(string sessionId, int seat, string? card) =>
         Act(sessionId, (ITrickTakingSession s, out string? error) => s.TryPlayCard(UserKey, seat, card, out error));
-
-    /// <inheritdoc />
-    public Task ClaimTricks(string sessionId, int seat) =>
-        Act(sessionId, (ITrickTakingSession s, out string? error) => s.TryClaim(UserKey, seat, out error));
 
     /// <inheritdoc />
     public Task PassCards(string sessionId, int seat, string[]? cards) =>

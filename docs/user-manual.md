@@ -70,8 +70,6 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   - Saving keeps the game, not your seat: going back to the main screen still gives up your seats, as usual. Open the game to sit again or watch.
   - **Remove** (or **Remove from saved games** in the game's ☰ menu) takes it off your list. Once nobody keeps it saved, it is deleted as usual, 6 hours after its last activity.
   - Public games cannot be saved. After an update of GamesLane, a saved game may no longer open; it then says so, and can only be removed.
-  - Saved games is a premium feature, free for all registered users for now.
-
 ## Public games
 
 Play with other people on GamesLane.
@@ -167,15 +165,14 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Hearts
 
-- To pass, tap 3 cards and **Pass 3 cards**; the status bar says to whom.
+- To pass, tap 3 cards and **Pass 3 cards**; the status bar says to whom. The cards you pass then leave your hand.
+- The cards you receive are outlined in green until you play your first card.
 - On your turn, tap a card to play it; the cards you cannot play are greyed.
-- **Claim all** appears when you lead and your cards win every remaining trick. Everyone's cards are then shown, so all can check.
 
 ### Spades
 
 - On your turn to bid, choose **Your bid** (a number, or **Nil**) and tap **Bid**. With Blind Nil, your cards start face down: tap **Blind Nil**, or **Show my cards**.
 - On your turn, tap a card to play it; the cards you cannot play are greyed. Your partner sits across from you, at the top.
-- **Claim all** works as in Hearts.
 
 ### Dominoes
 
