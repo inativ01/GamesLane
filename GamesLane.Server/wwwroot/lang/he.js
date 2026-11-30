@@ -1097,9 +1097,12 @@ TRANSLATIONS.he = {
 
     // TVs: pairing the Apple TV app, and Watch on TV
     "TVs": "טלוויזיות",
-    "Open GamesLane on a TV and pair it with the code it shows. Then turn on Watch on TV: the games you open in this tab also show on the TV.":
-        "פתחו את GamesLane בטלוויזיה והצמידו אותה עם הקוד שמוצג בה. אחר כך הפעילו את צפייה בטלוויזיה: המשחקים שתפתחו בכרטיסייה הזו יוצגו גם בטלוויזיה.",
+    "Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it.":
+        "הצמידו טלוויזיה עם הקוד שמוצג בה, ואז הפעילו את צפייה בטלוויזיה: המשחקים שתפתחו בכרטיסייה הזו יוצגו גם בה.",
     "No TVs paired yet.": "עדיין לא הוצמדו טלוויזיות.",
+    "Pair a TV": "הצמדת טלוויזיה",
+    "Watching on {name}": "צופים ב־{name}",
+    "{n} paired": "{n} מוצמדות",
     "TV code": "קוד הטלוויזיה",
     "Pair TV": "הצמדת טלוויזיה",
     "Pairing…": "מצמידים…",
