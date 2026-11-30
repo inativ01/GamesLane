@@ -704,8 +704,8 @@ function accountKindText(kind) {
     return t("{provider} account", { provider: kind });
 }
 
-// The profile: the user's icon and display name, the chat and sound switches, and the card style (see userSettings).
-// Every change is saved at once: choosing an icon, the name with ✓ (Enter; ✕ or Esc keeps the old one), and each
+// The profile: the user's icon and display name, and the folded Preferences: the chat and sound switches, and the card
+// style (see userSettings). Every change is saved at once: choosing an icon, the name with ✓ (Enter; ✕ or Esc keeps the old one), and each
 // preference (put back if it could not be saved). Saved users can also upload a picture as their icon, log out (to
 // become a new guest, with a random name and icon) from the account card, pair TVs and watch their games on them in
 // the folded TVs section (see setUpTvs), and delete their account; admins also get links to the admin and cards
@@ -775,20 +775,22 @@ function openProfileDialog() {
                 <label class="upload" ${isGuest ? "hidden" : ""}><span data-upload-text>${t("Upload a picture")}</span> <input name="picture" type="file" accept="image/*"></label>
             </div>
             <p class="error" role="alert" data-profile-error></p>
-            <section class="profile-section">
-                <h3>${t("Preferences")}</h3>
-                <label class="switch"><span>${t("Chat in games")}</span><input type="checkbox" role="switch" name="chat"></label>
-                <label class="switch"><span>${t("Sounds (chat, games and reading aloud)")}</span><input type="checkbox" role="switch" name="sound"></label>
-                <fieldset class="card-style">
-                    <legend>${t("Card style")}</legend>
-                    <label class="card-style-choice" data-style="New"><input type="radio" name="cards" value="New"><span class="card-style-preview"></span><span>GamesLane</span></label>
-                    <label class="card-style-choice" data-style="Classic"><input type="radio" name="cards" value="Classic"><span class="card-style-preview"></span><span>${t("Classic cards")}</span></label>
-                </fieldset>
-                <p class="error" role="alert" data-preferences-error></p>
-            </section>
+            <details class="profile-fold" data-preferences>
+                <summary><h3>${t("Preferences")}</h3></summary>
+                <div class="profile-section">
+                    <label class="switch"><span>${t("Chat in games")}</span><input type="checkbox" role="switch" name="chat"></label>
+                    <label class="switch"><span>${t("Sounds (chat, games and reading aloud)")}</span><input type="checkbox" role="switch" name="sound"></label>
+                    <fieldset class="card-style">
+                        <legend>${t("Card style")}</legend>
+                        <label class="card-style-choice" data-style="New"><input type="radio" name="cards" value="New"><span class="card-style-preview"></span><span>GamesLane</span></label>
+                        <label class="card-style-choice" data-style="Classic"><input type="radio" name="cards" value="Classic"><span class="card-style-preview"></span><span>${t("Classic cards")}</span></label>
+                    </fieldset>
+                    <p class="error" role="alert" data-preferences-error></p>
+                </div>
+            </details>
         </form>
         ${isGuest ? "" : `
-        <details class="profile-tvs" data-tvs>
+        <details class="profile-fold profile-tvs" data-tvs>
             <summary><h3>${t("TVs")}</h3><span class="tv-summary" data-tv-summary></span></summary>
             <div class="profile-section">
                 <p class="hint">${t("Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it.")}</p>

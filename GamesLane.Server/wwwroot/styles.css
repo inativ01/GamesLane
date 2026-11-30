@@ -498,7 +498,7 @@ button:not(.cell):disabled {
 }
 
 /* The profile dialog: the title with ✕, for guests a box with the button that opens logging in, the icon and name card
-   (with Log out), the preferences, the folded TVs, and at the bottom Delete account (with the admin links for admins). */
+   (with Log out), the folded preferences and TVs, and at the bottom Delete account (with the admin links for admins). */
 .profile-dialog {
     width: min(94vw, 420px);
 }
@@ -828,14 +828,18 @@ label.card-style-choice input {
     margin-inline-end: auto;
 }
 
-/* The profile's TVs, folded: the title with which TV shows the user's games or how many are paired; inside, each paired
-   TV with its status, Watch on TV and Unpair, then "+ Pair a TV" or the code field to pair one more. */
-.profile-tvs {
-    margin-top: 0.75rem;
+/* The profile's folded sections (Preferences and TVs), each opened by its title. The TVs' title also says which TV shows
+   the user's games or how many are paired; inside, each paired TV with its status, Watch on TV and Unpair, then
+   "+ Pair a TV" or the code field to pair one more. */
+.profile-fold {
     border-top: 1px solid var(--line);
 }
 
-.profile-tvs > summary {
+.profile-tvs {
+    margin-top: 0.75rem;
+}
+
+.profile-fold > summary {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -843,7 +847,7 @@ label.card-style-choice input {
     cursor: pointer;
 }
 
-.profile-tvs > summary h3 {
+.profile-fold > summary h3 {
     margin: 0;
     color: var(--muted);
     font-size: 0.8rem;
@@ -861,9 +865,12 @@ label.card-style-choice input {
     white-space: nowrap;
 }
 
+.profile-fold > .profile-section {
+    padding-bottom: 0.25rem;
+}
+
 .profile-tvs > .profile-section {
     gap: 0.5rem;
-    padding-bottom: 0.25rem;
 }
 
 button.tv-show-pair {

@@ -36,7 +36,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
 - **Guest or account:** you start as a guest, with a random name and icon kept in this browser only. To keep your profile, game order and game options on any device, tap **Log in or create account**: create a GamesLane account, or sign in with Apple, Google, Microsoft or Discord. GamesLane collects no email, so a forgotten password cannot be reset.
 - **Name and icon:** ✎ changes your name: type it and tap ✓ (or press Enter); ✕ (or Esc) keeps the old one. Tap your icon to choose another. With an account, you can also upload a picture.
-- **Preferences:**
+- **Preferences:** tap **Preferences** to unfold it.
   - **Chat in games:** turn it off to hide the chat.
   - **Sounds:** turn it off to silence GamesLane. Browsers play sounds only once you have tapped the page. On an iPhone, GamesLane's sounds play alongside your music or podcast without stopping it, and the silent switch mutes them.
   - <a id="card-style"></a>**Card style:** **GamesLane** (each suit in its own color) or **Classic cards**.
