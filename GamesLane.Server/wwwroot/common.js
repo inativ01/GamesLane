@@ -1143,9 +1143,9 @@ async function uploadIcon(file, errorElement) {
     return false;
 }
 
-// A button that copies `text`; it says "Copied!" for a moment, or shows `failure` if copying fails.
-function copyButton(text, failure) {
-    const button = el("button", "secondary small", t("Copy"));
+// A button that copies `text`; it says "Copied!" for a moment instead of `label`, or shows `failure` if copying fails.
+function copyButton(text, label, failure) {
+    const button = el("button", null, label);
     button.type = "button";
     button.hidden = !navigator.clipboard;
     let timer = 0;
@@ -1154,7 +1154,7 @@ function copyButton(text, failure) {
             await navigator.clipboard.writeText(text);
             button.textContent = t("Copied!");
             clearTimeout(timer);
-            timer = setTimeout(() => { button.textContent = t("Copy"); }, 2000);
+            timer = setTimeout(() => { button.textContent = label; }, 2000);
         } catch {
             showError(failure);
         }
@@ -1162,63 +1162,36 @@ function copyButton(text, failure) {
     return button;
 }
 
-// Clicking the game code in the session bar copies it; its icon turns into a tick for a moment.
-function setUpCodeCopy(sessionId) {
-    const code = $("session-code").closest(".code");
-    if (!navigator.clipboard || !code) {
-        return;
+// The invite dialog, opened by the game code button in the session bar: the QR code of the invite link (from the
+// server's /api/tv/qr), the game code, and Share… (the device's share sheet) or, where there is none, Copy link.
+function openInviteDialog(sessionId, joinUrl) {
+    const dialog = createDialog(`
+        <h2>${t("Invite friends")}</h2>
+        <img class="invite-qr" src="/api/tv/qr?text=${encodeURIComponent(joinUrl)}" alt="">
+        <p class="invite-code"></p>
+        <p class="hint">${t("Scan the QR code to join, or enter the code on the GamesLane main screen.")}</p>
+        <div class="actions"><button type="button" class="secondary" data-close>${t("Close")}</button></div>`);
+    dialog.classList.add("invite-dialog");
+    dialog.querySelector(".invite-code").textContent = sessionId;
+    let send;
+    if (navigator.share) {
+        send = el("button", null, t("Share…"));
+        send.type = "button";
+        send.addEventListener("click", () => navigator.share({ title: t("Join my GamesLane game"), url: joinUrl }).catch(() => {}));
+    } else {
+        send = copyButton(joinUrl, t("Copy link"), t("Could not copy. Select the link and copy it manually."));
     }
-    const icon = code.querySelector("span");
-    const iconText = icon.textContent;
-    code.classList.add("copyable");
-    code.setAttribute("role", "button");
-    code.tabIndex = 0;
-    code.title = t("Copy the game code");
-    code.setAttribute("aria-label", `${t("Copy the game code")}: ${sessionId}`);
-    let timer = 0;
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(sessionId);
-            icon.textContent = "✅";
-            code.title = t("Copied!");
-            clearTimeout(timer);
-            timer = setTimeout(() => {
-                icon.textContent = iconText;
-                code.title = t("Copy the game code");
-            }, 2000);
-        } catch {
-            showError(t("Could not copy the game code."));
-        }
-    };
-    code.addEventListener("click", copy);
-    code.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            copy();
-        }
-    });
+    dialog.querySelector(".actions").prepend(send);
+    dialog.addEventListener("close", () => dialog.remove());
+    dialog.showModal();
 }
 
-function setUpInviteButtons(joinUrl) {
-    if (navigator.clipboard) {
-        $("copy-link").hidden = false;
-        $("copy-link").addEventListener("click", async () => {
-            try {
-                await navigator.clipboard.writeText(joinUrl);
-                $("copy-link").textContent = t("Copied!");
-                setTimeout(() => { $("copy-link").textContent = t("Copy link"); }, 2000);
-            } catch {
-                showError(t("Could not copy. Select the link and copy it manually."));
-            }
-        });
-    }
-
-    if (navigator.share) {
-        $("share-link").hidden = false;
-        $("share-link").addEventListener("click", () => {
-            navigator.share({ title: t("Join my GamesLane game"), url: joinUrl }).catch(() => {});
-        });
-    }
+// The game code in the session bar is a button that opens the invite dialog.
+function setUpInviteButton(sessionId, joinUrl) {
+    const code = $("session-code").closest(".code");
+    code.setAttribute("aria-label", `${t("Invite friends")}: ${sessionId}`);
+    code.setAttribute("aria-haspopup", "dialog");
+    code.addEventListener("click", () => openInviteDialog(sessionId, joinUrl));
 }
 
 function el(tag, className, ...content) {
@@ -2454,9 +2427,9 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
         if (!offer.open) offer.showModal();
     }
 
-    // The session bar's menu (☰): the invite link to copy or share, how many players are seated and how many watch, for
-    // players, Leave my seat and (during a game) End game for everyone, for saved users in a private game, Save game (or
-    // Remove from saved games), and Send feedback when the server can post comments.
+    // The session bar's menu (☰): how many players are seated and how many watch, for players, Leave my seat and (during
+    // a game) End game for everyone, for saved users in a private game, Save game (or Remove from saved games), and Send
+    // feedback when the server can post comments.
     const menuButton = el("button", "session-menu-button", "☰");
     menuButton.type = "button";
     menuButton.title = t("Game menu");
@@ -2469,10 +2442,6 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
         button.hidden = true;
         return button;
     };
-    const share = el("button", "secondary small", t("Share"));
-    share.type = "button";
-    share.hidden = !navigator.share;
-    share.addEventListener("click", () => navigator.share({ title: t("Join my GamesLane game"), url: joinUrl }).catch(() => {}));
     const playerCount = el("span");
     const observerCount = el("span");
     const standUp = menuAction(t("Leave my seat (watch)"), "secondary");
@@ -2500,10 +2469,7 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
         showMenu(false);
         openFeedbackDialog();
     });
-    const inviteRow = el("div", "session-menu-row", el("span", null, t("Invite friends")),
-        copyButton(joinUrl, t("Could not copy. Select the link and copy it manually.")), share);
     const menu = el("div", "session-menu",
-        inviteRow,
         el("div", "session-menu-row", playerCount, observerCount),
         el("div", "session-menu-actions", standUp, endGame, saveGame, feedback));
     menu.hidden = true;
@@ -2788,9 +2754,7 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
         $("game-screen").hidden = inLobby;
         help.setLobby(inLobby);
         $("status-bar").hidden = inLobby;
-        $("invite").hidden = !inLobby || state.isPublic || (!navigator.clipboard && !navigator.share);
         $("session-code").closest(".code").hidden = state.isPublic;
-        inviteRow.hidden = state.isPublic;
         updateSessionInfo(state);
         standUp.textContent = state.isPublic ? t("Leave game") : t("Leave my seat (watch)");
         standUp.hidden = !view.isPlayer;
@@ -2927,8 +2891,7 @@ function startSessionPage(gameType, render, seatRole = (seat) => t("Seat {n}", {
         });
     });
 
-    setUpInviteButtons(joinUrl);
-    setUpCodeCopy(sessionId);
+    setUpInviteButton(sessionId, joinUrl);
     showBusy(t("Opening the game…"));
     ready.then((ok) => (ok ? enter() : hideBusy()));
     return view;

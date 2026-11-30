@@ -58,10 +58,9 @@ button.yaniv-pass,
     /* Links and the orange text on highlighted items; error texts. */
     --link: var(--primary-dark);
     --error-ink: var(--red);
-    /* Raised tiles (games, seats, the invite box), and the user's own. */
+    /* Raised tiles (games, seats), and the user's own. */
     --raised: linear-gradient(180deg, #fff, #fbf6ee);
     --raised-accent: linear-gradient(180deg, #fff, #fbe9d8);
-    --raised-warm: linear-gradient(180deg, #fff, #fbf1e4);
     --chat-mine: #fbe9c6;
     /* The status bar: grey while the user waits, gold when they have to act. */
     --status-bg: linear-gradient(180deg, #e4e2df, #d6d3cf);
@@ -93,7 +92,6 @@ button.yaniv-pass,
         --error-ink: #ff8a75;
         --raised: linear-gradient(180deg, #2a241f, #221d19);
         --raised-accent: linear-gradient(180deg, #2f241b, #3a2619);
-        --raised-warm: linear-gradient(180deg, #2a241f, #261f19);
         --chat-mine: #4a3a1c;
         --status-bg: linear-gradient(180deg, #2b2724, #221f1c);
         --status-line: #3b342d;
@@ -1582,8 +1580,8 @@ label.check {
     white-space: nowrap;
 }
 
-/* The menu (☰) at the end of the session bar, and its panel: the game code and invite link, the players seated, and
-   the players' Leave my seat and End game for everyone. */
+/* The menu (☰) at the end of the session bar, and its panel: the players seated, and the players' Leave my seat and End
+   game for everyone. */
 button.session-menu-button {
     width: 38px;
     height: 38px;
@@ -1629,17 +1627,23 @@ button.session-menu-button[aria-expanded="true"] {
     flex: 1;
 }
 
-/* The game code in the session bar, as a gold ticket; clicking it copies it. */
-.code {
+/* The game code in the session bar, as a raised gold button; it opens the invite dialog. */
+button.code {
     display: flex;
     flex: none;
     align-items: center;
     gap: 0.3rem;
     margin: 0;
-    padding: 0.15rem 0.6rem;
-    border: 1px dashed rgba(230, 169, 60, 0.7);
+    padding: 0.2rem 0.7rem;
+    border: 1px solid rgba(230, 169, 60, 0.9);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
+    background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    color: inherit;
+}
+
+button.code:not(:disabled):hover {
+    background: rgba(255, 255, 255, 0.24);
 }
 
 .code span {
@@ -1652,18 +1656,29 @@ button.session-menu-button[aria-expanded="true"] {
     letter-spacing: 0.12em;
 }
 
-.code.copyable {
-    cursor: pointer;
-    transition: background-color 0.15s;
+/* The invite dialog: the QR code of the invite link, the game code, and Share… or Copy link. */
+.invite-dialog {
+    text-align: center;
 }
 
-.code.copyable:hover {
-    background: rgba(255, 255, 255, 0.14);
+.invite-qr {
+    display: block;
+    width: min(60vw, 220px);
+    aspect-ratio: 1;
+    margin: 0.75rem auto 0.5rem;
+    image-rendering: pixelated;
 }
 
-.code.copyable:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
+.invite-code {
+    margin: 0;
+    direction: ltr;
+    font: 800 2.2rem/1.1 ui-monospace, "Cascadia Mono", Menlo, monospace;
+    letter-spacing: 0.15em;
+    color: var(--ink);
+}
+
+.invite-dialog .actions {
+    justify-content: center;
 }
 
 /* Narrow screens, such as a phone held upright: a smaller game code, without the key. */
@@ -2136,25 +2151,6 @@ main .score-chip .seat-label {
     .status-bar.act {
         animation: none;
     }
-}
-
-/* The lobby's invite box: "Invite friends", Copy link and Share… on one line. */
-.invite {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem 0.6rem;
-    margin: 0.5rem 0;
-    padding: 0.4rem 0.75rem;
-    border-radius: var(--radius);
-    background: var(--raised-warm);
-    box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
-}
-
-.invite h3 {
-    margin: 0;
-    font-size: 1rem;
 }
 
 .hint {
@@ -6111,8 +6107,7 @@ button.domino-button {
    and the game; nothing to tap. */
 html.tv-display .masthead > .top,
 html.tv-display .session-menu-button,
-html.tv-display .masthead-toggle,
-html.tv-display .invite {
+html.tv-display .masthead-toggle {
     display: none !important;
 }
 
@@ -6125,13 +6120,19 @@ html.tv-display .status-bar {
     padding-top: calc(0.25rem + env(safe-area-inset-top));
 }
 
-/* The web TV app (tv.html, see tv.js): the splash picture with a panel (connecting, the pairing code, waiting for the
-   user), or the game page in a frame over the whole screen. Sized for a TV seen from a sofa. The picture is on its own
-   layer covering the screen: a body's own background would be drawn over the page's canvas, sized to the page (which
-   has no height here, since the body is fixed), not to the screen. */
+/* The web TV app (tv.html, see tv.js): the TV background picture (the Apple TV app icon's background, without text)
+   with the GamesLane name above a panel (connecting, the pairing code, waiting for the user) in the middle, or the game
+   page in a frame over the whole screen. Sized for a TV seen from a sofa. The picture is on its own layer covering the
+   screen: a body's own background would be drawn over the page's canvas, sized to the page (which has no height here,
+   since the body is fixed), not to the screen. */
 body.tv-app {
     position: fixed;
     inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.4em;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -6144,7 +6145,15 @@ body.tv-app::before {
     content: "";
     position: fixed;
     inset: 0;
-    background: url("images/splash-landscape.jpg") center / cover no-repeat;
+    background: url("images/tv-background.png") center / cover no-repeat;
+}
+
+.tv-name {
+    position: relative;
+    width: auto;
+    height: 6em;
+    max-width: 80vw;
+    filter: drop-shadow(0 0.2em 0.6em rgba(0, 0, 0, 0.5));
 }
 
 .tv-panel p {
@@ -6152,10 +6161,7 @@ body.tv-app::before {
 }
 
 .tv-panel {
-    position: absolute;
-    left: 50%;
-    bottom: 8vh;
-    transform: translateX(-50%);
+    position: relative;
     display: flex;
     align-items: center;
     gap: 2.4em;

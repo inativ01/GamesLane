@@ -247,6 +247,46 @@ public partial class TranslationsTests
         Assert.Contains("query.get(\"display\") === \"tv\" ? query.get(\"lang\")", File.ReadAllText(Path.Combine(Wwwroot, "i18n.js")));
     }
 
+    // The web TV app shows the TV background (without text) with the GamesLane name above the pairing panel.
+    [Fact]
+    public void The_web_tv_app_shows_the_tv_background_and_the_gameslane_name()
+    {
+        var html = File.ReadAllText(Path.Combine(Wwwroot, "tv.html"));
+        var styles = File.ReadAllText(Path.Combine(Wwwroot, "styles.css"));
+        Assert.Contains("<img class=\"tv-name\" src=\"images/name.png\"", html);
+        Assert.True(html.IndexOf("class=\"tv-name\"", StringComparison.Ordinal) < html.IndexOf("id=\"tv-panel\"", StringComparison.Ordinal));
+        Assert.Contains("url(\"images/tv-background.png\")", styles);
+        Assert.True(File.Exists(Path.Combine(Wwwroot, "images", "tv-background.png")));
+        Assert.True(File.Exists(Path.Combine(Wwwroot, "images", "name.png")));
+    }
+
+    // On every game page, the game code is a button that opens the invite dialog (the QR code of the invite link, the
+    // code, and Share… or Copy link); the lobby and the ☰ menu have no invite box.
+    [Fact]
+    public void The_game_code_button_opens_the_invite_dialog()
+    {
+        foreach (var page in GamePages())
+        {
+            var html = File.ReadAllText(Path.Combine(Wwwroot, page));
+            Assert.Contains("<button type=\"button\" class=\"code\"", html);
+            Assert.DoesNotContain("id=\"invite\"", html);
+            Assert.DoesNotContain("id=\"copy-link\"", html);
+            Assert.DoesNotContain("id=\"share-link\"", html);
+        }
+
+        var common = File.ReadAllText(Path.Combine(Wwwroot, "common.js"));
+        Assert.Contains("code.addEventListener(\"click\", () => openInviteDialog(sessionId, joinUrl));", common);
+        Assert.Contains("src=\"/api/tv/qr?text=${encodeURIComponent(joinUrl)}\"", common);
+        Assert.Contains("if (navigator.share) {", common);
+        Assert.Contains("copyButton(joinUrl, t(\"Copy link\")", common);
+        Assert.DoesNotContain("inviteRow", common);
+        Assert.DoesNotContain("$(\"invite\")", common);
+    }
+
+    // The game pages, from the server's PageFor.
+    private static IEnumerable<string> GamePages() =>
+        Enum.GetValues<GameType>().Select(type => GameSessionStore.PageFor(type).TrimStart('/'));
+
     // On iPhones, the sounds play as background sounds: they do not stop music or a podcast that is playing.
     [Fact]
     public void Sounds_do_not_stop_other_audio()

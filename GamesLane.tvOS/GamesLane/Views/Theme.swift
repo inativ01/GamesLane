@@ -77,20 +77,26 @@ struct SeatLabel: View {
     }
 }
 
-/// The splash picture filling the screen, with `content` on a panel near the bottom.
+/// The TV background picture (the app icon's background, without text) filling the screen, with the GamesLane name
+/// above `content` in the middle (as the web TV app, tv.html).
 struct SplashScreen<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            Image("Splash")
+        ZStack {
+            Image("Background")
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
-            LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
-                .ignoresSafeArea()
-            content
-                .padding(.bottom, 40)
+            VStack(spacing: 48) {
+                Image("Name")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 170)
+                    .shadow(color: .black.opacity(0.5), radius: 12, y: 4)
+                    .accessibilityLabel("GamesLane")
+                content
+            }
         }
     }
 }

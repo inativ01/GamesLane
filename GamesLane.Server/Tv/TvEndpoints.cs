@@ -118,7 +118,8 @@ public static class TvEndpoints
         app.MapGet("/api/tv/texts/{language}", (string language, TvTexts texts) =>
             Results.Ok(texts.Translations.TryGetValue(language, out var translations) ? translations : new Dictionary<string, string>()));
 
-        // The web TV app's pairing screen shows the QR code of the site's address with its code.
+        // The web TV app's pairing screen shows the QR code of the site's address with its code, and the game pages'
+        // invite dialog the QR code of the invite link.
         app.MapGet("/api/tv/qr", (string? text) =>
             QrSvg(text) is { } svg ? Results.Text(svg, "image/svg+xml") : Results.BadRequest(new { error = "Give a short text." }));
 
