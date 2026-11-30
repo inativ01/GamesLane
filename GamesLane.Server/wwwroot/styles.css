@@ -1346,11 +1346,6 @@ main.home > footer {
     font-weight: 700;
 }
 
-.saved-games .premium-note {
-    margin: 0;
-    font-style: italic;
-}
-
 /* The offer to install GamesLane as an app, under the main menu (not while a list of games is shown): the message, and
    under it Install app in the middle and Not now at the end (on the right; on the left in Hebrew). */
 .install-app {
@@ -3910,7 +3905,7 @@ button.big {
     box-shadow: 0 4px 14px rgba(194, 86, 26, 0.35);
 }
 
-/* The game waits for a disconnected player: "Waiting for …" with a spinner, and Skip player or End game. */
+/* The game waits for a disconnected player: "Waiting for …" with a spinner, and Skip player or End game / Leave game. */
 .waiting-dialog {
     text-align: center;
 }

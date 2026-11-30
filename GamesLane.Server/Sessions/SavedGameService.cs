@@ -90,6 +90,34 @@ public class SavedGameService(ISessionRepository repository, IGameSessionStore s
     }
 
     /// <summary>
+    /// Replaces one of the user's saved games with a private game.
+    /// </summary>
+    public async Task<string?> ReplaceAsync(Guid userId, IGameSession session, string replacedSessionId)
+    {
+        if (session.IsPublic)
+        {
+            return "Only private games can be saved.";
+        }
+
+        var replacedId = replacedSessionId.ToUpperInvariant();
+        var id = session.Id.ToUpperInvariant();
+        if (id == replacedId)
+        {
+            return null;
+        }
+
+        var saved = await GetAsync(userId);
+        if (!saved.Games.Any(g => g.SessionId == replacedId && g.CanOpen))
+        {
+            return "The selected game could not be replaced.";
+        }
+
+        return await repository.ReplaceSavedGameAsync(userId, replacedId, id, timeProvider.GetUtcNow())
+            ? null
+            : "The selected game could not be replaced.";
+    }
+
+    /// <summary>
     /// Removes a game from the user's saved games. Once nobody has it saved, it is deleted as usual after
     /// <see cref="ExpiredSessionCleanup.Expiry"/> without activity.
     /// </summary>

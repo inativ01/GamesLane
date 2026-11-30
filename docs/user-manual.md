@@ -70,8 +70,6 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   - Saving keeps the game, not your seat: going back to the main screen still gives up your seats, as usual. Open the game to sit again or watch.
   - **Remove** (or **Remove from saved games** in the game's ☰ menu) takes it off your list. Once nobody keeps it saved, it is deleted as usual, 6 hours after its last activity.
   - Public games cannot be saved. After an update of GamesLane, a saved game may no longer open; it then says so, and can only be removed.
-  - Saved games is a premium feature, free for all registered users for now.
-
 ## Public games
 
 Play with other people on GamesLane.

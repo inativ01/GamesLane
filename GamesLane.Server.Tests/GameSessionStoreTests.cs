@@ -564,6 +564,28 @@ public class GameSessionStoreTests
     }
 
     [Fact]
+    public async Task Replacing_a_saved_game_keeps_the_limit_and_does_not_remove_an_unselected_game()
+    {
+        var repository = new MemoryRepository();
+        var store = new GameSessionStore(repository);
+        var games = new SavedGameService(repository, store, new Clock());
+        var replaced = await Started(store);
+        var kept = await Started(store);
+        var current = await Started(store);
+        await games.SaveAsync(AliceId, replaced);
+        await games.SaveAsync(AliceId, kept);
+
+        Assert.Null(await games.ReplaceAsync(AliceId, current, replaced.Id.ToLowerInvariant()));
+
+        var saved = await games.GetAsync(AliceId);
+        Assert.Equal(User.DefaultSavedGameLimit, saved.Games.Count);
+        Assert.Contains(saved.Games, game => game.SessionId == kept.Id);
+        Assert.Contains(saved.Games, game => game.SessionId == current.Id);
+        Assert.DoesNotContain(saved.Games, game => game.SessionId == replaced.Id);
+        Assert.Equal("The selected game could not be replaced.", await games.ReplaceAsync(AliceId, await Started(store), replaced.Id));
+    }
+
+    [Fact]
     public async Task Saved_games_show_their_players_and_state_without_loading_them_or_counting_as_activity()
     {
         var repository = new MemoryRepository();
@@ -784,6 +806,23 @@ public class GameSessionStoreTests
         {
             _games.RemoveAll(g => g.UserId == userId && g.SessionId == id);
             return Task.CompletedTask;
+        }
+
+        public Task<bool> ReplaceSavedGameAsync(Guid userId, string replacedId, string id, DateTimeOffset savedAt)
+        {
+            if (_games.Any(g => g.UserId == userId && g.SessionId == id))
+            {
+                return Task.FromResult(true);
+            }
+
+            if (!_saved.ContainsKey(id) || !_games.Any(g => g.UserId == userId && g.SessionId == replacedId))
+            {
+                return Task.FromResult(false);
+            }
+
+            _games.RemoveAll(g => g.UserId == userId && g.SessionId == replacedId);
+            _games.Add(new SavedGame { UserId = userId, SessionId = id, SavedAt = savedAt });
+            return Task.FromResult(true);
         }
 
         private static SavedSession Copy(SavedSession s) =>

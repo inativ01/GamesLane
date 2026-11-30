@@ -72,6 +72,11 @@ public interface IGameHub
     Task SaveGame(string sessionId);
 
     /// <summary>
+    /// Saved users only. Replaces one of their saved private games with another private game.
+    /// </summary>
+    Task ReplaceSavedGame(string sessionId, string replacedSessionId);
+
+    /// <summary>
     /// Removes a game from the caller's Saved games.
     /// </summary>
     Task RemoveSavedGame(string sessionId);

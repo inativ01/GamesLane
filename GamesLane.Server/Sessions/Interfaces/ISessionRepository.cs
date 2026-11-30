@@ -62,4 +62,10 @@ public interface ISessionRepository
     /// Removes the session from the user's saved games, if it is there.
     /// </summary>
     Task RemoveSavedGameAsync(Guid userId, string id);
+
+    /// <summary>
+    /// Replaces one of the user's saved sessions with another. Returns false if either session does not exist or the
+    /// session to replace is not saved by the user.
+    /// </summary>
+    Task<bool> ReplaceSavedGameAsync(Guid userId, string replacedId, string id, DateTimeOffset savedAt);
 }

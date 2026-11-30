@@ -2422,11 +2422,12 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     const holderName = (state, seat) => state.seats[seat]?.name ?? t("Empty seat");
 
     // While the game waits for disconnected players (state.waitingSeats), its players see a pop-up "Waiting for …" with
-    // one button: Skip player where the game can skip them (state.canSkipWaiting), otherwise End game (after
-    // confirming). It closes by itself once the game no longer waits, e.g. when the player comes back.
+    // Skip player where the game can skip them (state.canSkipWaiting), otherwise End game and Leave game. It closes by
+    // itself once the game no longer waits, e.g. when the player comes back.
     const waiting = el("dialog", "dialog waiting-dialog");
     waiting.addEventListener("cancel", (event) => event.preventDefault());
     document.body.append(waiting);
+    const leaveLink = document.querySelector("[data-leave]");
 
     function updateWaiting(state) {
         const seats = state.phase === "Playing" && view.isPlayer ? state.waitingSeats : [];
@@ -2443,13 +2444,20 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                 act("EndGame");
             }
         });
+        const actions = [button];
+        if (!state.canSkipWaiting && leaveLink) {
+            const leave = el("button", "secondary", t("Leave game"));
+            leave.type = "button";
+            leave.addEventListener("click", () => openLeaveDialog(leaveLink));
+            actions.push(leave);
+        }
         waiting.replaceChildren(
             el("h2", null, t("Waiting for {name}", { name: seats.map((seat) => holderName(state, seat)).join(", ") }),
                 reconnectingSpinner(t("Away"))),
             el("p", "hint", t(state.canSkipWaiting
                 ? "This player is disconnected. Wait for them to come back, or skip their turn."
                 : "This player is disconnected. Wait for them to come back, or end the game.")),
-            el("div", "actions center", button));
+            el("div", "actions center", ...actions));
         if (!waiting.open) waiting.showModal();
     }
 
@@ -2977,17 +2985,138 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     // Going back to the main screen gives up this user's seats. The page waits for the server at most LEAVE_WAIT_MS (the
     // connection may be broken without the page knowing yet, e.g. after the phone was locked); without an answer by then,
     // the main screen gives them up instead (?leave=<code>, see home.js).
+    async function leaveToMain(link) {
+        if (leaving) return false;
+        leaving = true;
+        let left = false;
+        const leave = call("LeaveSession", sessionId).then(() => { left = true; }, () => {});
+        await Promise.race([leave, new Promise((resolve) => setTimeout(resolve, LEAVE_WAIT_MS))]);
+        const url = new URL(link.href);
+        if (!left) url.searchParams.set("leave", sessionId);
+        location.href = url.href;
+        return true;
+    }
+
+    function showReplaceSavedGameDialog(dialog, link, saved) {
+        const candidates = saved.games.filter((game) => game.canOpen && game.sessionId !== sessionId);
+        const rows = candidates.map((game) => {
+            const replace = el("button", "secondary small", t("Replace"));
+            replace.type = "button";
+            replace.addEventListener("click", () => withBusyButton(replace, t("Saving…"), async () => {
+                try {
+                    await call("ReplaceSavedGame", sessionId, game.sessionId);
+                } catch {
+                    return false;
+                }
+                savedGame = true;
+                updateSaveGame();
+                dialog.close();
+                return await leaveToMain(link);
+            }));
+            const phase = { Lobby: "In the lobby", Playing: "Game in progress", Over: "Game over" }[game.phase] ?? "";
+            const details = [phase && t(phase), game.players.join(", ")].filter(Boolean).join(" · ");
+            return el("li", "saved-game",
+                el("span", "saved-info", el("strong", null, game.sessionId), el("span", "saved-details", details)),
+                replace);
+        });
+        const leave = el("button", "secondary", t("Leave game"));
+        leave.type = "button";
+        leave.addEventListener("click", () => {
+            dialog.close();
+            leaveToMain(link);
+        });
+        const cancel = el("button", "secondary", t("Cancel"));
+        cancel.type = "button";
+        cancel.addEventListener("click", () => dialog.close());
+        dialog.replaceChildren(
+            el("h2", null, t("Save game")),
+            el("p", "hint", t("Choose a saved game to replace with this one.")),
+            ...(rows.length ? [el("ul", "saved-list", ...rows)] : [el("p", "hint", t("None of your saved games can be replaced."))]),
+            el("div", "actions center", leave, cancel));
+    }
+
+    async function saveAndLeave(dialog, link, button) {
+        return withBusyButton(button, t("Saving…"), async () => {
+            let saved;
+            try {
+                saved = await call("SavedGames");
+            } catch {
+                return false;
+            }
+            if (saved.games.some((game) => game.sessionId === sessionId)) {
+                savedGame = true;
+                updateSaveGame();
+                dialog.close();
+                return await leaveToMain(link);
+            }
+            const canOpen = saved.games.filter((game) => game.canOpen);
+            if (canOpen.length >= saved.limit) {
+                showReplaceSavedGameDialog(dialog, link, saved);
+                return false;
+            }
+            try {
+                await call("SaveGame", sessionId);
+            } catch (error) {
+                if (errorText(error) === t("You reached your saved games limit. Please delete one of your existing saved games to save a new one.")) {
+                    try {
+                        saved = await call("SavedGames");
+                    } catch {
+                        return false;
+                    }
+                    if (saved.games.some((game) => game.sessionId === sessionId)) {
+                        savedGame = true;
+                        updateSaveGame();
+                        dialog.close();
+                        return await leaveToMain(link);
+                    }
+                    if (saved.games.filter((game) => game.canOpen).length >= saved.limit) {
+                        showReplaceSavedGameDialog(dialog, link, saved);
+                        return false;
+                    }
+                    showError(t("You reached your saved games limit. Please delete one of your existing saved games to save a new one."));
+                }
+                return false;
+            }
+            savedGame = true;
+            updateSaveGame();
+            dialog.close();
+            return await leaveToMain(link);
+        });
+    }
+
+    function openLeaveDialog(link) {
+        const canSave = account.signedIn && account.kind !== "Guest" && savedGame === false && lastState && !lastState.isPublic;
+        const dialog = createDialog("");
+        const actions = [];
+        if (canSave) {
+            const save = el("button", null, t("Save game"));
+            save.type = "button";
+            save.addEventListener("click", () => saveAndLeave(dialog, link, save));
+            actions.push(save);
+        }
+        const leave = el("button", "secondary", t("Leave game"));
+        leave.type = "button";
+        leave.addEventListener("click", () => {
+            dialog.close();
+            leaveToMain(link);
+        });
+        const cancel = el("button", "secondary", t("Cancel"));
+        cancel.type = "button";
+        cancel.addEventListener("click", () => dialog.close());
+        actions.push(leave, cancel);
+        dialog.append(
+            el("h2", null, t("Leave game")),
+            ...(canSave ? [el("p", "hint", t("Save this game before leaving?"))] : []),
+            el("div", "actions center", ...actions));
+        dialog.addEventListener("close", () => dialog.remove());
+        dialog.showModal();
+    }
+
     document.querySelectorAll("[data-leave]").forEach((link) => {
-        link.addEventListener("click", async (event) => {
+        link.addEventListener("click", (event) => {
             event.preventDefault();
             if (leaving) return;
-            leaving = true;
-            let left = false;
-            const leave = call("LeaveSession", sessionId).then(() => { left = true; }, () => {});
-            await Promise.race([leave, new Promise((resolve) => setTimeout(resolve, LEAVE_WAIT_MS))]);
-            const url = new URL(link.href);
-            if (!left) url.searchParams.set("leave", sessionId);
-            location.href = url.href;
+            openLeaveDialog(link);
         });
     });
 

@@ -235,6 +235,21 @@ public class GameHub(
     }
 
     /// <inheritdoc />
+    public async Task ReplaceSavedGame(string sessionId, string replacedSessionId)
+    {
+        if (AuthSetup.GetSavedUserId(Context.User) is not { } userId)
+        {
+            throw new HubException("Create an account or sign in to save games.");
+        }
+
+        var session = await GetSession(sessionId);
+        if (await savedGames.ReplaceAsync(userId, session, replacedSessionId) is { } error)
+        {
+            throw new HubException(error);
+        }
+    }
+
+    /// <inheritdoc />
     public async Task RemoveSavedGame(string sessionId)
     {
         if (AuthSetup.GetSavedUserId(Context.User) is { } userId)
