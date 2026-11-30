@@ -18,7 +18,7 @@ public enum GameType
     Hearts,
     Spades,
     Dominoes,
-    TileRummy,
+    Rummy,
 }
 
 /// <summary>

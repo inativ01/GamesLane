@@ -6050,43 +6050,74 @@ button.domino-button {
     font-size: 0.75rem;
 }
 
-/* Tile Rummy: ivory tiles with a number in its color (or the joker's face), the sets on the table one per row (tiles
-   played this turn marked in gold, unfinished sets outlined in red), and the user's rack under them. A picked tile is
-   raised, and the places it can go are outlined. */
-.rummy-tile {
-    display: inline-flex;
+/* Rummy: GamesLane cards. Each set on the table is a row of overlapping cards, each showing only its corner (rank and
+   suit) and the last one in full; cards played this turn are outlined in gold and unfinished sets in red. The user's
+   hand overlaps the same way, with a bit more of each card showing. A picked card is raised, and the places it can go
+   are outlined. In Classic, the deck and the discard pile are above the table. */
+.rummy-cards {
+    --rummy-card: calc(clamp(1.6rem, min(7vw, 4.6vh), 2.6rem) * var(--card-fit, 1));
+    --rummy-corner: 0.9;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    padding-top: 0.45em;
+    direction: ltr;
+}
+
+.rummy-cards .card {
+    font-size: var(--rummy-card);
+}
+
+.rummy-slot {
     flex: none;
-    align-items: center;
+    width: calc(var(--rummy-corner) * var(--rummy-card));
+}
+
+.rummy-slot:last-child {
+    width: auto;
+}
+
+.rummy-hand-cards {
+    --rummy-corner: 1.25;
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+    min-height: calc(4.4 * var(--rummy-card));
+}
+
+.card.rummy-new {
+    box-shadow: 0 0 0 3px var(--gold), 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.rummy-piles {
+    display: flex;
     justify-content: center;
-    width: 1.75em;
-    height: 2.4em;
-    font-size: calc(clamp(0.85rem, min(3.8vw, 2.6vh), 1.2rem) * var(--card-fit, 1));
-    font-weight: 800;
-    border: 1px solid #3b3127;
-    border-radius: 0.3em;
-    background: #fffdf5;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    gap: 1.2rem;
+    margin: 0.4rem 0;
 }
 
-.rummy-tile.black { color: #1d1a17; }
-.rummy-tile.blue { color: #1565c0; }
-.rummy-tile.red { color: #c62828; }
-.rummy-tile.orange { color: #e67e22; }
-.rummy-tile.joker { color: #8e24aa; font-size: calc(clamp(1rem, min(4.4vw, 3vh), 1.4rem) * var(--card-fit, 1)); }
-
-.rummy-tile.new {
-    box-shadow: 0 0 0 2px var(--gold), 0 2px 4px rgba(0, 0, 0, 0.25);
-}
-
-.rummy-tile.picked {
-    transform: translateY(-0.3em);
-    box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
-}
-
-button.rummy-tile-button {
-    padding: 0;
+button.rummy-pile {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.5rem;
     border: 0;
     background: none;
+    color: inherit;
+    font-size: 0.85rem;
+}
+
+button.rummy-pile .card {
+    font-size: calc(clamp(1.6rem, min(7vw, 4.6vh), 2.6rem) * var(--card-fit, 1));
+}
+
+button.rummy-pile:not(:disabled) .card {
+    box-shadow: 0 0 0 3px var(--gold), 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+button.rummy-pile:disabled {
+    opacity: 1;
+    cursor: default;
 }
 
 .rummy-info {
@@ -6108,18 +6139,8 @@ button.rummy-tile-button {
     margin: 0.4rem 0;
 }
 
-.rummy-set,
-.rummy-rack,
-.rummy-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.2rem;
-    direction: ltr;
-}
-
 .rummy-set {
-    padding: 0.3rem;
+    padding: 0.45em 0.4rem 0.3rem;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.92);
     color: var(--ink);
@@ -6130,18 +6151,10 @@ button.rummy-tile-button {
 }
 
 .rummy-set.target,
-.rummy-rack.target {
+.rummy-hand-cards.target {
     outline: 2px dashed var(--gold);
     outline-offset: 2px;
     cursor: pointer;
-}
-
-.rummy-rack {
-    min-height: 2.6rem;
-}
-
-.rummy-row.small .rummy-tile {
-    font-size: 0.65rem;
 }
 
 .rummy-empty {
@@ -6149,9 +6162,9 @@ button.rummy-tile-button {
     opacity: 0.8;
 }
 
-/* On a TV (the web TV app), the table fills the screen: bigger tiles. */
-.tv-display .rummy-tile {
-    font-size: 1.6rem;
+/* On a TV (the web TV app), the table fills the screen: bigger cards. */
+.tv-display .rummy-cards {
+    --rummy-card: 2.4rem;
 }
 
 

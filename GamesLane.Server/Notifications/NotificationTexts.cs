@@ -36,7 +36,7 @@ public partial class NotificationTexts
         [GameType.Hearts] = "Hearts",
         [GameType.Spades] = "Spades",
         [GameType.Dominoes] = "Dominoes",
-        [GameType.TileRummy] = "Tile Rummy",
+        [GameType.Rummy] = "Rummy",
     };
 
     private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> _translations;

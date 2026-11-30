@@ -22,7 +22,7 @@ struct RootView: View {
             case .game:
                 PokerHeistView(game: model.heist!, state: model.state!, texts: texts, server: model.server)
             case .rummy:
-                TileRummyView(game: model.rummy!, state: model.state!, texts: texts, server: model.server)
+                RummyView(game: model.rummy!, state: model.state!, texts: texts, server: model.server)
             case .unsupported:
                 UnsupportedGameView(gameType: model.state?.gameType ?? "", texts: texts)
             }

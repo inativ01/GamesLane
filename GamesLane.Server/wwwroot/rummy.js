@@ -1,0 +1,312 @@
+"use strict";
+
+// Rummy with GamesLane cards. Sets of 3 or more cards (runs of one suit in a row, the ace low or high; groups of one
+// rank) lie on the table with the cards overlapping, each showing its corner. Tile style: each player in turn changes
+// the table with cards from their hand, and may move cards between sets once they have made their first play; or they
+// draw a card. Classic: each player draws from the deck or takes the discard pile's top card, lays down sets and adds
+// to the sets on the table, then discards. The changes of the player to play show to everyone as they make them (the
+// draft). Each player's own hand comes in view.private. On the user's turn, a card is tapped (in the hand or on the
+// table) to pick it up, then a set, New set or the hand to put it there (in Classic, or the discard pile to discard it).
+// Cards are text such as "7♥#2" or "JOKER#1": the card (drawn by cardElement) and its copy.
+
+const NEW_SET = -1;
+const TO_HAND = -2;
+const TABLE_SHOWN_KEY = "rummy.tableShown";
+const SORT_KEY = "rummy.sort";
+const TABLE_IDS = { head: "rummy-round", toggle: "rummy-toggle-table", body: "rummy-table-body", players: "rummy-scores" };
+const RANKS = { A: 1, J: 11, Q: 12, K: 13 };
+const SUITS = "♣♦♥♠";
+
+// The card picked up by the user: its seat and card.
+let picked = { seat: null, card: null };
+let currentGame = null;
+let countdown = 0;
+
+const playerOf = (game, seat) => game.players.find((p) => p.seat === seat);
+const myHands = (game, view) => (view.private?.hands ?? []).filter((h) => playerOf(game, h.seat));
+const faceOf = (card) => card.split("#")[0];
+const isJoker = (card) => faceOf(card) === "JOKER";
+const cardName = (card) => (isJoker(card) ? t("Joker") : faceOf(card));
+const rankOf = (card) => RANKS[faceOf(card).slice(0, -1)] ?? Number(faceOf(card).slice(0, -1));
+const isClassic = (game) => game.style === "Classic";
+
+function send(method, ...args) {
+    picked = { seat: null, card: null };
+    call(method, rummy.sessionId, ...args).catch(() => {});
+}
+
+// Cards overlapping in a row, each showing its corner and the last one in full; `button(card, face)` may make a card
+// a button.
+function cardRow(className, cards, { marked = new Set(), button = null } = {}) {
+    return el("div", `rummy-cards ${className}`, ...cards.map((card) => {
+        const face = cardElement(faceOf(card));
+        face.classList.toggle("rummy-new", marked.has(card));
+        face.classList.toggle("chosen", picked.card === card);
+        return el("span", "rummy-slot", button ? button(card, face) : face);
+    }));
+}
+
+function cardButton(card, face, onPick) {
+    const button = el("button", "rp-card", face);
+    button.type = "button";
+    button.setAttribute("aria-label", t("Pick up {card}", { card: cardName(card) }));
+    button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        onPick(card);
+    });
+    return button;
+}
+
+// The hand to play now, if the user holds it.
+const handToPlay = (game, view) => (game.phase === "Playing" ? myHands(game, view).find((h) => h.seat === game.turn) ?? null : null);
+
+// Whether the hand to play may change the table now (in Classic, once it has drawn).
+const canChange = (game, hand) => Boolean(hand) && (!isClassic(game) || game.hasDrawn);
+
+function pick(hand, card) {
+    picked = picked.card === card ? { seat: null, card: null } : { seat: hand.seat, card };
+    rummy.refresh();
+}
+
+function place(hand, target) {
+    if (picked.card && picked.seat === hand.seat) send("MoveRummyCard", hand.seat, picked.card, target);
+}
+
+// The status line: 👉 when the viewer must act, ⏳ while they wait, 🏁 after a round and 🏆 for the winners.
+function statusText(game, state, view) {
+    if (game.phase === "GameOver") {
+        return `🏆 ${game.winners.map((seat) => aboutSeat(state, view, seat, "You win!", "{name} wins!")).join(" ")}`;
+    }
+    if (game.phase === "RoundOver") {
+        return `🏁 ${t("Round {n} is over.", { n: game.roundNumber })}`;
+    }
+    const hand = handToPlay(game, view);
+    if (!hand) {
+        return `⏳ ${t("Waiting for {name}", { name: trickPlayerName(state, game.turn) })}`;
+    }
+    const prefix = view.mySeats.length > 1 ? `${trickPlayerName(state, hand.seat)}: ` : "";
+    const action = isClassic(game)
+        ? (!game.hasDrawn ? t("Draw from the deck, or take the top card of the discard pile.")
+            : picked.card ? t("Tap a set or New set to play the card, or the discard pile to discard it.")
+            : t("Lay down sets or add to them, then discard a card."))
+        : picked.card ? t("Tap a set, New set or your hand to put the card there.")
+        : game.changed ? t("Change the table, then end your turn.")
+        : game.deck > 0 ? t("Play cards from your hand, or draw a card.")
+        : t("Play cards from your hand, or pass.");
+    return `👉 ${prefix}${action}`;
+}
+
+// What the player to play is doing, or what happened in the last turn, in a sentence.
+function messageText(game, state, view) {
+    if (game.phase !== "Playing") return "";
+    const name = trickPlayerName(state, game.turn);
+    if (!view.isMe(game.turn) && game.changed) return t("{name} is changing the table…", { name });
+    if (!view.isMe(game.turn) && game.hasDrawn) {
+        return game.tookDiscard ? t("{name} took {card} from the discard pile.", { name, card: cardName(game.tookDiscard) })
+            : t("{name} drew a card.", { name });
+    }
+    const action = game.lastAction;
+    if (!action) return "";
+    const say = (you, other, values) => aboutSeat(state, view, action.seat, you, other, values);
+    const values = { n: action.cards, card: action.discard ? cardName(action.discard) : "" };
+    switch (action.kind) {
+        case "Played": return say("You played {n} cards.", "{name} played {n} cards.", values);
+        case "Drew": return say("You drew a card.", "{name} drew a card.");
+        case "Passed": return say("You passed.", "{name} passed.");
+        case "Discarded": return action.cards > 0
+            ? say("You played {n} cards and discarded {card}.", "{name} played {n} cards and discarded {card}.", values)
+            : say("You discarded {card}.", "{name} discarded {card}.", values);
+        case "TimedOut": return action.discard
+            ? say("Your time ran out: you discarded {card}.", "{name}'s time ran out: they discarded {card}.", values)
+            : say("Your time ran out: you drew {n} cards.", "{name}'s time ran out: they drew {n} cards.", values);
+        default: return say("Your turn was skipped.", "{name}'s turn was skipped.");
+    }
+}
+
+// The sound of a card for every turn ended and every card drawn, once (not when the page opens).
+function noticeAction(game, state, view) {
+    if (view.changed("action", [state.gameNumber, game.roundNumber, game.actions]) && game.phase === "Playing") {
+        playGameSound("card");
+    }
+}
+
+// The deck, the first play needed, and the turn timer (counting down every second).
+function renderInfo(game) {
+    const parts = [t("Deck: {n}", { n: game.deck })];
+    const turnPlayer = playerOf(game, game.turn);
+    if (game.phase === "Playing" && game.opening > 0 && turnPlayer && !turnPlayer.opened) {
+        parts.push(t("First play: {n} of {total} points", { n: game.draftValue, total: game.opening }));
+    }
+    const ends = game.phase === "Playing" && game.turnEndsAt ? Date.parse(game.turnEndsAt) : null;
+    const tick = () => {
+        const left = ends === null ? null : Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+        const timer = left === null ? [] : [`⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`];
+        $("rummy-info").textContent = [...parts, ...timer].join(" · ");
+        $("rummy-info").classList.toggle("hurry", left !== null && left <= 10);
+    };
+    clearInterval(countdown);
+    tick();
+    if (ends !== null) countdown = setInterval(tick, 1000);
+}
+
+// The players: name, cards in hand, whether they have made their first play, and whose turn it is.
+function renderPlayers(game, state, view) {
+    $("rummy-players").replaceChildren(...game.players.map((p) => {
+        const item = el("div", "trick-player", seatLabel(state, p.seat, view), el("span", "rp-tag", `🂠 ${p.cardCount}`),
+            ...(p.opened || game.opening === 0 ? [] : [el("span", "rp-tag", t("Not opened"))]));
+        item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
+        item.dataset.seat = String(p.seat);
+        return item;
+    }));
+}
+
+// Classic: the deck (face down, with its count) and the discard pile's top card. On the user's turn before drawing,
+// both are buttons to draw from; with a card picked from the hand, the discard pile is a button to discard it.
+function renderPiles(game, view) {
+    const piles = $("rummy-piles");
+    piles.hidden = !isClassic(game) || game.phase !== "Playing";
+    if (piles.hidden) return;
+    const hand = handToPlay(game, view);
+    const pile = (face, label, enabled, onTap) => {
+        const button = el("button", "rummy-pile", face, el("span", "rummy-pile-label", label));
+        button.type = "button";
+        button.disabled = !enabled;
+        button.addEventListener("click", onTap);
+        return button;
+    };
+    const discarding = hand?.canDiscard && picked.card && hand.cards.includes(picked.card);
+    const top = game.discard ? cardElement(faceOf(game.discard)) : el("span", "card yaniv-no-card");
+    piles.replaceChildren(
+        pile(cardElement(), t("Deck: {n}", { n: game.deck }), Boolean(hand?.canDraw), () => send("DrawRummyCard", hand.seat, false)),
+        pile(top, discarding ? t("Discard {card}", { card: cardName(picked.card) }) : t("Discard pile"),
+            Boolean(hand?.canTakeDiscard || discarding),
+            () => (discarding ? send("DiscardRummyCard", hand.seat, picked.card) : send("DrawRummyCard", hand.seat, true))));
+}
+
+// The sets on the table, each a row of overlapping cards: cards played this turn are outlined in gold (during the
+// draft, those from the hand; after a turn, those it played), and unfinished sets in red. While the user may change
+// the table, each card is a button to pick it up, and with a card picked each set is a place to put it, with New set
+// after them.
+function renderTable(game, state, view) {
+    const hand = handToPlay(game, view);
+    const changing = canChange(game, hand);
+    const marked = new Set(game.changed ? game.played : game.lastPlayed);
+    const sets = game.table.map((set, index) => {
+        const button = changing
+            ? (card, face) => cardButton(card, face, (tapped) => (picked.card && picked.card !== tapped ? place(hand, index) : pick(hand, tapped)))
+            : null;
+        const row = cardRow("rummy-set", set.cards, { marked, button });
+        row.classList.toggle("invalid", !set.valid);
+        if (changing && picked.card) {
+            row.classList.add("target");
+            row.addEventListener("click", () => place(hand, index));
+        }
+        return row;
+    });
+    if (changing && picked.card) {
+        sets.push(trickButton(`＋ ${t("New set")}`, () => place(hand, NEW_SET), "small rummy-new-set"));
+    }
+    if (sets.length === 0) sets.push(el("p", "rummy-empty", t("No sets on the table yet.")));
+    $("rummy-table").replaceChildren(...sets);
+}
+
+// The user's hand, sorted by rank or by suit as they choose (remembered on this device).
+function sortedHand(cards) {
+    const bySuit = localStorage.getItem(SORT_KEY) === "suit";
+    const key = (card) => {
+        if (isJoker(card)) return [99, 99];
+        const suit = SUITS.indexOf(faceOf(card).slice(-1));
+        return bySuit ? [suit, rankOf(card)] : [rankOf(card), suit];
+    };
+    return [...cards].sort((a, b) => key(a)[0] - key(b)[0] || key(a)[1] - key(b)[1] || a.localeCompare(b));
+}
+
+// One of the user's hands: its cards, overlapping (on its turn, buttons to pick up; tapping the hand with a table card
+// picked puts it back, if it came from the hand this turn), the sort button, and on its turn the turn's buttons.
+function handPanel(game, state, view, hand) {
+    const myTurn = game.phase === "Playing" && game.turn === hand.seat;
+    const button = myTurn && (canChange(game, hand) || hand.canDiscard) ? (card, face) => cardButton(card, face, (tapped) => pick(hand, tapped)) : null;
+    const cards = cardRow("rummy-hand-cards", sortedHand(hand.cards), { button });
+    if (myTurn && picked.seat === hand.seat && picked.card && !hand.cards.includes(picked.card)) {
+        cards.classList.add("target");
+        cards.addEventListener("click", () => place(hand, TO_HAND));
+    }
+    const bySuit = localStorage.getItem(SORT_KEY) === "suit";
+    const sort = trickButton(bySuit ? t("Sort by rank") : t("Sort by suit"), () => {
+        localStorage.setItem(SORT_KEY, bySuit ? "rank" : "suit");
+        rummy.refresh();
+    }, "secondary small");
+    const panel = el("div", `my-hand rp-hand rummy-hand${myTurn ? " my-turn" : ""}`, cards);
+    const foot = [sort];
+    if (myTurn) {
+        if (game.canUndo) foot.push(trickButton(t("Undo"), () => send("UndoRummyMove", hand.seat), "secondary"));
+        if (game.canUndo) foot.push(trickButton(t("Reset"), () => send("ResetRummyTurn", hand.seat), "secondary"));
+        if (!isClassic(game) && hand.canDraw) foot.push(trickButton(t("Draw a card"), () => send("DrawRummyCard", hand.seat, false)));
+        if (hand.canPass) foot.push(trickButton(t("Pass"), () => send("DrawRummyCard", hand.seat, false)));
+        if (hand.canEndTurn) foot.push(trickButton(t("End turn"), () => send("EndRummyTurn", hand.seat)));
+    }
+    panel.append(el("div", "trick-hand-foot", ...foot));
+    return panel;
+}
+
+// After a round: each player's cards left with what they count for, who went out (Rummy!) or had the lowest after
+// the cards ran out, the points gained or lost and the score.
+function renderResult(game, state, view) {
+    const result = game.lastResult;
+    const shown = game.phase !== "Playing" && result && result.round === game.roundNumber;
+    $("rummy-result").hidden = !shown;
+    $("rummy-result").replaceChildren(...(shown ? trickResult(result.players.map((p) => ({
+        who: [seatLabel(state, p.seat, view), el("span", "card-row small", ...p.cards.map((c) => cardElement(faceOf(c)))),
+            el("span", "rp-tag", t("Left: {n}", { n: p.penalty }))],
+        tags: [
+            ...(result.winnerSeat === p.seat ? [[t("Rummy!"), "finished"]] : []),
+            ...(result.blocked && p.points > 0 ? [[t("Lowest cards"), "finished"]] : []),
+            ...(game.winners.includes(p.seat) ? [[`🏆 ${t("Winner")}`, "finished"]] : []),
+        ],
+        points: `${p.points > 0 ? "+" : ""}${p.points} · ${t("{n} points", { n: p.score })}`,
+    }))) : []));
+}
+
+// The players' table: its head (the round and the target, or One round), then a line per player: their cards and score.
+function renderScores(game, state, view) {
+    const head = [t("Round {n}", { n: game.roundNumber }), game.target ? t("To {n} points", { n: game.target }) : t("One round")].join(" · ");
+    renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS, head, game.players.map((p) => {
+        const item = el("li", null, el("span", "rp-start", seatLabel(state, p.seat, view)),
+            el("span", "rp-end", el("span", "rp-count", `🂠 ${p.cardCount}`), el("strong", "trick-player-score", t("{n} points", { n: p.score }))));
+        item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
+        return item;
+    }));
+}
+
+// Confetti for the user's success: winning a round (going out) or the game.
+function noticeSuccess(game, state, view) {
+    if (game.phase === "GameOver" && game.winners.some((seat) => view.isMe(seat))) {
+        celebrate(state, "won");
+    } else if (game.phase === "RoundOver" && game.lastResult?.winnerSeat != null && view.isMe(game.lastResult.winnerSeat)) {
+        celebrate(state, `round-${game.roundNumber}`);
+    }
+}
+
+const rummy = startSessionPage("Rummy", (game, state, view) => {
+    currentGame = game;
+    const hand = handToPlay(game, view);
+    const reachable = hand && (hand.cards.includes(picked.card) || game.table.some((s) => s.cards.includes(picked.card)));
+    if (!reachable) picked = { seat: null, card: null };
+    $("status").textContent = statusText(game, state, view);
+    noticeSuccess(game, state, view);
+    noticeAction(game, state, view);
+    renderPlayers(game, state, view);
+    renderInfo(game);
+    renderPiles(game, view);
+    renderTable(game, state, view);
+    const message = messageText(game, state, view);
+    $("rummy-message").textContent = message;
+    $("rummy-message").hidden = !message;
+    renderResult(game, state, view);
+    $("rummy-hands").replaceChildren(...myHands(game, view).map((h) => handPanel(game, state, view, h)));
+    renderScores(game, state, view);
+    $("next-round").hidden = !(view.isPlayer && game.phase === "RoundOver");
+});
+
+$("next-round").addEventListener("click", () => send("NextRound", currentGame?.roundNumber ?? 0));
+wireTrickTable(TABLE_SHOWN_KEY, TABLE_IDS.toggle, () => rummy.refresh());

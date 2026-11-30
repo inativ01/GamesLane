@@ -32,7 +32,7 @@ public class AdminUsers(IEnumerable<Guid> ids)
     /// one as a public game. Anyone can join one by its code or invite link.
     /// </summary>
     public static IReadOnlySet<GameType> AdminOnlyGames { get; } =
-        new HashSet<GameType> { GameType.Spades, GameType.Dominoes, GameType.TileRummy };
+        new HashSet<GameType> { GameType.Spades, GameType.Dominoes, GameType.Rummy };
 
     /// <summary>
     /// Whether the logged-in user can start a game of this type, or join one as a public game.

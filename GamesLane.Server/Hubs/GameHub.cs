@@ -528,24 +528,28 @@ public class GameHub(
         Act(sessionId, (IDominoesSession s, out string? error) => s.TryPass(UserKey, seat, out error));
 
     /// <inheritdoc />
-    public Task MoveRummyTile(string sessionId, int seat, string? tile, int target) =>
-        Act(sessionId, (ITileRummySession s, out string? error) => s.TryMoveTile(UserKey, seat, tile, target, out error));
+    public Task MoveRummyCard(string sessionId, int seat, string? card, int target) =>
+        Act(sessionId, (IRummySession s, out string? error) => s.TryMoveCard(UserKey, seat, card, target, out error));
 
     /// <inheritdoc />
     public Task UndoRummyMove(string sessionId, int seat) =>
-        Act(sessionId, (ITileRummySession s, out string? error) => s.TryUndo(UserKey, seat, out error));
+        Act(sessionId, (IRummySession s, out string? error) => s.TryUndo(UserKey, seat, out error));
 
     /// <inheritdoc />
     public Task ResetRummyTurn(string sessionId, int seat) =>
-        Act(sessionId, (ITileRummySession s, out string? error) => s.TryReset(UserKey, seat, out error));
+        Act(sessionId, (IRummySession s, out string? error) => s.TryReset(UserKey, seat, out error));
 
     /// <inheritdoc />
-    public Task DrawRummyTile(string sessionId, int seat) =>
-        Act(sessionId, (ITileRummySession s, out string? error) => s.TryDraw(UserKey, seat, out error));
+    public Task DrawRummyCard(string sessionId, int seat, bool fromDiscard) =>
+        Act(sessionId, (IRummySession s, out string? error) => s.TryDraw(UserKey, seat, fromDiscard, out error));
+
+    /// <inheritdoc />
+    public Task DiscardRummyCard(string sessionId, int seat, string? card) =>
+        Act(sessionId, (IRummySession s, out string? error) => s.TryDiscard(UserKey, seat, card, out error));
 
     /// <inheritdoc />
     public Task EndRummyTurn(string sessionId, int seat) =>
-        Act(sessionId, (ITileRummySession s, out string? error) => s.TryEndTurn(UserKey, seat, out error));
+        Act(sessionId, (IRummySession s, out string? error) => s.TryEndTurn(UserKey, seat, out error));
 
     /// <inheritdoc />
     public Task RevealNext(string sessionId, int revealed) =>

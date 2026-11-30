@@ -7,7 +7,7 @@ namespace GamesLane.Server.Hubs;
 /// <summary>
 /// Marks users disconnected for <see cref="GameSession.ReconnectWindow"/> as Away; during a game, they keep their seats
 /// (a newcomer can be offered their seats, see <see cref="GameSession"/>); outside a game, their seats are freed.
-/// Also checks the games' time limits (<see cref="IGameSession.UpdateTimers"/>), e.g. Tile Rummy's turn timer.
+/// Also checks the games' time limits (<see cref="IGameSession.UpdateTimers"/>), e.g. Rummy's turn timer.
 /// Also removes the sessions nobody has open (see <see cref="IdleLimit"/>): a session whose game never started is deleted
 /// (unless a user saved it), others are removed from memory and stay saved. A public game with nobody seated is deleted
 /// at once.

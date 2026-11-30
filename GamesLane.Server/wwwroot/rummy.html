@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Tile Rummy - GamesLane</title>
+    <title>Rummy - GamesLane</title>
     <link rel="icon" href="images/logo-32.png">
     <link rel="apple-touch-icon" href="images/logo-180.png">
     <link rel="manifest" href="/manifest.webmanifest">
@@ -27,8 +27,8 @@
         <div id="account" class="account"></div>
     </header>
     <div class="session-bar">
-        <img class="session-art" src="images/games/tile-rummy.svg" alt="">
-        <h2 class="session-name" data-i18n>Tile Rummy</h2>
+        <img class="session-art" src="images/games/rummy.svg" alt="">
+        <h2 class="session-name" data-i18n>Rummy</h2>
         <span id="session-info" class="session-info"></span>
         <button type="button" class="code" title="Invite friends" data-i18n-attr="title"><span aria-hidden="true">🔑</span> <strong id="session-code"></strong></button>
     </div>
@@ -52,11 +52,13 @@
         </div>
 
         <div id="game-screen" hidden>
-            <!-- On top for everyone: the players, the pool and the turn timer, the sets on the table (with the changes of
-                 the player to play), the last turn, and after a round, every player's tiles left. -->
+            <!-- On top for everyone: the players, the deck and the turn timer, in Classic the deck and the discard pile,
+                 the sets on the table (with the changes of the player to play), the last turn, and after a round, every
+                 player's cards left. -->
             <section class="rp-top" aria-label="Table" data-i18n-attr="aria-label">
                 <div id="rummy-players" class="dominoes-players"></div>
                 <p id="rummy-info" class="rummy-info"></p>
+                <div id="rummy-piles" class="rummy-piles" hidden></div>
                 <div id="rummy-table" class="rummy-table"></div>
                 <p id="rummy-message" class="trick-message" hidden></p>
                 <div id="rummy-result" class="trick-result" hidden></div>
@@ -69,10 +71,10 @@
                 <button id="to-lobby" type="button" class="secondary" hidden data-i18n>Back to the lobby</button>
             </div>
 
-            <!-- This user's own rack, one panel per seat they hold, with the turn's buttons. -->
+            <!-- This user's own hand, one panel per seat they hold, with the turn's buttons. -->
             <div id="rummy-hands"></div>
 
-            <!-- The players with their tiles and scores, and the game's options. Players can hide them; observers always
+            <!-- The players with their cards and scores, and the game's options. Players can hide them; observers always
                  see them. -->
             <section class="rp-table" aria-label="Players" data-i18n-attr="aria-label">
                 <div class="rp-table-head">
@@ -92,6 +94,6 @@
 </main>
 <script src="common.js"></script>
 <script src="tricks.js"></script>
-<script src="tile-rummy.js"></script>
+<script src="rummy.js"></script>
 </body>
 </html>

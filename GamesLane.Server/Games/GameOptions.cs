@@ -5,7 +5,7 @@ using GamesLane.Server.Games.RichManPoorMan;
 using GamesLane.Server.Games.PokerHeist;
 using GamesLane.Server.Games.FinalCard;
 using GamesLane.Server.Games.Spades;
-using GamesLane.Server.Games.TileRummy;
+using GamesLane.Server.Games.Rummy;
 using GamesLane.Server.Games.Yaniv;
 using GamesLane.Server.Sessions;
 
@@ -84,7 +84,7 @@ public static class GameOptions
         GameType.Yaniv => YanivOptions.All,
         GameType.Spades => SpadesOptions.All,
         GameType.Dominoes => DominoesOptions.All,
-        GameType.TileRummy => TileRummyOptions.All,
+        GameType.Rummy => RummyOptions.All,
         _ => [],
     };
 

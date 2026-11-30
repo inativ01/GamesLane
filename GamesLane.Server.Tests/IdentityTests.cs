@@ -950,7 +950,7 @@ public class IdentityTests
         var other = AuthSetup.CreateUser(Guid.Parse("1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b").ToString(), "Bob", "🐼", AuthSetup.Google);
         var guest = AuthSetup.CreateUser($"guest:{SavedId:N}", "Guest", "🐼", AuthSetup.GuestKind);
 
-        Assert.Equal([GameType.Spades, GameType.Dominoes, GameType.TileRummy], AdminUsers.AdminOnlyGames.Order());
+        Assert.Equal([GameType.Spades, GameType.Dominoes, GameType.Rummy], AdminUsers.AdminOnlyGames.Order());
         foreach (var gameType in AdminUsers.AdminOnlyGames)
         {
             Assert.True(admins.CanStart(admin, gameType));

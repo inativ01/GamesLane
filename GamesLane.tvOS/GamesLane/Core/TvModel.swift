@@ -16,7 +16,7 @@ final class TvModel {
     private(set) var texts = Texts(code: Texts.deviceLanguage())
     private(set) var state: SessionState?
     private(set) var heist: PokerHeistState?
-    private(set) var rummy: TileRummyState?
+    private(set) var rummy: RummyState?
     private(set) var connected = false
     /// Changes each time the crew opens a vault (confetti), and each time the cards are shuffled.
     private(set) var celebration = 0
@@ -65,7 +65,7 @@ final class TvModel {
         if state.gameType == "PokerHeist" && heist != nil {
             return .game
         }
-        return state.gameType == "TileRummy" && rummy != nil ? .rummy : .unsupported
+        return state.gameType == "Rummy" && rummy != nil ? .rummy : .unsupported
     }
 
     /// Registers the TV if it has no token yet (trying again every 5 seconds), then connects.
@@ -180,8 +180,8 @@ final class TvModel {
         heist = state.gameType == "PokerHeist"
             ? (try? JSONDecoder.gamesLane.decode(GameEnvelope<PokerHeistState>.self, from: data))?.game
             : nil
-        rummy = state.gameType == "TileRummy"
-            ? (try? JSONDecoder.gamesLane.decode(GameEnvelope<TileRummyState>.self, from: data))?.game
+        rummy = state.gameType == "Rummy"
+            ? (try? JSONDecoder.gamesLane.decode(GameEnvelope<RummyState>.self, from: data))?.game
             : nil
         if let heist {
             notice(heist, state)
@@ -192,12 +192,11 @@ final class TvModel {
         tracker.rendered()
     }
 
-    /// Sounds and confetti for what changed, as tile-rummy.js plays them: a tile set down for every turn ended with a
-    /// play, a draw or a timeout, and the fanfare with confetti for a round's winner and once the game is won.
-    private func notice(_ game: TileRummyState, _ state: SessionState) {
+    /// Sounds and confetti for what changed, as rummy.js plays them: a card for every turn ended and every card drawn,
+    /// and the fanfare with confetti for a round's winner and once the game is won.
+    private func notice(_ game: RummyState, _ state: SessionState) {
         let sounds = GameSounds.shared
-        if tracker.changed("action", "\(state.gameNumber):\(game.roundNumber):\(game.actions)"),
-           let kind = game.lastAction?.kind, ["Played", "Drew", "TimedOut"].contains(kind) {
+        if tracker.changed("action", "\(state.gameNumber):\(game.roundNumber):\(game.actions)") && game.phase == "Playing" {
             sounds.play(.card)
         }
         let roundWon = game.phase == "RoundOver" && game.lastResult?.winnerSeat != nil
