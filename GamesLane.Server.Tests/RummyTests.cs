@@ -39,6 +39,13 @@ public class RummyGameTests
     }
 
     [Theory]
+    [InlineData("10H JH QH", true)]
+    [InlineData("10H JOKER QH", true)]
+    [InlineData("10C 10D 10S", false)]
+    public void A_set_can_be_checked_for_a_run(string cards, bool isRun) =>
+        Assert.Equal(isRun, RummyCards.IsRun(Cards(cards)));
+
+    [Theory]
     [InlineData("KH AH 2H")]
     [InlineData("3H 4H")]
     [InlineData("3H 4H 5S")]
@@ -55,6 +62,10 @@ public class RummyGameTests
         Assert.Equal(RummyRules.For(RummyStyle.Tile), RummyOptions.RulesFrom(GameOptions.Defaults(GameType.Rummy)));
         var classic = new Dictionary<string, string>(GameOptions.Defaults(GameType.Rummy)) { [RummyOptions.Style] = "Classic" };
         Assert.Equal(Classic, RummyOptions.RulesFrom(classic));
+        classic[RummyOptions.OpeningRun] = "run";
+        Assert.True(RummyOptions.RulesFrom(classic).OpeningRequiresRun);
+        classic[RummyOptions.OpeningRun] = RummyOptions.StyleDefault;
+        Assert.False(RummyOptions.RulesFrom(classic).OpeningRequiresRun);
         Assert.Equal((10, 7, 6, 6), (Classic.HandSizeFor(2), Classic.HandSizeFor(4), Classic.HandSizeFor(5), Classic.MaxPlayers));
         var tile = RummyRules.For(RummyStyle.Tile);
         Assert.Equal((14, 4, 30), (tile.HandSizeFor(3), tile.MaxPlayers, RummyCards.Penalty(Cards("JOKER"), RummyValues.Tile)));
@@ -64,6 +75,36 @@ public class RummyGameTests
         classic[RummyOptions.Cards] = "14";
         var rules = RummyOptions.RulesFrom(classic);
         Assert.Equal((2, (int?)null, (int?)14, RummyValues.Classic, 3), (rules.Jokers, rules.Target, rules.HandSize, rules.Values, rules.MaxPlayers));
+    }
+
+    [Fact]
+    public void The_first_meld_can_require_a_run_even_when_no_points_are_required()
+    {
+        var rules = new RummyRules(Opening: 0, OpeningRequiresRun: true);
+        var group = Game(rules, "10C 10D 10S", "2C");
+        Play(group, 0, "10C 10D 10S");
+        AssertRefused(group.TryEndTurn(0, out var error), error, "Your first play must include a run.");
+
+        var run = Game(rules, "10H JH QH", "2C");
+        Play(run, 0, "10H JH QH");
+        Assert.True(run.TryEndTurn(0, out error), error);
+        Assert.True(run.HasOpened(0));
+    }
+
+    [Fact]
+    public void The_last_drawn_card_stays_marked_until_the_player_starts_their_next_turn()
+    {
+        var game = Game(new(), "2C", "2D");
+        var firstHand = game.Hand(0).ToHashSet();
+
+        Assert.True(game.TryDraw(0, false, out var error), error);
+        var firstDraw = Assert.IsType<RummyCard>(game.LastDrawnCard(0));
+        Assert.Contains(firstDraw, game.Hand(0));
+        Assert.DoesNotContain(firstDraw, firstHand);
+
+        Assert.True(game.TryDraw(1, false, out error), error);
+        Assert.Null(game.LastDrawnCard(0));
+        Assert.NotNull(game.LastDrawnCard(1));
     }
 
     [Fact]

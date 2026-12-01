@@ -43,6 +43,7 @@ public record RummyResultState(int Round, int? WinnerSeat, bool Blocked, IReadOn
 public record RummyState(
     RummyStyle Style,
     int Opening,
+    bool OpeningRequiresRun,
     int? Target,
     int TurnSeconds,
     int RoundNumber,
@@ -67,10 +68,19 @@ public record RummyState(
     IReadOnlyList<int> Winners);
 
 /// <summary>
-/// A seat's private Rummy information: its cards (in hand order, with its draft), and what it may do now: draw from the
-/// deck, take the discard pile's top card (Classic), pass (Tile style, the deck empty), discard (Classic) or end its turn.
+/// A seat's private Rummy information: its cards (in hand order, with its draft), the last card it drew (until its next
+/// turn), and what it may do now: draw from the deck, take the discard pile's top card (Classic), pass (Tile style, the
+/// deck empty), discard (Classic) or end its turn.
 /// </summary>
-public record RummyHand(int Seat, IReadOnlyList<string> Cards, bool CanDraw, bool CanTakeDiscard, bool CanPass, bool CanDiscard, bool CanEndTurn);
+public record RummyHand(
+    int Seat,
+    IReadOnlyList<string> Cards,
+    bool CanDraw,
+    bool CanTakeDiscard,
+    bool CanPass,
+    bool CanDiscard,
+    bool CanEndTurn,
+    string? DrawnCard);
 
 /// <summary>
 /// The private information of a user's seats in the game.
@@ -78,8 +88,9 @@ public record RummyHand(int Seat, IReadOnlyList<string> Cards, bool CanDraw, boo
 public record RummyPrivateState(IReadOnlyList<RummyHand> Hands);
 
 /// <summary>
-/// A Rummy game with the options' style, cards, jokers, first play, card values, game end and turn timer: 2 to 4 seats in
-/// Tile style, 2 to 6 in Classic (fewer when the cards are not enough). The players are the game's seats in seat order.
+/// A Rummy game with the options' style, cards, jokers, first play and run requirement, card values, game end and turn
+/// timer: 2 to 4 seats in Tile style, 2 to 6 in Classic (fewer when the cards are not enough). The players are the
+/// game's seats in seat order.
 /// The players can skip the turn of an absent player. The turn timer starts when the session first sees a turn (see
 /// <see cref="GameSession.UpdateTimers"/>) and is not saved: after loading, the turn gets its full time.
 /// </summary>
@@ -216,6 +227,7 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
         return new RummyState(
             game.Rules.Style,
             game.Rules.Opening,
+            game.Rules.OpeningRequiresRun,
             game.Rules.Target,
             game.Rules.TurnSeconds,
             game.RoundNumber,
@@ -262,7 +274,8 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
                 toDraw && classic && game.Discards.Count > 0,
                 toDraw && !classic && game.DeckCount == 0,
                 turn && classic && game.HasDrawn,
-                turn && (classic ? game.HasDrawn && game.Hand(player).Count == 0 : game.HasChanges));
+                turn && (classic ? game.HasDrawn && game.Hand(player).Count == 0 : game.HasChanges),
+                game.LastDrawnCard(player)?.ToString());
         })]);
     }
 

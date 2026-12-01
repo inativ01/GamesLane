@@ -33,6 +33,7 @@ public partial class RummyGame : IRummyGame
     private readonly int[] _scores;
     private readonly List<int> _winners = [];
     private List<RummyCard> _lastPlayed = [];
+    private readonly RummyCard?[] _lastDrawnCards;
     private RummyCard? _drawn;
     private bool _tookDiscard;
     private int _starter;
@@ -50,6 +51,7 @@ public partial class RummyGame : IRummyGame
         _hands = [.. Enumerable.Range(0, players).Select(_ => new List<RummyCard>())];
         _opened = new bool[players];
         _scores = new int[players];
+        _lastDrawnCards = new RummyCard?[players];
         Deal();
     }
 
@@ -81,6 +83,9 @@ public partial class RummyGame : IRummyGame
 
     /// <inheritdoc />
     public RummyCard? TookDiscard => _tookDiscard ? _drawn : null;
+
+    /// <inheritdoc />
+    public RummyCard? LastDrawnCard(int player) => _lastDrawnCards[player];
 
     /// <inheritdoc />
     public IReadOnlyList<IReadOnlyList<RummyCard>> Table => _table;
@@ -151,7 +156,7 @@ public partial class RummyGame : IRummyGame
         var hand = _hands[player];
         var inHand = hand.Contains(card);
         var from = _table.FindIndex(set => set.Contains(card));
-        var mustOpen = !_opened[player] && Rules.Opening > 0;
+        var mustOpen = !_opened[player] && (Rules.Opening > 0 || Rules.OpeningRequiresRun);
         var mine = _turnHand.Contains(card);
         error = Rules.HasDiscard && !HasDrawn ? "Draw a card first."
             : !inHand && from < 0 ? "You do not have that card."

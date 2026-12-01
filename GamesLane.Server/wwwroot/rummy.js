@@ -5,9 +5,9 @@
 // the table with cards from their hand, and may move cards between sets once they have made their first play; or they
 // draw a card. Classic: each player draws from the deck or takes the discard pile's top card, lays down sets and adds
 // to the sets on the table, then discards. The changes of the player to play show to everyone as they make them (the
-// draft). Each player's own hand comes in view.private. On the user's turn, a card is tapped (in the hand or on the
-// table) to pick it up, then a set, New set or the hand to put it there (in Classic, or the discard pile to discard it).
-// Cards are text such as "7♥#2" or "JOKER#1": the card (drawn by cardElement) and its copy.
+// draft). Each player's own hand comes in view.private. On the user's turn, a card can be dragged from the hand to a
+// set, or from the table to another set; tapping a card and then its destination works too. Cards are text such as
+// "7♥#2" or "JOKER#1": the card (drawn by cardElement) and its copy.
 
 const NEW_SET = -1;
 const TO_HAND = -2;
@@ -19,6 +19,7 @@ const SUITS = "♣♦♥♠";
 
 // The card picked up by the user: its seat and card.
 let picked = { seat: null, card: null };
+let suppressClick = false;
 let currentGame = null;
 let countdown = 0;
 
@@ -37,25 +38,93 @@ function send(method, ...args) {
 
 // Cards overlapping in a row, each showing its corner and the last one in full; `button(card, face)` may make a card
 // a button.
-function cardRow(className, cards, { marked = new Set(), button = null } = {}) {
+function cardRow(className, cards, { marked = new Set(), drawn = new Set(), button = null } = {}) {
     return el("div", `rummy-cards ${className}`, ...cards.map((card) => {
         const face = cardElement(faceOf(card));
         face.classList.toggle("rummy-new", marked.has(card));
+        face.classList.toggle("rummy-drawn", drawn.has(card));
         face.classList.toggle("chosen", picked.card === card);
         return el("span", "rummy-slot", button ? button(card, face) : face);
     }));
 }
 
-function cardButton(card, face, onPick) {
+function cardButton(card, face, hand, onPick) {
     const button = el("button", "rp-card", face);
     button.type = "button";
     button.setAttribute("aria-label", t("Pick up {card}", { card: cardName(card) }));
+    button.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || !event.isPrimary) return;
+
+        const pointerId = event.pointerId;
+        const startX = event.clientX;
+        const startY = event.clientY;
+        let dragging = false;
+        const cleanup = () => {
+            removeEventListener("pointermove", move);
+            removeEventListener("pointerup", up);
+            removeEventListener("pointercancel", cancel);
+            document.body.classList.remove("rummy-dragging");
+            button.classList.remove("rummy-dragging-card");
+        };
+        const move = (e) => {
+            if (e.pointerId !== pointerId) return;
+            if (!dragging && Math.hypot(e.clientX - startX, e.clientY - startY) < 8) return;
+            if (!dragging) {
+                dragging = true;
+                picked = { seat: hand.seat, card };
+                document.body.classList.add("rummy-dragging");
+                button.classList.add("rummy-dragging-card");
+            }
+            e.preventDefault();
+        };
+        const cancel = (e) => {
+            if (e.pointerId !== pointerId) return;
+            cleanup();
+            if (dragging) {
+                picked = { seat: null, card: null };
+                rummy.refresh();
+            }
+        };
+        const up = (e) => {
+            if (e.pointerId !== pointerId) return;
+            cleanup();
+            if (!dragging) return;
+
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 0);
+            const target = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-rummy-target]");
+            const destination = target?.dataset.rummyTarget;
+            if (destination === undefined) {
+                picked = { seat: null, card: null };
+                rummy.refresh();
+                return;
+            }
+            send("MoveRummyCard", hand.seat, card, Number(destination));
+        };
+
+        addEventListener("pointermove", move, { passive: false });
+        addEventListener("pointerup", up);
+        addEventListener("pointercancel", cancel);
+    });
     button.addEventListener("click", (event) => {
         event.stopPropagation();
+        if (suppressClick) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            suppressClick = false;
+            return;
+        }
         onPick(card);
     });
     return button;
 }
+
+document.addEventListener("click", (event) => {
+    if (!suppressClick || event.detail === 0) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    suppressClick = false;
+}, true);
 
 // The hand to play now, if the user holds it.
 const handToPlay = (game, view) => (game.phase === "Playing" ? myHands(game, view).find((h) => h.seat === game.turn) ?? null : null);
@@ -137,6 +206,9 @@ function renderInfo(game) {
     if (game.phase === "Playing" && game.opening > 0 && turnPlayer && !turnPlayer.opened) {
         parts.push(t("First play: {n} of {total} points", { n: game.draftValue, total: game.opening }));
     }
+    if (game.phase === "Playing" && game.openingRequiresRun && turnPlayer && !turnPlayer.opened) {
+        parts.push(t("Your first play must include a run."));
+    }
     const ends = game.phase === "Playing" && game.turnEndsAt ? Date.parse(game.turnEndsAt) : null;
     const tick = () => {
         const left = ends === null ? null : Math.max(0, Math.ceil((ends - Date.now()) / 1000));
@@ -153,7 +225,7 @@ function renderInfo(game) {
 function renderPlayers(game, state, view) {
     $("rummy-players").replaceChildren(...game.players.map((p) => {
         const item = el("div", "trick-player", seatLabel(state, p.seat, view), el("span", "rp-tag", `🂠 ${p.cardCount}`),
-            ...(p.opened || game.opening === 0 ? [] : [el("span", "rp-tag", t("Not opened"))]));
+            ...(p.opened || (game.opening === 0 && !game.openingRequiresRun) ? [] : [el("span", "rp-tag", t("Not opened"))]));
         item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
         item.dataset.seat = String(p.seat);
         return item;
@@ -183,28 +255,33 @@ function renderPiles(game, view) {
             () => (discarding ? send("DiscardRummyCard", hand.seat, picked.card) : send("DrawRummyCard", hand.seat, true))));
 }
 
-// The sets on the table, each a row of overlapping cards: cards played this turn are outlined in gold (during the
-// draft, those from the hand; after a turn, those it played), and unfinished sets in red. While the user may change
-// the table, each card is a button to pick it up, and with a card picked each set is a place to put it, with New set
-// after them.
+// The sets on the table, each a row of overlapping cards: cards played in the current draft are outlined in gold, and
+// unfinished sets in red. While the user may change the table, each card is a button to pick it up, and with a card
+// picked each set is a place to put it, with New set after them.
 function renderTable(game, state, view) {
     const hand = handToPlay(game, view);
     const changing = canChange(game, hand);
-    const marked = new Set(game.changed ? game.played : game.lastPlayed);
+    const marked = new Set(game.changed ? game.played : []);
+    const drawn = new Set(myHands(game, view).map((playerHand) => playerHand.drawnCard).filter(Boolean));
     const sets = game.table.map((set, index) => {
         const button = changing
-            ? (card, face) => cardButton(card, face, (tapped) => (picked.card && picked.card !== tapped ? place(hand, index) : pick(hand, tapped)))
+            ? (card, face) => cardButton(card, face, hand, (tapped) => (picked.card && picked.card !== tapped ? place(hand, index) : pick(hand, tapped)))
             : null;
-        const row = cardRow("rummy-set", set.cards, { marked, button });
+        const row = cardRow("rummy-set", set.cards, { marked, drawn, button });
         row.classList.toggle("invalid", !set.valid);
+        if (changing) row.dataset.rummyTarget = String(index);
         if (changing && picked.card) {
             row.classList.add("target");
             row.addEventListener("click", () => place(hand, index));
         }
         return row;
     });
+    if (changing) $("rummy-table").dataset.rummyTarget = String(NEW_SET);
+    else delete $("rummy-table").dataset.rummyTarget;
     if (changing && picked.card) {
-        sets.push(trickButton(`＋ ${t("New set")}`, () => place(hand, NEW_SET), "small rummy-new-set"));
+        const newSet = trickButton(`＋ ${t("New set")}`, () => place(hand, NEW_SET), "small rummy-new-set");
+        newSet.dataset.rummyTarget = String(NEW_SET);
+        sets.push(newSet);
     }
     if (sets.length === 0) sets.push(el("p", "rummy-empty", t("No sets on the table yet.")));
     $("rummy-table").replaceChildren(...sets);
@@ -225,8 +302,10 @@ function sortedHand(cards) {
 // picked puts it back, if it came from the hand this turn), the sort button, and on its turn the turn's buttons.
 function handPanel(game, state, view, hand) {
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
-    const button = myTurn && (canChange(game, hand) || hand.canDiscard) ? (card, face) => cardButton(card, face, (tapped) => pick(hand, tapped)) : null;
-    const cards = cardRow("rummy-hand-cards", sortedHand(hand.cards), { button });
+    const button = myTurn && (canChange(game, hand) || hand.canDiscard) ? (card, face) => cardButton(card, face, hand, (tapped) => pick(hand, tapped)) : null;
+    const drawn = hand.drawnCard ? new Set([hand.drawnCard]) : new Set();
+    const cards = cardRow("rummy-hand-cards", sortedHand(hand.cards), { drawn, button });
+    if (canChange(game, hand)) cards.dataset.rummyTarget = String(TO_HAND);
     if (myTurn && picked.seat === hand.seat && picked.card && !hand.cards.includes(picked.card)) {
         cards.classList.add("target");
         cards.addEventListener("click", () => place(hand, TO_HAND));

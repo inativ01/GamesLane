@@ -74,8 +74,8 @@ public record RummyRoundResult(int Round, int? Winner, bool Blocked, RummyCard[]
 
 /// <summary>
 /// The rules of a game, from its options: the style; the cards dealt to each player (null for the style's); the jokers;
-/// the points a player's first play must be worth (0 for none); what the cards count for; the score that ends the game
-/// (null for a single round); and the seconds of a turn (0 for no timer).
+/// the points a player's first play must be worth (0 for none), and whether it must include a run; what the cards count
+/// for; the score that ends the game (null for a single round); and the seconds of a turn (0 for no timer).
 /// </summary>
 public record RummyRules(
     RummyStyle Style = RummyStyle.Tile,
@@ -84,7 +84,8 @@ public record RummyRules(
     int Opening = 30,
     RummyValues Values = RummyValues.Tile,
     int? Target = 100,
-    int TurnSeconds = 120)
+    int TurnSeconds = 120,
+    bool OpeningRequiresRun = false)
 {
     /// <summary>The fewest players.</summary>
     public const int MinPlayers = 2;
@@ -147,6 +148,9 @@ public static class RummyOptions
     /// <summary>The key of the first play option.</summary>
     public const string Opening = "opening";
 
+    /// <summary>The key of the first meld's run requirement option.</summary>
+    public const string OpeningRun = "openingRun";
+
     /// <summary>The key of the card values option.</summary>
     public const string Values = "values";
 
@@ -205,6 +209,14 @@ public static class RummyOptions
             ],
             StyleDefault),
         new GameOption(
+            OpeningRun,
+            "First meld",
+            [
+                FromStyle("No run is required in either style."),
+                new GameOptionChoice("run", "At least one run", "Your first play must include a run."),
+            ],
+            StyleDefault),
+        new GameOption(
             Values,
             "Card values",
             [
@@ -250,6 +262,7 @@ public static class RummyOptions
             HandSize = Number(Cards) ?? rules.HandSize,
             Jokers = Number(Jokers) ?? rules.Jokers,
             Opening = Number(Opening) ?? rules.Opening,
+            OpeningRequiresRun = options.GetValueOrDefault(OpeningRun) == "run",
             Values = Enum.TryParse<RummyValues>(options.GetValueOrDefault(Values), out var values) ? values : rules.Values,
             Target = end == OneRound ? null : Number(End) ?? rules.Target,
             TurnSeconds = Number(Timer) ?? rules.TurnSeconds,

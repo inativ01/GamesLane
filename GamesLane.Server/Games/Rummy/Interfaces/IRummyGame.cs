@@ -4,7 +4,8 @@ namespace GamesLane.Server.Games.Rummy;
 /// Rummy with playing cards, for 2 to 4 players in Tile style or 2 to 6 in Classic, numbered from 0 in turn order,
 /// round after round (or one round). On their turn, a player lays sets on the table (see
 /// <see cref="RummyCards.TryArrange"/>) from their hand; their changes are a draft until the turn ends, when every set
-/// must be valid and their first play must reach <see cref="RummyRules.Opening"/> from their own cards in new sets.
+/// must be valid and their first play must reach <see cref="RummyRules.Opening"/> from their own cards in new sets, and
+/// include a run when <see cref="RummyRules.OpeningRequiresRun"/> is set.
 /// <list type="bullet">
 /// <item>Tile style: they may also add to the sets on the table and move cards between them (after their first play),
 /// and must play at least one card; or else they draw a card (pass when the deck is empty), which ends the turn.</item>
@@ -40,6 +41,9 @@ public interface IRummyGame
 
     /// <summary>The card the player to play took from the discard pile this turn (Classic), or null.</summary>
     RummyCard? TookDiscard { get; }
+
+    /// <summary>The last card drawn by each player, until that player's next turn.</summary>
+    RummyCard? LastDrawnCard(int player);
 
     /// <summary>The sets on the table, with the changes of the player to play (their draft).</summary>
     IReadOnlyList<IReadOnlyList<RummyCard>> Table { get; }

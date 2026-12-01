@@ -2067,6 +2067,24 @@ public class GameSessionTests
     }
 
     [Fact]
+    public void Rummy_private_state_keeps_a_drawn_card_until_that_seat_plays_again()
+    {
+        var session = Started(new RummySession("ABC123", UnshuffledRummy));
+        var before = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single().Cards.ToHashSet();
+
+        Assert.True(session.TryDraw(Alice, 0, false, out var error), error);
+        var aliceHand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.Contains(aliceHand.DrawnCard!, aliceHand.Cards);
+        Assert.DoesNotContain(aliceHand.DrawnCard!, before);
+
+        Assert.True(session.TryDraw(Bob, 1, false, out error), error);
+        aliceHand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        var bobHand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Bob)).Hands.Single();
+        Assert.Null(aliceHand.DrawnCard);
+        Assert.NotNull(bobHand.DrawnCard);
+    }
+
+    [Fact]
     public void Rummy_classic_seats_six_draw_from_the_discard_pile_and_discard()
     {
         var session = new RummySession("ABC123", UnshuffledRummy);
@@ -2083,10 +2101,13 @@ public class GameSessionTests
 
         Assert.True(session.TryDraw(Alice, 0, true, out error), error);
         Assert.Equal((true, "9♦#1", (string?)null), (Rummy(session).HasDrawn, Rummy(session).TookDiscard, Rummy(session).Discard));
+        hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.Equal("9♦#1", hand.DrawnCard);
         Assert.False(session.TryDiscard(Alice, 0, "9♦#1", out error));
         Assert.Equal("You cannot discard the card you took from the discard pile.", error);
         Assert.True(session.TryDiscard(Alice, 0, "2♣#1", out error), error);
         Assert.Equal((1, "2♣#1"), (Rummy(session).Turn, Rummy(session).Discard));
+        Assert.Equal("9♦#1", Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single().DrawnCard);
         Assert.Equal(new RummyActionState(0, RummyActionKind.Discarded, 0, "2♣#1"), Rummy(session).LastAction);
     }
 

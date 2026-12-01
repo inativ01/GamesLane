@@ -119,6 +119,10 @@ public static class RummyCards
         return found;
     }
 
+    /// <summary>Whether <paramref name="cards"/> can be arranged as a run (with low or high aces and jokers).</summary>
+    public static bool IsRun(IReadOnlyList<RummyCard> cards) =>
+        TryRun(cards, RummyValues.Tile, false).Item1 || TryRun(cards, RummyValues.Tile, true).Item1;
+
     private static (bool, RummyCard[], int) TryGroup(IReadOnlyList<RummyCard> cards, RummyValues values)
     {
         var ranked = cards.Where(c => !c.IsJoker).ToList();

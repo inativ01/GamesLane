@@ -62,7 +62,8 @@ public partial class RummyGame
         {
             RestoreTurn();
             var drawn = DrawCards(player, 1);
-            EndTurn(new RummyAction(player, drawn > 0 ? RummyActionKind.Drew : RummyActionKind.Passed, drawn));
+            _lastDrawnCards[player] = drawn.LastOrDefault();
+            EndTurn(new RummyAction(player, drawn.Length > 0 ? RummyActionKind.Drew : RummyActionKind.Passed, drawn.Length));
             return true;
         }
 
@@ -77,6 +78,7 @@ public partial class RummyGame
         var card = fromDiscard ? _discards[^1] : _deck[0];
         (fromDiscard ? _discards : _deck).Remove(card);
         SetHand(player, _hands[player].Append(card));
+        _lastDrawnCards[player] = card;
         (_drawn, _tookDiscard) = (card, fromDiscard);
         Actions++;
         _turnHand = [.. _hands[player]];
@@ -141,7 +143,9 @@ public partial class RummyGame
         if (!Rules.HasDiscard)
         {
             RestoreTurn();
-            EndTurn(new RummyAction(Turn, RummyActionKind.TimedOut, DrawCards(Turn, RummyRules.PenaltyCards)));
+            var drawn = DrawCards(Turn, RummyRules.PenaltyCards);
+            _lastDrawnCards[Turn] = drawn.LastOrDefault();
+            EndTurn(new RummyAction(Turn, RummyActionKind.TimedOut, drawn.Length));
             return;
         }
 
@@ -188,13 +192,15 @@ public partial class RummyGame
     }
 
     /// <summary>
-    /// Why the table cannot be left as the player changed it: a set that is not valid, or a first play worth too little.
-    /// Null when it can.
+    /// Why the table cannot be left as the player changed it: a set that is invalid, the first play is worth too little,
+    /// or it has no required run. Null when it can.
     /// </summary>
     private string? TableError(int player) =>
         _table.Any(set => !RummyCards.TryArrange(set, Rules.Values, out _, out _))
             ? "Every set needs 3 or more cards: a run of one suit in a row, or a group of one rank in different suits."
         : !_opened[player] && Played.Count > 0 && DraftValue < Rules.Opening ? $"Your first play must add up to at least {Rules.Opening} points."
+        : !_opened[player] && Played.Count > 0 && Rules.OpeningRequiresRun
+            && !_table.Any(set => set.All(Played.Contains) && RummyCards.IsRun(set)) ? "Your first play must include a run."
         : null;
 
     /// <summary>

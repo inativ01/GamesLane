@@ -31,6 +31,7 @@ public partial class RummyGame
         _table = [];
         Array.Fill(_opened, false);
         _lastPlayed = [];
+        Array.Fill(_lastDrawnCards, null);
         _passes = 0;
         LastAction = null;
         Phase = RummyPhase.Playing;
@@ -45,6 +46,7 @@ public partial class RummyGame
     {
         TurnNumber++;
         (_drawn, _tookDiscard) = (null, false);
+        _lastDrawnCards[Turn] = null;
         _turnTable = Copy(_table);
         _turnHand = [.. _hands[Turn]];
         _history.Clear();
@@ -78,13 +80,13 @@ public partial class RummyGame
         return _deck.Count > 0;
     }
 
-    /// <summary>The player draws up to <paramref name="count"/> cards from the deck. Returns how many they drew.</summary>
-    private int DrawCards(int player, int count)
+    /// <summary>The cards the player draws, up to <paramref name="count"/> from the deck.</summary>
+    private RummyCard[] DrawCards(int player, int count)
     {
-        var drawn = _deck.Take(count).ToList();
-        _deck.RemoveRange(0, drawn.Count);
+        var drawn = _deck.Take(count).ToArray();
+        _deck.RemoveRange(0, drawn.Length);
         SetHand(player, _hands[player].Concat(drawn));
-        return drawn.Count;
+        return drawn;
     }
 
     private void SetHand(int player, IEnumerable<RummyCard> cards)

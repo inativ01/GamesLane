@@ -6137,6 +6137,23 @@ button.domino-button {
     font-size: var(--rummy-card);
 }
 
+.rummy-cards .rp-card {
+    touch-action: none;
+    cursor: grab;
+}
+
+.rummy-dragging-card {
+    opacity: 0.65;
+    cursor: grabbing;
+}
+
+.rummy-dragging .rummy-set,
+.rummy-dragging .rummy-table,
+.rummy-dragging .rummy-hand-cards {
+    outline: 2px dashed var(--gold);
+    outline-offset: 2px;
+}
+
 .rummy-slot {
     flex: none;
     width: calc(var(--rummy-corner) * var(--rummy-card));
@@ -6153,7 +6170,8 @@ button.domino-button {
     min-height: calc(4.4 * var(--rummy-card));
 }
 
-.card.rummy-new {
+.card.rummy-new,
+.card.rummy-drawn {
     box-shadow: 0 0 0 3px var(--gold), 0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
