@@ -930,7 +930,7 @@ public class IdentityTests
         Assert.False(UserLevelRules.IsAdmin(UserLevel.Basic));
         Assert.False(UserLevelRules.IsAdmin(null));
 
-        Assert.Equal([GameType.Spades, GameType.Dominoes, GameType.Rummy], UserLevelRules.RestrictedGames.Order());
+        Assert.Equal([GameType.Spades, GameType.Dominoes], UserLevelRules.RestrictedGames.Order());
         foreach (var gameType in UserLevelRules.RestrictedGames)
         {
             Assert.True(UserLevelRules.CanStart(UserLevel.Admin, gameType));
@@ -941,6 +941,7 @@ public class IdentityTests
 
         Assert.True(UserLevelRules.CanStart(UserLevel.Basic, GameType.FinalCard));
         Assert.True(UserLevelRules.CanStart(null, GameType.Hearts));
+        Assert.True(UserLevelRules.CanStart(null, GameType.Rummy));
     }
 
     [Fact]

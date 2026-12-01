@@ -11,8 +11,7 @@ public static class UserLevelRules
     /// <summary>
     /// Games available to Premium and Admin users.
     /// </summary>
-    public static IReadOnlySet<GameType> RestrictedGames { get; } =
-        new HashSet<GameType> { GameType.Spades, GameType.Dominoes, GameType.Rummy };
+    public static IReadOnlySet<GameType> RestrictedGames { get; } = new HashSet<GameType> { GameType.Spades, GameType.Dominoes };
 
     /// <summary>
     /// Whether a user can open the admin page and the all-cards page.

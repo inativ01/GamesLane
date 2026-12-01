@@ -219,7 +219,7 @@ function makeDraggable(tile) {
 
 // Games only Premium and Admin users see in the list (hidden in index.html until the user is known); others can still
 // join one by its code or invite link. The server also enforces this rule.
-const RESTRICTED_GAMES = ["Spades", "Dominoes", "Rummy"];
+const RESTRICTED_GAMES = ["Spades", "Dominoes"];
 
 accountReady.then(async () => {
     const canSeeRestrictedGames = account.userLevel === "Premium" || account.userLevel === "Admin";
