@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// Rummy as observers see it on the page (rummy.js): the round, the turn timer, the status, the deck and the first
-/// play, in Classic the deck and the discard pile's top card, the sets on the table with the draft of the player to play
-/// (each a row of overlapping cards showing their corners; cards played this turn outlined in gold, unfinished sets in
-/// red), the last turn, after a round the cards left and the points, and at the bottom the players, scaled to fit.
+/// play, in Classic the deck and the discard pile's top card beside the sets on the table with the draft of the player to
+/// play (each a row of overlapping cards showing their corners; cards played this turn outlined in gold, unfinished sets
+/// in red), the last turn, after a round the cards left and the points, and at the bottom the players. The top lines,
+/// the last turn and the players keep their size; the table fills the room between them, its cards as large as fit.
 struct RummyView: View {
     let game: RummyState
     let state: SessionState
@@ -14,45 +15,43 @@ struct RummyView: View {
         let rummy = RummyTexts(game: game, state: state, texts: texts)
         ZStack {
             Theme.background.ignoresSafeArea()
-            FitToScreen {
-                VStack(alignment: .leading, spacing: 24) {
-                    header(rummy)
-                    Text(rummy.status)
-                        .font(.system(size: 34, weight: .semibold))
-                        .padding(.horizontal, 28)
-                        .padding(.vertical, 14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Theme.surfaceSoft, in: RoundedRectangle(cornerRadius: 18))
-                    HStack(alignment: .center, spacing: 36) {
-                        Text(rummy.info).font(.system(size: 30, weight: .bold))
+            VStack(alignment: .leading, spacing: 24) {
+                header(rummy)
+                Text(rummy.status)
+                    .font(.system(size: 34, weight: .semibold))
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.surfaceSoft, in: RoundedRectangle(cornerRadius: 18))
+                Text(rummy.info).font(.system(size: 30, weight: .bold))
+                if game.phase == "Playing" || rummy.game.lastResult == nil {
+                    HStack(alignment: .top, spacing: 36) {
                         if game.isClassic && game.phase == "Playing" {
-                            CardView(text: nil, size: 30)
-                            CardView(text: game.discard.map(RummyState.face), size: 30)
+                            CardView(text: nil, size: RummyTexts.largestCardSize)
+                            CardView(text: game.discard.map(RummyState.face), size: RummyTexts.largestCardSize)
                                 .opacity(game.discard == nil ? 0.3 : 1)
                         }
-                    }
-                    if game.phase == "Playing" || rummy.game.lastResult == nil {
                         table(rummy)
-                    } else if let result = game.lastResult {
-                        results(rummy, result)
                     }
-                    if let message = rummy.message {
-                        Text(message).font(.system(size: 30)).foregroundStyle(Theme.muted)
+                } else if let result = game.lastResult {
+                    FitToScreen {
+                        results(rummy, result).frame(width: 1700, alignment: .leading)
                     }
-                    players(rummy)
                 }
-                .frame(width: 1760, alignment: .leading)
-                .foregroundStyle(Theme.ink)
-                .padding(.horizontal, 20)
+                if let message = rummy.message {
+                    Text(message).font(.system(size: 30)).foregroundStyle(Theme.muted)
+                }
+                players(rummy)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .foregroundStyle(Theme.ink)
+            .padding(.horizontal, 20)
             .animation(.easeInOut(duration: 0.25), value: game)
         }
     }
 
     private func header(_ rummy: RummyTexts) -> some View {
-        HStack(spacing: 24) {
-            Image("Games/rummy").resizable().scaledToFit().frame(width: 72, height: 72)
-            Text(texts.t("Rummy")).font(.system(size: 52, weight: .heavy))
+        GameHeader(state: state, texts: texts, server: server) {
             Text(texts.t(game.isClassic ? "Classic" : "Tile style")).font(.system(size: 30, weight: .semibold)).foregroundStyle(Theme.muted)
             Spacer()
             Text(rummy.round)
@@ -68,7 +67,7 @@ struct RummyView: View {
     }
 
     private func players(_ rummy: RummyTexts) -> some View {
-        HStack(spacing: 18) {
+        FlowLayout(spacing: 18) {
             ForEach(game.players, id: \.seat) { player in
                 let turn = game.phase == "Playing" && game.turn == player.seat
                 HStack(spacing: 14) {
@@ -90,19 +89,20 @@ struct RummyView: View {
 
     private func table(_ rummy: RummyTexts) -> some View {
         let marked = rummy.marked
-        return Group {
+        return GeometryReader { geometry in
             if game.table.isEmpty {
                 Text(texts.t("No sets on the table yet.")).font(.system(size: 30)).foregroundStyle(Theme.muted)
             } else {
-                FlowLayout(spacing: 18) {
+                let size = RummyTexts.tableCardSize(game.table.map(\.cards.count), in: geometry.size)
+                FlowLayout(spacing: RummyTexts.setSpacing) {
                     ForEach(Array(game.table.enumerated()), id: \.offset) { _, set in
-                        RummyCardRow(cards: set.cards, size: 30, marked: marked)
-                            .padding(10)
+                        RummyCardRow(cards: set.cards, size: size, marked: marked)
+                            .padding(RummyTexts.setPadding)
                             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
                             .overlay(RoundedRectangle(cornerRadius: 14).stroke(set.valid ? Color.clear : Color(hex: 0xE53935), lineWidth: 4))
                     }
                 }
-                .frame(width: 1720, alignment: .leading)
+                .frame(width: geometry.size.width, alignment: .leading)
             }
         }
     }

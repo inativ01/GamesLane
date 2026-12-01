@@ -183,4 +183,40 @@ struct RummyTexts {
     func points(_ player: RummyState.ResultPlayer) -> String {
         "\(player.points > 0 ? "+" : "")\(player.points) · \(texts.t("{n} points", ["n": player.score]))"
     }
+
+    /// The cards' size on the table (a CardView's `size`), and on the deck and the discard pile.
+    static let largestCardSize: CGFloat = 60
+    static let smallestCardSize: CGFloat = 15
+    /// The room around each set's cards, and between the sets.
+    static let setPadding: CGFloat = 10
+    static let setSpacing: CGFloat = 18
+
+    /// The largest card size, from `largestCardSize` down to `smallestCardSize`, at which the sets (`counts` cards each,
+    /// rows of overlapping cards as RummyCardRow, laid out in rows as FlowLayout) fit `room`.
+    static func tableCardSize(_ counts: [Int], in room: CGSize) -> CGFloat {
+        var size = largestCardSize
+        while size > smallestCardSize && !tableFits(counts, size: size, in: room) {
+            size -= 1
+        }
+        return size
+    }
+
+    private static func tableFits(_ counts: [Int], size: CGFloat, in room: CGSize) -> Bool {
+        var rows = 0
+        var x: CGFloat = 0
+        for count in counts {
+            let width = (2.6 + 0.9 * CGFloat(max(count - 1, 0))) * size + 2 * setPadding
+            if width > room.width {
+                return false
+            }
+            if rows == 0 || x + setSpacing + width > room.width {
+                rows += 1
+                x = width
+            } else {
+                x += setSpacing + width
+            }
+        }
+        let height = CGFloat(rows) * (3.9 * size + 2 * setPadding) + CGFloat(max(rows - 1, 0)) * setSpacing
+        return height <= room.height
+    }
 }

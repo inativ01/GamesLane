@@ -6290,9 +6290,15 @@ button.rummy-pile:disabled {
     opacity: 0.8;
 }
 
-/* On a TV (the web TV app), the table fills the screen: bigger cards, which shrink as the table grows. */
-.tv-display .rummy-cards {
-    --rummy-card: calc(2.4rem * var(--rummy-fit, 1));
+/* On a TV (the web TV app), the table fills the screen: bigger cards on the table and the piles, which shrink as the
+   table grows (down to a quarter, see fitRummy) so the players' lines stay on the screen. */
+.tv-display .rummy-cards,
+.tv-display button.rummy-pile {
+    --rummy-card: calc(4.8rem * var(--rummy-fit, 1));
+}
+
+.tv-display button.rummy-pile .card {
+    font-size: var(--rummy-card);
 }
 
 
@@ -6364,6 +6370,48 @@ html.tv-display .masthead > .session-bar {
 html.tv-display .masthead > .session-bar,
 html.tv-display .status-bar {
     padding-top: calc(0.25rem + env(safe-area-inset-top));
+}
+
+/* On a TV, a private game's code with the QR code of its invite link (see setUpTvInvite in common.js): small beside the
+   code in the session bar, and large at the top of the lobby. */
+.tv-code-qr,
+.tv-invite {
+    display: none;
+}
+
+html.tv-display .tv-code-qr {
+    display: block;
+    width: 3.2rem;
+    height: 3.2rem;
+    padding: 0.15rem;
+    border-radius: 6px;
+    background: #fff;
+    image-rendering: pixelated;
+}
+
+html.tv-display .tv-invite:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.tv-invite-qr {
+    width: min(32vh, 16rem);
+    aspect-ratio: 1;
+    padding: 0.5rem;
+    border-radius: 12px;
+    background: #fff;
+    image-rendering: pixelated;
+}
+
+.tv-invite .invite-code {
+    font-size: 3.5rem;
+}
+
+.tv-invite .hint {
+    max-width: 22rem;
 }
 
 /* The web TV app (tv.html, see tv.js): the TV background picture (the Apple TV app icon's background, without text)

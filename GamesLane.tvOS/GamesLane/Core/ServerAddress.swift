@@ -40,6 +40,14 @@ enum ServerAddress {
         return parts.url!
     }
 
+    /// A private game's invite link, `/join/<code>` (as the web invite dialog), which the game's QR code opens.
+    static func joinURL(_ server: URL, code: String) -> URL {
+        var parts = URLComponents(url: server, resolvingAgainstBaseURL: false)!
+        parts.path = "/join/\(code)"
+        parts.query = nil
+        return parts.url!
+    }
+
     /// A user's icon picture (an address starting with `/`) on `server`, or nil for an emoji.
     static func iconURL(_ server: URL, icon: String?) -> URL? {
         guard let icon, icon.hasPrefix("/") else {

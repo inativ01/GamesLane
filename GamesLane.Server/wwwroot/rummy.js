@@ -412,8 +412,10 @@ function noticeSuccess(game, state, view) {
 // On every screen, the table and the user's first hand with its buttons (for observers, the table and the players'
 // lines under it) fit: all the cards shrink together (--rummy-fit on the game screen, down to half their size) until no
 // set, pile or hand is wider than its place and the bottom of the hand (or of the players' lines) is above the bottom
-// of the screen. Below half, the page scrolls.
+// of the screen. Below half, the page scrolls. A TV's cards start twice as large (see .tv-display .rummy-cards in
+// styles.css), so they shrink down to a quarter.
 const RUMMY_MIN_FIT = 0.5;
+const RUMMY_TV_MIN_FIT = 0.25;
 
 // The hand's buttons keep their names while they fit at this size or more; below it, the icons replace the names.
 const RUMMY_NAMES_MIN_FIT = 0.85;
@@ -461,7 +463,7 @@ function fitRummy() {
     const bottom = screen.querySelector(".rummy-hand") ?? $("rummy-scores");
     const rows = [$("rummy-piles"), $("rummy-table"), ...screen.querySelectorAll(".rummy-hand-cards")];
     shrinkToFit(screen, "--rummy-fit", () => rows.every((row) => row.scrollWidth <= row.clientWidth + 1)
-        && bottom.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4);
+        && bottom.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4, tvDisplay ? RUMMY_TV_MIN_FIT : RUMMY_MIN_FIT);
 }
 
 addFitter(fitRummyButtons);

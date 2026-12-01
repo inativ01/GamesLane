@@ -77,6 +77,26 @@ struct SeatLabel: View {
     }
 }
 
+/// A game's top line on the TV, for every game the TV shows: the game's picture and name, `content` (the game's own
+/// facts), and at the end, in a private game, its code and the QR code to join it.
+struct GameHeader<Content: View>: View {
+    let state: SessionState
+    let texts: Texts
+    let server: URL
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        HStack(spacing: 24) {
+            if let picture = Games.pictures[state.gameType] {
+                Image("Games/\(picture)").resizable().scaledToFit().frame(width: 72, height: 72)
+            }
+            Text(texts.t(Games.names[state.gameType] ?? state.gameType)).font(.system(size: 52, weight: .heavy))
+            content
+            SessionCodeView(state: state, server: server)
+        }
+    }
+}
+
 /// The TV background picture (the app icon's background, without text) filling the screen, with the GamesLane name
 /// above `content` in the middle (as the web TV app, tv.html).
 struct SplashScreen<Content: View>: View {
