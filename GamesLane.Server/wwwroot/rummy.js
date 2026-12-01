@@ -65,7 +65,6 @@ function cardButton(card, face, hand, onPick) {
             removeEventListener("pointermove", move);
             removeEventListener("pointerup", up);
             removeEventListener("pointercancel", cancel);
-            document.body.classList.remove("rummy-dragging");
             button.classList.remove("rummy-dragging-card");
         };
         const move = (e) => {
@@ -74,7 +73,6 @@ function cardButton(card, face, hand, onPick) {
             if (!dragging) {
                 dragging = true;
                 picked = { seat: hand.seat, card };
-                document.body.classList.add("rummy-dragging");
                 button.classList.add("rummy-dragging-card");
             }
             e.preventDefault();
