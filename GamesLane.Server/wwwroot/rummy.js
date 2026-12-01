@@ -225,17 +225,6 @@ function renderInfo(game) {
     if (ends !== null) countdown = setInterval(tick, 1000);
 }
 
-// The players: name, cards in hand, whether they have made their first play, and whose turn it is.
-function renderPlayers(game, state, view) {
-    $("rummy-players").replaceChildren(...game.players.map((p) => {
-        const item = el("div", "trick-player", seatLabel(state, p.seat, view), el("span", "rp-tag", `🂠 ${p.cardCount}`),
-            ...(p.opened || (game.opening === 0 && !game.openingRequiresRun) ? [] : [el("span", "rp-tag", t("Not opened"))]));
-        item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
-        item.dataset.seat = String(p.seat);
-        return item;
-    }));
-}
-
 // Classic: the deck (face down, with its count) and the discard pile's top card. On the user's turn before drawing,
 // both are buttons to draw from; with a card picked from the hand, the discard pile is a button to discard it, and once
 // the user has drawn, a card can be dragged from the hand onto it.
@@ -353,11 +342,14 @@ function renderResult(game, state, view) {
     }))) : []));
 }
 
-// The players' table: its head (the round and the target, or One round), then a line per player: their cards and score.
+// The players' table: its head (the round and the target, or One round), then a line per player: whether they have made
+// their first play, their cards and score, the player to play outlined.
 function renderScores(game, state, view) {
     const head = [t("Round {n}", { n: game.roundNumber }), game.target ? t("To {n} points", { n: game.target }) : t("One round")].join(" · ");
+    const opening = game.opening > 0 || game.openingRequiresRun;
     renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS, head, game.players.map((p) => {
-        const item = el("li", null, el("span", "rp-start", seatLabel(state, p.seat, view)),
+        const item = el("li", null, el("span", "rp-start", seatLabel(state, p.seat, view),
+            ...(opening && !p.opened ? [el("span", "rp-tag", t("Not opened"))] : [])),
             el("span", "rp-end", el("span", "rp-count", `🂠 ${p.cardCount}`), el("strong", "trick-player-score", t("{n} points", { n: p.score }))));
         item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
         return item;
@@ -373,16 +365,17 @@ function noticeSuccess(game, state, view) {
     }
 }
 
-// On every screen, the table and the user's first hand with its buttons (for observers, the table) fit: all the cards
-// shrink together (--rummy-fit on the game screen, down to half their size) until no set, pile or hand is wider than
-// its place and the bottom of the hand (or the table) is above the bottom of the screen. Below half, the page scrolls.
+// On every screen, the table and the user's first hand with its buttons (for observers, the table and the players'
+// lines under it) fit: all the cards shrink together (--rummy-fit on the game screen, down to half their size) until no
+// set, pile or hand is wider than its place and the bottom of the hand (or of the players' lines) is above the bottom
+// of the screen. Below half, the page scrolls.
 const RUMMY_MIN_FIT = 0.5;
 
 function fitRummy() {
     const screen = $("game-screen");
     if (screen.hidden) return;
     screen.style.removeProperty("--rummy-fit");
-    const bottom = screen.querySelector(".rummy-hand") ?? screen.querySelector(".rp-top");
+    const bottom = screen.querySelector(".rummy-hand") ?? $("rummy-scores");
     const rows = [$("rummy-piles"), $("rummy-table"), $("rummy-hands")];
     const fits = () => rows.every((row) => row.scrollWidth <= row.clientWidth + 1)
         && bottom.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4;
@@ -407,7 +400,6 @@ const rummy = startSessionPage("Rummy", (game, state, view) => {
     $("status").textContent = statusText(game, state, view);
     noticeSuccess(game, state, view);
     noticeAction(game, state, view);
-    renderPlayers(game, state, view);
     renderInfo(game);
     renderPiles(game, view);
     renderTable(game, state, view);

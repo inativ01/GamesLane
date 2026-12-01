@@ -182,12 +182,12 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Rummy
 
-- Rummy is played with GamesLane cards, in your card style. The cards of each set on the table overlap, each showing its corner (rank and suit), and the last one in full; your hand overlaps the same way. On any screen, the cards shrink (down to half their size) so the table and your hand with its buttons fit on the screen; an observer's screen fits the table.
+- Rummy is played with GamesLane cards, in your card style. The cards of each set on the table overlap, each showing its corner (rank and suit), and the last one in full; your hand overlaps the same way. On any screen, the cards shrink (down to half their size) so the table and your hand with its buttons fit on the screen; an observer's screen fits the table and the players under it.
 - The **First meld** option can require your first play to include a run, as well as meeting the **First play** points requirement.
 - The last card you draw stays highlighted until your next turn.
 - On your turn, drag a card from your hand to a set (or an empty part of the table to start a new set), or drag a card on the table to another set. You can also tap a card to pick it up (it is raised), then tap a set, **New set**, or your hand (for a card you played this turn) to put it there. Tap the picked card again to put it down.
 - **Classic:** first tap the deck or the discard pile (both outlined in gold) to draw. To end your turn, pick a card from your hand and tap the discard pile (it then says **Discard** and the card), or drag the card onto the discard pile.
-- Everyone, a TV too, sees your changes as you make them: the cards you played this turn are outlined in gold, and sets that are not complete yet in red. Under the players: the cards left in the deck, your first play's points so far, and the turn timer, which turns red in its last 10 seconds.
+- Everyone, a TV too, sees your changes as you make them: the cards you played this turn are outlined in gold, and sets that are not complete yet in red. Above the table: the cards left in the deck, your first play's points so far, and the turn timer, which turns red in its last 10 seconds. The status bar and the players' table at the bottom show whose turn it is; the players' table also shows each player's cards and score, with **Not opened** for a player who has not made their first play.
 - **End turn** checks the table and ends your turn (in Tile style, once you have played a card from your hand; in Classic, when you play your last card). **Undo** takes back your last change, and **Reset** all of them. In Tile style with no changes, **Draw a card**, or **Pass** once the deck is empty.
 - **Sort by suit** and **Sort by rank** order your hand, on this device.
 - Like Spades and Dominoes, Rummy is only in the list of games of Premium and Admin users; anyone can join one by its code or invite link.
