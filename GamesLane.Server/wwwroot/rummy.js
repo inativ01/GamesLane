@@ -6,11 +6,13 @@
 // draw a card. Classic: each player draws from the deck or takes the discard pile's top card, lays down sets and adds
 // to the sets on the table, then discards. The changes of the player to play show to everyone as they make them (the
 // draft). Each player's own hand comes in view.private. On the user's turn, a card can be dragged from the hand to a
-// set, or from the table to another set; tapping a card and then its destination works too. Cards are text such as
+// set, or from the table to another set (in Classic, from the hand onto the discard pile to discard it); tapping a card
+// and then its destination works too. Cards are text such as
 // "7♥#2" or "JOKER#1": the card (drawn by cardElement) and its copy.
 
 const NEW_SET = -1;
 const TO_HAND = -2;
+const DISCARD = "discard";
 const TABLE_SHOWN_KEY = "rummy.tableShown";
 const SORT_KEY = "rummy.sort";
 const TABLE_IDS = { head: "rummy-round", toggle: "rummy-toggle-table", body: "rummy-table-body", players: "rummy-scores" };
@@ -94,12 +96,14 @@ function cardButton(card, face, hand, onPick) {
             setTimeout(() => { suppressClick = false; }, 0);
             const target = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-rummy-target]");
             const destination = target?.dataset.rummyTarget;
-            if (destination === undefined) {
+            const discarding = destination === DISCARD && hand.cards.includes(card);
+            if (destination === undefined || (destination === DISCARD && !discarding)) {
                 picked = { seat: null, card: null };
                 rummy.refresh();
                 return;
             }
-            send("MoveRummyCard", hand.seat, card, Number(destination));
+            if (discarding) send("DiscardRummyCard", hand.seat, card);
+            else send("MoveRummyCard", hand.seat, card, Number(destination));
         };
 
         addEventListener("pointermove", move, { passive: false });
@@ -233,7 +237,8 @@ function renderPlayers(game, state, view) {
 }
 
 // Classic: the deck (face down, with its count) and the discard pile's top card. On the user's turn before drawing,
-// both are buttons to draw from; with a card picked from the hand, the discard pile is a button to discard it.
+// both are buttons to draw from; with a card picked from the hand, the discard pile is a button to discard it, and once
+// the user has drawn, a card can be dragged from the hand onto it.
 function renderPiles(game, view) {
     const piles = $("rummy-piles");
     piles.hidden = !isClassic(game) || game.phase !== "Playing";
@@ -248,11 +253,13 @@ function renderPiles(game, view) {
     };
     const discarding = hand?.canDiscard && picked.card && hand.cards.includes(picked.card);
     const top = game.discard ? cardElement(faceOf(game.discard)) : el("span", "card yaniv-no-card");
+    const discardPile = pile(top, discarding ? t("Discard {card}", { card: cardName(picked.card) }) : t("Discard pile"),
+        Boolean(hand?.canTakeDiscard || discarding),
+        () => (discarding ? send("DiscardRummyCard", hand.seat, picked.card) : send("DrawRummyCard", hand.seat, true)));
+    if (hand?.canDiscard) discardPile.dataset.rummyTarget = DISCARD;
     piles.replaceChildren(
         pile(cardElement(), t("Deck: {n}", { n: game.deck }), Boolean(hand?.canDraw), () => send("DrawRummyCard", hand.seat, false)),
-        pile(top, discarding ? t("Discard {card}", { card: cardName(picked.card) }) : t("Discard pile"),
-            Boolean(hand?.canTakeDiscard || discarding),
-            () => (discarding ? send("DiscardRummyCard", hand.seat, picked.card) : send("DrawRummyCard", hand.seat, true))));
+        discardPile);
 }
 
 // The sets on the table, each a row of overlapping cards: cards played in the current draft are outlined in gold, and

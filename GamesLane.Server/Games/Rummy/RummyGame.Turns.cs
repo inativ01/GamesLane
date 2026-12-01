@@ -195,13 +195,16 @@ public partial class RummyGame
     /// Why the table cannot be left as the player changed it: a set that is invalid, the first play is worth too little,
     /// or it has no required run. Null when it can.
     /// </summary>
-    private string? TableError(int player) =>
-        _table.Any(set => !RummyCards.TryArrange(set, Rules.Values, out _, out _))
+    private string? TableError(int player)
+    {
+        var played = Played.ToHashSet();
+        return _table.Any(set => !RummyCards.TryArrange(set, Rules.Values, out _, out _))
             ? "Every set needs 3 or more cards: a run of one suit in a row, or a group of one rank in different suits."
-        : !_opened[player] && Played.Count > 0 && DraftValue < Rules.Opening ? $"Your first play must add up to at least {Rules.Opening} points."
-        : !_opened[player] && Played.Count > 0 && Rules.OpeningRequiresRun
-            && !_table.Any(set => set.All(Played.Contains) && RummyCards.IsRun(set)) ? "Your first play must include a run."
+        : !_opened[player] && played.Count > 0 && DraftValue < Rules.Opening ? $"Your first play must add up to at least {Rules.Opening} points."
+        : !_opened[player] && played.Count > 0 && Rules.OpeningRequiresRun
+            && !_table.Any(set => set.All(played.Contains) && RummyCards.IsRun(set)) ? "Your first play must include a run."
         : null;
+    }
 
     /// <summary>
     /// The player keeps the table as they changed it: the cards they played are marked, and they have opened. Returns how
@@ -222,11 +225,12 @@ public partial class RummyGame
     /// <summary>
     /// Classic, the player to play gives up their turn: the table and their hand go back as they were after drawing; a
     /// card they had not drawn is drawn from the deck; then the card drawn goes on the discard pile (the discard pile's own
-    /// top card goes back there). Returns the card discarded, if any.
+    /// top card goes back there), so they have no last drawn card. Returns the card discarded, if any.
     /// </summary>
     private RummyCard? GiveUpTurn()
     {
         RestoreTurn();
+        _lastDrawnCards[Turn] = null;
         if (_drawn is null && RefillDeck())
         {
             var card = _deck[0];

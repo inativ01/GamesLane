@@ -8,24 +8,7 @@ struct RootView: View {
     var body: some View {
         let texts = model.texts
         ZStack {
-            switch model.screen {
-            case .connecting:
-                SplashScreen {
-                    Panel { Text(texts.t("Connecting…")).font(.title2) }
-                }
-            case .pairing:
-                PairingView(status: model.status!, texts: texts, server: model.server)
-            case .waiting:
-                WaitingView(viewer: model.status!.viewer!, texts: texts, server: model.server)
-            case .lobby:
-                LobbyView(state: model.state!, texts: texts, server: model.server)
-            case .game:
-                PokerHeistView(game: model.heist!, state: model.state!, texts: texts, server: model.server)
-            case .rummy:
-                RummyView(game: model.rummy!, state: model.state!, texts: texts, server: model.server)
-            case .unsupported:
-                UnsupportedGameView(gameType: model.state?.gameType ?? "", texts: texts)
-            }
+            screen(texts)
             ShuffleView(trigger: model.shuffle)
             ConfettiView(trigger: model.celebration)
             if model.status != nil && !model.connected {
@@ -45,7 +28,30 @@ struct RootView: View {
         .environment(\.locale, Locale(identifier: texts.code))
         .onChange(of: model.screen, initial: true) { _, screen in
             // The screen saver stays away while a game or its lobby is on screen.
-            UIApplication.shared.isIdleTimerDisabled = screen == .lobby || screen == .game || screen == .rummy
+            UIApplication.shared.isIdleTimerDisabled = [TvModel.Screen.lobby, .game, .rummy].contains(screen)
+        }
+    }
+
+    /// The view of the TV's current screen.
+    @ViewBuilder
+    private func screen(_ texts: Texts) -> some View {
+        switch model.screen {
+        case .connecting:
+            SplashScreen {
+                Panel { Text(texts.t("Connecting…")).font(.title2) }
+            }
+        case .pairing:
+            PairingView(status: model.status!, texts: texts, server: model.server)
+        case .waiting:
+            WaitingView(viewer: model.status!.viewer!, texts: texts, server: model.server)
+        case .lobby:
+            LobbyView(state: model.state!, texts: texts, server: model.server)
+        case .game:
+            PokerHeistView(game: model.heist!, state: model.state!, texts: texts, server: model.server)
+        case .rummy:
+            RummyView(game: model.rummy!, state: model.state!, texts: texts, server: model.server)
+        case .unsupported:
+            UnsupportedGameView(gameType: model.state?.gameType ?? "", texts: texts)
         }
     }
 }

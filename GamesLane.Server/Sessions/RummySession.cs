@@ -274,7 +274,7 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
                 toDraw && classic && game.Discards.Count > 0,
                 toDraw && !classic && game.DeckCount == 0,
                 turn && classic && game.HasDrawn,
-                turn && (classic ? game.HasDrawn && game.Hand(player).Count == 0 : game.HasChanges),
+                turn && (classic ? game.HasDrawn && game.Hand(player).Count == 0 : game.Played.Count > 0),
                 game.LastDrawnCard(player)?.ToString());
         })]);
     }
