@@ -407,6 +407,14 @@ $("install-app-later").addEventListener("click", () => {
 });
 offerInstall(isAppleMobile);
 
+// Run as a TV (the web TV app, tv.html), under the main menu, on a tablet or a computer: a screen wider than 600 pixels
+// (as final-card.js's narrow screen), so a phone held sideways counts too. Shown in browsers and in the apps alike; the
+// Android TV app opens tv.html by itself.
+const tabletOrComputer = matchMedia("(min-width: 601px)");
+const offerTv = () => { $("run-as-tv").hidden = !tabletOrComputer.matches; };
+tabletOrComputer.addEventListener("change", offerTv);
+offerTv();
+
 if (params.get("session")) {
     $("code").value = params.get("session");
 }

@@ -624,6 +624,8 @@ The server is chosen when the app is built, as for the iPhone app, by `GAMESLANE
 
 Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv.js`, served by the server like every page, so each deploy updates it. It does what the Apple TV app's `TvModel` does, with the same server contract, and shows **every game**: during a game, the game's own page as observers see it. Open `/tv.html` in a desktop browser (full screen, 1920 × 1080) to try it.
 
+**Run as a TV:** the main screen (`index.html`, `home.js`) shows `#run-as-tv`, under the menu and above the install offer, with a **Run as a TV** link to `/tv.html`, while the screen is wider than 600 pixels (`matchMedia("(min-width: 601px)")`, the same limit as `final-card.js`'s narrow screen, kept up to date as the window changes), so tablets, computers and phones held sideways. It is the same in browsers and in the iPhone and Android apps; nothing is remembered, and tv.html has no way back.
+
 **Flow** (`tv.js`):
 1. **Registering:** `POST /api/tv/register` with `{ name }` (`?name=` in the address, e.g. from the Android TV app; without it the server names it "TV"), trying again every 5 seconds; the token is kept in `localStorage` (`tvToken`). When the hub refuses it (401), the page forgets it and registers again, and must be paired again.
 2. **Connecting:** the hub as the TV (`TvConnect`, again at `codeExpiresAt` and after reconnecting; `TvUpdated`). While the connection is lost, "Reconnecting…" shows at the top.

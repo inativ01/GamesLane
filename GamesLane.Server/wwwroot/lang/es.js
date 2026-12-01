@@ -234,6 +234,9 @@ TRANSLATIONS.es = {
     "Get GamesLane on your home screen.": "Pon GamesLane en tu pantalla de inicio.",
     "Install app": "Instalar la app",
     "Not now": "Ahora no",
+    "Use this screen as a TV, to show the games of the people who pair it.": "Usa esta pantalla como televisor, para mostrar las partidas de quienes lo vinculen.",
+    "Run as a TV": "Usar como TV",
+
     "Install GamesLane": "Instalar GamesLane",
     "Tap the Share button (the square with an arrow).": "Toca el botón Compartir (el cuadro con una flecha).",
     "Scroll down and tap Add to Home Screen.": "Desliza hacia abajo y toca Agregar a inicio.",
