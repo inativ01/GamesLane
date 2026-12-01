@@ -6175,6 +6175,42 @@ button.domino-button {
     min-height: calc(4.4 * var(--rummy-card));
 }
 
+/* The hand's buttons stay on one line: rummy.js shrinks them together (--rummy-foot-fit on the line) until they fit, and
+   when their names do not fit even a little smaller, Sort, Undo and Reset show their icons instead (`icons`). Their side
+   padding and the gaps shrink faster (by its square), so the text keeps as much of its size as it can. */
+.rummy-hand .trick-hand-foot {
+    --rummy-foot-room: calc(var(--rummy-foot-fit, 1) * var(--rummy-foot-fit, 1));
+    flex-wrap: nowrap;
+    gap: calc(var(--rummy-foot-room) * 0.6rem);
+}
+
+.rummy-hand .trick-hand-foot > button {
+    flex: none;
+    white-space: nowrap;
+    font-size: calc(var(--rummy-foot-fit, 1) * 1rem);
+    padding: calc(var(--rummy-foot-fit, 1) * 0.65rem) calc(var(--rummy-foot-room) * 1.2rem);
+}
+
+.rummy-hand .trick-hand-foot > button.small {
+    font-size: calc(var(--rummy-foot-fit, 1) * 0.85rem);
+    padding: calc(var(--rummy-foot-fit, 1) * 0.35rem) calc(var(--rummy-foot-room) * 0.75rem);
+}
+
+.rummy-button-icon,
+.trick-hand-foot.icons .rummy-button-text {
+    display: none;
+}
+
+.trick-hand-foot.icons .rummy-button-icon {
+    display: inline;
+}
+
+.rummy-hand .trick-hand-foot.icons > button.rummy-icon-button {
+    font-size: calc(var(--rummy-foot-fit, 1) * 1.2rem);
+    line-height: 1;
+    padding: calc(var(--rummy-foot-fit, 1) * 0.5rem) calc(var(--rummy-foot-room) * 0.8rem);
+}
+
 .card.rummy-new,
 .card.rummy-drawn {
     box-shadow: 0 0 0 3px var(--gold), 0 2px 5px rgba(0, 0, 0, 0.3);

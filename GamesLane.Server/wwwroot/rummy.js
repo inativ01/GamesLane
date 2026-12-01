@@ -24,6 +24,8 @@ let picked = { seat: null, card: null };
 let suppressClick = false;
 let currentGame = null;
 let countdown = 0;
+// The last second of the turn timer that ticked, so each ticks once.
+let tickedSecond = null;
 
 const playerOf = (game, seat) => game.players.find((p) => p.seat === seat);
 const myHands = (game, view) => (view.private?.hands ?? []).filter((h) => playerOf(game, h.seat));
@@ -227,8 +229,8 @@ function noticeAction(game, state, view) {
 }
 
 // The deck, the first play needed, and the turn timer (counting down every second, or with ⏸ while it is paused: the
-// player to play is disconnected).
-function renderInfo(game) {
+// player to play is disconnected). On the user's turn, each of its last 10 seconds ticks, a little higher each time.
+function renderInfo(game, myTurn) {
     const parts = [t("Deck: {n}", { n: game.deck })];
     const turnPlayer = playerOf(game, game.turn);
     if (game.phase === "Playing" && game.opening > 0 && turnPlayer && !turnPlayer.opened) {
@@ -245,6 +247,11 @@ function renderInfo(game) {
         const timer = left === null ? [] : [`${paused === null ? "⏱" : "⏸"} ${clock}`];
         $("rummy-info").textContent = [...parts, ...timer].join(" · ");
         $("rummy-info").classList.toggle("hurry", paused === null && left !== null && left <= 10);
+        const second = `${ends}:${left}`;
+        if (myTurn && paused === null && left >= 1 && left <= 10 && second !== tickedSecond) {
+            tickedSecond = second;
+            playSound((audio, at) => GAME_SOUNDS.tick(audio, at, 10 - left));
+        }
     };
     clearInterval(countdown);
     tick();
@@ -320,8 +327,19 @@ function sortedHand(cards) {
     return [...cards].sort((a, b) => key(a)[0] - key(b)[0] || key(a)[1] - key(b)[1] || a.localeCompare(b));
 }
 
+// A secondary button with its `label`, and the `icon` it shows instead when the hand's buttons do not fit on one line
+// with their names (see fitRummyButtons); the label stays its name for screen readers and in its tooltip.
+function iconButton(icon, label, onClick, className = "secondary") {
+    const button = trickButton("", onClick, `${className} rummy-icon-button`);
+    button.replaceChildren(el("span", "rummy-button-icon", icon), el("span", "rummy-button-text", label));
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    return button;
+}
+
 // One of the user's hands: its cards, overlapping (on its turn, buttons to pick up; tapping the hand with a table card
-// picked puts it back, if it came from the hand this turn), the sort button, and on its turn the turn's buttons.
+// picked puts it back, if it came from the hand this turn), the sort button, and on its turn the turn's buttons. Sort
+// (↕♠ to sort by suit, ↕7 by rank), Undo (↶) and Reset (⟲) show their icons only when the names do not fit.
 function handPanel(game, state, view, hand) {
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
     const button = myTurn && (canChange(game, hand) || hand.canDiscard) ? (card, face) => cardButton(card, face, hand, (tapped) => pick(hand, tapped)) : null;
@@ -333,15 +351,15 @@ function handPanel(game, state, view, hand) {
         cards.addEventListener("click", () => place(hand, TO_HAND));
     }
     const bySuit = localStorage.getItem(SORT_KEY) === "suit";
-    const sort = trickButton(bySuit ? t("Sort by rank") : t("Sort by suit"), () => {
+    const sort = iconButton(bySuit ? "↕7" : "↕♠", bySuit ? t("Sort by rank") : t("Sort by suit"), () => {
         localStorage.setItem(SORT_KEY, bySuit ? "rank" : "suit");
         rummy.refresh();
     }, "secondary small");
     const panel = el("div", `my-hand rp-hand rummy-hand${myTurn ? " my-turn" : ""}`, cards);
     const foot = [sort];
     if (myTurn) {
-        if (game.canUndo) foot.push(trickButton(t("Undo"), () => send("UndoRummyMove", hand.seat), "secondary"));
-        if (game.canUndo) foot.push(trickButton(t("Reset"), () => send("ResetRummyTurn", hand.seat), "secondary"));
+        if (game.canUndo) foot.push(iconButton("↶", t("Undo"), () => send("UndoRummyMove", hand.seat)));
+        if (game.canUndo) foot.push(iconButton("⟲", t("Reset"), () => send("ResetRummyTurn", hand.seat)));
         if (!isClassic(game) && hand.canDraw) foot.push(trickButton(t("Draw a card"), () => send("DrawRummyCard", hand.seat, false)));
         if (hand.canPass) foot.push(trickButton(t("Pass"), () => send("DrawRummyCard", hand.seat, false)));
         if (hand.canEndTurn) foot.push(trickButton(t("End turn"), () => send("EndRummyTurn", hand.seat)));
@@ -397,25 +415,56 @@ function noticeSuccess(game, state, view) {
 // of the screen. Below half, the page scrolls.
 const RUMMY_MIN_FIT = 0.5;
 
+// The hand's buttons keep their names while they fit at this size or more; below it, the icons replace the names.
+const RUMMY_NAMES_MIN_FIT = 0.85;
+
+// The largest factor, from 1 down to `min`, set as `property` on `element`, at which `fits()`. Returns whether one did;
+// otherwise `min` is set.
+function shrinkToFit(element, property, fits, min = RUMMY_MIN_FIT) {
+    element.style.removeProperty(property);
+    if (fits()) return true;
+    let low = min;
+    let high = 1;
+    element.style.setProperty(property, String(low));
+    if (!fits()) return false;
+    while (high - low > 0.02) {
+        const fit = (low + high) / 2;
+        element.style.setProperty(property, String(fit));
+        if (fits()) low = fit; else high = fit;
+    }
+    element.style.setProperty(property, String(low));
+    return true;
+}
+
+// Each hand's buttons stay on one line, no wider than the hand: with their names, shrinking a little (--rummy-foot-fit,
+// down to RUMMY_NAMES_MIN_FIT); if they still do not fit, Sort, Undo and Reset show their icons instead (class
+// `icons`), and the buttons shrink as much as needed, down to RUMMY_MIN_FIT.
+function fitRummyButtons() {
+    document.querySelectorAll("#rummy-hands .trick-hand-foot").forEach((foot) => {
+        const fits = () => {
+            const line = foot.getBoundingClientRect();
+            return [...foot.children].every((button) => {
+                const place = button.getBoundingClientRect();
+                return place.left >= line.left - 0.5 && place.right <= line.right + 0.5;
+            });
+        };
+        foot.classList.remove("icons");
+        if (shrinkToFit(foot, "--rummy-foot-fit", fits, RUMMY_NAMES_MIN_FIT)) return;
+        foot.classList.add("icons");
+        shrinkToFit(foot, "--rummy-foot-fit", fits);
+    });
+}
+
 function fitRummy() {
     const screen = $("game-screen");
     if (screen.hidden) return;
-    screen.style.removeProperty("--rummy-fit");
     const bottom = screen.querySelector(".rummy-hand") ?? $("rummy-scores");
-    const rows = [$("rummy-piles"), $("rummy-table"), $("rummy-hands")];
-    const fits = () => rows.every((row) => row.scrollWidth <= row.clientWidth + 1)
-        && bottom.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4;
-    if (fits()) return;
-    let low = RUMMY_MIN_FIT;
-    let high = 1;
-    while (high - low > 0.02) {
-        const fit = (low + high) / 2;
-        screen.style.setProperty("--rummy-fit", String(fit));
-        if (fits()) low = fit; else high = fit;
-    }
-    screen.style.setProperty("--rummy-fit", String(low));
+    const rows = [$("rummy-piles"), $("rummy-table"), ...screen.querySelectorAll(".rummy-hand-cards")];
+    shrinkToFit(screen, "--rummy-fit", () => rows.every((row) => row.scrollWidth <= row.clientWidth + 1)
+        && bottom.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4);
 }
 
+addFitter(fitRummyButtons);
 addFitter(fitRummy);
 
 const rummy = startSessionPage("Rummy", (game, state, view) => {
@@ -426,7 +475,7 @@ const rummy = startSessionPage("Rummy", (game, state, view) => {
     $("status").textContent = statusText(game, state, view);
     noticeSuccess(game, state, view);
     noticeAction(game, state, view);
-    renderInfo(game);
+    renderInfo(game, Boolean(hand));
     renderPiles(game, view);
     renderTable(game, state, view);
     const message = messageText(game, state, view);

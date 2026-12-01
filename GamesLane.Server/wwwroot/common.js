@@ -1555,6 +1555,8 @@ const GAME_SOUNDS = {
         tone(audio, at, 2400, 0.12, { volume: 0.1, type: "triangle" });
         tone(audio, at + 0.05, 3200, 0.1, { volume: 0.07, type: "triangle" });
     },
+    // One of the last seconds of the user's turn timer: a short tick, a semitone higher at each `step` (from 0).
+    tick: (audio, at, step = 0) => tone(audio, at, 660 * 2 ** (step / 12), 0.08, { volume: 0.08, type: "triangle" }),
     // The user's turn has come: two rising notes.
     turn: (audio, at) => {
         tone(audio, at, 660, 0.14, { volume: 0.12 });

@@ -190,6 +190,8 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - Everyone, a TV too, sees your changes as you make them: the cards you played this turn are outlined in gold, and sets that are not complete yet in red. Above the table: the cards left in the deck, your first play's points so far, and the turn timer, which turns red in its last 10 seconds. The status bar and the players' table at the bottom show whose turn it is; the players' table also shows each player's cards and score, with **Not opened** for a player who has not made their first play.
 - **End turn** checks the table and ends your turn (in Tile style, once you have played a card from your hand; in Classic, when you play your last card). **Undo** takes back your last change, and **Reset** all of them. In Tile style with no changes, **Draw a card**, or **Pass** once the deck is empty.
 - **Sort by suit** and **Sort by rank** order your hand, on this device.
+- The buttons under your hand stay on one line. When their names do not fit, Sort, **Undo** and **Reset** show only their icons (↕♠ or ↕7, ↶, ⟲); their names show when you point at them.
+- In the last 10 seconds of your turn, the timer ticks each second, a little higher each time (unless your sound is off).
 - Like Spades and Dominoes, Rummy is only in the list of games of Premium and Admin users; anyone can join one by its code or invite link.
 
 ## Installing the app
