@@ -132,9 +132,9 @@ public interface IRummyGame
     /// <summary>
     /// The turn timer ran out, and the turn passes. The latest of the player's changes this turn that could end it, with a
     /// card played from their hand, is kept (the table as it is, if it could); without one, the table goes back as it was
-    /// and the player takes a card. In Classic, a player who had not drawn takes a card (with nothing left to draw, the
-    /// round ends); one who had drawn then discards the card they drew if they still hold it, otherwise their highest
-    /// card (see the turn's <see cref="RummyAction"/>).
+    /// and the player takes a card. In Classic, the hand keeps its size: for a player who had not drawn, the deck's top
+    /// card goes on the discard pile (with nothing left to draw, the round ends); one who had drawn then discards the card
+    /// they drew if they still hold it, otherwise their highest card (see the turn's <see cref="RummyAction"/>).
     /// </summary>
     void TimeOut();
 

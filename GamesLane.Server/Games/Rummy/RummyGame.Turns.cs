@@ -151,7 +151,10 @@ public partial class RummyGame
                 return;
             }
 
-            EndTurn(new RummyAction(player, RummyActionKind.TimedOut, Drawn: TakeCard(player)));
+            var card = _deck[0];
+            _deck.RemoveAt(0);
+            _discards.Add(card);
+            EndTurn(new RummyAction(player, RummyActionKind.TimedOut, Discard: card));
             return;
         }
 

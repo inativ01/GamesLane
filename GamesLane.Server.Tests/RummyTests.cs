@@ -271,14 +271,15 @@ public class RummyGameTests
     }
 
     [Fact]
-    public void In_classic_the_timer_takes_a_card_before_drawing_and_after_drawing_discards_the_card_drawn()
+    public void In_classic_the_timer_keeps_the_hand_size_by_discarding_the_card_drawn()
     {
         var game = Game(Classic, "2C", "2D");
         var (deck, discards) = (game.DeckCount, game.Discards.Count);
         game.TimeOut();
-        Assert.Equal((1, 11, deck - 1, discards), (game.Turn, game.Hand(0).Count, game.DeckCount, game.Discards.Count));
-        Assert.Equal(new RummyAction(0, RummyActionKind.TimedOut, Drawn: 1), game.LastAction);
-        Assert.Contains(game.LastDrawnCard(0)!, game.Hand(0));
+        Assert.Equal((1, 10, deck - 1, discards + 1), (game.Turn, game.Hand(0).Count, game.DeckCount, game.Discards.Count));
+        Assert.Equal(new RummyAction(0, RummyActionKind.TimedOut, Discard: game.Discards[^1]), game.LastAction);
+        Assert.DoesNotContain(game.Discards[^1], game.Hand(0));
+        Assert.Null(game.LastDrawnCard(0));
 
         Assert.True(game.TryDraw(1, false, out var error), error);
         var drawn = game.LastDrawnCard(1)!;
