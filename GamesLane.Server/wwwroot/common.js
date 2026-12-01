@@ -2061,8 +2061,9 @@ addEventListener("resize", fitScores);
 const landscapeScreen = matchMedia("(orientation: landscape)");
 
 // On a short landscape screen (as in styles.css), such as a phone held sideways, the first of the user's hand panels
-// (in the card games and Dominoes) fits on the screen, buttons included: the cards or tiles on the table and in the
-// hands shrink together (--card-fit on the game screen, down to half their size) until it does.
+// (in the card games but Rummy, which fits its own cards on every screen, and Dominoes) fits on the screen, buttons
+// included: the cards or tiles on the table and in the hands shrink together (--card-fit on the game screen, down to
+// half their size) until it does.
 const shortLandscapeScreen = matchMedia("(orientation: landscape) and (max-height: 500px)");
 
 // The bottom of the room on the screen for the page's content: above the phone's home indicator (the body's bottom
@@ -2075,7 +2076,7 @@ function fitHandPanel() {
     const screen = $("game-screen");
     if (!screen) return;
     screen.style.removeProperty("--card-fit");
-    const panel = screen.querySelector(".rp-hand, .domino-hand");
+    const panel = screen.querySelector(".rp-hand:not(.rummy-hand), .domino-hand");
     if (!shortLandscapeScreen.matches || screen.hidden || !panel) return;
     const fits = () => panel.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4;
     if (fits()) return;

@@ -373,6 +373,32 @@ function noticeSuccess(game, state, view) {
     }
 }
 
+// On every screen, the table and the user's first hand with its buttons (for observers, the table) fit: all the cards
+// shrink together (--rummy-fit on the game screen, down to half their size) until no set, pile or hand is wider than
+// its place and the bottom of the hand (or the table) is above the bottom of the screen. Below half, the page scrolls.
+const RUMMY_MIN_FIT = 0.5;
+
+function fitRummy() {
+    const screen = $("game-screen");
+    if (screen.hidden) return;
+    screen.style.removeProperty("--rummy-fit");
+    const bottom = screen.querySelector(".rummy-hand") ?? screen.querySelector(".rp-top");
+    const rows = [$("rummy-piles"), $("rummy-table"), $("rummy-hands")];
+    const fits = () => rows.every((row) => row.scrollWidth <= row.clientWidth + 1)
+        && bottom.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4;
+    if (fits()) return;
+    let low = RUMMY_MIN_FIT;
+    let high = 1;
+    while (high - low > 0.02) {
+        const fit = (low + high) / 2;
+        screen.style.setProperty("--rummy-fit", String(fit));
+        if (fits()) low = fit; else high = fit;
+    }
+    screen.style.setProperty("--rummy-fit", String(low));
+}
+
+addFitter(fitRummy);
+
 const rummy = startSessionPage("Rummy", (game, state, view) => {
     currentGame = game;
     const hand = handToPlay(game, view);

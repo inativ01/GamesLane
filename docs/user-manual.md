@@ -182,7 +182,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Rummy
 
-- Rummy is played with GamesLane cards, in your card style. The cards of each set on the table overlap, each showing its corner (rank and suit), and the last one in full; your hand overlaps the same way.
+- Rummy is played with GamesLane cards, in your card style. The cards of each set on the table overlap, each showing its corner (rank and suit), and the last one in full; your hand overlaps the same way. On any screen, the cards shrink (down to half their size) so the table and your hand with its buttons fit on the screen; an observer's screen fits the table.
 - The **First meld** option can require your first play to include a run, as well as meeting the **First play** points requirement.
 - The last card you draw stays highlighted until your next turn.
 - On your turn, drag a card from your hand to a set (or an empty part of the table to start a new set), or drag a card on the table to another set. You can also tap a card to pick it up (it is raised), then tap a set, **New set**, or your hand (for a card you played this turn) to put it there. Tap the picked card again to put it down.

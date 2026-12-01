@@ -6122,9 +6122,10 @@ button.domino-button {
 /* Rummy: GamesLane cards. Each set on the table is a row of overlapping cards, each showing only its corner (rank and
    suit) and the last one in full; cards played this turn are outlined in gold and unfinished sets in red. The user's
    hand overlaps the same way, with a bit more of each card showing. A picked card is raised, and the places it can go
-   are outlined. In Classic, the deck and the discard pile are above the table. */
+   are outlined. In Classic, the deck and the discard pile are above the table. rummy.js shrinks every card together
+   (--rummy-fit on the game screen, down to half their size) until the table and the user's hand fit on the screen. */
 .rummy-cards {
-    --rummy-card: calc(clamp(1.6rem, min(7vw, 4.6vh), 2.6rem) * var(--card-fit, 1));
+    --rummy-card: calc(clamp(1.6rem, min(7vw, 4.6vh), 2.6rem) * var(--rummy-fit, 1));
     --rummy-corner: 0.9;
     display: flex;
     flex-wrap: nowrap;
@@ -6164,9 +6165,11 @@ button.domino-button {
     width: auto;
 }
 
+/* Room on the right for the last card of a row, which reaches past its narrow slot (a card is 2.6em wide). */
 .rummy-hand-cards {
     --rummy-corner: 1.25;
     flex-wrap: wrap;
+    padding-right: calc((2.6 - var(--rummy-corner)) * var(--rummy-card));
     row-gap: 0.4rem;
     min-height: calc(4.4 * var(--rummy-card));
 }
@@ -6196,7 +6199,7 @@ button.rummy-pile {
 }
 
 button.rummy-pile .card {
-    font-size: calc(clamp(1.6rem, min(7vw, 4.6vh), 2.6rem) * var(--card-fit, 1));
+    font-size: calc(clamp(1.6rem, min(7vw, 4.6vh), 2.6rem) * var(--rummy-fit, 1));
 }
 
 button.rummy-pile:not(:disabled) .card {
@@ -6250,9 +6253,9 @@ button.rummy-pile:disabled {
     opacity: 0.8;
 }
 
-/* On a TV (the web TV app), the table fills the screen: bigger cards. */
+/* On a TV (the web TV app), the table fills the screen: bigger cards, which shrink as the table grows. */
 .tv-display .rummy-cards {
-    --rummy-card: 2.4rem;
+    --rummy-card: calc(2.4rem * var(--rummy-fit, 1));
 }
 
 
