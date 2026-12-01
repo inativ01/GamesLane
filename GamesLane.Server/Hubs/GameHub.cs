@@ -206,7 +206,7 @@ public class GameHub(
 
     private async Task<bool> CanStart(GameType gameType)
     {
-        if (!UserLevelRules.RestrictedGames.Contains(gameType) && !UserLevelRules.AdminOnlyGames.Contains(gameType))
+        if (!UserLevelRules.RestrictedGames.Contains(gameType))
         {
             return true;
         }
