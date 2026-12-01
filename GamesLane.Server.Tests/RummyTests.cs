@@ -62,6 +62,7 @@ public class RummyGameTests
         Assert.Equal(RummyRules.For(RummyStyle.Tile), RummyOptions.RulesFrom(GameOptions.Defaults(GameType.Rummy)));
         var classic = new Dictionary<string, string>(GameOptions.Defaults(GameType.Rummy)) { [RummyOptions.Style] = "Classic" };
         Assert.Equal(Classic, RummyOptions.RulesFrom(classic));
+        Assert.Equal((120, 0), (RummyRules.For(RummyStyle.Tile).TurnSeconds, Classic.TurnSeconds));
         classic[RummyOptions.OpeningRun] = "run";
         Assert.True(RummyOptions.RulesFrom(classic).OpeningRequiresRun);
         classic[RummyOptions.OpeningRun] = RummyOptions.StyleDefault;
@@ -155,7 +156,7 @@ public class RummyGameTests
     }
 
     [Fact]
-    public void Tile_style_drawing_needs_an_unchanged_table_and_the_timer_draws_three_cards()
+    public void Tile_style_drawing_needs_an_unchanged_table_and_the_timer_takes_one_card_without_a_valid_play()
     {
         var game = Game(new(), "10H JH QH", "2C");
         var deck = game.DeckCount;
@@ -167,8 +168,35 @@ public class RummyGameTests
 
         Assert.True(game.TryMove(1, C("2C"), RummyGame.NewSet, out error), error);
         game.TimeOut();
-        Assert.Equal((0, 17, 0), (game.Turn, game.Hand(1).Count, game.Table.Count));
-        Assert.Equal(new RummyAction(1, RummyActionKind.TimedOut, 3), game.LastAction);
+        Assert.Equal((0, 15, 0, deck - 2), (game.Turn, game.Hand(1).Count, game.Table.Count, game.DeckCount));
+        Assert.Equal(new RummyAction(1, RummyActionKind.TimedOut, Drawn: 1), game.LastAction);
+        Assert.NotNull(game.LastDrawnCard(1));
+    }
+
+    [Fact]
+    public void Tile_style_timer_keeps_the_last_valid_play_of_the_turn()
+    {
+        var game = Game(new(), "10H JH QH 5S 6S", "2C");
+        var deck = game.DeckCount;
+        Play(game, 0, "10H JH QH");
+        Assert.True(game.TryMove(0, C("5S"), RummyGame.NewSet, out var error), error);
+        Assert.True(game.TryMove(0, C("6S"), 1, out error), error);
+        game.TimeOut();
+        AssertTable(game, "10H JH QH");
+        Assert.Equal((1, 11, true, deck), (game.Turn, game.Hand(0).Count, game.HasOpened(0), game.DeckCount));
+        Assert.Equal(new RummyAction(0, RummyActionKind.TimedOut, 3), game.LastAction);
+        Assert.Equal(Cards("10H JH QH"), game.LastPlayed);
+
+        var valid = Game(new(), "10H JH QH KH", "2C");
+        Play(valid, 0, "10H JH QH KH");
+        valid.TimeOut();
+        Assert.Equal(new RummyAction(0, RummyActionKind.TimedOut, 4), valid.LastAction);
+
+        var tooLow = Game(new(Opening: 50), "10H JH QH 5S", "2C");
+        Play(tooLow, 0, "10H JH QH");
+        tooLow.TimeOut();
+        Assert.Equal((0, 15, false), (tooLow.Table.Count, tooLow.Hand(0).Count, tooLow.HasOpened(0)));
+        Assert.Equal(new RummyAction(0, RummyActionKind.TimedOut, Drawn: 1), tooLow.LastAction);
     }
 
     [Fact]
@@ -243,17 +271,44 @@ public class RummyGameTests
     }
 
     [Fact]
-    public void In_classic_the_timer_and_a_skip_discard_the_card_drawn()
+    public void In_classic_the_timer_keeps_the_hand_size_by_discarding_the_card_drawn()
     {
         var game = Game(Classic, "2C", "2D");
+        var (deck, discards) = (game.DeckCount, game.Discards.Count);
         game.TimeOut();
-        Assert.Equal((1, 10, RummyActionKind.TimedOut), (game.Turn, game.Hand(0).Count, game.LastAction!.Kind));
-        Assert.Equal(game.LastAction.Discard, game.Discards[^1]);
+        Assert.Equal((1, 10, deck - 1, discards + 1), (game.Turn, game.Hand(0).Count, game.DeckCount, game.Discards.Count));
+        Assert.Equal(new RummyAction(0, RummyActionKind.TimedOut, Discard: game.Discards[^1]), game.LastAction);
+        Assert.DoesNotContain(game.Discards[^1], game.Hand(0));
+        Assert.Null(game.LastDrawnCard(0));
 
         Assert.True(game.TryDraw(1, false, out var error), error);
+        var drawn = game.LastDrawnCard(1)!;
         Assert.True(game.TryMove(1, C("2D"), RummyGame.NewSet, out error), error);
-        Assert.True(game.TrySkip(1, out error), error);
-        Assert.Equal((0, 10, 0), (game.Turn, game.Hand(1).Count, game.Table.Count));
+        game.TimeOut();
+        Assert.Equal((0, 10, 0, drawn), (game.Turn, game.Hand(1).Count, game.Table.Count, game.Discards[^1]));
+        Assert.Equal(new RummyAction(1, RummyActionKind.TimedOut, 0, drawn), game.LastAction);
+        Assert.Null(game.LastDrawnCard(1));
+    }
+
+    [Fact]
+    public void In_classic_the_timer_keeps_the_last_valid_play_and_discards_the_card_drawn_or_the_highest()
+    {
+        var game = Game(Classic, "AC 2C 3C 4C 5C 6C 7C 8C 9C 10C", "2H");
+        Assert.True(game.TryDraw(0, fromDiscard: true, out var error), error);
+        Play(game, 0, "9C 10C JC");
+        Assert.True(game.TryMove(0, C("AC"), RummyGame.NewSet, out error), error);
+        game.TimeOut();
+        AssertTable(game, "9C 10C JC");
+        Assert.Equal((1, 7, true, C("8C")), (game.Turn, game.Hand(0).Count, game.HasOpened(0), game.Discards[^1]));
+        Assert.Equal(new RummyAction(0, RummyActionKind.TimedOut, 3, C("8C")), game.LastAction);
+
+        var kept = Game(Classic, "AC 2C 3C 4C 5C 6C 7C 8C 9C 10C", "2H");
+        Assert.True(kept.TryDraw(0, false, out error), error);
+        var drawn = kept.LastDrawnCard(0)!;
+        Play(kept, 0, "AC 2C 3C");
+        kept.TimeOut();
+        Assert.Equal((7, drawn), (kept.Hand(0).Count, kept.Discards[^1]));
+        Assert.Equal(new RummyAction(0, RummyActionKind.TimedOut, 3, drawn), kept.LastAction);
     }
 
     private static RummyCard C(string text) => RummyCard.Parse(text.Contains('#') ? text : $"{text}#1");

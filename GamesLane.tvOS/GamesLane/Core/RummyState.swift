@@ -3,7 +3,8 @@ import Foundation
 /// Rummy's public state (`RummyState` in Sessions/RummySession.cs). Seats are session seats. Cards are short text such
 /// as "7♥#2" or "JOKER#1": the card (as `CardView` draws it) and its copy. `table` holds the sets with the changes of the
 /// player to play, of which `played` came from their hand this turn. `style` is "Tile" or "Classic" (with the discard
-/// pile); `target` is nil for a single round.
+/// pile); `target` is nil for a single round. While the turn timer is paused (the player to play is disconnected),
+/// `turnPausedSeconds` holds the seconds left and `turnEndsAt` is nil.
 struct RummyState: Decodable, Equatable {
     struct CardSet: Decodable, Equatable {
         let cards: [String]
@@ -17,11 +18,13 @@ struct RummyState: Decodable, Equatable {
         let score: Int
     }
 
+    /// The last turn: `cards` played (or drawn, for "Drew"), the card discarded, and the cards taken when it timed out.
     struct Action: Decodable, Equatable {
         let seat: Int
         let kind: String
         let cards: Int
         let discard: String?
+        let drawn: Int?
     }
 
     struct ResultPlayer: Decodable, Equatable {
@@ -59,6 +62,7 @@ struct RummyState: Decodable, Equatable {
     let lastAction: Action?
     let actions: Int
     let turnEndsAt: Date?
+    let turnPausedSeconds: Int?
     let lastResult: Result?
     let winners: [Int]
 
@@ -125,7 +129,12 @@ struct RummyTexts {
         case "Discarded":
             return texts.t(action.cards > 0 ? "{name} played {n} cards and discarded {card}." : "{name} discarded {card}.", values)
         case "TimedOut":
-            return texts.t(action.discard != nil ? "{name}'s time ran out: they discarded {card}." : "{name}'s time ran out: they drew {n} cards.", values)
+            let key = action.cards > 0 && action.discard != nil ? "{name}'s time ran out: they played {n} cards and discarded {card}."
+                : action.cards > 0 ? "{name}'s time ran out: they played {n} cards."
+                : action.discard != nil ? "{name}'s time ran out: they discarded {card}."
+                : (action.drawn ?? 0) > 0 ? "{name}'s time ran out: they drew a card."
+                : "{name}'s time ran out."
+            return texts.t(key, values)
         default: return texts.t("{name}'s turn was skipped.", values)
         }
     }
@@ -139,16 +148,26 @@ struct RummyTexts {
         return parts.joined(separator: " · ")
     }
 
-    /// The seconds left in the turn at `now`, or nil without a timer (or before the server has started it).
+    /// Whether the turn timer is paused (the player to play is disconnected).
+    var isPaused: Bool { game.phase == "Playing" && game.turnPausedSeconds != nil }
+
+    /// The seconds left in the turn at `now` (while paused, the seconds it keeps), or nil without a timer (or before the
+    /// server has started it).
     func secondsLeft(at now: Date) -> Int? {
-        guard game.phase == "Playing", let ends = game.turnEndsAt else {
+        guard game.phase == "Playing" else {
+            return nil
+        }
+        if let paused = game.turnPausedSeconds {
+            return paused
+        }
+        guard let ends = game.turnEndsAt else {
             return nil
         }
         return max(0, Int(ends.timeIntervalSince(now).rounded(.up)))
     }
 
-    static func clock(_ seconds: Int) -> String {
-        "⏱ \(seconds / 60):\(String(format: "%02d", seconds % 60))"
+    static func clock(_ seconds: Int, paused: Bool = false) -> String {
+        "\(paused ? "⏸" : "⏱") \(seconds / 60):\(String(format: "%02d", seconds % 60))"
     }
 
     /// The cards to mark: those played from the hand during the draft; after a turn, those it played.

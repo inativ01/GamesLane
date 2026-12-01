@@ -15,9 +15,10 @@ public record RummyPlayerState(int Seat, int CardCount, bool Opened, int Score);
 public record RummySetState(IReadOnlyList<string> Cards, bool Valid);
 
 /// <summary>
-/// The last turn: the seat, how it ended, how many cards were played (or drawn in Tile style), and the card discarded.
+/// The last turn: the seat, how it ended, how many cards were played (or drawn, when it drew), the card discarded, and the
+/// cards taken when it timed out.
 /// </summary>
-public record RummyActionState(int Seat, RummyActionKind Kind, int Cards, string? Discard);
+public record RummyActionState(int Seat, RummyActionKind Kind, int Cards, string? Discard, int Drawn = 0);
 
 /// <summary>
 /// A player at the end of a round: the cards left in their hand, what they count for, the points gained (negative for
@@ -37,8 +38,9 @@ public record RummyResultState(int Round, int? WinnerSeat, bool Blocked, IReadOn
 /// (their first play so far). <see cref="LastPlayed"/> are the cards played in the last turn that played some.
 /// <see cref="Discard"/> is the discard pile's top card (Classic), <see cref="HasDrawn"/> whether the player to play has
 /// drawn, and <see cref="TookDiscard"/> the card they took from the discard pile, if they did. <see cref="Target"/> is
-/// null for a single round. <see cref="TurnEndsAt"/> is when the turn timer runs out, once known. <see cref="Actions"/>
-/// counts the turns ended and the draws, so a page can tell a new one.
+/// null for a single round. <see cref="TurnEndsAt"/> is when the turn timer runs out, once known; while it is paused
+/// (the player to play is disconnected), <see cref="TurnPausedSeconds"/> holds the seconds left instead.
+/// <see cref="Actions"/> counts the turns ended and the draws, so a page can tell a new one.
 /// </summary>
 public record RummyState(
     RummyStyle Style,
@@ -64,6 +66,7 @@ public record RummyState(
     RummyActionState? LastAction,
     int Actions,
     DateTimeOffset? TurnEndsAt,
+    int? TurnPausedSeconds,
     RummyResultState? LastResult,
     IReadOnlyList<int> Winners);
 
@@ -91,8 +94,10 @@ public record RummyPrivateState(IReadOnlyList<RummyHand> Hands);
 /// A Rummy game with the options' style, cards, jokers, first play and run requirement, card values, game end and turn
 /// timer: 2 to 4 seats in Tile style, 2 to 6 in Classic (fewer when the cards are not enough). The players are the
 /// game's seats in seat order.
-/// The players can skip the turn of an absent player. The turn timer starts when the session first sees a turn (see
-/// <see cref="GameSession.UpdateTimers"/>) and is not saved: after loading, the turn gets its full time.
+/// An absent player's turn cannot be skipped: the players wait for them or end the game. The turn timer starts when the
+/// session first sees a turn (see <see cref="GameSession.UpdateTimers"/>), pauses while the player to play is
+/// disconnected (from when they lost their connection) and goes on with the time left once they are back. It is not
+/// saved: after loading, the turn gets its full time.
 /// </summary>
 public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : GameSession(id), IRummySession
 {
@@ -106,6 +111,9 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
 
     [NotSaved]
     private DateTimeOffset? _turnEndsAt;
+
+    [NotSaved]
+    private TimeSpan? _pausedLeft;
 
     /// <inheritdoc />
     public override GameType Type => GameType.Rummy;
@@ -179,42 +187,54 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
     protected override IEnumerable<int> AwaitedSeats =>
         _game is { Phase: RummyPhase.Playing } game ? [GameSeats[game.Turn]] : [];
 
-    /// <inheritdoc />
-    protected override bool CanSkipAwaited => _game?.Phase == RummyPhase.Playing;
-
-    /// <inheritdoc />
-    protected override bool TrySkipAwaited(int seat, [NotNullWhen(false)] out string? error)
-    {
-        var skipped = Game.TrySkip(PlayerOf(seat), out error);
-        error ??= skipped ? null : "This player cannot be skipped.";
-        return skipped;
-    }
-
     /// <summary>
-    /// The turn timer: a turn seen for the first time gets the options' time from <paramref name="now"/>; once it runs
-    /// out, the game times the turn out and the next turn starts its time.
+    /// The turn timer: a turn seen for the first time gets the options' time from <paramref name="now"/>. While the player
+    /// to play is disconnected it is paused, keeping the time that was left when they lost their connection, and once they
+    /// are back it goes on from <paramref name="now"/> with that time. Once it runs out, the game times the turn out and
+    /// the next turn starts its time.
     /// </summary>
     protected override bool OnTimer(DateTimeOffset now)
     {
         if (_game is not { Phase: RummyPhase.Playing, Rules.TurnSeconds: > 0 } game)
         {
-            var had = _turnEndsAt is not null;
-            _turnEndsAt = null;
+            var had = _turnEndsAt is not null || _pausedLeft is not null;
+            (_turnEndsAt, _pausedLeft) = (null, null);
             return had;
-        }
-
-        if (_timedGame == game && _timedTurn == game.TurnNumber && now < _turnEndsAt)
-        {
-            return false;
         }
 
         if (_timedGame == game && _timedTurn == game.TurnNumber)
         {
+            var seat = GameSeats[game.Turn];
+            if (_pausedLeft is { } left)
+            {
+                if (IsAbsent(seat))
+                {
+                    return false;
+                }
+
+                (_turnEndsAt, _pausedLeft) = (now + left, null);
+                return true;
+            }
+
+            if (IsAbsent(seat) && (DisconnectedSince(seat) ?? now) is var since && since < _turnEndsAt)
+            {
+                (_pausedLeft, _turnEndsAt) = (_turnEndsAt - since, null);
+                return true;
+            }
+
+            if (now < _turnEndsAt)
+            {
+                return false;
+            }
+
             game.TimeOut();
         }
 
         (_timedGame, _timedTurn) = (game, game.TurnNumber);
-        _turnEndsAt = game.Phase == RummyPhase.Playing ? now.AddSeconds(game.Rules.TurnSeconds) : null;
+        var time = TimeSpan.FromSeconds(game.Rules.TurnSeconds);
+        var paused = game.Phase == RummyPhase.Playing && IsAbsent(GameSeats[game.Turn]);
+        _turnEndsAt = game.Phase == RummyPhase.Playing && !paused ? now + time : null;
+        _pausedLeft = paused ? time : null;
         return true;
     }
 
@@ -224,6 +244,7 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
         var game = Game;
         var players = Enumerable.Range(0, game.Players).ToArray();
         var playing = game.Phase == RummyPhase.Playing;
+        var timed = _timedGame == game && _timedTurn == game.TurnNumber;
         return new RummyState(
             game.Rules.Style,
             game.Rules.Opening,
@@ -246,10 +267,11 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
             game.Discards.Count,
             [.. players.Select(p => new RummyPlayerState(SeatOf(p), game.Hand(p).Count, game.HasOpened(p), game.Scores[p]))],
             game.LastAction is { } action
-                ? new RummyActionState(SeatOf(action.Player), action.Kind, action.Cards, action.Discard?.ToString())
+                ? new RummyActionState(SeatOf(action.Player), action.Kind, action.Cards, action.Discard?.ToString(), action.Drawn)
                 : null,
             game.Actions,
-            _timedGame == game && _timedTurn == game.TurnNumber ? _turnEndsAt : null,
+            timed ? _turnEndsAt : null,
+            timed && _pausedLeft is { } left ? (int)Math.Ceiling(left.TotalSeconds) : null,
             game.LastResult is { } result
                 ? new RummyResultState(result.Round, result.Winner is { } w ? SeatOf(w) : null, result.Blocked,
                     [.. players.Select(p => new RummyResultPlayerState(SeatOf(p), Text(result.Hands[p]), result.Penalties[p],
