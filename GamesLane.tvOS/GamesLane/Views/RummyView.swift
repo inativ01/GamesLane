@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Rummy as observers see it on the page (rummy.js): the round, the turn timer, the status, the players, the deck and
-/// the first play, in Classic the deck and the discard pile's top card, the sets on the table with the draft of the player
-/// to play (each a row of overlapping cards showing their corners; cards played this turn outlined in gold, unfinished
-/// sets in red), the last turn, and after a round the cards left and the points, scaled to fit.
+/// Rummy as observers see it on the page (rummy.js): the round, the turn timer, the status, the deck and the first
+/// play, in Classic the deck and the discard pile's top card, the sets on the table with the draft of the player to play
+/// (each a row of overlapping cards showing their corners; cards played this turn outlined in gold, unfinished sets in
+/// red), the last turn, after a round the cards left and the points, and at the bottom the players, scaled to fit.
 struct RummyView: View {
     let game: RummyState
     let state: SessionState
@@ -23,7 +23,6 @@ struct RummyView: View {
                         .padding(.vertical, 14)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Theme.surfaceSoft, in: RoundedRectangle(cornerRadius: 18))
-                    players(rummy)
                     HStack(alignment: .center, spacing: 36) {
                         Text(rummy.info).font(.system(size: 30, weight: .bold))
                         if game.isClassic && game.phase == "Playing" {
@@ -40,6 +39,7 @@ struct RummyView: View {
                     if let message = rummy.message {
                         Text(message).font(.system(size: 30)).foregroundStyle(Theme.muted)
                     }
+                    players(rummy)
                 }
                 .frame(width: 1760, alignment: .leading)
                 .foregroundStyle(Theme.ink)
@@ -59,9 +59,9 @@ struct RummyView: View {
                 .font(.system(size: 34, weight: .bold))
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 if let left = rummy.secondsLeft(at: context.date) {
-                    Text(RummyTexts.clock(left))
+                    Text(RummyTexts.clock(left, paused: rummy.isPaused))
                         .font(.system(size: 40, weight: .heavy).monospacedDigit())
-                        .foregroundStyle(left <= 10 ? Theme.red : Theme.ink)
+                        .foregroundStyle(left <= 10 && !rummy.isPaused ? Theme.red : Theme.ink)
                 }
             }
         }

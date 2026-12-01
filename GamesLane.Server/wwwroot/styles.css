@@ -6121,10 +6121,11 @@ button.domino-button {
 
 /* Rummy: GamesLane cards. Each set on the table is a row of overlapping cards, each showing only its corner (rank and
    suit) and the last one in full; cards played this turn are outlined in gold and unfinished sets in red. The user's
-   hand overlaps the same way, with a bit more of each card showing. A picked card is raised, and the places it can go
-   are outlined. In Classic, the deck and the discard pile are above the table. */
+   hand overlaps the same way, with a bit more of each card showing. A card picked by a tap is raised, and the places it
+   can go are outlined (not while a card is dragged). In Classic, the deck and the discard pile are above the table. rummy.js shrinks every card together
+   (--rummy-fit on the game screen, down to half their size) until the table and the user's hand fit on the screen. */
 .rummy-cards {
-    --rummy-card: calc(clamp(1.6rem, min(7vw, 4.6vh), 2.6rem) * var(--card-fit, 1));
+    --rummy-card: calc(clamp(1.6rem, min(7vw, 4.6vh), 2.6rem) * var(--rummy-fit, 1));
     --rummy-corner: 0.9;
     display: flex;
     flex-wrap: nowrap;
@@ -6147,12 +6148,13 @@ button.domino-button {
     cursor: grabbing;
 }
 
-.rummy-dragging .rummy-set,
-.rummy-dragging .rummy-table,
-.rummy-dragging .rummy-hand-cards,
-.rummy-dragging .rummy-pile[data-rummy-target] .card {
-    outline: 2px dashed var(--gold);
-    outline-offset: 2px;
+/* The copy of a dragged card that follows the pointer (rummy.js sets its place, size and movement). */
+.card.rummy-drag-ghost {
+    position: fixed;
+    z-index: 1000;
+    margin: 0;
+    pointer-events: none;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
 }
 
 .rummy-slot {
@@ -6164,11 +6166,49 @@ button.domino-button {
     width: auto;
 }
 
+/* Room on the right for the last card of a row, which reaches past its narrow slot (a card is 2.6em wide). */
 .rummy-hand-cards {
     --rummy-corner: 1.25;
     flex-wrap: wrap;
+    padding-right: calc((2.6 - var(--rummy-corner)) * var(--rummy-card));
     row-gap: 0.4rem;
     min-height: calc(4.4 * var(--rummy-card));
+}
+
+/* The hand's buttons stay on one line: rummy.js shrinks them together (--rummy-foot-fit on the line) until they fit, and
+   when their names do not fit even a little smaller, Sort, Undo and Reset show their icons instead (`icons`). Their side
+   padding and the gaps shrink faster (by its square), so the text keeps as much of its size as it can. */
+.rummy-hand .trick-hand-foot {
+    --rummy-foot-room: calc(var(--rummy-foot-fit, 1) * var(--rummy-foot-fit, 1));
+    flex-wrap: nowrap;
+    gap: calc(var(--rummy-foot-room) * 0.6rem);
+}
+
+.rummy-hand .trick-hand-foot > button {
+    flex: none;
+    white-space: nowrap;
+    font-size: calc(var(--rummy-foot-fit, 1) * 1rem);
+    padding: calc(var(--rummy-foot-fit, 1) * 0.65rem) calc(var(--rummy-foot-room) * 1.2rem);
+}
+
+.rummy-hand .trick-hand-foot > button.small {
+    font-size: calc(var(--rummy-foot-fit, 1) * 0.85rem);
+    padding: calc(var(--rummy-foot-fit, 1) * 0.35rem) calc(var(--rummy-foot-room) * 0.75rem);
+}
+
+.rummy-button-icon,
+.trick-hand-foot.icons .rummy-button-text {
+    display: none;
+}
+
+.trick-hand-foot.icons .rummy-button-icon {
+    display: inline;
+}
+
+.rummy-hand .trick-hand-foot.icons > button.rummy-icon-button {
+    font-size: calc(var(--rummy-foot-fit, 1) * 1.2rem);
+    line-height: 1;
+    padding: calc(var(--rummy-foot-fit, 1) * 0.5rem) calc(var(--rummy-foot-room) * 0.8rem);
 }
 
 .card.rummy-new,
@@ -6196,7 +6236,7 @@ button.rummy-pile {
 }
 
 button.rummy-pile .card {
-    font-size: calc(clamp(1.6rem, min(7vw, 4.6vh), 2.6rem) * var(--card-fit, 1));
+    font-size: calc(clamp(1.6rem, min(7vw, 4.6vh), 2.6rem) * var(--rummy-fit, 1));
 }
 
 button.rummy-pile:not(:disabled) .card {
@@ -6250,9 +6290,9 @@ button.rummy-pile:disabled {
     opacity: 0.8;
 }
 
-/* On a TV (the web TV app), the table fills the screen: bigger cards. */
+/* On a TV (the web TV app), the table fills the screen: bigger cards, which shrink as the table grows. */
 .tv-display .rummy-cards {
-    --rummy-card: 2.4rem;
+    --rummy-card: calc(2.4rem * var(--rummy-fit, 1));
 }
 
 

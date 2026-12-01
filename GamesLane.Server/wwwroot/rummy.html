@@ -52,11 +52,10 @@
         </div>
 
         <div id="game-screen" hidden>
-            <!-- On top for everyone: the players, the deck and the turn timer, in Classic the deck and the discard pile,
-                 the sets on the table (with the changes of the player to play), the last turn, and after a round, every
-                 player's cards left. -->
+            <!-- On top for everyone: the deck and the turn timer, in Classic the deck and the discard pile, the sets on
+                 the table (with the changes of the player to play), the last turn, and after a round, every player's
+                 cards left. Whose turn it is shows in the status bar and the players' table. -->
             <section class="rp-top" aria-label="Table" data-i18n-attr="aria-label">
-                <div id="rummy-players" class="dominoes-players"></div>
                 <p id="rummy-info" class="rummy-info"></p>
                 <div id="rummy-piles" class="rummy-piles" hidden></div>
                 <div id="rummy-table" class="rummy-table"></div>
@@ -74,8 +73,8 @@
             <!-- This user's own hand, one panel per seat they hold, with the turn's buttons. -->
             <div id="rummy-hands"></div>
 
-            <!-- The players with their cards and scores, and the game's options. Players can hide them; observers always
-                 see them. -->
+            <!-- The players with whether they have made their first play, their cards and scores, and the game's
+                 options. Players can hide them; observers always see them. -->
             <section class="rp-table" aria-label="Players" data-i18n-attr="aria-label">
                 <div class="rp-table-head">
                     <span id="rummy-round" class="rp-game"></span>

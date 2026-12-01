@@ -51,19 +51,21 @@ public enum RummyActionKind
     Discarded,
 
     /// <summary>
-    /// The turn timer ran out: the table went back as it was; in Tile style the player drew penalty cards, in Classic they
-    /// discarded the card they drew.
+    /// The turn timer ran out: the player's last valid play this turn was kept, or without one the table went back as it
+    /// was and they took a card; in Classic, a player who had drawn then discarded the card they drew, or their highest
+    /// card.
     /// </summary>
     TimedOut,
 
-    /// <summary>The player was absent, and the others skipped their turn.</summary>
+    /// <summary>The player was absent, and the others skipped their turn (no longer possible; kept for saved games).</summary>
     Skipped,
 }
 
 /// <summary>
-/// The last turn: who, how it ended, how many cards were played (or drawn in Tile style), and the card discarded.
+/// The last turn: who, how it ended, how many cards were played (or drawn, for <see cref="RummyActionKind.Drew"/>), the
+/// card discarded, and the cards taken when the turn timed out (<see cref="Drawn"/>).
 /// </summary>
-public record RummyAction(int Player, RummyActionKind Kind, int Cards = 0, RummyCard? Discard = null);
+public record RummyAction(int Player, RummyActionKind Kind, int Cards = 0, RummyCard? Discard = null, int Drawn = 0);
 
 /// <summary>
 /// The end of round <see cref="Round"/>: the player who went out (null when nobody could: the cards ran out), each
@@ -93,13 +95,10 @@ public record RummyRules(
     /// <summary>The most players of any style.</summary>
     public const int MostPlayers = 6;
 
-    /// <summary>The cards drawn when the turn timer runs out in Tile style.</summary>
-    public const int PenaltyCards = 3;
-
     /// <summary>The rules of a style when no other option is chosen.</summary>
     public static RummyRules For(RummyStyle style) => style == RummyStyle.Tile
         ? new RummyRules()
-        : new RummyRules(RummyStyle.Classic, Jokers: 0, Opening: 0, Values: RummyValues.Classic);
+        : new RummyRules(RummyStyle.Classic, Jokers: 0, Opening: 0, Values: RummyValues.Classic, TurnSeconds: 0);
 
     /// <summary>The 52-card decks used: two in Tile style, one in Classic.</summary>
     public int Decks => Style == RummyStyle.Tile ? 2 : 1;
@@ -166,7 +165,7 @@ public static class RummyOptions
     /// <summary>The game end option's value for a single round.</summary>
     public const string OneRound = "round";
 
-    private const string TimerHint = "When time runs out, the table goes back as it was; in Tile style the player draws 3 cards, in Classic they discard the card they drew.";
+    private const string TimerHint = "When time runs out, your last valid play is kept; without one, the table goes back as it was and you take a card. In Classic, after drawing you discard the card you drew, or your highest card.";
 
     private static GameOptionChoice FromStyle(string hint) => new(StyleDefault, "Style default", hint);
 
@@ -238,7 +237,7 @@ public static class RummyOptions
             Timer,
             "Turn timer",
             [
-                FromStyle("Tile style and Classic: 2 minutes."),
+                FromStyle("Tile style: 2 minutes. Classic: off."),
                 new GameOptionChoice("60", "1 minute", TimerHint),
                 new GameOptionChoice("120", "2 minutes", TimerHint),
                 new GameOptionChoice("180", "3 minutes", TimerHint),
