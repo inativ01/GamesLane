@@ -1287,10 +1287,10 @@ function el(tag, className, ...content) {
 // The help: ? in the top bar opens a side panel (the whole screen on phones) with the help in the chosen language,
 // help.html in English and help.<code>.html in the others. Each section is a folded title with a short text and, folded
 // inside it, More details. Opening the panel unfolds the sections about what the page shows: the main screen, or on a
-// game page the game (and the session lobby while it is shown, see setLobby), and the other sections stay folded, so
-// any game's rules can be read from anywhere. On a game page, the lobby's section links to the game's section. The first time a user opens the main screen or a game's page in this
-// browser, a tip under ? points to it for 10 seconds (after the splash screen). Pages without help (e.g. the admin page)
-// have no ?, nor have game pages on a TV.
+// game page the game (and the session lobby while it is shown, see setLobby), and the other available games' sections
+// stay folded. On a game page, the lobby's section links to the game's section. The first time a user opens the main
+// screen or a game's page in this browser, a tip under ? points to it for 10 seconds (after the splash screen). Pages
+// without help (e.g. the admin page) have no ?, nor have game pages on a TV.
 function startHelp() {
     const page = location.pathname === "/" ? "/index.html" : location.pathname;
     const section = page === "/index.html" ? "main-screen"
@@ -1328,6 +1328,12 @@ function startHelp() {
         .then((response) => (response.ok ? response.text() : Promise.reject(new Error(response.statusText))))
         .then((html) => {
             const content = new DOMParser().parseFromString(html, "text/html").querySelector(".help-content");
+            if (!["Premium", "Admin"].includes(account.userLevel)) {
+                ["spades", "dominoes"].forEach((game) => {
+                    const gameSection = content.querySelector(`#help-${game}`);
+                    if (gameSection?.id !== `help-${section}`) gameSection?.remove();
+                });
+            }
             body.replaceChildren(...content.children);
             // On a game page, the lobby's section links to the game's own section, which it unfolds and scrolls to.
             const gameLink = body.querySelector(".help-game-link");
@@ -1353,6 +1359,7 @@ function startHelp() {
         button.setAttribute("aria-expanded", String(open));
         if (!open) return;
         tip.hidden = true;
+        await accountReady;
         if (!(await load())) return;
         body.querySelectorAll(".help-section").forEach((s) => { s.open = topics.some((topic) => s.id === `help-${topic}`); });
         body.querySelectorAll(".help-more").forEach((more) => { more.open = false; });
