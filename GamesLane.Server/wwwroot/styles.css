@@ -1391,7 +1391,34 @@ main.home > footer {
     justify-self: end;
 }
 
-.install-app[hidden], #menu[hidden] + .install-app {
+.install-app[hidden], #menu[hidden] ~ .install-app {
+    display: none;
+}
+
+/* The offer to run GamesLane as a TV (tv.html), under the main menu, on screens wider than a phone held upright. */
+.run-as-tv {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    margin: 0.75rem 0;
+    padding: 0.6rem 0.9rem;
+    border-radius: var(--radius);
+    background: var(--surface-soft);
+    box-shadow: var(--shadow);
+}
+
+.run-as-tv span {
+    flex: 1 1 14rem;
+    font-size: 0.95rem;
+}
+
+.run-as-tv a.button {
+    white-space: nowrap;
+}
+
+.run-as-tv[hidden], #menu[hidden] ~ .run-as-tv {
     display: none;
 }
 

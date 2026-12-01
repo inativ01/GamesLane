@@ -234,6 +234,9 @@ TRANSLATIONS.he = {
     "Get GamesLane on your home screen.": "הוסיפו את GamesLane למסך הבית.",
     "Install app": "התקנת האפליקציה",
     "Not now": "לא עכשיו",
+    "Use this screen as a TV, to show the games of the people who pair it.": "אפשר להשתמש במסך הזה כטלוויזיה, שמציגה את המשחקים של מי שמצמיד אותה.",
+    "Run as a TV": "הפעלה כטלוויזיה",
+
     "Install GamesLane": "התקנת GamesLane",
     "Tap the Share button (the square with an arrow).": "הקישו על כפתור השיתוף (הריבוע עם החץ).",
     "Scroll down and tap Add to Home Screen.": "גללו למטה והקישו על הוספה למסך הבית.",

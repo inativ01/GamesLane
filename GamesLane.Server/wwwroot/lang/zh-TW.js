@@ -233,6 +233,9 @@ TRANSLATIONS["zh-TW"] = {
     "Get GamesLane on your home screen.": "把 GamesLane 加入主畫面。",
     "Install app": "安裝 App",
     "Not now": "以後再說",
+    "Use this screen as a TV, to show the games of the people who pair it.": "將此螢幕當作電視使用，顯示與它配對的人的遊戲。",
+    "Run as a TV": "作為電視執行",
+
     "Install GamesLane": "安裝 GamesLane",
     "Tap the Share button (the square with an arrow).": "點選分享按鈕（帶箭頭的方框）。",
     "Scroll down and tap Add to Home Screen.": "向下捲動，點選「加入主畫面」。",

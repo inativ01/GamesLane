@@ -214,6 +214,21 @@ public partial class TranslationsTests
         }
     }
 
+    // Run as a TV opens the web TV app from the main screen, only on screens wider than a phone held upright.
+    [Fact]
+    public void The_main_screen_offers_to_run_as_a_tv_on_wide_screens()
+    {
+        var html = File.ReadAllText(Path.Combine(Wwwroot, "index.html"));
+        var home = File.ReadAllText(Path.Combine(Wwwroot, "home.js"));
+
+        Assert.Matches(@"<div id=""run-as-tv""[^>]* hidden>", html);
+        Assert.Contains(@"<a id=""run-as-tv-link"" class=""button"" href=""/tv.html""", html);
+        Assert.True(html.IndexOf("id=\"menu\"", StringComparison.Ordinal) < html.IndexOf("id=\"run-as-tv\"", StringComparison.Ordinal));
+        Assert.Contains("matchMedia(\"(min-width: 601px)\")", home);
+        Assert.Contains("TV_GAME_PAGES", File.ReadAllText(Path.Combine(Wwwroot, "tv.js")));
+        Assert.True(File.Exists(Path.Combine(Wwwroot, "tv.html")));
+    }
+
     // A game page that gets no answer in time when the user leaves for the main screen passes the game's code as ?leave,
     // and the main screen gives up the seats itself; on the main screen, the GamesLane name closes the list of games.
     [Fact]
