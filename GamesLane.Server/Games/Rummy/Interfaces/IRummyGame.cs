@@ -43,8 +43,7 @@ public interface IRummyGame
     RummyCard? TookDiscard { get; }
 
     /// <summary>
-    /// The last card drawn by each player, until that player's next turn; none once a timed-out or skipped Classic turn
-    /// discarded it.
+    /// The last card drawn by each player, until that player's next turn; none once a timed-out Classic turn discarded it.
     /// </summary>
     RummyCard? LastDrawnCard(int player);
 
@@ -131,14 +130,13 @@ public interface IRummyGame
     bool TryEndTurn(int player, out string? error);
 
     /// <summary>
-    /// The turn timer ran out: the table goes back as it was and the turn passes; in Tile style the player to play draws
-    /// up to <see cref="RummyRules.PenaltyCards"/> cards, in Classic they discard the card they drew (drawing one first
-    /// if they had not).
+    /// The turn timer ran out, and the turn passes. The latest of the player's changes this turn that could end it, with a
+    /// card played from their hand, is kept (the table as it is, if it could); without one, the table goes back as it was
+    /// and the player takes a card. In Classic, a player who had not drawn takes a card (with nothing left to draw, the
+    /// round ends); one who had drawn then discards the card they drew if they still hold it, otherwise their highest
+    /// card (see the turn's <see cref="RummyAction"/>).
     /// </summary>
     void TimeOut();
-
-    /// <summary><paramref name="player"/>'s turn is skipped (they are absent): the table goes back as it was.</summary>
-    bool TrySkip(int player, out string? error);
 
     /// <summary>Deals the round after round <paramref name="round"/>. If it has already been dealt, nothing changes.</summary>
     bool TryNextRound(int round, out string? error);

@@ -140,38 +140,41 @@ public partial class RummyGame
             return;
         }
 
-        if (!Rules.HasDiscard)
+        var player = Turn;
+        if (Rules.HasDiscard && !HasDrawn)
         {
-            RestoreTurn();
-            var drawn = DrawCards(Turn, RummyRules.PenaltyCards);
-            _lastDrawnCards[Turn] = drawn.LastOrDefault();
-            EndTurn(new RummyAction(Turn, RummyActionKind.TimedOut, drawn.Length));
+            if (!RefillDeck())
+            {
+                // Nothing is left to draw: the round ends, the lowest hand winning.
+                Actions++;
+                EndRound(null);
+                return;
+            }
+
+            EndTurn(new RummyAction(player, RummyActionKind.TimedOut, Drawn: TakeCard(player)));
             return;
         }
 
-        var discard = GiveUpTurn();
-        EndTurn(new RummyAction(Turn, RummyActionKind.TimedOut, 0, discard));
-    }
-
-    /// <inheritdoc />
-    public bool TrySkip(int player, out string? error)
-    {
-        if (!TryCheckTurn(player, out error))
+        var played = KeepLastValidPlay(player);
+        if (!Rules.HasDiscard)
         {
-            return false;
+            EndTurn(new RummyAction(player, RummyActionKind.TimedOut, played, Drawn: played > 0 ? 0 : TakeCard(player)));
+            return;
         }
 
-        if (Rules.HasDiscard)
+        var hand = _hands[player];
+        var discard = hand.Count == 0 ? null : _drawn is { } drawn && hand.Contains(drawn) ? drawn : HighestCard(hand);
+        if (discard is not null)
         {
-            GiveUpTurn();
-        }
-        else
-        {
-            RestoreTurn();
+            hand.Remove(discard);
+            _discards.Add(discard);
+            if (discard == _drawn)
+            {
+                _lastDrawnCards[player] = null;
+            }
         }
 
-        EndTurn(new RummyAction(player, RummyActionKind.Skipped));
-        return true;
+        EndTurn(new RummyAction(player, RummyActionKind.TimedOut, played, discard));
     }
 
     /// <inheritdoc />
@@ -223,31 +226,43 @@ public partial class RummyGame
     }
 
     /// <summary>
-    /// Classic, the player to play gives up their turn: the table and their hand go back as they were after drawing; a
-    /// card they had not drawn is drawn from the deck; then the card drawn goes on the discard pile (the discard pile's own
-    /// top card goes back there), so they have no last drawn card. Returns the card discarded, if any.
+    /// The turn timed out: the table and the player's hand go back to the latest of their changes this turn (the table as
+    /// it is first) that could end it (every set valid, their first play reaching the rules) with a card played from their
+    /// hand, and that play is kept (see <see cref="Commit"/>). Without one, they go back as the turn started (in Classic,
+    /// after drawing). Returns how many cards they played.
     /// </summary>
-    private RummyCard? GiveUpTurn()
+    private int KeepLastValidPlay(int player)
     {
+        foreach (var draft in _history.Append(new RummyDraft(Copy(_table), [.. _hands[player]])).Reverse().ToList())
+        {
+            _table = Copy(draft.Table);
+            SetHand(player, draft.Hand);
+            if (Played.Count > 0 && TableError(player) is null)
+            {
+                _history.Clear();
+                return Commit(player);
+            }
+        }
+
         RestoreTurn();
-        _lastDrawnCards[Turn] = null;
-        if (_drawn is null && RefillDeck())
-        {
-            var card = _deck[0];
-            _deck.RemoveAt(0);
-            SetHand(Turn, _hands[Turn].Append(card));
-            _drawn = card;
-        }
-
-        if (_drawn is not { } drawn)
-        {
-            return null;
-        }
-
-        _hands[Turn].Remove(drawn);
-        _discards.Add(drawn);
-        return drawn;
+        return 0;
     }
+
+    /// <summary>The player takes the deck's top card, if any, which becomes their last drawn card. Returns the cards taken.</summary>
+    private int TakeCard(int player)
+    {
+        var drawn = DrawCards(player, 1);
+        _lastDrawnCards[player] = drawn.LastOrDefault();
+        return drawn.Length;
+    }
+
+    /// <summary>
+    /// The card worth most in <paramref name="hand"/> (on a tie, the highest rank), not a joker unless the hand holds only
+    /// jokers.
+    /// </summary>
+    private RummyCard HighestCard(IReadOnlyList<RummyCard> hand) =>
+        hand.Where(c => !c.IsJoker).MaxBy(c => (RummyCards.Penalty([c], Rules.Values), RummyCards.Place(c.Card, aceHigh: false)))
+        ?? hand[0];
 
     /// <summary>
     /// The turn ends with <paramref name="action"/>. The round ends once the player has no cards left, or in Tile style
@@ -257,7 +272,7 @@ public partial class RummyGame
     {
         Actions++;
         LastAction = action;
-        _passes = action.Kind == RummyActionKind.Played || action.Cards > 0 ? 0 : _passes + 1;
+        _passes = action.Kind == RummyActionKind.Played || action.Cards > 0 || action.Drawn > 0 ? 0 : _passes + 1;
         if (_hands[action.Player].Count == 0)
         {
             EndRound(action.Player);

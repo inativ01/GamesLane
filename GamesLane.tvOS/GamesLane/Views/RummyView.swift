@@ -59,9 +59,9 @@ struct RummyView: View {
                 .font(.system(size: 34, weight: .bold))
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 if let left = rummy.secondsLeft(at: context.date) {
-                    Text(RummyTexts.clock(left))
+                    Text(RummyTexts.clock(left, paused: rummy.isPaused))
                         .font(.system(size: 40, weight: .heavy).monospacedDigit())
-                        .foregroundStyle(left <= 10 ? Theme.red : Theme.ink)
+                        .foregroundStyle(left <= 10 && !rummy.isPaused ? Theme.red : Theme.ink)
                 }
             }
         }

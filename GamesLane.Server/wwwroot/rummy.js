@@ -50,6 +50,18 @@ function cardRow(className, cards, { marked = new Set(), drawn = new Set(), butt
     }));
 }
 
+// A copy of a dragged card, over the page where the card is, which follows the pointer until the card is dropped.
+function dragGhost(face) {
+    const rect = face.getBoundingClientRect();
+    const ghost = face.cloneNode(true);
+    ghost.classList.remove("chosen");
+    ghost.classList.add("rummy-drag-ghost");
+    Object.assign(ghost.style, { left: `${rect.left}px`, top: `${rect.top}px`, fontSize: getComputedStyle(face).fontSize });
+    document.body.append(ghost);
+    return ghost;
+}
+
+// A card the user can pick up by a tap or drag to a set, a new set, their hand or (Classic) the discard pile.
 function cardButton(card, face, hand, onPick) {
     const button = el("button", "rp-card", face);
     button.type = "button";
@@ -61,11 +73,13 @@ function cardButton(card, face, hand, onPick) {
         const startX = event.clientX;
         const startY = event.clientY;
         let dragging = false;
+        let ghost = null;
         const cleanup = () => {
             removeEventListener("pointermove", move);
             removeEventListener("pointerup", up);
             removeEventListener("pointercancel", cancel);
             button.classList.remove("rummy-dragging-card");
+            ghost?.remove();
         };
         const move = (e) => {
             if (e.pointerId !== pointerId) return;
@@ -74,7 +88,9 @@ function cardButton(card, face, hand, onPick) {
                 dragging = true;
                 picked = { seat: hand.seat, card };
                 button.classList.add("rummy-dragging-card");
+                ghost = dragGhost(face);
             }
+            ghost.style.transform = `translate(${e.clientX - startX}px, ${e.clientY - startY}px)`;
             e.preventDefault();
         };
         const cancel = (e) => {
@@ -187,11 +203,20 @@ function messageText(game, state, view) {
         case "Discarded": return action.cards > 0
             ? say("You played {n} cards and discarded {card}.", "{name} played {n} cards and discarded {card}.", values)
             : say("You discarded {card}.", "{name} discarded {card}.", values);
-        case "TimedOut": return action.discard
-            ? say("Your time ran out: you discarded {card}.", "{name}'s time ran out: they discarded {card}.", values)
-            : say("Your time ran out: you drew {n} cards.", "{name}'s time ran out: they drew {n} cards.", values);
+        case "TimedOut": return timedOutText(action, say, values);
         default: return say("Your turn was skipped.", "{name}'s turn was skipped.");
     }
+}
+
+// A timed-out turn: the play kept and the card discarded, or the card taken.
+function timedOutText(action, say, values) {
+    if (action.cards > 0 && action.discard) {
+        return say("Your time ran out: you played {n} cards and discarded {card}.", "{name}'s time ran out: they played {n} cards and discarded {card}.", values);
+    }
+    if (action.cards > 0) return say("Your time ran out: you played {n} cards.", "{name}'s time ran out: they played {n} cards.", values);
+    if (action.discard) return say("Your time ran out: you discarded {card}.", "{name}'s time ran out: they discarded {card}.", values);
+    if (action.drawn > 0) return say("Your time ran out: you drew a card.", "{name}'s time ran out: they drew a card.");
+    return say("Your time ran out.", "{name}'s time ran out.");
 }
 
 // The sound of a card for every turn ended and every card drawn, once (not when the page opens).
@@ -201,7 +226,8 @@ function noticeAction(game, state, view) {
     }
 }
 
-// The deck, the first play needed, and the turn timer (counting down every second).
+// The deck, the first play needed, and the turn timer (counting down every second, or with ⏸ while it is paused: the
+// player to play is disconnected).
 function renderInfo(game) {
     const parts = [t("Deck: {n}", { n: game.deck })];
     const turnPlayer = playerOf(game, game.turn);
@@ -212,11 +238,13 @@ function renderInfo(game) {
         parts.push(t("Your first play must include a run."));
     }
     const ends = game.phase === "Playing" && game.turnEndsAt ? Date.parse(game.turnEndsAt) : null;
+    const paused = game.phase === "Playing" ? game.turnPausedSeconds ?? null : null;
     const tick = () => {
-        const left = ends === null ? null : Math.max(0, Math.ceil((ends - Date.now()) / 1000));
-        const timer = left === null ? [] : [`⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`];
+        const left = paused ?? (ends === null ? null : Math.max(0, Math.ceil((ends - Date.now()) / 1000)));
+        const clock = left === null ? "" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+        const timer = left === null ? [] : [`${paused === null ? "⏱" : "⏸"} ${clock}`];
         $("rummy-info").textContent = [...parts, ...timer].join(" · ");
-        $("rummy-info").classList.toggle("hurry", left !== null && left <= 10);
+        $("rummy-info").classList.toggle("hurry", paused === null && left !== null && left <= 10);
     };
     clearInterval(countdown);
     tick();

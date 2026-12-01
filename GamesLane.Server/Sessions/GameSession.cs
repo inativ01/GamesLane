@@ -493,6 +493,13 @@ public abstract class GameSession : IGameSession
     protected bool IsAbsent(int seat) => _seats[seat] is not { } taken || !IsConnected(taken.UserKey);
 
     /// <summary>
+    /// When the holder of <paramref name="seat"/> lost their last connection, while they are disconnected; otherwise
+    /// null. Call while holding <see cref="Sync"/>.
+    /// </summary>
+    protected DateTimeOffset? DisconnectedSince(int seat) =>
+        _seats[seat] is { } taken && _disconnectedSince.TryGetValue(taken.UserKey, out var since) ? since : null;
+
+    /// <summary>
     /// Whether <paramref name="seat"/> is empty, or its holder has been disconnected for <see cref="ReconnectWindow"/> or
     /// more (Away). Call while holding <see cref="Sync"/>.
     /// </summary>

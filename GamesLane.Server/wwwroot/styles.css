@@ -6148,6 +6148,15 @@ button.domino-button {
     cursor: grabbing;
 }
 
+/* The copy of a dragged card that follows the pointer (rummy.js sets its place, size and movement). */
+.card.rummy-drag-ghost {
+    position: fixed;
+    z-index: 1000;
+    margin: 0;
+    pointer-events: none;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+
 .rummy-slot {
     flex: none;
     width: calc(var(--rummy-corner) * var(--rummy-card));

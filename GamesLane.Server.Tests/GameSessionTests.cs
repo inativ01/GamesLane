@@ -2061,9 +2061,10 @@ public class GameSessionTests
         Assert.Equal(new RummyActionState(0, RummyActionKind.Played, 3, null), state.LastAction);
 
         session.Disconnect("conn-b", Now);
-        AssertWaiting(session, [1], canSkip: true);
-        Assert.True(session.TrySkipPlayer(Alice, 1, out error), error);
-        Assert.Equal((0, RummyActionKind.Skipped), (Rummy(session).Turn, Rummy(session).LastAction!.Kind));
+        AssertWaiting(session, [1], canSkip: false);
+        Assert.False(session.TrySkipPlayer(Alice, 1, out error));
+        Assert.Equal("This player cannot be skipped. You can end the game.", error);
+        Assert.Equal((1, RummyActionKind.Played), (Rummy(session).Turn, Rummy(session).LastAction!.Kind));
     }
 
     [Fact]
@@ -2112,7 +2113,7 @@ public class GameSessionTests
     }
 
     [Fact]
-    public void Rummy_turn_timer_draws_three_cards_when_it_runs_out()
+    public void Rummy_turn_timer_takes_a_card_when_it_runs_out_without_a_valid_play()
     {
         var session = Started(new RummySession("ABC123", UnshuffledRummy));
         Assert.Null(Rummy(session).TurnEndsAt);
@@ -2123,8 +2124,8 @@ public class GameSessionTests
         Assert.True(session.TryMoveCard(Alice, 0, "2♣#1", -1, out var error), error);
         Assert.True(session.UpdateTimers(Now.AddSeconds(120)));
         var state = Rummy(session);
-        Assert.Equal((1, 0, 17), (state.Turn, state.Table.Count, state.Players[0].CardCount));
-        Assert.Equal(new RummyActionState(0, RummyActionKind.TimedOut, 3, null), state.LastAction);
+        Assert.Equal((1, 0, 15), (state.Turn, state.Table.Count, state.Players[0].CardCount));
+        Assert.Equal(new RummyActionState(0, RummyActionKind.TimedOut, 0, null, 1), state.LastAction);
         Assert.Equal(Now.AddSeconds(240), state.TurnEndsAt);
 
         var untimed = new RummySession("ABC123", UnshuffledRummy);
@@ -2133,6 +2134,31 @@ public class GameSessionTests
         untimed.TryNewGame(Alice, 0, out _);
         Assert.False(untimed.UpdateTimers(Now.AddHours(1)));
         Assert.Null(Rummy(untimed).TurnEndsAt);
+    }
+
+    [Fact]
+    public void Rummy_turn_timer_pauses_while_the_player_to_play_is_disconnected()
+    {
+        var session = Started(new RummySession("ABC123", UnshuffledRummy));
+        Assert.True(session.UpdateTimers(Now));
+        session.Disconnect("conn-a", Now.AddSeconds(30));
+        Assert.True(session.UpdateTimers(Now.AddSeconds(35)));
+        Assert.Equal(((DateTimeOffset?)null, (int?)90), (Rummy(session).TurnEndsAt, Rummy(session).TurnPausedSeconds));
+        Assert.False(session.UpdateTimers(Now.AddMinutes(10)));
+        Assert.Equal((0, (RummyActionState?)null), (Rummy(session).Turn, Rummy(session).LastAction));
+
+        session.Enter(Alice, AliceProfile, "conn-a2");
+        var back = Now.AddMinutes(11);
+        Assert.True(session.UpdateTimers(back));
+        Assert.Equal((back.AddSeconds(90), (int?)null), (Rummy(session).TurnEndsAt, Rummy(session).TurnPausedSeconds));
+        Assert.False(session.UpdateTimers(back.AddSeconds(89)));
+        Assert.True(session.UpdateTimers(back.AddSeconds(90)));
+        Assert.Equal((1, RummyActionKind.TimedOut), (Rummy(session).Turn, Rummy(session).LastAction!.Kind));
+
+        session.Disconnect("conn-a2", back.AddSeconds(100));
+        Assert.True(session.TryDraw(Bob, 1, false, out var error), error);
+        Assert.True(session.UpdateTimers(back.AddSeconds(101)));
+        Assert.Equal(((DateTimeOffset?)null, (int?)120), (Rummy(session).TurnEndsAt, Rummy(session).TurnPausedSeconds));
     }
 
     [Fact]
@@ -2163,7 +2189,10 @@ public class GameSessionTests
     {
         var session = new RummySession("ABC123", UnshuffledRummy);
         Seated(session);
-        Assert.True(session.TrySetOptions(Alice, new Dictionary<string, string> { [RummyOptions.Style] = "Classic" }, out var error), error);
+        Assert.True(session.TrySetOptions(Alice, new Dictionary<string, string>
+        {
+            [RummyOptions.Style] = "Classic", [RummyOptions.Timer] = "120",
+        }, out var error), error);
         session.TryNewGame(Alice, 0, out _);
         Assert.True(session.UpdateTimers(Now));
 

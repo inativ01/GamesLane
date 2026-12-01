@@ -53,8 +53,10 @@ final class RummyTextsTests: XCTestCase {
         XCTAssertEqual(try texts(game()).status, "⏳ Waiting for Ben")
         XCTAssertEqual(try texts(game()).message, "Ada played 3 cards.")
         XCTAssertEqual(try texts(game(["changed": true, "played": ["5♣#2"]])).message, "Ben is changing the table…")
-        XCTAssertEqual(try texts(game(["lastAction": ["seat": 0, "kind": "TimedOut", "cards": 3, "discard": NSNull()]])).message,
-                       "Ada's time ran out: they drew 3 cards.")
+        XCTAssertEqual(try texts(game(["lastAction": ["seat": 0, "kind": "TimedOut", "cards": 3, "discard": NSNull(), "drawn": 0]])).message,
+                       "Ada's time ran out: they played 3 cards.")
+        XCTAssertEqual(try texts(game(["lastAction": ["seat": 0, "kind": "TimedOut", "cards": 0, "discard": NSNull(), "drawn": 1]])).message,
+                       "Ada's time ran out: they drew a card.")
         XCTAssertEqual(try texts(game(["phase": "RoundOver"])).status, "🏁 Round 1 is over.")
         XCTAssertNil(try texts(game(["phase": "RoundOver"])).message)
         XCTAssertEqual(try texts(game(["phase": "GameOver", "winners": [0]])).status, "🏆 Ada wins!")
@@ -70,6 +72,9 @@ final class RummyTextsTests: XCTestCase {
         XCTAssertEqual(try texts(game(classic.merging(["lastAction": discarded]) { $1 })).message, "Ada played 3 cards and discarded Joker.")
         let timedOut: [String: Any] = ["seat": 0, "kind": "TimedOut", "cards": 0, "discard": "2♣#1"]
         XCTAssertEqual(try texts(game(classic.merging(["lastAction": timedOut]) { $1 })).message, "Ada's time ran out: they discarded 2♣.")
+        let kept: [String: Any] = ["seat": 0, "kind": "TimedOut", "cards": 3, "discard": "K♠#1", "drawn": 0]
+        XCTAssertEqual(try texts(game(classic.merging(["lastAction": kept]) { $1 })).message,
+                       "Ada's time ran out: they played 3 cards and discarded K♠.")
     }
 
     func testInfoTimerMarkedCardsAndPoints() throws {
@@ -80,6 +85,10 @@ final class RummyTextsTests: XCTestCase {
         XCTAssertEqual(rummy.secondsLeft(at: ends.addingTimeInterval(-61.5)), 62)
         XCTAssertEqual(rummy.secondsLeft(at: ends.addingTimeInterval(5)), 0)
         XCTAssertEqual(RummyTexts.clock(62), "⏱ 1:02")
+        let paused = try texts(game(["turnEndsAt": NSNull(), "turnPausedSeconds": 75]))
+        XCTAssertTrue(paused.isPaused)
+        XCTAssertEqual(paused.secondsLeft(at: .now), 75)
+        XCTAssertEqual(RummyTexts.clock(75, paused: true), "⏸ 1:15")
         XCTAssertEqual(rummy.marked, ["10♥#1", "J♥#1", "Q♥#1"])
         XCTAssertEqual(try texts(game(["changed": true, "played": ["5♣#2"]])).marked, ["5♣#2"])
         let player = RummyState.ResultPlayer(seat: 1, cards: ["JOKER#1"], penalty: 30, points: -30, score: -30)
