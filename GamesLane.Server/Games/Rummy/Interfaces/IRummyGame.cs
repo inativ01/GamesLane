@@ -42,7 +42,10 @@ public interface IRummyGame
     /// <summary>The card the player to play took from the discard pile this turn (Classic), or null.</summary>
     RummyCard? TookDiscard { get; }
 
-    /// <summary>The last card drawn by each player, until that player's next turn.</summary>
+    /// <summary>
+    /// The last card drawn by each player, until that player's next turn; none once a timed-out or skipped Classic turn
+    /// discarded it.
+    /// </summary>
     RummyCard? LastDrawnCard(int player);
 
     /// <summary>The sets on the table, with the changes of the player to play (their draft).</summary>

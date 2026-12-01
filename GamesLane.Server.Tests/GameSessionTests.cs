@@ -2135,6 +2135,49 @@ public class GameSessionTests
         Assert.Null(Rummy(untimed).TurnEndsAt);
     }
 
+    [Fact]
+    public void Rummy_tile_seat_can_end_its_turn_only_after_playing_a_card_from_its_hand()
+    {
+        var session = Started(new RummySession("ABC123", UnshuffledRummy));
+        foreach (var (card, target) in new[] { ("J♣#1", -1), ("Q♣#1", 0), ("K♣#1", 0) })
+        {
+            Assert.True(session.TryMoveCard(Alice, 0, card, target, out var moveError), moveError);
+        }
+
+        Assert.True(session.TryEndTurn(Alice, 0, out var error), error);
+        Assert.True(session.TryDraw(Bob, 1, false, out error), error);
+
+        Assert.True(session.TryMoveCard(Alice, 0, "K♣#1", -1, out error), error);
+        var hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.Equal((true, 0, false), (Rummy(session).Changed, Rummy(session).Played.Count, hand.CanEndTurn));
+        Assert.False(session.TryEndTurn(Alice, 0, out error));
+        Assert.Equal("Play at least one card from your hand, or draw a card.", error);
+
+        Assert.True(session.TryMoveCard(Alice, 0, "10♣#1", 0, out error), error);
+        hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.True(hand.CanEndTurn);
+    }
+
+    [Fact]
+    public void Rummy_classic_timed_out_turn_discards_the_drawn_card_and_clears_it()
+    {
+        var session = new RummySession("ABC123", UnshuffledRummy);
+        Seated(session);
+        Assert.True(session.TrySetOptions(Alice, new Dictionary<string, string> { [RummyOptions.Style] = "Classic" }, out var error), error);
+        session.TryNewGame(Alice, 0, out _);
+        Assert.True(session.UpdateTimers(Now));
+
+        Assert.True(session.TryDraw(Alice, 0, true, out error), error);
+        Assert.Equal("9♦#1", Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single().DrawnCard);
+        Assert.True(session.UpdateTimers(Now.AddSeconds(120)));
+
+        var hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.Null(hand.DrawnCard);
+        Assert.DoesNotContain("9♦#1", hand.Cards);
+        Assert.Equal((1, "9♦#1"), (Rummy(session).Turn, Rummy(session).Discard));
+        Assert.Equal(new RummyActionState(0, RummyActionKind.TimedOut, 0, "9♦#1"), Rummy(session).LastAction);
+    }
+
     private static RummyState Rummy(RummySession session) =>
         Assert.IsType<RummyState>(session.GetPublicState().Game);
 

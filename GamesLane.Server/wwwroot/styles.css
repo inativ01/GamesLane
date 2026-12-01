@@ -6149,7 +6149,8 @@ button.domino-button {
 
 .rummy-dragging .rummy-set,
 .rummy-dragging .rummy-table,
-.rummy-dragging .rummy-hand-cards {
+.rummy-dragging .rummy-hand-cards,
+.rummy-dragging .rummy-pile[data-rummy-target] .card {
     outline: 2px dashed var(--gold);
     outline-offset: 2px;
 }
