@@ -1,0 +1,90 @@
+import XCTest
+@testable import GamesLane
+
+final class RummyTextsTests: XCTestCase {
+    private func session() throws -> SessionState {
+        let value: [String: Any] = [
+            "sessionId": "ABC234", "gameType": "Rummy", "phase": "Playing", "minSeats": 2, "maxSeats": 4,
+            "seats": [seat("p1", "Ada"), seat("p2", "Ben"), NSNull(), NSNull()],
+            "gameNumber": 1, "isPublic": false, "hostPlayerId": NSNull(), "notice": NSNull(), "observerCount": 1,
+        ]
+        return try SignalRProtocol.decode(SessionState.self, from: value)
+    }
+
+    private func seat(_ playerId: String, _ name: String) -> [String: Any] {
+        ["playerId": playerId, "name": name, "icon": "🦊", "status": "Present"]
+    }
+
+    private func game(_ changes: [String: Any] = [:]) throws -> RummyState {
+        var value: [String: Any] = [
+            "style": "Tile", "opening": 30, "target": 100, "turnSeconds": 120, "roundNumber": 1, "phase": "Playing", "turn": 1,
+            "hasDrawn": false, "tookDiscard": NSNull(),
+            "table": [["cards": ["10♥#1", "J♥#1", "Q♥#1"], "valid": true], ["cards": ["5♣#2"], "valid": false]],
+            "changed": false, "canUndo": false, "played": [], "draftValue": 0, "lastPlayed": ["10♥#1", "J♥#1", "Q♥#1"],
+            "deck": 75, "discard": NSNull(), "discardCount": 0, "players": [
+                ["seat": 0, "cardCount": 11, "opened": true, "score": 0],
+                ["seat": 1, "cardCount": 14, "opened": false, "score": 0],
+            ],
+            "lastAction": ["seat": 0, "kind": "Played", "cards": 3, "discard": NSNull()], "actions": 2,
+            "turnEndsAt": "2026-11-30T12:02:00.1234567+00:00", "lastResult": NSNull(), "winners": [],
+        ]
+        value.merge(changes) { $1 }
+        return try SignalRProtocol.decode(RummyState.self, from: value)
+    }
+
+    private func texts(_ game: RummyState) throws -> RummyTexts {
+        RummyTexts(game: game, state: try session(), texts: .english)
+    }
+
+    func testTheStateDecodesWithItsTimerAndOneRoundGames() throws {
+        let state = try game()
+        XCTAssertEqual(state.table.map(\.valid), [true, false])
+        XCTAssertEqual(state.player(1)?.opened, false)
+        XCTAssertFalse(state.isClassic)
+        XCTAssertEqual(state.turnEndsAt, ISO8601DateFormatter().date(from: "2026-11-30T12:02:00Z"))
+        XCTAssertNil(try game(["turnEndsAt": NSNull(), "lastAction": NSNull()]).turnEndsAt)
+        XCTAssertEqual(try texts(game()).round, "Round 1 · To 100 points")
+        XCTAssertEqual(try texts(game(["target": NSNull()])).round, "Round 1 · One round")
+        XCTAssertEqual(RummyState.face("7♥#2"), "7♥")
+        XCTAssertEqual(RummyState.face("JOKER#1"), "JOKER")
+    }
+
+    func testStatusAndMessageAsAnObserverSeesThem() throws {
+        XCTAssertEqual(try texts(game()).status, "⏳ Waiting for Ben")
+        XCTAssertEqual(try texts(game()).message, "Ada played 3 cards.")
+        XCTAssertEqual(try texts(game(["changed": true, "played": ["5♣#2"]])).message, "Ben is changing the table…")
+        XCTAssertEqual(try texts(game(["lastAction": ["seat": 0, "kind": "TimedOut", "cards": 3, "discard": NSNull()]])).message,
+                       "Ada's time ran out: they drew 3 cards.")
+        XCTAssertEqual(try texts(game(["phase": "RoundOver"])).status, "🏁 Round 1 is over.")
+        XCTAssertNil(try texts(game(["phase": "RoundOver"])).message)
+        XCTAssertEqual(try texts(game(["phase": "GameOver", "winners": [0]])).status, "🏆 Ada wins!")
+    }
+
+    func testClassicDrawsAndDiscards() throws {
+        let classic: [String: Any] = ["style": "Classic", "discard": "9♦#1", "discardCount": 4]
+        XCTAssertTrue(try game(classic).isClassic)
+        XCTAssertEqual(try texts(game(classic.merging(["hasDrawn": true]) { $1 })).message, "Ben drew a card.")
+        XCTAssertEqual(try texts(game(classic.merging(["hasDrawn": true, "tookDiscard": "9♦#1"]) { $1 })).message,
+                       "Ben took 9♦ from the discard pile.")
+        let discarded: [String: Any] = ["seat": 0, "kind": "Discarded", "cards": 3, "discard": "JOKER#1"]
+        XCTAssertEqual(try texts(game(classic.merging(["lastAction": discarded]) { $1 })).message, "Ada played 3 cards and discarded Joker.")
+        let timedOut: [String: Any] = ["seat": 0, "kind": "TimedOut", "cards": 0, "discard": "2♣#1"]
+        XCTAssertEqual(try texts(game(classic.merging(["lastAction": timedOut]) { $1 })).message, "Ada's time ran out: they discarded 2♣.")
+    }
+
+    func testInfoTimerMarkedCardsAndPoints() throws {
+        XCTAssertEqual(try texts(game(["draftValue": 12])).info, "Deck: 75 · First play: 12 of 30 points")
+        XCTAssertEqual(try texts(game(["turn": 0])).info, "Deck: 75")
+        let rummy = try texts(game())
+        let ends = try XCTUnwrap(rummy.game.turnEndsAt)
+        XCTAssertEqual(rummy.secondsLeft(at: ends.addingTimeInterval(-61.5)), 62)
+        XCTAssertEqual(rummy.secondsLeft(at: ends.addingTimeInterval(5)), 0)
+        XCTAssertEqual(RummyTexts.clock(62), "⏱ 1:02")
+        XCTAssertEqual(rummy.marked, ["10♥#1", "J♥#1", "Q♥#1"])
+        XCTAssertEqual(try texts(game(["changed": true, "played": ["5♣#2"]])).marked, ["5♣#2"])
+        let player = RummyState.ResultPlayer(seat: 1, cards: ["JOKER#1"], penalty: 30, points: -30, score: -30)
+        XCTAssertEqual(rummy.points(player), "-30 · -30 points")
+        let winner = RummyState.ResultPlayer(seat: 0, cards: [], penalty: 0, points: 30, score: 30)
+        XCTAssertEqual(rummy.points(winner), "+30 · 30 points")
+    }
+}

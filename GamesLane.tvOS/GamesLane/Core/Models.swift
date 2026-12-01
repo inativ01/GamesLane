@@ -77,6 +77,7 @@ enum Games {
         "Hearts": "Hearts",
         "Spades": "Spades",
         "Dominoes": "Dominoes",
+        "Rummy": "Rummy",
     ]
 
     static let pictures: [String: String] = [
@@ -90,8 +91,9 @@ enum Games {
         "Hearts": "hearts",
         "Spades": "spades",
         "Dominoes": "dominoes",
+        "Rummy": "rummy",
     ]
 
     /// The games the TV can show during a game; the others show their lobby, then the splash picture.
-    static let shown: Set<String> = ["PokerHeist"]
+    static let shown: Set<String> = ["PokerHeist", "Rummy"]
 }

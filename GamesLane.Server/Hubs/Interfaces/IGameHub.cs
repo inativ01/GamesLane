@@ -427,6 +427,44 @@ public interface IGameHub
     Task PassTurn(string sessionId, int seat);
 
     /// <summary>
+    /// Rummy: <paramref name="seat"/>, which the caller must hold, moves <paramref name="card"/> (short text such as
+    /// "7♥#2" or "JOKER#1": the card and its copy) on its turn, from its hand or the table, to the set at index
+    /// <paramref name="target"/> on the table, to a new set (-1), or back to its hand (-2, only a card it played this
+    /// turn).
+    /// </summary>
+    Task MoveRummyCard(string sessionId, int seat, string? card, int target);
+
+    /// <summary>
+    /// Rummy: <paramref name="seat"/>, which the caller must hold, undoes its last change this turn.
+    /// </summary>
+    Task UndoRummyMove(string sessionId, int seat);
+
+    /// <summary>
+    /// Rummy: <paramref name="seat"/>, which the caller must hold, puts the table and its hand back as they were when its
+    /// turn started (in Classic, after drawing).
+    /// </summary>
+    Task ResetRummyTurn(string sessionId, int seat);
+
+    /// <summary>
+    /// Rummy: <paramref name="seat"/>, which the caller must hold, draws a card: in Tile style, with no changes this
+    /// turn, ending its turn (or passes when the deck is empty); in Classic, from the deck or
+    /// (<paramref name="fromDiscard"/>) the discard pile's top card, at the start of its turn.
+    /// </summary>
+    Task DrawRummyCard(string sessionId, int seat, bool fromDiscard);
+
+    /// <summary>
+    /// Rummy, Classic: <paramref name="seat"/>, which the caller must hold and which has drawn, discards
+    /// <paramref name="card"/>, ending its turn with the table as it changed it.
+    /// </summary>
+    Task DiscardRummyCard(string sessionId, int seat, string? card);
+
+    /// <summary>
+    /// Rummy: <paramref name="seat"/>, which the caller must hold, ends its turn with the table as it changed it (in
+    /// Classic, only by playing its last card).
+    /// </summary>
+    Task EndRummyTurn(string sessionId, int seat);
+
+    /// <summary>
     /// Poker Heist: reveals the next hand, if <paramref name="revealed"/> hands have been revealed so far.
     /// </summary>
     Task RevealNext(string sessionId, int revealed);

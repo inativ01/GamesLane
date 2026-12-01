@@ -81,6 +81,7 @@ const GAME_PAGES = {
     Hearts: "/hearts.html",
     Spades: "/spades.html",
     Dominoes: "/dominoes.html",
+    Rummy: "/rummy.html",
 };
 const GAME_TITLES = {
     TicTacToe: "Tic-tac-toe", PokerHeist: "Poker Heist", Backgammon: "Backgammon",

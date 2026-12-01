@@ -1,0 +1,167 @@
+import Foundation
+
+/// Rummy's public state (`RummyState` in Sessions/RummySession.cs). Seats are session seats. Cards are short text such
+/// as "7♥#2" or "JOKER#1": the card (as `CardView` draws it) and its copy. `table` holds the sets with the changes of the
+/// player to play, of which `played` came from their hand this turn. `style` is "Tile" or "Classic" (with the discard
+/// pile); `target` is nil for a single round.
+struct RummyState: Decodable, Equatable {
+    struct CardSet: Decodable, Equatable {
+        let cards: [String]
+        let valid: Bool
+    }
+
+    struct Player: Decodable, Equatable {
+        let seat: Int
+        let cardCount: Int
+        let opened: Bool
+        let score: Int
+    }
+
+    struct Action: Decodable, Equatable {
+        let seat: Int
+        let kind: String
+        let cards: Int
+        let discard: String?
+    }
+
+    struct ResultPlayer: Decodable, Equatable {
+        let seat: Int
+        let cards: [String]
+        let penalty: Int
+        let points: Int
+        let score: Int
+    }
+
+    struct Result: Decodable, Equatable {
+        let round: Int
+        let winnerSeat: Int?
+        let blocked: Bool
+        let players: [ResultPlayer]
+    }
+
+    let style: String
+    let opening: Int
+    let target: Int?
+    let turnSeconds: Int
+    let roundNumber: Int
+    let phase: String
+    let turn: Int
+    let hasDrawn: Bool
+    let tookDiscard: String?
+    let table: [CardSet]
+    let changed: Bool
+    let played: [String]
+    let draftValue: Int
+    let lastPlayed: [String]
+    let deck: Int
+    let discard: String?
+    let players: [Player]
+    let lastAction: Action?
+    let actions: Int
+    let turnEndsAt: Date?
+    let lastResult: Result?
+    let winners: [Int]
+
+    var isClassic: Bool { style == "Classic" }
+
+    func player(_ seat: Int) -> Player? {
+        players.first { $0.seat == seat }
+    }
+
+    /// A card's own text, without its copy: "7♥#2" is "7♥", as `CardView` draws it.
+    static func face(_ card: String) -> String {
+        card.split(separator: "#").first.map(String.init) ?? card
+    }
+}
+
+/// What the Rummy screen says, as an observer sees it on the page (`rummy.js` is the reference): the status, what the
+/// player to play is doing or did, the deck and first play, the turn timer, and the round's results.
+struct RummyTexts {
+    let game: RummyState
+    let state: SessionState
+    let texts: Texts
+
+    func cardName(_ card: String) -> String {
+        RummyState.face(card) == "JOKER" ? texts.t("Joker") : RummyState.face(card)
+    }
+
+    func seatName(_ seat: Int) -> String {
+        state.name(seat) ?? texts.t("Seat {n}", ["n": seat + 1])
+    }
+
+    var status: String {
+        switch game.phase {
+        case "GameOver":
+            return "🏆 " + game.winners.map { texts.t("{name} wins!", ["name": seatName($0)]) }.joined(separator: " ")
+        case "RoundOver":
+            return "🏁 " + texts.t("Round {n} is over.", ["n": game.roundNumber])
+        default:
+            return "⏳ " + texts.t("Waiting for {name}", ["name": seatName(game.turn)])
+        }
+    }
+
+    /// While the player to play changes the table (or, in Classic, has drawn), that they do; otherwise what happened in
+    /// the last turn.
+    var message: String? {
+        guard game.phase == "Playing" else {
+            return nil
+        }
+        let name = seatName(game.turn)
+        if game.changed {
+            return texts.t("{name} is changing the table…", ["name": name])
+        }
+        if game.hasDrawn {
+            return game.tookDiscard.map { texts.t("{name} took {card} from the discard pile.", ["name": name, "card": cardName($0)]) }
+                ?? texts.t("{name} drew a card.", ["name": name])
+        }
+        guard let action = game.lastAction else {
+            return nil
+        }
+        let values: [String: Any] = ["name": seatName(action.seat), "n": action.cards, "card": action.discard.map(cardName) ?? ""]
+        switch action.kind {
+        case "Played": return texts.t("{name} played {n} cards.", values)
+        case "Drew": return texts.t("{name} drew a card.", values)
+        case "Passed": return texts.t("{name} passed.", values)
+        case "Discarded":
+            return texts.t(action.cards > 0 ? "{name} played {n} cards and discarded {card}." : "{name} discarded {card}.", values)
+        case "TimedOut":
+            return texts.t(action.discard != nil ? "{name}'s time ran out: they discarded {card}." : "{name}'s time ran out: they drew {n} cards.", values)
+        default: return texts.t("{name}'s turn was skipped.", values)
+        }
+    }
+
+    /// The deck, and while the player to play has not made their first play, its points so far.
+    var info: String {
+        var parts = [texts.t("Deck: {n}", ["n": game.deck])]
+        if game.phase == "Playing", game.opening > 0, game.player(game.turn)?.opened == false {
+            parts.append(texts.t("First play: {n} of {total} points", ["n": game.draftValue, "total": game.opening]))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// The seconds left in the turn at `now`, or nil without a timer (or before the server has started it).
+    func secondsLeft(at now: Date) -> Int? {
+        guard game.phase == "Playing", let ends = game.turnEndsAt else {
+            return nil
+        }
+        return max(0, Int(ends.timeIntervalSince(now).rounded(.up)))
+    }
+
+    static func clock(_ seconds: Int) -> String {
+        "⏱ \(seconds / 60):\(String(format: "%02d", seconds % 60))"
+    }
+
+    /// The cards to mark: those played from the hand during the draft; after a turn, those it played.
+    var marked: Set<String> { Set(game.changed ? game.played : game.lastPlayed) }
+
+    /// The players' table head: the round, and the target or One round.
+    var round: String {
+        let end = game.target.map { texts.t("To {n} points", ["n": $0]) } ?? texts.t("One round")
+        return "\(texts.t("Round {n}", ["n": game.roundNumber])) · \(end)"
+    }
+
+    /// A result line's points: the points gained or lost, and the score after the round.
+    func points(_ player: RummyState.ResultPlayer) -> String {
+        "\(player.points > 0 ? "+" : "")\(player.points) · \(texts.t("{n} points", ["n": player.score]))"
+    }
+}

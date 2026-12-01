@@ -217,14 +217,18 @@ function makeDraggable(tile) {
     });
 }
 
-// Games only Premium and Admin users see in the list (hidden in index.html until the user is known); others can still
-// join one by its code or invite link. The server also enforces this rule.
+// Games only Premium and Admin users see in the list; the server also enforces this rule.
 const RESTRICTED_GAMES = ["Spades", "Dominoes"];
+// Rummy is visible only to Admin users; others can still join by code or invite link.
+const ADMIN_ONLY_GAMES = ["Rummy"];
 
 accountReady.then(async () => {
     const canSeeRestrictedGames = account.userLevel === "Premium" || account.userLevel === "Admin";
     RESTRICTED_GAMES.forEach((gameType) => {
         gameList.querySelector(`[data-create="${gameType}"]`).hidden = !canSeeRestrictedGames;
+    });
+    ADMIN_ONLY_GAMES.forEach((gameType) => {
+        gameList.querySelector(`[data-create="${gameType}"]`).hidden = account.userLevel !== "Admin";
     });
     const saved = isSavedUser() ? account.gameOrder : JSON.parse(localStorage.getItem(GAME_ORDER_KEY) ?? "null");
     const order = Array.isArray(saved) ? saved : [];
