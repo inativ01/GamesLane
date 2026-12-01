@@ -1275,6 +1275,18 @@ function setUpInviteButton(sessionId, joinUrl) {
     code.addEventListener("click", () => openInviteDialog(sessionId, joinUrl));
 }
 
+// On a TV, a private game's code is shown with the QR code of its invite link: small beside the code in the session bar,
+// and large at the top of the lobby (#tv-invite, hidden by update() in a public game, as the code).
+function setUpTvInvite(sessionId, joinUrl) {
+    const src = `/api/tv/qr?text=${encodeURIComponent(joinUrl)}`;
+    $("session-code").closest(".code").prepend(Object.assign(el("img", "tv-code-qr"), { src, alt: "" }));
+    const invite = el("div", "tv-invite", Object.assign(el("img", "tv-invite-qr"), { src, alt: "" }),
+        el("div", null, el("p", "invite-code", sessionId), el("p", "hint", t("Scan the QR code to join, or enter the code on the GamesLane main screen."))));
+    invite.id = "tv-invite";
+    invite.hidden = true;
+    $("session-lobby").prepend(invite);
+}
+
 function el(tag, className, ...content) {
     const element = document.createElement(tag);
     if (className) {
@@ -2890,6 +2902,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         help.setLobby(inLobby);
         $("status-bar").hidden = inLobby;
         $("session-code").closest(".code").hidden = state.isPublic;
+        if ($("tv-invite")) $("tv-invite").hidden = state.isPublic;
         updateSessionInfo(state);
         standUp.textContent = state.isPublic ? t("Exit to main lobby") : t("Leave my seat (watch)");
         standUp.hidden = !view.isPlayer;
@@ -3173,6 +3186,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     });
 
     setUpInviteButton(sessionId, joinUrl);
+    if (tvDisplay) setUpTvInvite(sessionId, joinUrl);
     showBusy(t("Opening the game…"));
     ready.then((ok) => (ok ? enter() : hideBusy()));
     return view;

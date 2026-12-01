@@ -96,4 +96,12 @@ final class RummyTextsTests: XCTestCase {
         let winner = RummyState.ResultPlayer(seat: 0, cards: [], penalty: 0, points: 30, score: 30)
         XCTAssertEqual(rummy.points(winner), "+30 · 30 points")
     }
+
+    func testTableCardsAreTwiceTheOldSizeAndShrinkUntilTheSetsFit() {
+        XCTAssertEqual(RummyTexts.tableCardSize([], in: CGSize(width: 1700, height: 400)), 60)
+        XCTAssertEqual(RummyTexts.tableCardSize([3, 4], in: CGSize(width: 1700, height: 400)), 60)
+        // Six sets of 13: at 40 two fit a row and three rows are too high; at 39 three fit a row, in two rows.
+        XCTAssertEqual(RummyTexts.tableCardSize(Array(repeating: 13, count: 6), in: CGSize(width: 1700, height: 400)), 39)
+        XCTAssertEqual(RummyTexts.tableCardSize([13], in: CGSize(width: 100, height: 100)), RummyTexts.smallestCardSize)
+    }
 }

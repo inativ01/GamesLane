@@ -53,9 +53,7 @@ struct PokerHeistView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 24) {
-            Image("Games/poker-heist").resizable().scaledToFit().frame(width: 72, height: 72)
-            Text(texts.t("Poker Heist")).font(.system(size: 52, weight: .heavy))
+        GameHeader(state: state, texts: texts, server: server) {
             Spacer()
             HStack(spacing: 40) {
                 Text("\(texts.t("Heist")) \(game.heist)")

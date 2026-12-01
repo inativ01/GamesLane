@@ -87,6 +87,7 @@ final class ProtocolTests: XCTestCase {
         XCTAssertEqual(ServerAddress.hubURL(local).absoluteString, "ws://192.168.1.20:5171/hubs/game")
         XCTAssertEqual(ServerAddress.hubURL(ServerAddress.production).absoluteString, "wss://gameslane.onrender.com/hubs/game")
         XCTAssertEqual(ServerAddress.pairingURL(ServerAddress.production, code: "ABC234").absoluteString, "https://gameslane.onrender.com/pair/ABC234")
+        XCTAssertEqual(ServerAddress.joinURL(local, code: "XYZ789").absoluteString, "http://192.168.1.20:5171/join/XYZ789")
         XCTAssertEqual(ServerAddress.iconURL(local, icon: "/api/icons/1")?.absoluteString, "http://192.168.1.20:5171/api/icons/1")
         XCTAssertNil(ServerAddress.iconURL(local, icon: "🦊"))
     }
