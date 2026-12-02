@@ -150,8 +150,9 @@ let picked = null;
 const turnKey = (game) => `${game.round}:${game.turn}:${game.isOver}`;
 const shownSeat = (game) => (picked?.turn === turnKey(game) ? picked.seat : game.isOver ? game.winners[0] : game.turn);
 
-// The scorecard's players: the user's seat, then the shown player (once, when they are the same).
+// The scorecard's players: the user's seat, then the shown player (once, when they are the same). On a TV, all players.
 function cardPlayers(game, view) {
+    if (tvDisplay) return game.players;
     const seats = [...new Set([mySeat(game, view), shownSeat(game)].filter((seat) => seat !== null && seat !== undefined))];
     return seats.map((seat) => game.players.find((player) => player.seat === seat)).filter(Boolean);
 }
