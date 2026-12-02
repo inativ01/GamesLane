@@ -102,8 +102,9 @@ function wazooTexts(game, state, view) {
     return { status, message };
 }
 
-// The five dice. On the viewer's turn, between rolls, tapping a die keeps it (or lets it go again).
-function renderDice(game, canAct, rolling) {
+// The five dice. On the viewer's turn, between rolls, tapping a die keeps it (or lets it go again). They are faded while
+// others play, but not for an observer, who is always watching.
+function renderDice(game, canAct, rolling, isPlayer) {
     const canHold = canAct && game.rollsLeft > 0 && game.rollsLeft < ROLLS;
     $("yz-dice").replaceChildren(...game.dice.map((value, i) => {
         const held = game.held[i];
@@ -111,6 +112,7 @@ function renderDice(game, canAct, rolling) {
         const die = el("button", "yz-die", dieFace(tumbling ? 1 + Math.floor(Math.random() * 6) : value));
         die.type = "button";
         die.disabled = !canHold;
+        die.classList.toggle("watching", !isPlayer);
         die.classList.toggle("held", held);
         die.classList.toggle("blank", value === 0);
         die.classList.toggle("tumbling", tumbling);
@@ -148,8 +150,9 @@ let picked = null;
 const turnKey = (game) => `${game.round}:${game.turn}:${game.isOver}`;
 const shownSeat = (game) => (picked?.turn === turnKey(game) ? picked.seat : game.isOver ? game.winners[0] : game.turn);
 
-// The scorecard's players: the user's seat, then the shown player (once, when they are the same).
+// The scorecard's players: the user's seat, then the shown player (once, when they are the same). On a TV, all players.
 function cardPlayers(game, view) {
+    if (tvDisplay) return game.players;
     const seats = [...new Set([mySeat(game, view), shownSeat(game)].filter((seat) => seat !== null && seat !== undefined))];
     return seats.map((seat) => game.players.find((player) => player.seat === seat)).filter(Boolean);
 }
@@ -166,6 +169,7 @@ function renderCard(game, state, view, canAct, rolling, players) {
         if (note) th.append(el("small", null, note));
         return th;
     };
+    const columns = () => el("colgroup", null, el("col"), ...players.map(() => el("col")));
     const head = () => el("thead", null, el("tr", null, el("th"), ...players.map((player) => {
         const th = el("th", turnClass(player), seatLabel(state, player.seat, view));
         th.scope = "col";
@@ -195,11 +199,11 @@ function renderCard(game, state, view, canAct, rolling, players) {
     const sumRow = (label, note, value, className) => el("tr", className,
         rowHead(label, note), ...players.map((player) => el("td", turnClass(player), String(value(player)))));
     const plus = (points) => (points ? `+${points}` : "–");
-    $("yz-upper").replaceChildren(head(), el("tbody", null,
+    $("yz-upper").replaceChildren(columns(), head(), el("tbody", null,
         ...BOXES.slice(0, UPPER).map((box, i) => boxRow(box, i)),
         sumRow(t("Upper total"), null, (player) => player.upperTotal, "yz-sum"),
         sumRow(t("Bonus"), t("35 for 63 or more"), (player) => plus(player.upperBonus), "yz-sum")));
-    $("yz-lower").replaceChildren(head(), el("tbody", null,
+    $("yz-lower").replaceChildren(columns(), head(), el("tbody", null,
         ...BOXES.slice(UPPER).map((box, i) => boxRow(box, UPPER + i)),
         sumRow(t("Wazoo bonus"), t("100 for each extra Wazoo"), (player) => plus(player.wazooBonus), "yz-sum"),
         sumRow(t("Total"), null, (player) => player.total, "yz-sum yz-total")));
@@ -236,8 +240,25 @@ function renderTable(game, state, view, players) {
         playerItem(game, state, view, player, players.includes(player))));
 }
 
-// The dice and the scorecard take the largest font size (9 to 18 pixels) at which they fit the screen; then a name too
-// long for its column shows only the icon, and a note too long for its row is left out.
+// The scorecard's column widths, in em: the box names' column is fixed, a player's column is as wide as their name but
+// at least half of it, and a column with only an icon is narrow.
+const FIRST_COLUMN_EM = 14;
+const NAME_COLUMN_MIN_EM = FIRST_COLUMN_EM / 2;
+const ICON_COLUMN_EM = 4;
+
+// Sets the columns' widths (in pixels, the box names' column first) in both halves of the scorecard.
+function setColumns(widths) {
+    const total = widths.reduce((sum, width) => sum + width, 0);
+    [$("yz-upper"), $("yz-lower")].forEach((table) => {
+        table.querySelectorAll("col").forEach((col, i) => { col.style.width = `${widths[i]}px`; });
+        table.style.width = `${total}px`;
+    });
+}
+
+// The dice and the scorecard take the largest font size (9 to 18 pixels) at which they fit the screen; then the
+// scorecard's players' columns get the width of their names. The two halves (side by side on a landscape screen, meeting
+// at its centre) grow as needed; only when they would not fit the screen do all the columns show only their icons. A
+// note too long for its row is left out.
 function fitPlay() {
     if ($("game-screen").hidden) return;
     const play = $("yz-play");
@@ -253,11 +274,26 @@ function fitPlay() {
         }
         play.style.fontSize = `${low}px`;
     }
-    play.querySelectorAll("thead th").forEach((th) => {
-        th.classList.remove("icon-only");
-        const name = th.querySelector(".seat-label-name");
-        if (name && name.scrollWidth > name.clientWidth) th.classList.add("icon-only");
-    });
+    const em = parseFloat(getComputedStyle(play).fontSize);
+    const landscape = matchMedia("(orientation: landscape)").matches;
+    const room = $("yz-sheet").clientWidth;
+    const heads = [...$("yz-upper").querySelectorAll("thead th[scope='col']")];
+    // The width each player's heading needs, measured in columns too wide to cut it.
+    const needs = (iconOnly) => {
+        $("yz-sheet").querySelectorAll("thead th").forEach((th) => th.classList.toggle("icon-only", iconOnly));
+        setColumns([FIRST_COLUMN_EM * em, ...heads.map(() => 40 * em)]);
+        return heads.map((th) => {
+            const style = getComputedStyle(th);
+            return th.querySelector(".seat-label").getBoundingClientRect().width + parseFloat(style.paddingLeft)
+                + parseFloat(style.paddingRight) + (th.classList.contains("winner") ? 2 * em : 0) + 2;
+        });
+    };
+    const columns = (iconOnly) => [FIRST_COLUMN_EM * em,
+        ...needs(iconOnly).map((width) => Math.max(width, (iconOnly ? ICON_COLUMN_EM : NAME_COLUMN_MIN_EM) * em))];
+    const width = (widths) => widths.reduce((sum, w) => sum + w, 0) * (landscape ? 2 : 1) + (landscape ? 0.6 * em : 0);
+    let widths = columns(false);
+    if (width(widths) > room) widths = columns(true);
+    setColumns(widths);
     play.querySelectorAll("th[scope='row']").forEach((th) => {
         th.classList.remove("no-note");
         if (th.scrollWidth > th.clientWidth) th.classList.add("no-note");
@@ -292,7 +328,7 @@ const wazoo = startSessionPage("Wazoo", (game, state, view) => {
     }
     $("yz-message").textContent = message;
     $("yz-message").hidden = !message;
-    renderDice(game, canAct, rolling);
+    renderDice(game, canAct, rolling, view.isPlayer);
     const roll = $("yz-roll");
     roll.hidden = !(canAct && game.rollsLeft > 0);
     roll.title = game.rollsLeft === ROLLS ? t("Roll") : t("Roll again ({n} left)", { n: game.rollsLeft });

@@ -52,7 +52,6 @@ struct RummyView: View {
 
     private func header(_ rummy: RummyTexts) -> some View {
         GameHeader(state: state, texts: texts, server: server) {
-            Text(texts.t(game.isClassic ? "Classic" : "Tile style")).font(.system(size: 30, weight: .semibold)).foregroundStyle(Theme.muted)
             Spacer()
             Text(rummy.round)
                 .font(.system(size: 34, weight: .bold))
