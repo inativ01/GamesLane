@@ -6447,17 +6447,14 @@ button.spit-pile:disabled {
     cursor: default;
 }
 
-button.spit-card.fits .card {
-    box-shadow: 0 0 0 2px rgba(246, 207, 107, 0.7), 0 2px 5px rgba(0, 0, 0, 0.3);
-}
-
+/* Nothing shows which cards can be played or where they can go: only the chosen card, and at the end of a Spit deal
+   the centre piles the chooser can take. */
 button.spit-card.chosen .card {
     transform: translateY(-0.3em);
     box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
-button.spit-pile.target .card,
-.spit-stock.target .card {
+button.spit-pile.target .card {
     box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 

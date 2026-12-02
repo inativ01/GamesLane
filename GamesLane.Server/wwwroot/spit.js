@@ -36,33 +36,53 @@ function quietly(method, ...args) {
 
 const pilesFor = (game, card) => (game.phase === "Playing" ? [0, 1].filter((i) => fits(card, game.piles[i].top)) : []);
 
-// A card put on a centre pile it does not fit stays where it is, with the "wrong" buzz.
-function play(game, seat, card, pile) {
-    if (pilesFor(game, card).includes(pile)) {
-        quietly("PlaySpitCard", seat, card, pile);
-    } else if (game.phase === "Playing") {
+const isSame = (a, b) => Boolean(a && b) && a.seat === b.seat && a.from === b.from && a.card === b.card;
+
+// Whether the card `source` ({ seat, card, from }) can move to stock pile `index` of `seat`: one of its own other stock
+// piles, empty or with a card of the same rank on top (as the server checks).
+function canMove(game, source, seat, index) {
+    const top = playerOf(game, seat)?.stock[index]?.faceUp.at(-1) ?? null;
+    return game.phase !== "Choosing" && game.phase !== "Over" && source.from >= 0 && seat === source.seat
+        && index !== source.from && (!top || sameRank(top, source.card));
+}
+
+// Puts the card `source` at `place` (data-drop: "pile:<i>", "stock:<seat>:<i>", or "none" for any other place on the
+// table): it is played or moved when the rules allow it; otherwise it stays where it is, with the "wrong" buzz. The
+// places it may go are not shown.
+function putCard(game, source, place) {
+    const [kind, a, b] = place.split(":");
+    if (kind === "pile" && pilesFor(game, source.card).includes(Number(a))) {
+        quietly("PlaySpitCard", source.seat, source.card, Number(a));
+    } else if (kind === "stock" && canMove(game, source, Number(a), Number(b))) {
+        quietly("MoveSpitCard", source.seat, source.from, Number(b));
+    } else {
         playGameSound("wrong");
     }
 }
 
-// Tapping a card chooses it (or, when chosen, no longer chooses it); a centre pile tapped next gets it.
+// Tapping a card chooses it, and tapping it again no longer chooses it. With a card chosen, tapping a place on the table
+// puts the card there (see putCard), except another card of the Speed hand, which is chosen instead.
 function tapCard(game, seat, card, from) {
     if (performance.now() - lastDragEnd < 300) return;
-    selected = selected?.seat === seat && selected.from === from && selected.card === card ? null : { seat, card, from };
+    const tapped = { seat, card, from };
+    if (isSame(selected, tapped)) {
+        selected = null;
+    } else if (selected && from >= 0) {
+        putCard(game, selected, `stock:${seat}:${from}`);
+        return;
+    } else {
+        selected = tapped;
+    }
     spit.refresh();
 }
 
-// Tapping a stock pile while a card is chosen moves the card there (an empty place, or a card of the same rank).
-function tapStock(game, seat, index, top) {
-    if (selected?.seat === seat && selected.from >= 0 && selected.from !== index && (!top || sameRank(top, selected.card))) {
-        quietly("MoveSpitCard", seat, selected.from, index);
-    } else if (top) {
-        tapCard(game, seat, top, index);
-    }
+function tapPlace(game, place) {
+    if (selected && performance.now() - lastDragEnd >= 300) putCard(game, selected, place);
 }
 
-// Dragging a card: a copy follows the pointer, and the card is played on the centre pile, or moved to the stock pile,
-// it is dropped on (marked data-drop). The page may be redrawn meanwhile, so the pointer is followed on the window.
+// Dragging a card: a copy follows the pointer, and the card is put at the place on the table it is dropped on (marked
+// data-drop; see putCard). Dropped back on its own place, or off the table, nothing happens. The page may be redrawn
+// meanwhile, so the pointer is followed on the window.
 function draggable(button, seat, card, from) {
     button.addEventListener("pointerdown", (event) => {
         if (event.button !== 0) return;
@@ -84,10 +104,11 @@ function draggable(button, seat, card, from) {
             if (!ghost) return;
             ghost.remove();
             lastDragEnd = performance.now();
-            const [kind, a, b] = (document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-drop]")?.dataset.drop ?? "").split(":");
-            if (e.type !== "pointerup") return;
-            if (kind === "pile") play(currentGame, seat, card, Number(a));
-            if (kind === "stock" && Number(a) === seat && from >= 0 && Number(b) !== from) quietly("MoveSpitCard", seat, from, Number(b));
+            const target = document.elementFromPoint(e.clientX, e.clientY);
+            if (e.type !== "pointerup" || !target?.closest("#spit-table")) return;
+            const place = target.closest("[data-drop]")?.dataset.drop ?? "none";
+            if (place === `stock:${seat}:${from}` || (from < 0 && target.closest(`[data-hand="${seat}"]`))) return;
+            putCard(currentGame, { seat, card, from }, place);
         };
         addEventListener("pointermove", move);
         addEventListener("pointerup", up);
@@ -98,9 +119,11 @@ function draggable(button, seat, card, from) {
 function cardButton(game, seat, card, from) {
     const button = el("button", "spit-card", cardElement(card));
     button.type = "button";
-    button.classList.toggle("chosen", selected?.seat === seat && selected.from === from && selected.card === card);
-    button.classList.toggle("fits", pilesFor(game, card).length > 0);
-    button.addEventListener("click", () => (from >= 0 ? tapStock(game, seat, from, card) : tapCard(game, seat, card, from)));
+    button.classList.toggle("chosen", isSame(selected, { seat, card, from }));
+    button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        tapCard(game, seat, card, from);
+    });
     draggable(button, seat, card, from);
     button.dataset.card = `${seat}:${card}`;
     return button;
@@ -122,12 +145,7 @@ function stockElement(game, seat, pile, index, mine) {
     if (top) face.dataset.card = `${seat}:${top}`;
     slot.classList.toggle("stacked", under > 0);
     if (under > 0) slot.append(el("span", "spit-under", `+${under}`));
-    if (mine) {
-        slot.dataset.drop = `stock:${seat}:${index}`;
-        const target = selected?.seat === seat && selected.from >= 0 && selected.from !== index && (!top || sameRank(top, selected.card));
-        slot.classList.toggle("target", target);
-        if (!top) slot.addEventListener("click", () => tapStock(game, seat, index, null));
-    }
+    slot.dataset.drop = `stock:${seat}:${index}`;
     return slot;
 }
 
@@ -154,8 +172,8 @@ function sideElement(game, state, view, seat, near) {
     return side;
 }
 
-// The centre piles (with Speed's side piles at both ends). While a card is chosen, the piles can be tapped, and those it
-// fits are outlined; at the end of a Spit deal, for the player who chooses, a pile to take.
+// The centre piles (with Speed's side piles at both ends). While a card is chosen, the piles can be tapped (nothing shows
+// which one it fits); at the end of a Spit deal, for the player who chooses, the piles to take are outlined.
 function centreElement(game, view) {
     const choosing = game.phase === "Choosing" && game.chooser !== null && view.isMe(game.chooser);
     const piles = game.piles.map((pile, i) => {
@@ -164,14 +182,14 @@ function centreElement(game, view) {
         button.type = "button";
         button.dataset.drop = `pile:${i}`;
         button.hidden = game.onePile !== null && game.onePile !== i && pile.count === 0;
-        const target = Boolean(selected) && pilesFor(game, selected.card).includes(i);
-        button.classList.toggle("target", target || choosing);
-        button.disabled = !(choosing || (selected && game.phase === "Playing"));
-        button.addEventListener("click", () => {
+        button.classList.toggle("target", choosing);
+        button.disabled = !(choosing || selected);
+        button.addEventListener("click", (event) => {
+            event.stopPropagation();
             if (choosing) {
                 call("TakeSpitPile", spit.sessionId, game.chooser, i).catch(() => {});
-            } else if (selected) {
-                play(game, selected.seat, selected.card, i);
+            } else {
+                tapPlace(game, `pile:${i}`);
             }
         });
         return button;
@@ -347,4 +365,11 @@ const spit = startSessionPage("Spit", (game, state, view) => {
 $("spit-call").addEventListener("click", () => {
     if (!currentGame) return;
     toCall(currentGame, spit).forEach((p) => call("CallSpit", spit.sessionId, p.seat).catch(() => {}));
+});
+
+// With a card chosen, a tap anywhere else on the table (a stock pile, an empty place, or no place at all) puts the card
+// there, or buzzes.
+$("spit-table").addEventListener("click", (event) => {
+    if (!currentGame || !selected) return;
+    tapPlace(currentGame, event.target.closest("[data-drop]")?.dataset.drop ?? "none");
 });
