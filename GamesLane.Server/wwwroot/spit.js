@@ -27,7 +27,9 @@ function fitSpitTable() {
     const table = $("spit-table");
     table.style.removeProperty("--spit-fit");
     if ($("game-screen").hidden) return;
-    const fits = () => table.scrollWidth <= table.clientWidth + 1;
+    const style = getComputedStyle(table);
+    const room = table.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const fits = () => table.scrollWidth <= room + 1;
     if (fits()) return;
     let low = SPIT_MIN_FIT;
     let high = 1;

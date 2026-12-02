@@ -18,11 +18,12 @@ function loadFunction(name, globals = {}) {
     return context.testFunction;
 }
 
-test("the Spit table fitter shrinks overflowing rows and restores their normal size when they fit", () => {
+test("the Spit table fitter shrinks overflowing rows, keeping the board's padding, and restores their normal size when they fit", () => {
     let fit = 1;
     const screen = { hidden: false };
     const table = {
         clientWidth: 300,
+        padding: 16,
         style: {
             removeProperty() { fit = 1; },
             setProperty(_name, value) { fit = Number(value); },
@@ -32,15 +33,20 @@ test("the Spit table fitter shrinks overflowing rows and restores their normal s
     const fitSpitTable = loadFunction("fitSpitTable", {
         SPIT_MIN_FIT: 0.5,
         $: (id) => id === "spit-table" ? table : screen,
+        getComputedStyle: () => ({ paddingLeft: `${table.padding}px`, paddingRight: `${table.padding}px` }),
     });
 
     fitSpitTable();
-    assert.ok(table.scrollWidth <= table.clientWidth + 1);
+    assert.ok(table.scrollWidth <= table.clientWidth - 2 * table.padding + 1);
     assert.ok(fit < 1);
 
     table.clientWidth = 600;
     fitSpitTable();
     assert.equal(fit, 1);
+
+    table.clientWidth = 520;
+    fitSpitTable();
+    assert.ok(fit < 1, "rows that would only fit by using the padding are shrunk");
 });
 
 test("deal celebrations occur once for a new non-final win, not for blocked or final deals", () => {
