@@ -235,6 +235,10 @@ TRANSLATIONS["zh-CN"] = {
     "Not now": "以后再说",
     "Use this screen as a TV, to show the games of the people who pair it.": "将此屏幕用作电视，显示与它配对的人的游戏。",
     "Run as a TV": "作为电视运行",
+    "PC": "电脑",
+    "Tablet": "平板电脑",
+    "Phone": "手机",
+    "{type} - {name}": "{type} - {name}",
 
     "Install GamesLane": "安装 GamesLane",
     "Tap the Share button (the square with an arrow).": "点击分享按钮（带箭头的方框）。",

@@ -236,6 +236,10 @@ TRANSLATIONS.he = {
     "Not now": "לא עכשיו",
     "Use this screen as a TV, to show the games of the people who pair it.": "אפשר להשתמש במסך הזה כטלוויזיה, שמציגה את המשחקים של מי שמצמיד אותה.",
     "Run as a TV": "הפעלה כטלוויזיה",
+    "PC": "מחשב",
+    "Tablet": "טאבלט",
+    "Phone": "טלפון",
+    "{type} - {name}": "{name} - {type}",
 
     "Install GamesLane": "התקנת GamesLane",
     "Tap the Share button (the square with an arrow).": "הקישו על כפתור השיתוף (הריבוע עם החץ).",

@@ -169,15 +169,15 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 71 |
-| C# | 40,058 | 26,732 |
+| C# | 40,060 | 26,734 |
 | CSS | 6,859 | 5,540 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 5,105 | 4,843 |
 | Java | 446 | 341 |
-| JavaScript | 16,983 | 14,863 |
+| JavaScript | 17,124 | 14,994 |
 | Swift | 3,844 | 3,230 |
 | TypeScript | 40 | 27 |
-| **Total** | **73,593** | **55,776** |
+| **Total** | **73,736** | **55,909** |
 
 ## Sessions and seats
 
@@ -653,10 +653,10 @@ The server is chosen when the app is built, as for the iPhone app, by `GAMESLANE
 
 Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv.js`, served by the server like every page, so each deploy updates it. It does what the Apple TV app's `TvModel` does, with the same server contract, and shows **every game**: during a game, the game's own page as observers see it. Open `/tv.html` in a desktop browser (full screen, 1920 × 1080) to try it.
 
-**Run as a TV:** the main screen (`index.html`, `home.js`) shows `#run-as-tv`, under the menu and above the install offer, with a **Run as a TV** link to `/tv.html`, while the screen is wider than 600 pixels (`matchMedia("(min-width: 601px)")`, the same limit as `final-card.js`'s narrow screen, kept up to date as the window changes), so tablets, computers and phones held sideways. It is the same in browsers and in the iPhone and Android apps; nothing is remembered, and tv.html has no way back.
+**Run as a TV:** the main screen (`index.html`, `home.js`) shows `#run-as-tv`, under the menu and above the install offer, with a **Run as a TV** link while the screen is wider than 600 pixels (`matchMedia("(min-width: 601px)")`, the same limit as `final-card.js`'s narrow screen, kept up to date as the window changes), so tablets, computers and phones held sideways. On click, `home.js` adds a `name` query parameter using the detected device type and the model from User-Agent Client Hints when available, otherwise a platform name. Browsers do not expose the device's custom hostname. The web TV app uses this name when registering a new TV with `/api/tv/register`; an existing `tvToken` is reused. The token is kept in `localStorage` as described below. It is the same in browsers and in the iPhone and Android apps, and `tv.html` has no way back.
 
 **Flow** (`tv.js`):
-1. **Registering:** `POST /api/tv/register` with `{ name }` (`?name=` in the address, e.g. from the Android TV app; without it the server names it "TV"), trying again every 5 seconds; the token is kept in `localStorage` (`tvToken`). When the hub refuses it (401), the page forgets it and registers again, and must be paired again.
+1. **Registering:** `POST /api/tv/register` with `{ name }` (`?name=` in the address, from Run as a TV or e.g. the Android TV app; without it the server names it "TV"), trying again every 5 seconds; the token is kept in `localStorage` (`tvToken`). When the hub refuses it (401), the page forgets it and registers again, and must be paired again.
 2. **Connecting:** the hub as the TV (`TvConnect`, again at `codeExpiresAt` and after reconnecting; `TvUpdated`). While the connection is lost, "Reconnecting…" shows at the top.
 3. **Not linked:** the TV background (`images/tv-background.png`, the Apple TV app icon's background layer, without text) with the GamesLane name (`images/name.png`) above the QR code of `<site>/pair/<code>` (an SVG from `GET /api/tv/qr`, made by `Tv/QrCode.cs`), the code, the site's host and "Paired with …".
 4. **Linked, no game open:** "Waiting for {name} to open a game…" with the user's icon.

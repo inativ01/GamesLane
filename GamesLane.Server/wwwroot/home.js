@@ -407,6 +407,53 @@ $("install-app-later").addEventListener("click", () => {
 });
 offerInstall(isAppleMobile);
 
+function tvDeviceName({ userAgent, platform, mobile, model, maxTouchPoints }) {
+    const isTablet = /iPad|Tablet/i.test(userAgent)
+        || (/Android/i.test(userAgent) && !/Mobile/i.test(userAgent))
+        || (/MacIntel/i.test(platform) && maxTouchPoints > 1);
+    const isMobile = mobile === true
+        || /iPhone|iPod/i.test(userAgent)
+        || (/Android/i.test(userAgent) && /Mobile/i.test(userAgent));
+    const type = isTablet ? "Tablet" : isMobile ? "Phone" : "PC";
+    const platformAndAgent = `${platform} ${userAgent}`;
+    let platformName;
+    if (/iPad/i.test(userAgent) || (isTablet && /MacIntel/i.test(platform))) platformName = "iPad";
+    else if (/iPhone/i.test(userAgent)) platformName = "iPhone";
+    else if (/iPod/i.test(userAgent)) platformName = "iPod";
+    else if (/Windows|Win32/i.test(platform)) platformName = "Windows";
+    else if (/macOS|Mac/i.test(platform)) platformName = "Mac";
+    else if (/Chrome OS|CrOS/i.test(platformAndAgent)) platformName = "Chrome OS";
+    else if (/Android/i.test(platformAndAgent)) platformName = "Android";
+    else if (/Linux/i.test(platformAndAgent)) platformName = "Linux";
+    else platformName = platform || "Device";
+
+    const device = (typeof model === "string" ? model.trim().replace(/\s+/g, " ") : "") || platformName;
+    const translatedType = t(type);
+    return t("{type} - {name}", {
+        type: translatedType,
+        name: device.slice(0, Math.max(0, 30 - translatedType.length - 3)).trimEnd(),
+    });
+}
+
+async function runAsTvName() {
+    const hints = navigator.userAgentData;
+    let model = "";
+    if (typeof hints?.getHighEntropyValues === "function") {
+        try {
+            model = (await hints.getHighEntropyValues(["model"])).model ?? "";
+        } catch (error) {
+            console.warn("Could not read the device model for the TV name.", error);
+        }
+    }
+    return tvDeviceName({
+        userAgent: navigator.userAgent,
+        platform: hints?.platform || navigator.platform,
+        mobile: hints?.mobile,
+        model,
+        maxTouchPoints: navigator.maxTouchPoints,
+    });
+}
+
 // Run as a TV (the web TV app, tv.html), under the main menu, on a tablet or a computer: a screen wider than 600 pixels
 // (as final-card.js's narrow screen), so a phone held sideways counts too. Shown in browsers and in the apps alike; the
 // Android TV app opens tv.html by itself.
@@ -414,6 +461,11 @@ const tabletOrComputer = matchMedia("(min-width: 601px)");
 const offerTv = () => { $("run-as-tv").hidden = !tabletOrComputer.matches; };
 tabletOrComputer.addEventListener("change", offerTv);
 offerTv();
+$("run-as-tv-link").addEventListener("click", async (event) => {
+    event.preventDefault();
+    const name = await runAsTvName();
+    location.href = `/tv.html?name=${encodeURIComponent(name)}`;
+});
 
 if (params.get("session")) {
     $("code").value = params.get("session");

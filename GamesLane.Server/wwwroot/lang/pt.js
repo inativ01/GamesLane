@@ -236,6 +236,10 @@ TRANSLATIONS.pt = {
     "Not now": "Agora não",
     "Use this screen as a TV, to show the games of the people who pair it.": "Use esta tela como TV, para mostrar os jogos de quem a vincular.",
     "Run as a TV": "Usar como TV",
+    "PC": "PC",
+    "Tablet": "Tablet",
+    "Phone": "Celular",
+    "{type} - {name}": "{type} - {name}",
 
     "Install GamesLane": "Instalar o GamesLane",
     "Tap the Share button (the square with an arrow).": "Toque no botão Compartilhar (o quadrado com uma seta).",
