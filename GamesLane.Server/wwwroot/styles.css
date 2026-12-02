@@ -5250,10 +5250,11 @@ button.yz-roll span {
 }
 
 /* The scorecard: the upper section, then the lower one under it as one table (its head is left out), or beside it on
-   a landscape screen. The box names' column narrows to give the players' names room (see fitPlay in wazoo.js). */
+   a landscape screen, the two meeting at the centre. The tables are as wide as their columns (see fitPlay in wazoo.js). */
 .yz-sheet {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: auto;
+    justify-content: center;
     margin: 0.4em 0;
 }
 
@@ -5272,8 +5273,9 @@ button.yz-roll span {
 }
 
 @media (orientation: landscape) {
-    .yz-sheet {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    main.wazoo .yz-play > .yz-sheet {
+        max-width: none;
+        grid-template-columns: auto auto;
         align-items: start;
         gap: 0.6em;
     }
@@ -5307,12 +5309,8 @@ button.yz-roll span {
     white-space: nowrap;
 }
 
-/* Every row sets the column widths, so the upper and lower sections line up when the lower one's head is left out. A
-   line separates the box names from the scores, and the two players' columns. */
-.yz-card tr > :first-child {
-    width: var(--yz-first, 48%);
-}
-
+/* The columns' widths are set on the <col>s (see fitPlay in wazoo.js), so the upper and lower sections line up when the
+   lower one's head is left out. A line separates the box names from the scores, and the two players' columns. */
 .yz-card tr > :nth-child(n + 2) {
     border-inline-start: 2px solid #c9ae86;
 }

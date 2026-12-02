@@ -169,6 +169,7 @@ function renderCard(game, state, view, canAct, rolling, players) {
         if (note) th.append(el("small", null, note));
         return th;
     };
+    const columns = () => el("colgroup", null, el("col"), ...players.map(() => el("col")));
     const head = () => el("thead", null, el("tr", null, el("th"), ...players.map((player) => {
         const th = el("th", turnClass(player), seatLabel(state, player.seat, view));
         th.scope = "col";
@@ -198,11 +199,11 @@ function renderCard(game, state, view, canAct, rolling, players) {
     const sumRow = (label, note, value, className) => el("tr", className,
         rowHead(label, note), ...players.map((player) => el("td", turnClass(player), String(value(player)))));
     const plus = (points) => (points ? `+${points}` : "–");
-    $("yz-upper").replaceChildren(head(), el("tbody", null,
+    $("yz-upper").replaceChildren(columns(), head(), el("tbody", null,
         ...BOXES.slice(0, UPPER).map((box, i) => boxRow(box, i)),
         sumRow(t("Upper total"), null, (player) => player.upperTotal, "yz-sum"),
         sumRow(t("Bonus"), t("35 for 63 or more"), (player) => plus(player.upperBonus), "yz-sum")));
-    $("yz-lower").replaceChildren(head(), el("tbody", null,
+    $("yz-lower").replaceChildren(columns(), head(), el("tbody", null,
         ...BOXES.slice(UPPER).map((box, i) => boxRow(box, UPPER + i)),
         sumRow(t("Wazoo bonus"), t("100 for each extra Wazoo"), (player) => plus(player.wazooBonus), "yz-sum"),
         sumRow(t("Total"), null, (player) => player.total, "yz-sum yz-total")));
@@ -239,14 +240,25 @@ function renderTable(game, state, view, players) {
         playerItem(game, state, view, player, players.includes(player))));
 }
 
-// The share of the scorecard's width that the box names take, from the most to the least (the players' columns share the
-// rest).
-const FIRST_COLUMN_MAX = 48;
-const FIRST_COLUMN_MIN = 34;
+// The scorecard's column widths, in em: the box names' column is fixed, a player's column is as wide as their name but
+// at least half of it, and a column with only an icon is narrow.
+const FIRST_COLUMN_EM = 14;
+const NAME_COLUMN_MIN_EM = FIRST_COLUMN_EM / 2;
+const ICON_COLUMN_EM = 4;
 
-// The dice and the scorecard take the largest font size (9 to 18 pixels) at which they fit the screen; then the box
-// names' column narrows, down to its least, until every player's full name fits its column; if one still does not, all
-// the columns show only their icons. A note too long for its row is left out.
+// Sets the columns' widths (in pixels, the box names' column first) in both halves of the scorecard.
+function setColumns(widths) {
+    const total = widths.reduce((sum, width) => sum + width, 0);
+    [$("yz-upper"), $("yz-lower")].forEach((table) => {
+        table.querySelectorAll("col").forEach((col, i) => { col.style.width = `${widths[i]}px`; });
+        table.style.width = `${total}px`;
+    });
+}
+
+// The dice and the scorecard take the largest font size (9 to 18 pixels) at which they fit the screen; then the
+// scorecard's players' columns get the width of their names. The two halves (side by side on a landscape screen, meeting
+// at its centre) grow as needed; only when they would not fit the screen do all the columns show only their icons. A
+// note too long for its row is left out.
 function fitPlay() {
     if ($("game-screen").hidden) return;
     const play = $("yz-play");
@@ -262,22 +274,26 @@ function fitPlay() {
         }
         play.style.fontSize = `${low}px`;
     }
-    const heads = [...play.querySelectorAll("thead th")];
-    const cut = () => heads.some((th) => {
-        const name = th.querySelector(".seat-label-name");
-        return name && name.scrollWidth > name.clientWidth;
-    });
-    heads.forEach((th) => th.classList.remove("icon-only"));
-    let first = FIRST_COLUMN_MAX;
-    play.style.setProperty("--yz-first", `${first}%`);
-    while (cut() && first > FIRST_COLUMN_MIN) {
-        first -= 2;
-        play.style.setProperty("--yz-first", `${first}%`);
-    }
-    if (cut()) {
-        play.style.setProperty("--yz-first", `${FIRST_COLUMN_MAX}%`);
-        heads.forEach((th) => th.classList.add("icon-only"));
-    }
+    const em = parseFloat(getComputedStyle(play).fontSize);
+    const landscape = matchMedia("(orientation: landscape)").matches;
+    const room = $("yz-sheet").clientWidth;
+    const heads = [...$("yz-upper").querySelectorAll("thead th[scope='col']")];
+    // The width each player's heading needs, measured in columns too wide to cut it.
+    const needs = (iconOnly) => {
+        heads.forEach((th) => th.classList.toggle("icon-only", iconOnly));
+        setColumns([FIRST_COLUMN_EM * em, ...heads.map(() => 40 * em)]);
+        return heads.map((th) => {
+            const style = getComputedStyle(th);
+            return th.querySelector(".seat-label").getBoundingClientRect().width + parseFloat(style.paddingLeft)
+                + parseFloat(style.paddingRight) + (th.classList.contains("winner") ? 2 * em : 0) + 2;
+        });
+    };
+    const columns = (iconOnly) => [FIRST_COLUMN_EM * em,
+        ...needs(iconOnly).map((width) => Math.max(width, (iconOnly ? ICON_COLUMN_EM : NAME_COLUMN_MIN_EM) * em))];
+    const width = (widths) => widths.reduce((sum, w) => sum + w, 0) * (landscape ? 2 : 1) + (landscape ? 0.6 * em : 0);
+    let widths = columns(false);
+    if (width(widths) > room) widths = columns(true);
+    setColumns(widths);
     play.querySelectorAll("th[scope='row']").forEach((th) => {
         th.classList.remove("no-note");
         if (th.scrollWidth > th.clientWidth) th.classList.add("no-note");
