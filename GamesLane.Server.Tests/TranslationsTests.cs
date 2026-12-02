@@ -225,6 +225,8 @@ public partial class TranslationsTests
         Assert.Contains(@"<a id=""run-as-tv-link"" class=""button"" href=""/tv.html""", html);
         Assert.True(html.IndexOf("id=\"menu\"", StringComparison.Ordinal) < html.IndexOf("id=\"run-as-tv\"", StringComparison.Ordinal));
         Assert.Contains("matchMedia(\"(min-width: 601px)\")", home);
+        Assert.Contains(@"$(""run-as-tv-link"").addEventListener(""click"", async (event) =>", home);
+        Assert.Contains(@"location.href = `/tv.html?name=${encodeURIComponent(name)}`;", home);
         Assert.Contains("TV_GAME_PAGES", File.ReadAllText(Path.Combine(Wwwroot, "tv.js")));
         Assert.True(File.Exists(Path.Combine(Wwwroot, "tv.html")));
     }

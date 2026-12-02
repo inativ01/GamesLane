@@ -21,6 +21,41 @@ let lastDragEnd = -Infinity;
 // the drop is refused or the server has answered.
 let lifted = null;
 
+const SPIT_MIN_FIT = 0.5;
+const SPIT_MAX_FIT = 3;
+// The room left under the table for the Spit! button, when the user plays (a TV's table reaches the screen's bottom).
+const SPIT_BUTTON_ROOM = 72;
+
+// Sizes the table (--spit-fit scales its cards, gaps and counts) to the largest at which it fits the width inside its
+// padding and the height down to the screen's bottom (and the Spit! button).
+function fitSpitTable() {
+    const table = $("spit-table");
+    table.style.removeProperty("--spit-fit");
+    if ($("game-screen").hidden) return;
+    const bottom = screenBottom() - (tvDisplay ? 0 : SPIT_BUTTON_ROOM);
+    const fits = () => {
+        const style = getComputedStyle(table);
+        const widest = Math.max(...Array.from(table.children, (child) => child.getBoundingClientRect().width));
+        return widest <= table.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1
+            && table.getBoundingClientRect().bottom + scrollY <= bottom;
+    };
+    const setFit = (fit) => table.style.setProperty("--spit-fit", String(fit));
+    let low = SPIT_MIN_FIT;
+    let high = SPIT_MAX_FIT;
+    setFit(high);
+    if (fits()) return;
+    setFit(low);
+    if (!fits()) return;
+    while (high - low > 0.02) {
+        const fit = (low + high) / 2;
+        setFit(fit);
+        if (fits()) low = fit; else high = fit;
+    }
+    setFit(low);
+}
+
+addFitter(fitSpitTable);
+
 const playerName = (state, seat) => state.seats[seat]?.name ?? t("Seat {n}", { n: seat + 1 });
 const playerOf = (game, seat) => game.players.find((p) => p.seat === seat);
 const callWord = (game) => (game.style === "Speed" ? t("Flip!") : t("Spit!"));
@@ -410,6 +445,15 @@ function noticeCountdown(game, state) {
     }
 }
 
+function noticeDealWin(game, state, view) {
+    const changed = view.changed("deal-win", [state.gameNumber, game.lastDeal?.deal ?? null]);
+    const deal = game.lastDeal;
+    if (changed && deal && deal.firstOut !== null
+        && view.isMe(deal.firstOut) && !(game.phase === "Over" && view.isMe(game.winner))) {
+        celebrate(state, `deal-${deal.deal}`);
+    }
+}
+
 // What changed for everyone, once (not when the page opens): a card played or moved makes the card's sound, and a new
 // card played (not a stock card moved, nor cards turned up) lands on its pile from where it was on the screen before
 // this update: its place in the stock piles or the user's hand (data-card), or else the player's hidden hand
@@ -445,14 +489,17 @@ const spit = startSessionPage("Spit", (game, state, view) => {
     noticeShuffles(view, state, game.shuffles);
     noticePlays(game, state, view);
     noticeCountdown(game, state);
+    noticeDealWin(game, state, view);
     if (game.phase === "Over" && view.isMe(game.winner)) celebrate(state, "win");
 
     $("spit-far").replaceChildren(sideElement(game, state, view, far, false));
     $("spit-centre").replaceChildren(centreElement(game, view));
     $("spit-near").replaceChildren(sideElement(game, state, view, near, true));
-    const message = messageText(game, state, view);
+    const choosing = game.phase === "Choosing" && view.isMe(game.chooser);
+    const message = choosing ? t("Choose one of the centre piles.") : messageText(game, state, view);
     $("spit-message").textContent = message;
     $("spit-message").hidden = !message;
+    $("spit-message").classList.toggle("choosing", choosing);
     const age = animationAge(played.at, 450);
     const landed = game.lastPlay && document.querySelector(`[data-drop="pile:${game.lastPlay.pile}"] .card`);
     if (age !== null && landed && played.from) flyFrom(landed, played.from, age);

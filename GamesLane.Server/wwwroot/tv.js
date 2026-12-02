@@ -7,6 +7,7 @@
 // in the user's language. ?name= gives the TV's name (e.g. from the Android TV app); without it the server names it.
 
 const TV_TOKEN_KEY = "tvToken";
+const requestedName = new URLSearchParams(location.search).get("name");
 // GameSessionStore.PageFor on the server (checked by a test).
 const TV_GAME_PAGES = {
     TicTacToe: "/tictactoe.html", PokerHeist: "/poker-heist.html", Backgammon: "/backgammon.html",
@@ -18,6 +19,7 @@ const panel = document.getElementById("tv-panel");
 const frame = document.getElementById("tv-game");
 const reconnecting = document.getElementById("tv-reconnecting");
 let token = localStorage.getItem(TV_TOKEN_KEY);
+let nameSynced = false;
 let status = null;
 let connected = false;
 let codeTimer = 0;
@@ -124,22 +126,42 @@ connection.onclose((err) => {
     if (!closing) start(unauthorized(err));
 });
 
-// Registers the TV if it has no token yet (trying again every 5 seconds), then connects. A token the server refuses is
-// forgotten: the TV registers again, and must be paired again.
+// Registers the TV if it has no token yet, or updates its name if the launch address supplies one.
 async function start(refused = false) {
     if (refused) {
         localStorage.removeItem(TV_TOKEN_KEY);
         token = null;
+        nameSynced = false;
         status = null;
         render();
     }
-    while (!token) {
-        const response = await fetch("/api/tv/register", {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: new URLSearchParams(location.search).get("name") }),
+    while (true) {
+        while (!token) {
+            const response = await fetch("/api/tv/register", {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: requestedName }),
+            }).catch(() => null);
+            if (response?.ok) {
+                token = (await response.json()).accessToken;
+                localStorage.setItem(TV_TOKEN_KEY, token);
+                nameSynced = Boolean(requestedName);
+            } else {
+                await sleep(5000);
+            }
+        }
+        if (!requestedName || nameSynced) break;
+
+        const response = await fetch("/api/tv/name", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ name: requestedName }),
         }).catch(() => null);
         if (response?.ok) {
             token = (await response.json()).accessToken;
             localStorage.setItem(TV_TOKEN_KEY, token);
+            nameSynced = true;
+        } else if (response?.status === 401) {
+            localStorage.removeItem(TV_TOKEN_KEY);
+            token = null;
         } else {
             await sleep(5000);
         }

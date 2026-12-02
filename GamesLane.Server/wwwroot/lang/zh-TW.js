@@ -235,6 +235,10 @@ TRANSLATIONS["zh-TW"] = {
     "Not now": "以後再說",
     "Use this screen as a TV, to show the games of the people who pair it.": "將此螢幕當作電視使用，顯示與它配對的人的遊戲。",
     "Run as a TV": "作為電視執行",
+    "PC": "電腦",
+    "Tablet": "平板電腦",
+    "Phone": "手機",
+    "{type} - {name}": "{type} - {name}",
 
     "Install GamesLane": "安裝 GamesLane",
     "Tap the Share button (the square with an arrow).": "點選分享按鈕（帶箭頭的方框）。",

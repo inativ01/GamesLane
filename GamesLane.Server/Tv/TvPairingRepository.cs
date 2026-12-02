@@ -19,6 +19,13 @@ public class TvPairingRepository(IServiceScopeFactory scopeFactory) : ITvPairing
             """));
 
     /// <inheritdoc />
+    public async Task RenameAsync(string tvId, string tvName)
+    {
+        await Use(db => db.TvPairings.Where(p => p.TvId == tvId)
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.TvName, tvName)));
+    }
+
+    /// <inheritdoc />
     public async Task<bool> TouchAsync(Guid userId, string tvId, DateTimeOffset now) =>
         await Use(db => db.TvPairings.Where(p => p.UserId == userId && p.TvId == tvId)
             .ExecuteUpdateAsync(set => set.SetProperty(p => p.LastActiveAt, now))) > 0;
