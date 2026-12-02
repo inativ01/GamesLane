@@ -22,26 +22,35 @@ let lastDragEnd = -Infinity;
 let lifted = null;
 
 const SPIT_MIN_FIT = 0.5;
+const SPIT_MAX_FIT = 3;
+// The room left under the table for the Spit! button, when the user plays (a TV's table reaches the screen's bottom).
+const SPIT_BUTTON_ROOM = 72;
 
+// Sizes the table (--spit-fit scales its cards, gaps and counts) to the largest at which it fits the width inside its
+// padding and the height down to the screen's bottom (and the Spit! button).
 function fitSpitTable() {
     const table = $("spit-table");
     table.style.removeProperty("--spit-fit");
     if ($("game-screen").hidden) return;
+    const bottom = screenBottom() - (tvDisplay ? 0 : SPIT_BUTTON_ROOM);
     const fits = () => {
         const style = getComputedStyle(table);
-        return table.scrollWidth <= table.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1;
+        return table.scrollWidth <= table.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1
+            && table.getBoundingClientRect().bottom + scrollY <= bottom;
     };
-    if (fits()) return;
+    const setFit = (fit) => table.style.setProperty("--spit-fit", String(fit));
     let low = SPIT_MIN_FIT;
-    let high = 1;
-    table.style.setProperty("--spit-fit", String(low));
+    let high = SPIT_MAX_FIT;
+    setFit(high);
+    if (fits()) return;
+    setFit(low);
     if (!fits()) return;
     while (high - low > 0.02) {
         const fit = (low + high) / 2;
-        table.style.setProperty("--spit-fit", String(fit));
+        setFit(fit);
         if (fits()) low = fit; else high = fit;
     }
-    table.style.setProperty("--spit-fit", String(low));
+    setFit(low);
 }
 
 addFitter(fitSpitTable);

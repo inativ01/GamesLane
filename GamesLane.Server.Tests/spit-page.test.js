@@ -18,7 +18,7 @@ function loadFunction(name, globals = {}) {
     return context.testFunction;
 }
 
-test("the Spit table fitter shrinks overflowing rows, keeping the board's padding, and restores their normal size when they fit", () => {
+test("the Spit table fitter sizes the table to the width inside its padding and the height down to the screen's bottom", () => {
     let fit = 1;
     const screen = { hidden: false };
     const table = {
@@ -29,24 +29,37 @@ test("the Spit table fitter shrinks overflowing rows, keeping the board's paddin
             setProperty(_name, value) { fit = Number(value); },
         },
         get scrollWidth() { return Math.ceil(500 * fit); },
+        getBoundingClientRect() { return { bottom: 400 * fit }; },
     };
-    const fitSpitTable = loadFunction("fitSpitTable", {
+    const load = (tvDisplay) => loadFunction("fitSpitTable", {
         SPIT_MIN_FIT: 0.5,
+        SPIT_MAX_FIT: 3,
+        SPIT_BUTTON_ROOM: 72,
+        scrollY: 0,
+        screenBottom: () => 700,
+        tvDisplay,
         $: (id) => id === "spit-table" ? table : screen,
         getComputedStyle: () => ({ paddingLeft: `${table.padding}px`, paddingRight: `${table.padding}px` }),
     });
+    const fitSpitTable = load(false);
 
     fitSpitTable();
     assert.ok(table.scrollWidth <= table.clientWidth - 2 * table.padding + 1);
-    assert.ok(fit < 1);
+    assert.ok(fit < 1, "rows too wide for the padding are shrunk");
 
-    table.clientWidth = 600;
+    table.clientWidth = 2000;
     fitSpitTable();
-    assert.equal(fit, 1);
+    assert.ok(table.getBoundingClientRect().bottom <= 700 - 72, "a player's table leaves room for the Spit! button");
+    assert.ok(fit > 1.5, "a wide, short screen is limited by its height, and the table grows to fill it");
 
-    table.clientWidth = 520;
+    load(true)();
+    assert.ok(table.getBoundingClientRect().bottom <= 700);
+    assert.ok(fit > 1.7, "a TV's table reaches the screen's bottom");
+
+    table.clientWidth = 5000;
+    table.getBoundingClientRect = () => ({ bottom: 10 * fit });
     fitSpitTable();
-    assert.ok(fit < 1, "rows that would only fit by using the padding are shrunk");
+    assert.equal(fit, 3, "the table does not grow past the maximum");
 });
 
 test("deal celebrations occur once for a new non-final win, not for blocked or final deals", () => {

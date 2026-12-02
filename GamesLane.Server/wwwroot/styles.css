@@ -6337,8 +6337,16 @@ main.spit {
     max-width: none;
 }
 
+.tv-display main.spit {
+    padding-bottom: 0;
+}
+
+.tv-display .spit-table {
+    margin-bottom: 0;
+}
+
 .spit-table {
-    --spit-card: calc(clamp(1.3rem, min(6.4vw, 4.4vh), 2.6rem) * var(--spit-fit, 1));
+    --spit-card: calc(2.6rem * var(--spit-fit, 1));
     display: flex;
     flex-direction: column;
     align-items: center;
