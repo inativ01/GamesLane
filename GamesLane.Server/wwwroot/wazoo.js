@@ -239,8 +239,14 @@ function renderTable(game, state, view, players) {
         playerItem(game, state, view, player, players.includes(player))));
 }
 
-// The dice and the scorecard take the largest font size (9 to 18 pixels) at which they fit the screen; then a name too
-// long for its column makes all the columns show only their icons, and a note too long for its row is left out.
+// The share of the scorecard's width that the box names take, from the most to the least (the players' columns share the
+// rest).
+const FIRST_COLUMN_MAX = 48;
+const FIRST_COLUMN_MIN = 34;
+
+// The dice and the scorecard take the largest font size (9 to 18 pixels) at which they fit the screen; then the box
+// names' column narrows, down to its least, until every player's full name fits its column; if one still does not, all
+// the columns show only their icons. A note too long for its row is left out.
 function fitPlay() {
     if ($("game-screen").hidden) return;
     const play = $("yz-play");
@@ -257,12 +263,21 @@ function fitPlay() {
         play.style.fontSize = `${low}px`;
     }
     const heads = [...play.querySelectorAll("thead th")];
-    heads.forEach((th) => th.classList.remove("icon-only"));
-    const cut = heads.some((th) => {
+    const cut = () => heads.some((th) => {
         const name = th.querySelector(".seat-label-name");
         return name && name.scrollWidth > name.clientWidth;
     });
-    if (cut) heads.forEach((th) => th.classList.add("icon-only"));
+    heads.forEach((th) => th.classList.remove("icon-only"));
+    let first = FIRST_COLUMN_MAX;
+    play.style.setProperty("--yz-first", `${first}%`);
+    while (cut() && first > FIRST_COLUMN_MIN) {
+        first -= 2;
+        play.style.setProperty("--yz-first", `${first}%`);
+    }
+    if (cut()) {
+        play.style.setProperty("--yz-first", `${FIRST_COLUMN_MAX}%`);
+        heads.forEach((th) => th.classList.add("icon-only"));
+    }
     play.querySelectorAll("th[scope='row']").forEach((th) => {
         th.classList.remove("no-note");
         if (th.scrollWidth > th.clientWidth) th.classList.add("no-note");
