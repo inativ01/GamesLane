@@ -217,15 +217,15 @@ function makeDraggable(tile) {
     });
 }
 
-// Games only Premium and Admin users see in the list (hidden in index.html until the user is known); others can still
-// join one by its code or invite link. The server also enforces this rule.
-const RESTRICTED_GAMES = ["Spades", "Dominoes"];
-
+// The premium games (account.premiumGames, from the server) show in the list only to Premium and Admin users (the list
+// is hidden in index.html until the user is known); others can still join one by its code or invite link. The server
+// also enforces this rule.
 accountReady.then(async () => {
-    const canSeeRestrictedGames = account.userLevel === "Premium" || account.userLevel === "Admin";
-    RESTRICTED_GAMES.forEach((gameType) => {
-        gameList.querySelector(`[data-create="${gameType}"]`).hidden = !canSeeRestrictedGames;
+    const canSeePremiumGames = account.userLevel === "Premium" || account.userLevel === "Admin";
+    gameTiles().forEach((tile) => {
+        tile.hidden = !canSeePremiumGames && (account.premiumGames ?? []).includes(tile.dataset.create);
     });
+    gameList.hidden = false;
     const saved = isSavedUser() ? account.gameOrder : JSON.parse(localStorage.getItem(GAME_ORDER_KEY) ?? "null");
     const order = Array.isArray(saved) ? saved : [];
     if (order.length < usualOrder.length) {

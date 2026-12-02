@@ -19,7 +19,7 @@ namespace GamesLane.Server.Hubs;
 /// Games created and players joining someone else's game are counted in <see cref="ActivityCounter"/>. After every
 /// change, <see cref="ITurnNotifier"/> notifies the iPhone app's users whose turn it has become. TVs (the TV apps)
 /// connect here too, and show the games of the user who links them (<see cref="TvService"/>). Premium and Admin users
-/// can start, or join as a public game, the <see cref="UserLevelRules.RestrictedGames"/>.
+/// can start, or join as a public game, the <see cref="IPremiumGames"/>.
 /// </summary>
 public class GameHub(
     IGameSessionStore store,
@@ -30,6 +30,8 @@ public class GameHub(
     ITurnNotifier notifier,
     TvService tvs,
     IUserService users,
+    IPremiumGames premiumGames,
+    IHubContext<GameHub> hubContext,
     ILogger<GameHub> logger) : Hub, IGameHub
 {
     /// <summary>
@@ -206,14 +208,15 @@ public class GameHub(
 
     private async Task<bool> CanStart(GameType gameType)
     {
-        if (!UserLevelRules.RestrictedGames.Contains(gameType))
+        var premium = await premiumGames.GetAsync();
+        if (!premium.Contains(gameType))
         {
             return true;
         }
 
         var userId = AuthSetup.GetSavedUserId(Context.User);
         var level = userId is { } id ? await users.GetUserLevelAsync(id) : null;
-        return UserLevelRules.CanStart(level, gameType);
+        return UserLevelRules.CanStart(level, gameType, premium);
     }
 
     /// <inheritdoc />
@@ -589,6 +592,58 @@ public class GameHub(
     /// <inheritdoc />
     public Task EndRummyTurn(string sessionId, int seat) =>
         Act(sessionId, (IRummySession s, out string? error) => s.TryEndTurn(UserKey, seat, out error));
+
+    /// <inheritdoc />
+    public async Task CallSpit(string sessionId, int seat)
+    {
+        await Act(sessionId, (ISpitSession s, out string? error) => s.TryCall(UserKey, seat, timeProvider.GetUtcNow(), out error));
+        if (await store.GetAsync(sessionId) is ISpitSession { CountdownEndsAt: { } endsAt } session)
+        {
+            _ = EndCountdownAsync(hubContext.Clients, store, notifier, timeProvider, logger, session, endsAt);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task PlaySpitCard(string sessionId, int seat, string? card, int pile) =>
+        Act(sessionId, (ISpitSession s, out string? error) => s.TryPlay(UserKey, seat, card, pile, out error));
+
+    /// <inheritdoc />
+    public Task MoveSpitCard(string sessionId, int seat, int from, int to) =>
+        Act(sessionId, (ISpitSession s, out string? error) => s.TryMove(UserKey, seat, from, to, out error));
+
+    /// <inheritdoc />
+    public Task TurnUpSpitCard(string sessionId, int seat, int pile) =>
+        Act(sessionId, (ISpitSession s, out string? error) => s.TryTurnUp(UserKey, seat, pile, out error));
+
+    /// <inheritdoc />
+    public Task TakeSpitPile(string sessionId, int seat, int pile) =>
+        Act(sessionId, (ISpitSession s, out string? error) => s.TryTakePile(UserKey, seat, pile, out error));
+
+    /// <summary>
+    /// Turns up the cards when a countdown ends at <paramref name="endsAt"/>, and sends the new state, in the background
+    /// (the hub is gone by then, so it uses the hub context). <see cref="DisconnectedSeatsMonitor"/> also ends countdowns,
+    /// e.g. after a restart.
+    /// </summary>
+    private static async Task EndCountdownAsync(IHubClients<IClientProxy> clients, IGameSessionStore store, ITurnNotifier notifier,
+        TimeProvider timeProvider, ILogger logger, IGameSession session, DateTimeOffset endsAt)
+    {
+        try
+        {
+            if (endsAt - timeProvider.GetUtcNow() is var wait && wait > TimeSpan.Zero)
+            {
+                await Task.Delay(wait + TimeSpan.FromMilliseconds(20), timeProvider);
+            }
+
+            if (session.UpdateTimers(timeProvider.GetUtcNow()))
+            {
+                await BroadcastState(clients, store, notifier, session);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not end the countdown of session {SessionId}.", session.Id);
+        }
+    }
 
     /// <inheritdoc />
     public Task RevealNext(string sessionId, int revealed) =>

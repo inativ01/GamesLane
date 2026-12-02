@@ -45,7 +45,8 @@ public static class AccountEndpoints
     /// </summary>
     public static void MapAccountEndpoints(this WebApplication app)
     {
-        app.MapGet("/auth/me", async (HttpContext context, IUserService users, AuthProviders providers, IIssueTracker issues) =>
+        app.MapGet("/auth/me", async (HttpContext context, IUserService users, AuthProviders providers, IIssueTracker issues,
+            IPremiumGames premiumGames) =>
         {
             var user = await RefreshAsync(context.User, users);
             var savedId = AuthSetup.GetSavedUserId(user);
@@ -68,6 +69,7 @@ public static class AccountEndpoints
                 feedback = issues.IsConfigured,
                 userLevel,
                 isAdmin = UserLevelRules.IsAdmin(userLevel),
+                premiumGames = (await premiumGames.GetAsync()).Order(),
             });
         });
 

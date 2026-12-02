@@ -78,6 +78,7 @@ enum Games {
         "Spades": "Spades",
         "Dominoes": "Dominoes",
         "Rummy": "Rummy",
+        "Spit": "Spit / Speed",
     ]
 
     static let pictures: [String: String] = [
@@ -92,6 +93,7 @@ enum Games {
         "Spades": "spades",
         "Dominoes": "dominoes",
         "Rummy": "rummy",
+        "Spit": "spit",
     ]
 
     /// The games the TV can show during a game; the others show their lobby, then the splash picture.

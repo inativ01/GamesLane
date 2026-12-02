@@ -9,9 +9,12 @@ namespace GamesLane.Server.Users;
 public static class UserLevelRules
 {
     /// <summary>
-    /// Games available to Premium and Admin users.
+    /// The games named in the <c>PremiumGames</c> table, leaving out names that are not a <see cref="GameType"/>.
     /// </summary>
-    public static IReadOnlySet<GameType> RestrictedGames { get; } = new HashSet<GameType> { GameType.Spades, GameType.Dominoes };
+    public static IReadOnlySet<GameType> ParseGames(IEnumerable<string> names) =>
+        names.Where(name => Enum.TryParse<GameType>(name, out var type) && type.ToString() == name)
+            .Select(Enum.Parse<GameType>)
+            .ToHashSet();
 
     /// <summary>
     /// Whether a user can open the admin page and the all-cards page.
@@ -19,8 +22,9 @@ public static class UserLevelRules
     public static bool IsAdmin(UserLevel? level) => level == UserLevel.Admin;
 
     /// <summary>
-    /// Whether a user can start or join a public game of this type.
+    /// Whether a user can start or join a public game of this type: any game, except the
+    /// <paramref name="premiumGames"/> only for Premium and Admin users.
     /// </summary>
-    public static bool CanStart(UserLevel? level, GameType gameType) =>
-        !RestrictedGames.Contains(gameType) || level is UserLevel.Premium or UserLevel.Admin;
+    public static bool CanStart(UserLevel? level, GameType gameType, IReadOnlySet<GameType> premiumGames) =>
+        !premiumGames.Contains(gameType) || level is UserLevel.Premium or UserLevel.Admin;
 }

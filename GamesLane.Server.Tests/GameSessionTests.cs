@@ -8,6 +8,7 @@ using GamesLane.Server.Games.FinalCard;
 using GamesLane.Server.Games.Hearts;
 using GamesLane.Server.Games.Spades;
 using GamesLane.Server.Games.Rummy;
+using GamesLane.Server.Games.Spit;
 using GamesLane.Server.Games.Yaniv;
 using GamesLane.Server.Games.Wazoo;
 using GamesLane.Server.Hubs;
@@ -1147,6 +1148,14 @@ public class GameSessionTests
         rummy.TryMoveCard(Alice, 0, "J♣#1", -1, out _);
         AssertSameAfterReload(rummy, () => new RummySession("ABC123", UnshuffledRummy),
             s => s.TryMoveCard(Alice, 0, "Q♣#1", 0, out var e) ? null : e);
+
+        var spit = Started(new SpitSession("ABC123", _ => { }));
+        spit.TryCall(Alice, 0, Now, out _);
+        spit.TryCall(Bob, 1, Now, out _);
+        spit.UpdateTimers(Now + SpitRules.Countdown);
+        spit.TryPlay(Alice, 0, "2♣", 0, out _);
+        AssertSameAfterReload(spit, () => new SpitSession("ABC123", _ => { }),
+            s => s.TryPlay(Bob, 1, "2♥", 1, out var e) ? null : e);
     }
 
     // Saves the session, loads it into a new one, reconnects its users, and checks both give the same public state

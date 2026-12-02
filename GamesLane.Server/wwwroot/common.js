@@ -82,11 +82,12 @@ const GAME_PAGES = {
     Spades: "/spades.html",
     Dominoes: "/dominoes.html",
     Rummy: "/rummy.html",
+    Spit: "/spit.html",
 };
 const GAME_TITLES = {
     TicTacToe: "Tic-tac-toe", PokerHeist: "Poker Heist", Backgammon: "Backgammon",
     RichManPoorMan: "Rich man, poor man", Wazoo: "Wazoo", FinalCard: "Final Card", Yaniv: "Yaniv",
-    Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy",
+    Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Spit / Speed",
 };
 
 const help = startHelp();
@@ -161,7 +162,8 @@ let busyElement = null;
 let busyTimer = null;
 
 // The current user, set once accountReady resolves:
-// { signedIn, kind, name, icon, uploadedIcon, gameOrder, settings, providers, icons, feedback, userLevel, isAdmin }. kind
+// { signedIn, kind, name, icon, uploadedIcon, gameOrder, settings, providers, icons, feedback, userLevel, isAdmin,
+// premiumGames }. premiumGames lists the games only Premium and Admin users can find and start. kind
 // is "Guest", "Registered" or a provider such as "Google"; gameOrder is a saved user's order of games on the main screen,
 // or null; settings is a saved user's { chat, sound, cards } (see userSettings), or null. Everyone is logged in, as a
 // guest at least; signedIn is false only if the server could not be reached.
@@ -249,7 +251,7 @@ const accountReady = (async () => {
             account = await fetchAccount();
         }
     }
-    account ??= { signedIn: false, providers: [], icons: [] };
+    account ??= { signedIn: false, providers: [], icons: [], premiumGames: [] };
     // Every visit renews the login token, so a saved user's keeps working as long as they come back within 30 days.
     if (account.signedIn && account.accessToken) {
         saveToken(account.accessToken);
@@ -1341,7 +1343,7 @@ function startHelp() {
         .then((html) => {
             const content = new DOMParser().parseFromString(html, "text/html").querySelector(".help-content");
             if (!["Premium", "Admin"].includes(account.userLevel)) {
-                ["spades", "dominoes"].forEach((game) => {
+                (account.premiumGames ?? []).map((type) => GAME_PAGES[type]?.slice(1, -".html".length)).forEach((game) => {
                     const gameSection = content.querySelector(`#help-${game}`);
                     if (gameSection?.id !== `help-${section}`) gameSection?.remove();
                 });
@@ -1576,6 +1578,11 @@ const GAME_SOUNDS = {
     },
     // One of the last seconds of the user's turn timer: a short tick, a semitone higher at each `step` (from 0).
     tick: (audio, at, step = 0) => tone(audio, at, 660 * 2 ** (step / 12), 0.08, { volume: 0.08, type: "triangle" }),
+    // A card put where it cannot go: a short, low buzz.
+    wrong: (audio, at) => {
+        tone(audio, at, 150, 0.09, { volume: 0.07, type: "square", to: 110 });
+        tone(audio, at + 0.1, 120, 0.12, { volume: 0.07, type: "square", to: 90 });
+    },
     // The user's turn has come: two rising notes.
     turn: (audio, at) => {
         tone(audio, at, 660, 0.14, { volume: 0.12 });
