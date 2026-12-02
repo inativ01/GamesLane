@@ -466,7 +466,8 @@ public interface IGameHub
 
     /// <summary>
     /// Spit / Speed: <paramref name="seat"/>, which the caller must hold, calls Spit (Flip in Speed): to start the deal,
-    /// or when stuck. Once both seats have called, the cards turn up after a countdown of 5 seconds.
+    /// or once neither player can play (refused while a card can still be played). Once both seats have called, the cards
+    /// turn up after a countdown of 5 seconds.
     /// </summary>
     Task CallSpit(string sessionId, int seat);
 

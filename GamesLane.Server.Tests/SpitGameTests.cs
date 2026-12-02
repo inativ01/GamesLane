@@ -75,6 +75,18 @@ public class SpitGameTests
     }
 
     [Fact]
+    public void Spit_can_be_called_while_playing_only_when_nobody_can_play()
+    {
+        var game = Unshuffled();
+        Start(game);
+        Assert.False(game.IsStuck);
+
+        Assert.False(game.TryCall(0, Now, out var error));
+        Assert.Equal("A card can still be played.", error);
+        Assert.False(game.HasCalled(0));
+    }
+
+    [Fact]
     public void A_stock_pile_top_card_is_played_on_either_centre_pile_and_the_next_card_turns_up()
     {
         var game = Unshuffled();

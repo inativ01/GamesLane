@@ -15,7 +15,7 @@ const sameRank = (a, b) => Boolean(a && b) && rankOf(a) === rankOf(b);
 // The card chosen: its seat, the card and where it is (a stock pile, or -1 for the Speed hand).
 let selected = null;
 let currentGame = null;
-let played = { seat: null, at: -Infinity };
+let played = { from: null, at: -Infinity };
 let lastDragEnd = -Infinity;
 
 const playerName = (state, seat) => state.seats[seat]?.name ?? t("Seat {n}", { n: seat + 1 });
@@ -102,6 +102,7 @@ function cardButton(game, seat, card, from) {
     button.classList.toggle("fits", pilesFor(game, card).length > 0);
     button.addEventListener("click", () => (from >= 0 ? tapStock(game, seat, from, card) : tapCard(game, seat, card, from)));
     draggable(button, seat, card, from);
+    button.dataset.card = `${seat}:${card}`;
     return button;
 }
 
@@ -118,6 +119,7 @@ function stockElement(game, seat, pile, index, mine) {
     const under = pile.faceDown + pile.faceUp.length - 1;
     const face = top && mine ? cardButton(game, seat, top, index) : top ? cardElement(top) : el("span", "card spit-no-card");
     const slot = el("div", "spit-stock", face);
+    if (top) face.dataset.card = `${seat}:${top}`;
     slot.classList.toggle("stacked", under > 0);
     if (under > 0) slot.append(el("span", "spit-under", `+${under}`));
     if (mine) {
@@ -140,7 +142,9 @@ function sideElement(game, state, view, seat, near) {
     if (game.style === "Speed") {
         const hand = mine ? view.private?.hands.find((h) => h.seat === seat) : null;
         const cards = hand ? hand.cards.map((card) => cardButton(game, seat, card, -1)) : Array.from({ length: player.hand }, () => cardElement());
-        row = el("div", "spit-row", el("div", "spit-hand", ...cards), reserve(player.draw, t("Draw pile")));
+        const handRow = el("div", "spit-hand", ...cards);
+        handRow.dataset.hand = String(seat);
+        row = el("div", "spit-row", handRow, reserve(player.draw, t("Draw pile")));
     } else {
         row = el("div", "spit-row", el("div", "spit-stocks", ...player.stock.map((pile, i) => stockElement(game, seat, pile, i, mine))),
             reserve(player.spitCards, t("Spit cards")));
@@ -285,17 +289,26 @@ function noticeCountdown(game, state) {
     }
 }
 
-// What changed for everyone, once (not when the page opens): a card played lands on its pile from its player's side,
-// with the card's sound.
+// What changed for everyone, once (not when the page opens): a card played or moved makes the card's sound, and a new
+// card played (not a stock card moved, nor cards turned up) lands on its pile from where it was on the screen before
+// this update: its place in the stock piles or the user's hand (data-card), or else the player's hidden hand
+// (data-hand). Without such a place, it is not animated.
 function noticePlays(game, state, view) {
     if (view.changed("actions", [state.gameNumber, game.actions]) && game.actions > 0) {
         playGameSound("card");
-        if (game.lastPlay) played = { seat: game.lastPlay.seat, at: performance.now() };
+    }
+    const play = game.lastPlay;
+    if (view.changed("play", [state.gameNumber, game.deal, play]) && play && game.piles[play.pile].top === play.card) {
+        const source = document.querySelector(`[data-card="${play.seat}:${play.card}"]`)
+            ?? document.querySelector(`[data-hand="${play.seat}"] .card:last-child`);
+        const from = source?.getBoundingClientRect();
+        played = from?.width ? { from, at: performance.now() } : { from: null, at: -Infinity };
     }
 }
 
-// The user's seats in the game that have not called yet.
-const toCall = (game, view) => game.players.filter((p) => !p.called && view.isMe(p.seat));
+// The user's seats in the game that have not called yet: to start the deal, or once neither player can play.
+const canCall = (game) => game.phase === "Ready" || (game.phase === "Playing" && game.stuck);
+const toCall = (game, view) => (canCall(game) ? game.players.filter((p) => !p.called && view.isMe(p.seat)) : []);
 
 const spit = startSessionPage("Spit", (game, state, view) => {
     currentGame = game;
@@ -321,14 +334,14 @@ const spit = startSessionPage("Spit", (game, state, view) => {
     $("spit-message").hidden = !message;
     const age = animationAge(played.at, 450);
     const landed = game.lastPlay && document.querySelector(`[data-drop="pile:${game.lastPlay.pile}"] .card`);
-    if (age !== null && landed) flyFrom(landed, document.querySelector(`.spit-player[data-seat="${played.seat}"]`), age);
+    if (age !== null && landed && played.from) flyFrom(landed, played.from, age);
 
     const calling = toCall(game, view);
     const button = $("spit-call");
     button.hidden = !view.isPlayer || !(game.phase === "Ready" || game.phase === "Playing");
     button.textContent = callWord(game);
     button.disabled = calling.length === 0;
-    button.classList.toggle("urgent", calling.length > 0 && (game.phase === "Ready" || game.stuck));
+    button.classList.toggle("urgent", calling.length > 0);
 });
 
 $("spit-call").addEventListener("click", () => {

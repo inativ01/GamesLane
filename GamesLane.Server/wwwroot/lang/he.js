@@ -1255,6 +1255,7 @@ TRANSLATIONS.he = {
     "The cards are about to turn up.": "הקלפים עומדים להיחשף.",
     "This deal is over.": "החלוקה הזאת הסתיימה.",
     "Waiting for the other player.": "ממתינים לצד השני.",
+    "A card can still be played.": "עדיין אפשר לשחק קלף.",
     "Call Flip to start.": "הקישו על הופכים! כדי להתחיל.",
     "Call Spit to start.": "הקישו על Spit! כדי להתחיל.",
     "Wait for the cards to turn up.": "חכו שהקלפים ייחשפו.",

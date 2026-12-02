@@ -82,7 +82,8 @@ public interface ISpitGame
     int SideCount(int pile);
 
     /// <summary>
-    /// <paramref name="player"/> calls Spit (Flip in Speed): to start the deal, or when stuck. Once both have called, the
+    /// <paramref name="player"/> calls Spit (Flip in Speed): to start the deal, or once <see cref="IsStuck"/> (refused
+    /// while a card can still be played). Once both have called, the
     /// countdown runs from <paramref name="now"/>.
     /// </summary>
     bool TryCall(int player, DateTimeOffset now, out string? error);

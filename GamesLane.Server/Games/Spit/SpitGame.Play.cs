@@ -12,6 +12,7 @@ public partial class SpitGame
             SpitPhase.Countdown => "The cards are about to turn up.",
             SpitPhase.Choosing or SpitPhase.Over => "This deal is over.",
             _ when _called[player] => "Waiting for the other player.",
+            SpitPhase.Playing when !IsStuck => "A card can still be played.",
             _ => null,
         };
         if (error is not null)

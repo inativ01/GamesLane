@@ -1255,6 +1255,7 @@ TRANSLATIONS.fr = {
     "The cards are about to turn up.": "Les cartes vont se retourner.",
     "This deal is over.": "Cette donne est terminée.",
     "Waiting for the other player.": "En attente de l'autre joueur.",
+    "A card can still be played.": "Une carte peut encore être jouée.",
     "Call Flip to start.": "Touche Retourne ! pour commencer.",
     "Call Spit to start.": "Touche Spit ! pour commencer.",
     "Wait for the cards to turn up.": "Attends que les cartes se retournent.",

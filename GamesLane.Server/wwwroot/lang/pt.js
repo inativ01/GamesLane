@@ -1256,6 +1256,7 @@ TRANSLATIONS.pt = {
     "The cards are about to turn up.": "As cartas vão ser viradas.",
     "This deal is over.": "Esta distribuição acabou.",
     "Waiting for the other player.": "Esperando o outro jogador.",
+    "A card can still be played.": "Ainda dá para jogar uma carta.",
     "Call Flip to start.": "Toque em Vira! para começar.",
     "Call Spit to start.": "Toque em Spit! para começar.",
     "Wait for the cards to turn up.": "Espere as cartas serem viradas.",

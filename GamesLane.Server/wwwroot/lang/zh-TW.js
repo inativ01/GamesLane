@@ -1255,6 +1255,7 @@ TRANSLATIONS["zh-TW"] = {
     "The cards are about to turn up.": "牌即將翻開。",
     "This deal is over.": "本局已結束。",
     "Waiting for the other player.": "正在等待另一位玩家。",
+    "A card can still be played.": "還有牌可以出。",
     "Call Flip to start.": "請點按「翻牌！」開始。",
     "Call Spit to start.": "請點按「Spit!」開始。",
     "Wait for the cards to turn up.": "請等待牌翻開。",

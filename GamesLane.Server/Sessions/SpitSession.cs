@@ -70,9 +70,9 @@ public record SpitHand(int Seat, IReadOnlyList<string> Cards, bool CanPlay);
 public record SpitPrivateState(IReadOnlyList<SpitHand> Hands);
 
 /// <summary>
-/// A Spit / Speed game for 2 seats, with the options' style. The players are the game's seats in seat order. The game
-/// waits for the seats that have not called Spit (or Flip), and at the end of a Spit deal for the one that chooses a
-/// pile; absent players cannot be skipped. The countdown ends in <see cref="GameSession.UpdateTimers"/>.
+/// A Spit / Speed game for 2 seats, with the options' style. The players are the game's seats in seat order. To start a
+/// deal, and when neither can play, the game waits for the seats that have not called Spit (or Flip); at the end of a
+/// Spit deal, for the one that chooses a pile. Absent players cannot be skipped. The countdown ends in <see cref="GameSession.UpdateTimers"/>.
 /// </summary>
 public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSession(id), ISpitSession
 {
@@ -134,7 +134,7 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
     /// <inheritdoc />
     protected override IEnumerable<int> AwaitedSeats => _game switch
     {
-        { Phase: SpitPhase.Ready or SpitPhase.Playing } game => Players.Where(p => !game.HasCalled(p)).Select(SeatOf),
+        { Phase: SpitPhase.Ready } or { IsStuck: true } => Players.Where(p => !_game.HasCalled(p)).Select(SeatOf),
         { Phase: SpitPhase.Choosing, Chooser: { } chooser } => [SeatOf(chooser)],
         _ => [],
     };
