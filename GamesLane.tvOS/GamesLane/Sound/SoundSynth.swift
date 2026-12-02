@@ -9,7 +9,7 @@ struct SoundSynth {
     }
 
     enum Filter {
-        case bandpass, lowpass
+        case bandpass, lowpass, highpass
     }
 
     static let sampleRate = 44_100.0
@@ -17,8 +17,9 @@ struct SoundSynth {
     private var random = SystemRandomNumberGenerator()
 
     /// A note of `frequency` at `at` seconds for `length` seconds, gliding to `to` if given: up to `volume` in 10 ms,
-    /// then fading out exponentially.
-    mutating func tone(_ at: Double, _ frequency: Double, _ length: Double, volume: Double = 0.2, wave: Wave = .sine, to: Double? = nil) {
+    /// held until `hold` seconds if given, then fading out exponentially.
+    mutating func tone(_ at: Double, _ frequency: Double, _ length: Double, volume: Double = 0.2, wave: Wave = .sine, to: Double? = nil,
+                       hold: Double = 0.01) {
         let start = Int(at * Self.sampleRate)
         let count = Int((length + 0.02) * Self.sampleRate)
         grow(start + count)
@@ -34,24 +35,28 @@ struct SoundSynth {
             case .square: p < 0.5 ? 1 : -1
             case .sawtooth: 2 * p - 1
             }
-            let gain = time < 0.01 ? ramp(0.0001, volume, time / 0.01) : time < length ? ramp(volume, 0.0001, (time - 0.01) / (length - 0.01)) : 0
+            let gain = time < 0.01 ? ramp(0.0001, volume, time / 0.01) : time < hold ? volume
+                : time < length ? ramp(volume, 0.0001, (time - hold) / (length - hold)) : 0
             samples[start + i] += Float(value * gain)
         }
     }
 
-    /// A burst of white noise through a band-pass or low-pass filter at `frequency`, starting at `volume` and fading
-    /// out exponentially over `length` seconds.
+    /// A burst of white noise through a band-pass, low-pass or high-pass filter at `frequency`, starting at `volume` and
+    /// fading out exponentially over `length` seconds.
     mutating func noise(_ at: Double, _ length: Double, volume: Double = 0.3, filter: Filter = .bandpass, frequency: Double = 2000, q: Double = 1) {
         let start = Int(at * Self.sampleRate)
         let count = Int((length + 0.02) * Self.sampleRate)
         grow(start + count)
         let w = 2 * .pi * frequency / Self.sampleRate
-        // Web Audio's low-pass Q is in decibels; its band-pass Q is the plain quality factor (RBJ's cookbook filters).
-        let quality = filter == .lowpass ? pow(10, q / 20) : max(q, 0.0001)
+        // Web Audio's low-pass and high-pass Q is in decibels; its band-pass Q is the plain quality factor (RBJ's
+        // cookbook filters).
+        let quality = filter == .bandpass ? max(q, 0.0001) : pow(10, q / 20)
         let alpha = sin(w) / (2 * quality)
-        let (b0, b1, b2): (Double, Double, Double) = filter == .bandpass
-            ? (alpha, 0, -alpha)
-            : ((1 - cos(w)) / 2, 1 - cos(w), (1 - cos(w)) / 2)
+        let (b0, b1, b2): (Double, Double, Double) = switch filter {
+        case .bandpass: (alpha, 0, -alpha)
+        case .lowpass: ((1 - cos(w)) / 2, 1 - cos(w), (1 - cos(w)) / 2)
+        case .highpass: ((1 + cos(w)) / 2, -(1 + cos(w)), (1 + cos(w)) / 2)
+        }
         let a0 = 1 + alpha, a1 = -2 * cos(w), a2 = 1 - alpha
         var x1 = 0.0, x2 = 0.0, y1 = 0.0, y2 = 0.0
         for i in 0..<count {

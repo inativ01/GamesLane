@@ -45,22 +45,25 @@ struct IconView: View {
     }
 }
 
-/// A seat's icon and name, with "(away)" and a spinner while its holder is disconnected (see `seatLabel` in
-/// common.js).
+/// A seat's icon and name (only the icon when `iconOnly`, if it has one), with "(away)" and a spinner while its holder
+/// is disconnected (see `seatLabel` in common.js).
 struct SeatLabel: View {
     let seat: SeatInfo?
     let fallback: String
     let texts: Texts
     let server: URL
     var size: CGFloat = 34
+    var iconOnly = false
 
     var body: some View {
         HStack(spacing: size * 0.3) {
             if let seat {
                 IconView(icon: seat.icon, server: server, size: size)
             }
-            Text(name)
-                .lineLimit(1)
+            if !iconOnly || seat == nil {
+                Text(name)
+                    .lineLimit(1)
+            }
             if let seat, seat.status != "Present" {
                 ProgressView()
                     .scaleEffect(0.6)
@@ -90,7 +93,10 @@ struct GameHeader<Content: View>: View {
             if let picture = Games.pictures[state.gameType] {
                 Image("Games/\(picture)").resizable().scaledToFit().frame(width: 192, height: 192)
             }
-            Text(texts.t(Games.names[state.gameType] ?? state.gameType)).font(.system(size: 156, weight: .heavy))
+            Text(texts.t(Games.names[state.gameType] ?? state.gameType))
+                .font(.system(size: 156, weight: .heavy))
+                .lineLimit(1)
+                .minimumScaleFactor(0.3)
             content
             SessionCodeView(state: state, server: server)
         }

@@ -8,25 +8,42 @@ import Observation
 final class TvModel {
     /// What the screen shows.
     enum Screen: Equatable {
-        case connecting, pairing, waiting, lobby, game, rummy, unsupported
+        case connecting, pairing, waiting, lobby, game
+    }
+
+    /// A banner on screen; `id` tells one from the next.
+    struct ShownBanner: Equatable {
+        let id: Int
+        let banner: Banner
+    }
+
+    /// Spit's countdown on screen: from 5 seconds at `started`, then its word from `finished`.
+    struct Countdown: Equatable {
+        static let seconds = 5
+
+        let id: Int
+        let word: String
+        let started: Date
+        var finished: Date?
     }
 
     let server: URL
     private(set) var status: TvStatus?
     private(set) var texts = Texts(code: Texts.deviceLanguage())
     private(set) var state: SessionState?
-    private(set) var heist: PokerHeistState?
-    private(set) var rummy: RummyState?
+    private(set) var game: TvGame?
     private(set) var connected = false
-    /// Changes each time the crew opens a vault (confetti), and each time the cards are shuffled.
+    /// Changes each time a success is celebrated (confetti), and each time the cards are shuffled.
     private(set) var celebration = 0
     private(set) var shuffle = 0
+    private(set) var banner: ShownBanner?
+    private(set) var countdown: Countdown?
 
     @ObservationIgnored private var hub: HubConnection!
     @ObservationIgnored private var token: String?
     @ObservationIgnored private var session: String?
-    @ObservationIgnored private var tracker = ChangeTracker()
-    @ObservationIgnored private var celebrated = Set<String>()
+    @ObservationIgnored private var notices = GameNotices()
+    @ObservationIgnored private var shown = 0
     @ObservationIgnored private var codeRefresh: Task<Void, Never>?
     @ObservationIgnored private var translations: [String: [String: String]] = [:]
 
@@ -62,10 +79,7 @@ final class TvModel {
         if state.inLobby {
             return .lobby
         }
-        if state.gameType == "PokerHeist" && heist != nil {
-            return .game
-        }
-        return state.gameType == "Rummy" && rummy != nil ? .rummy : .unsupported
+        return game == nil ? .waiting : .game
     }
 
     /// Registers the TV if it has no token yet (trying again every 5 seconds), then connects.
@@ -138,9 +152,9 @@ final class TvModel {
         session = sessionId
         if state?.sessionId != sessionId {
             state = nil
-            heist = nil
-            rummy = nil
-            tracker.reset()
+            game = nil
+            notices.reset()
+            countdown = nil
         }
         if let old {
             _ = try? await hub.invoke("LeaveSession", old)
@@ -157,8 +171,7 @@ final class TvModel {
             // No such game (any more): the waiting screen shows until the user opens another.
             if session == sessionId {
                 state = nil
-                heist = nil
-                rummy = nil
+                game = nil
             }
         }
     }
@@ -172,73 +185,92 @@ final class TvModel {
         }
         self.state = state
         if state.inLobby {
-            heist = nil
-            rummy = nil
-            tracker.lobby()
+            game = nil
+            notices.lobby()
             return
         }
-        heist = state.gameType == "PokerHeist"
-            ? (try? JSONDecoder.gamesLane.decode(GameEnvelope<PokerHeistState>.self, from: data))?.game
-            : nil
-        rummy = state.gameType == "Rummy"
-            ? (try? JSONDecoder.gamesLane.decode(GameEnvelope<RummyState>.self, from: data))?.game
-            : nil
-        if let heist {
-            notice(heist, state)
-        }
-        if let rummy {
-            notice(rummy, state)
-        }
-        tracker.rendered()
-    }
-
-    /// Sounds and confetti for what changed, as rummy.js plays them: a card for every turn ended and every card drawn,
-    /// and the fanfare with confetti for a round's winner and once the game is won.
-    private func notice(_ game: RummyState, _ state: SessionState) {
-        let sounds = GameSounds.shared
-        if tracker.changed("action", "\(state.gameNumber):\(game.roundNumber):\(game.actions)") && game.phase == "Playing" {
-            sounds.play(.card)
-        }
-        let roundWon = game.phase == "RoundOver" && game.lastResult?.winnerSeat != nil
-        let key: String? = game.phase == "GameOver" ? "won" : roundWon ? "round-\(game.roundNumber)" : nil
-        if tracker.changed("success", key ?? ""), let key, celebrated.insert("\(state.sessionId):\(state.gameNumber):\(key)").inserted {
-            celebration += 1
-            sounds.play(.fanfare)
+        game = TvGame.decode(state.gameType, from: data)
+        if let game {
+            notices.notice(game, state, texts).forEach(apply)
         }
     }
 
-    @ObservationIgnored private var chipsKey = ""
-
-    /// Sounds and confetti for what changed, as poker-heist.js plays them for everyone: the shuffle, a chip taken or
-    /// returned, shared cards turned, a hand revealed, and the fanfare with confetti each time the crew opens a vault.
-    private func notice(_ game: PokerHeistState, _ state: SessionState) {
+    private func apply(_ effect: GameEffect) {
         let sounds = GameSounds.shared
-        if tracker.changed("shuffles", "\(state.gameNumber):\(game.shuffles)") {
+        switch effect {
+        case .sound(let sound, let delay):
+            sounds.play(sound, after: delay)
+        case .shuffle:
             shuffle += 1
             sounds.play(.shuffle)
-        }
-        let key = "\(game.heist):\(game.stage)"
-        let chips = game.stage < game.chips.count ? game.chips[game.stage] : []
-        if tracker.changed("chips", ChipsSnapshot(key: key, chips: chips)) && chipsKey == key {
-            sounds.play(.chip)
-        }
-        chipsKey = key
-        if tracker.changed("community", "\(game.heist):\(game.communityCards.count)") && !game.communityCards.isEmpty {
-            sounds.play(.card)
-        }
-        if tracker.changed("revealed", "\(game.heist):\(game.revealed.count)") && !game.revealed.isEmpty {
-            sounds.play(.card)
-        }
-        let success = "\(state.sessionId):\(state.gameNumber):heist-\(game.heist)"
-        if game.phase == "HeistOver" && game.succeeded == true && celebrated.insert(success).inserted {
+        case .celebrate:
             celebration += 1
             sounds.play(.fanfare)
+        case .banner(let banner, let sound, let delay):
+            Task {
+                try? await Task.sleep(for: .seconds(delay))
+                show(banner, sound)
+            }
+        case .countdown(let word):
+            startCountdown(word)
+        case .countdownEnd:
+            if let id = countdown?.id {
+                finishCountdown(id)
+            }
+        case .countdownStop:
+            countdown = nil
         }
     }
 
-    private struct ChipsSnapshot: Encodable {
-        let key: String
-        let chips: [Int?]
+    private func show(_ banner: Banner, _ sound: GameSounds.Sound?) {
+        if let sound {
+            GameSounds.shared.play(sound)
+        }
+        shown += 1
+        let id = shown
+        self.banner = ShownBanner(id: id, banner: banner)
+        Task {
+            try? await Task.sleep(for: .seconds(banner.duration))
+            if self.banner?.id == id {
+                self.banner = nil
+            }
+        }
+    }
+
+    /// Spit's countdown: a beep each second, a whole tone higher each time, then its word with a burst (`startCountdown`
+    /// in spit.js).
+    private func startCountdown(_ word: String) {
+        shown += 1
+        let id = shown
+        countdown = Countdown(id: id, word: word, started: Date())
+        GameSounds.shared.play(.beep(0))
+        Task {
+            for step in 1...Countdown.seconds {
+                try? await Task.sleep(for: .seconds(1))
+                guard countdown?.id == id, countdown?.finished == nil else {
+                    return
+                }
+                if step < Countdown.seconds {
+                    GameSounds.shared.play(.beep(step))
+                } else {
+                    finishCountdown(id)
+                }
+            }
+        }
+    }
+
+    private func finishCountdown(_ id: Int) {
+        guard countdown?.id == id, countdown?.finished == nil else {
+            return
+        }
+        countdown?.finished = Date()
+        GameSounds.shared.play(.burst)
+        Task {
+            try? await Task.sleep(for: .seconds(0.8))
+            if countdown?.id == id {
+                countdown = nil
+            }
+        }
     }
 }
 

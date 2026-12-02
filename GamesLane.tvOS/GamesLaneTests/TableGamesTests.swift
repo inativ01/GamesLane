@@ -1,0 +1,155 @@
+import XCTest
+@testable import GamesLane
+
+final class TableGamesTests: XCTestCase {
+    private let four = ["Ada", "Ben", "Cleo", "Dan"]
+
+    private func trick(_ cards: [(Int, String)], winner: Int? = nil) -> [String: Any] {
+        ["cards": cards.map { ["seat": $0.0, "card": $0.1] }, "winnerSeat": winner ?? NSNull()]
+    }
+
+    private func hearts(_ changes: [String: Any] = [:]) throws -> HeartsTexts {
+        let player: (Int) -> [String: Any] = { seat in
+            ["seat": seat, "cardCount": 12, "score": 10 * seat, "handPoints": 0, "hasPassed": true, "heartsTaken": 0, "tookQueen": false]
+        }
+        var value: [String: Any] = [
+            "target": 100, "handNumber": 2, "phase": "Playing", "pass": "Right", "turn": 2, "heartsBroken": false,
+            "trick": trick([]), "lastTrick": trick([(0, "2♣"), (1, "5♣"), (2, "K♣"), (3, "9♣")], winner: 2),
+            "players": (0..<4).map(player), "actions": 4, "lastResult": NSNull(), "winners": [], "shuffles": 2,
+        ]
+        value.merge(changes) { $1 }
+        guard case .hearts(let game) = try TestSession.game("Hearts", value, names: four) else {
+            throw XCTSkip("not Hearts")
+        }
+        return HeartsTexts(game: game, state: try TestSession.state("Hearts", value, names: four), texts: .english)
+    }
+
+    func testHeartsShowsTheLastTrickUntilTheNextCard() throws {
+        let between = try hearts()
+        XCTAssertEqual(between.game.shownTrick.cards.count, 4)
+        XCTAssertEqual(between.game.shownTrick.winnerSeat, 2)
+        XCTAssertEqual(between.message, "Cleo won the trick.")
+        XCTAssertEqual(between.status, "⏳ Waiting for Cleo")
+        XCTAssertEqual(between.head, "Hand 2 · To 100 points")
+        let playing = try hearts(["trick": trick([(2, "Q♠")])])
+        XCTAssertEqual(playing.game.shownTrick.cards.map(\.card), ["Q♠"])
+        XCTAssertEqual(playing.message, "")
+        XCTAssertTrue(playing.game.queenPlayed)
+        XCTAssertFalse(between.game.queenPlayed)
+        XCTAssertEqual(try hearts(["pass": "Hold", "lastTrick": NSNull()]).message, "No passing in this hand.")
+        XCTAssertEqual(try hearts(["phase": "Passing"]).status, "⏳ Waiting for the others to pass their cards.")
+        XCTAssertEqual(try hearts(["phase": "GameOver", "winners": [1, 3]]).status, "🏆 Ben wins! Dan wins!")
+        XCTAssertEqual(between.points(HeartsState.ResultPlayer(seat: 0, points: 26, score: 52)), "+26 · 52 points")
+    }
+
+    private func spades(_ changes: [String: Any] = [:]) throws -> SpadesTexts {
+        let player: (Int, Any) -> [String: Any] = { seat, bid in
+            ["seat": seat, "team": seat % 2, "cardCount": 13, "bid": bid, "blind": false, "tricks": seat]
+        }
+        var value: [String: Any] = [
+            "nil": true, "blindNil": true, "target": 500, "handNumber": 1, "phase": "Bidding", "dealer": 3, "bidder": 2, "turn": 0,
+            "spadesBroken": false, "trick": trick([]), "lastTrick": NSNull(),
+            "players": [player(0, 3), player(1, 0), player(2, NSNull()), player(3, NSNull())],
+            "teams": [["team": 0, "seats": [0, 2], "score": 120, "bags": 3], ["team": 1, "seats": [1, 3], "score": 80, "bags": 1]],
+            "actions": 2, "lastResult": NSNull(), "winner": NSNull(), "shuffles": 1,
+        ]
+        value.merge(changes) { $1 }
+        guard case .spades(let game) = try TestSession.game("Spades", value, names: four) else {
+            throw XCTSkip("not Spades")
+        }
+        return SpadesTexts(game: game, state: try TestSession.state("Spades", value, names: four), texts: .english)
+    }
+
+    func testSpadesBidsTeamsAndResults() throws {
+        let bidding = try spades()
+        XCTAssertEqual(bidding.status, "⏳ Waiting for Cleo to bid.")
+        XCTAssertEqual(bidding.game.acting, 2)
+        XCTAssertEqual(bidding.teamNames(0), "Ada & Cleo")
+        XCTAssertEqual(bidding.facts(3).map(\.text), ["Dealer", "…"])
+        XCTAssertEqual(bidding.facts(1).map(\.text), ["Bid: Nil"])
+        XCTAssertEqual(bidding.teamBid(bidding.game.teams[0]), "…")
+        let playing = try spades(["phase": "Playing", "players": (0..<4).map { ["seat": $0, "team": $0 % 2, "cardCount": 12, "bid": 2, "blind": false, "tricks": 1] }])
+        XCTAssertEqual(playing.facts(0).map(\.text), ["Bid: 2", "Tricks: 1"])
+        XCTAssertEqual(playing.teamBid(playing.game.teams[1]), "4")
+        XCTAssertEqual(playing.teamTricks(playing.game.teams[1]), 2)
+        XCTAssertEqual(playing.game.acting, 0)
+        let result: [String: Any] = [
+            "teams": [["team": 0, "bid": 5, "tricks": 6, "made": true, "points": 51, "newBags": 1, "bagPenalty": false, "score": 171, "bags": 4]],
+            "nils": [["seat": 2, "blind": true, "made": false]],
+        ]
+        let over = try spades(["phase": "HandOver", "lastResult": result])
+        let team = try XCTUnwrap(over.game.lastResult?.teams.first)
+        XCTAssertEqual(over.resultTags(team).map(\.text), ["Bid made", "Cleo: Blind Nil missed"])
+        XCTAssertEqual(over.resultPoints(team), "Bid 5, took 6 · +51 · 171 points")
+        XCTAssertNil(over.game.acting)
+        XCTAssertEqual(try spades(["phase": "GameOver", "winner": 1]).status, "🏆 Ben & Dan win!")
+    }
+
+    private func dominoes(_ changes: [String: Any] = [:]) throws -> DominoesTexts {
+        var value: [String: Any] = [
+            "style": "Block", "teams": false, "target": 100, "totalRounds": NSNull(), "roundNumber": 2, "phase": "Playing", "turn": 0,
+            "hasDrawn": false, "line": ["3-5", "5-5", "5-1"], "engine": NSNull(), "trains": [], "boneyard": 14,
+            "players": [["seat": 0, "side": 0, "tileCount": 6], ["seat": 1, "side": 1, "tileCount": 5]],
+            "sideScores": [["side": 0, "seats": [0], "score": 12], ["side": 1, "seats": [1], "score": 30]],
+            "lastAction": ["seat": 1, "kind": "Played", "tile": "5-1", "target": 1, "points": 0], "actions": 3,
+            "lastResult": NSNull(), "winners": [],
+        ]
+        value.merge(changes) { $1 }
+        guard case .dominoes(let game) = try TestSession.game("Dominoes", value) else {
+            throw XCTSkip("not Dominoes")
+        }
+        return DominoesTexts(game: game, state: try TestSession.state("Dominoes", value), texts: .english)
+    }
+
+    func testDominoesTextsAndResult() throws {
+        let playing = try dominoes()
+        XCTAssertEqual(playing.status, "⏳ Waiting for Ada")
+        XCTAssertEqual(playing.message, "Ben played 5-1.")
+        XCTAssertEqual(playing.head, "Round 2 · To 100 points · Boneyard: 14")
+        XCTAssertEqual(DominoesState.ends("12-3"), [12, 3])
+        XCTAssertEqual(try dominoes(["style": "MexicanTrain", "totalRounds": 13, "engine": 12]).head, "Round 2 of 13 · Boneyard: 14")
+        let result: [String: Any] = ["round": 2, "dominoSeat": 1, "blocked": false, "players": [["seat": 0, "tiles": ["6-6"], "pips": 12]],
+                                     "points": [0, 12], "scores": [12, 42]]
+        let over = try dominoes(["phase": "GameOver", "lastResult": result, "winners": [1]])
+        XCTAssertEqual(over.status, "🏆 Ben wins!")
+        XCTAssertEqual(over.resultTags(1), ["Domino!", "🏆 Winner"])
+        XCTAssertEqual(over.resultPoints(1), "+12 · 42 points")
+        XCTAssertEqual(over.message, "")
+    }
+
+    private func spit(_ changes: [String: Any] = [:]) throws -> SpitTexts {
+        let player: (Int, Bool) -> [String: Any] = { seat, called in
+            ["seat": seat, "cards": 26, "called": called, "stock": [["faceUp": ["9♣"], "faceDown": 2]], "spitCards": 11, "hand": 0, "draw": 0]
+        }
+        var value: [String: Any] = [
+            "style": "Spit", "phase": "Ready", "deal": 2, "piles": [["top": NSNull(), "count": 0], ["top": NSNull(), "count": 0]],
+            "onePile": NSNull(), "sidePiles": [], "players": [player(0, true), player(1, false)], "stuck": false, "countdowns": 1,
+            "flipAt": NSNull(), "lastPlay": NSNull(), "actions": 0, "chooser": NSNull(),
+            "lastDeal": ["deal": 1, "firstOut": 0, "blocked": false, "players": [["seat": 0, "taken": 20, "cards": 30], ["seat": 1, "taken": 6, "cards": 22]]],
+            "winner": NSNull(), "shuffles": 2,
+        ]
+        value.merge(changes) { $1 }
+        guard case .spit(let game) = try TestSession.game("Spit", value) else {
+            throw XCTSkip("not Spit")
+        }
+        return SpitTexts(game: game, state: try TestSession.state("Spit", value), texts: .english)
+    }
+
+    func testSpitStatusCallsAndTheLastDeal() throws {
+        let ready = try spit()
+        XCTAssertEqual(ready.status, "⏳ Waiting for Ben")
+        XCTAssertEqual(ready.callWord, "Spit!")
+        XCTAssertTrue(ready.showsCall(ready.game.players[0]))
+        XCTAssertFalse(ready.showsCall(ready.game.players[1]))
+        XCTAssertEqual(ready.message, "Ada played all their stock cards first. Ada now has 30 cards. Ben now has 22 cards.")
+        XCTAssertEqual(try spit(["style": "Speed"]).callWord, "Flip!")
+        XCTAssertEqual(try spit(["phase": "Playing"]).status, "⚡ Both players play at once.")
+        XCTAssertEqual(try spit(["phase": "Playing", "stuck": true]).status, "Nobody can play.")
+        XCTAssertEqual(try spit(["phase": "Countdown"]).status, "⏳ Get ready…")
+        XCTAssertEqual(try spit(["phase": "Over", "winner": 1]).status, "🏆 Ben wins!")
+        let onePile = try spit(["onePile": 0])
+        XCTAssertTrue(onePile.showsPile(0))
+        XCTAssertFalse(onePile.showsPile(1))
+        XCTAssertTrue(onePile.message.hasSuffix("This deal has one centre pile."))
+    }
+}

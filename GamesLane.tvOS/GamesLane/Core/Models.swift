@@ -28,7 +28,7 @@ struct SeatInfo: Decodable, Equatable {
 }
 
 /// The public session state (see "Session state" in the developer guide), without the game's own state, which is read
-/// separately for the games the TV can show.
+/// separately (`TvGame`).
 struct SessionState: Decodable, Equatable {
     let sessionId: String
     let gameType: String
@@ -95,7 +95,4 @@ enum Games {
         "Rummy": "rummy",
         "Spit": "spit",
     ]
-
-    /// The games the TV can show during a game; the others show their lobby, then the splash picture.
-    static let shown: Set<String> = ["PokerHeist", "Rummy"]
 }

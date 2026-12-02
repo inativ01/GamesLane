@@ -1133,7 +1133,6 @@ TRANSLATIONS.es = {
     "Scan the QR code with your phone, or enter this code in your GamesLane profile.": "Escanea el código QR con tu teléfono, o escribe este código en tu perfil de GamesLane.",
     "Paired with {names}": "Vinculado con {names}",
     "Waiting for {name} to open a game…": "Esperando a que {name} abra una partida…",
-    "This game cannot be shown on the TV yet.": "Este juego todavía no se puede mostrar en la TV.",
     "Rummy": "Rummy",
     "Lay down runs and groups of cards until your hand is empty. Tile style or Classic.": "Baja escaleras y grupos de cartas hasta quedarte sin cartas. Estilo fichas o Clásico.",
     "2–6 players": "2–6 jugadores",
