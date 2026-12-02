@@ -35,7 +35,8 @@ function fitSpitTable() {
     const bottom = screenBottom() - (tvDisplay ? 0 : SPIT_BUTTON_ROOM);
     const fits = () => {
         const style = getComputedStyle(table);
-        return table.scrollWidth <= table.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1
+        const widest = Math.max(...Array.from(table.children, (child) => child.getBoundingClientRect().width));
+        return widest <= table.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1
             && table.getBoundingClientRect().bottom + scrollY <= bottom;
     };
     const setFit = (fit) => table.style.setProperty("--spit-fit", String(fit));

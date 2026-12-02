@@ -28,9 +28,13 @@ test("the Spit table fitter sizes the table to the width inside its padding and 
             removeProperty() { fit = 1; },
             setProperty(_name, value) { fit = Number(value); },
         },
-        get scrollWidth() { return Math.ceil(500 * fit); },
+        children: [
+            { getBoundingClientRect: () => ({ width: 100 * fit }) },
+            { getBoundingClientRect: () => ({ width: 500 * fit }) },
+        ],
         getBoundingClientRect() { return { bottom: 400 * fit }; },
     };
+    const widest = () => 500 * fit;
     const load = (tvDisplay) => loadFunction("fitSpitTable", {
         SPIT_MIN_FIT: 0.5,
         SPIT_MAX_FIT: 3,
@@ -44,7 +48,7 @@ test("the Spit table fitter sizes the table to the width inside its padding and 
     const fitSpitTable = load(false);
 
     fitSpitTable();
-    assert.ok(table.scrollWidth <= table.clientWidth - 2 * table.padding + 1);
+    assert.ok(widest() <= table.clientWidth - 2 * table.padding + 1);
     assert.ok(fit < 1, "rows too wide for the padding are shrunk");
 
     table.clientWidth = 2000;
