@@ -1137,7 +1137,6 @@ TRANSLATIONS.he = {
     "Scan the QR code with your phone, or enter this code in your GamesLane profile.": "סרקו את קוד ה־QR בטלפון, או הזינו את הקוד הזה בפרופיל שלכם ב־GamesLane.",
     "Paired with {names}": "מוצמדת אל {names}",
     "Waiting for {name} to open a game…": "ממתינים לפתיחת משחק על ידי {name}…",
-    "This game cannot be shown on the TV yet.": "עדיין אי אפשר להציג את המשחק הזה בטלוויזיה.",
     "Rummy": "רמי",
     "Lay down runs and groups of cards until your hand is empty. Tile style or Classic.": "מניחים רצפים וקבוצות של קלפים עד שהיד מתרוקנת. בסגנון אבנים או קלאסי.",
     "2–6 players": "2–6 שחקנים",

@@ -1,11 +1,14 @@
 import AVFoundation
 
 /// The sounds the TV plays, always on (the TV has no profile): the same notes as `GAME_SOUNDS` and `playFanfare` in
-/// common.js, built once and played on an audio engine, several at a time.
+/// common.js and the games' own sounds (Hearts' and Spades' breaking glass, Hearts' regal doom, Spit's countdown),
+/// each built the first time it plays and played on an audio engine, several at a time.
 @MainActor
 final class GameSounds {
-    enum Sound: CaseIterable {
-        case card, chip, shuffle, fanfare
+    enum Sound: Hashable {
+        case card, chip, shuffle, fanfare, checker, dice, finished, yaniv, assaf, protect, caught, glass, doom, burst
+        /// A second of Spit's countdown, from 0 (5 seconds left).
+        case beep(Int)
     }
 
     static let shared = GameSounds()
@@ -24,12 +27,12 @@ final class GameSounds {
             engine.connect(player, to: engine.mainMixerNode, format: format)
             players.append(player)
         }
-        for sound in Sound.allCases {
-            buffers[sound] = buffer(Self.samples(sound))
-        }
     }
 
     func play(_ sound: Sound) {
+        if buffers[sound] == nil {
+            buffers[sound] = buffer(Self.samples(sound))
+        }
         guard let buffer = buffers[sound] else {
             return
         }
@@ -43,7 +46,20 @@ final class GameSounds {
         player.play()
     }
 
-    /// The sound's samples (see `GAME_SOUNDS` and `playFanfare` in common.js).
+    /// Plays `sound` after `delay` seconds.
+    func play(_ sound: Sound, after delay: Double) {
+        guard delay > 0 else {
+            play(sound)
+            return
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(delay))
+            play(sound)
+        }
+    }
+
+    /// The sound's samples (see `GAME_SOUNDS` and `playFanfare` in common.js, `playGlassBreak` in tricks.js,
+    /// `playRegalDoom` in hearts.js, and `beep` and `burst` in spit.js).
     nonisolated static func samples(_ sound: Sound) -> [Float] {
         var synth = SoundSynth()
         switch sound {
@@ -66,6 +82,76 @@ final class GameSounds {
             for (frequency, delay, length) in [(523.0, 0.0, 0.18), (659, 0.12, 0.18), (784, 0.24, 0.18), (1047, 0.36, 0.6)] {
                 synth.tone(delay, frequency, length, volume: 0.3, wave: .triangle)
             }
+        case .checker:
+            // A checker or a tile set down: a soft, low knock.
+            synth.tone(0, 180, 0.07, volume: 0.08)
+            synth.noise(0, 0.03, volume: 0.04, filter: .lowpass, frequency: 900)
+        case .dice:
+            // Dice rattling in a cup, then landing.
+            for i in 0..<10 {
+                let hit = Double(i) * 0.055 + Double.random(in: 0...0.03)
+                synth.noise(hit, 0.035, volume: 0.3, frequency: 1400 + Double.random(in: 0...2200), q: 5)
+                synth.tone(hit, 600 + Double.random(in: 0...600), 0.03, volume: 0.04, wave: .square)
+            }
+            for delay in [0.62, 0.74] {
+                synth.noise(delay, 0.06, volume: 0.4, frequency: 900, q: 3)
+            }
+        case .finished:
+            // A player emptied their hand: a soft rising chime.
+            for (i, frequency) in [784.0, 988, 1175].enumerated() {
+                synth.tone(Double(i) * 0.09, frequency, 0.3, volume: 0.1, wave: .triangle)
+            }
+        case .yaniv:
+            // Yaniv is called: a bright brass chord.
+            for frequency in [392.0, 523, 659] {
+                synth.tone(0, frequency, 0.45, volume: 0.07, wave: .sawtooth)
+            }
+            for frequency in [523.0, 659, 784] {
+                synth.tone(0.3, frequency, 0.7, volume: 0.07, wave: .sawtooth)
+            }
+        case .assaf:
+            // The caller is Assaf: a falling "wah-wah-wah-waah".
+            for (i, frequency) in [392.0, 370, 349, 330].enumerated() {
+                synth.tone(Double(i) * 0.3, frequency, i == 3 ? 0.9 : 0.27, volume: 0.1, wave: .sawtooth, to: i == 3 ? 220 : nil)
+            }
+        case .protect:
+            // A player protects their last card: a rising shimmer.
+            for (i, frequency) in [523.0, 784, 1047, 1568].enumerated() {
+                synth.tone(Double(i) * 0.07, frequency, 0.35, volume: 0.1, wave: .triangle)
+            }
+        case .caught:
+            // A player is caught without protection: a two-tone alarm.
+            for i in 0..<4 {
+                synth.tone(Double(i) * 0.15, i % 2 == 1 ? 440 : 622, 0.14, volume: 0.08, wave: .square)
+            }
+        case .glass:
+            // A breaking glass: a sharp crack of noise, then shards ringing high.
+            synth.noise(0, 0.3, volume: 0.6, filter: .highpass, frequency: 2200)
+            for _ in 0..<10 {
+                synth.tone(0.02 + Double.random(in: 0...0.5), 2500 + Double.random(in: 0...5000), 0.08 + Double.random(in: 0...0.2), volume: 0.1)
+            }
+        case .doom:
+            // A regal doom: a slow minor brass call (D, D, F, then A), a low held D minor chord over a timpani roll.
+            for (frequency, delay, length) in [(293.7, 0.0, 0.32), (293.7, 0.36, 0.14), (349.2, 0.54, 0.32), (220, 0.92, 0.3)] {
+                synth.tone(delay, frequency, length, volume: 0.12, wave: .sawtooth, hold: length * 0.7)
+            }
+            for frequency in [73.4, 146.8, 174.6, 220] {
+                synth.tone(1.25, frequency, 1.8, volume: 0.09, wave: .sawtooth, hold: 1.8 * 0.7)
+            }
+            for i in 0..<8 {
+                synth.tone(1.25 + Double(i) * 0.07, 90, 0.35, volume: i == 0 ? 0.5 : 0.18, to: 50)
+            }
+        case .beep(let step):
+            // A second of the countdown: a beep, a whole tone higher each second.
+            let frequency = 440 * pow(2, Double(step * 2) / 12)
+            synth.tone(0, frequency, 0.25, volume: 0.16, wave: .square)
+            synth.tone(0, frequency / 2, 0.3, volume: 0.1, wave: .triangle)
+        case .burst:
+            // The cards turn up: a bright chord with a burst of noise.
+            for frequency in [523.0, 659, 784, 1047] {
+                synth.tone(0, frequency, 0.8, volume: 0.07, wave: .sawtooth)
+            }
+            synth.noise(0, 0.4, volume: 0.3, frequency: 3000, q: 0.7)
         }
         return synth.samples
     }

@@ -1138,7 +1138,6 @@ TRANSLATIONS.pt = {
     "Scan the QR code with your phone, or enter this code in your GamesLane profile.": "Escaneie o código QR com seu celular, ou digite este código no seu perfil do GamesLane.",
     "Paired with {names}": "Pareada com {names}",
     "Waiting for {name} to open a game…": "Esperando {name} abrir uma partida…",
-    "This game cannot be shown on the TV yet.": "Este jogo ainda não pode ser mostrado na TV.",
     "Rummy": "Rummy",
     "Lay down runs and groups of cards until your hand is empty. Tile style or Classic.": "Baixe sequências e grupos de cartas até esvaziar a mão. Estilo pedras ou Clássico.",
     "2–6 players": "2–6 jogadores",
