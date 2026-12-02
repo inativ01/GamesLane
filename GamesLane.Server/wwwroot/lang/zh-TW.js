@@ -1133,7 +1133,6 @@ TRANSLATIONS["zh-TW"] = {
     "Scan the QR code with your phone, or enter this code in your GamesLane profile.": "請用手機掃描 QR 碼，或在您的 GamesLane 個人資料中輸入此代碼。",
     "Paired with {names}": "已與 {names} 配對",
     "Waiting for {name} to open a game…": "正在等待 {name} 開啟遊戲…",
-    "This game cannot be shown on the TV yet.": "此遊戲暫時還無法在電視上顯示。",
     "Rummy": "拉密",
     "Lay down runs and groups of cards until your hand is empty. Tile style or Classic.": "打出順子和組合，直到手中沒有牌。數字牌風格或經典玩法。",
     "2–6 players": "2–6 位玩家",

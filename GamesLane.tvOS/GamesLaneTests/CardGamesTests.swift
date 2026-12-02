@@ -1,0 +1,129 @@
+import XCTest
+@testable import GamesLane
+
+final class CardGamesTests: XCTestCase {
+    private let four = ["Ada", "Ben", "Cleo", "Dan"]
+
+    private func rich(_ changes: [String: Any] = [:]) throws -> RichManPoorManTexts {
+        let player: (Int, Int, Int) -> [String: Any] = { seat, place, cards in
+            ["seat": seat, "place": place, "cardCount": cards, "passed": false, "roundThrow": NSNull(), "finished": NSNull(), "isActive": true,
+             "exchangeCount": 0, "hasGiven": false]
+        }
+        var value: [String: Any] = [
+            "gameNumber": 2, "phase": "Playing", "players": [player(2, 1, 5), player(0, 2, 7), player(1, 3, 6), player(3, 4, 9)], "turn": 0,
+            "currentThrow": ["seat": 2, "cards": ["9♥", "9♣"]], "lastThrow": NSNull(), "throws": 6, "lastRoundWinner": NSNull(),
+            "ranking": [], "joinRequests": [], "shuffles": 2,
+        ]
+        value.merge(changes) { $1 }
+        guard case .richManPoorMan(let game) = try TestSession.game("RichManPoorMan", value, names: four) else {
+            throw XCTSkip("not Rich man, poor man")
+        }
+        return RichManPoorManTexts(game: game, state: try TestSession.state("RichManPoorMan", value, names: four), texts: .english)
+    }
+
+    func testRichManPoorManTableCallsAndExchange() throws {
+        let playing = try rich()
+        XCTAssertEqual(playing.status, "⏳ Waiting for Ada")
+        XCTAssertEqual(playing.pileText, "Cleo threw:")
+        XCTAssertEqual(playing.pileCards?.cards, ["9♥", "9♣"])
+        XCTAssertEqual(playing.pileCards?.faded, false)
+        let last = try rich(["currentThrow": NSNull(), "lastThrow": ["seat": 1, "cards": ["A♠"]], "lastRoundWinner": 1])
+        XCTAssertEqual(last.pileText, "Ben won the round.")
+        XCTAssertEqual(last.pileCards?.faded, true)
+        var player = playing.game.players[0]
+        XCTAssertNil(playing.call(player))
+        player = RichManPoorManState.Player(seat: 2, place: 1, cardCount: 5, passed: false, roundThrow: ["10♦", "10♠"], finished: nil,
+                                            isActive: true, exchangeCount: 0, hasGiven: false)
+        XCTAssertEqual(playing.call(player)?.text, "2×10")
+        let exchanging = try rich(["phase": "Exchanging"])
+        let giver = RichManPoorManState.Player(seat: 2, place: 1, cardCount: 5, passed: false, roundThrow: nil, finished: nil, isActive: true,
+                                               exchangeCount: 2, hasGiven: true)
+        XCTAssertEqual(exchanging.exchange(giver), "✓ Gave 2 cards to #4")
+        XCTAssertEqual(exchanging.status, "🔄 Card exchange: 0/0 given")
+    }
+
+    func testRichManPoorManAfterAGame() throws {
+        let over = try rich(["phase": "GameOver", "ranking": [2, 0, 1, 3]])
+        XCTAssertEqual(over.status, "🏁 Game 2 is over.")
+        XCTAssertEqual(over.pileText, "The next game's places:")
+        XCTAssertEqual(over.ranked, [2, 0, 1, 3])
+        XCTAssertNil(over.fewPlayersNote)
+        XCTAssertNil(over.pileCards)
+    }
+
+    private func finalCard(_ changes: [String: Any] = [:]) throws -> FinalCardTexts {
+        let player: (Int, Int) -> [String: Any] = { seat, cards in
+            ["seat": seat, "cardCount": cards, "score": 0, "handSize": 7, "finished": NSNull(), "protected": false, "penaltyCards": 0]
+        }
+        var value: [String: Any] = [
+            "style": "Israeli", "end": "OneGame", "target": 0, "stacking": "None", "drawUntilPlayable": false, "wildDrawFour": "Any",
+            "handNumber": 1, "phase": "Playing", "turn": 1, "direction": 1, "topCard": "R7", "color": "Red", "drawPile": 40, "pendingDraw": 0,
+            "hasDrawn": false, "canChallenge": false, "waitingForPenalty": false, "takiColor": NSNull(), "threeBy": NSNull(), "anyCard": false,
+            "players": [player(0, 6), player(1, 7)], "events": [["seat": 0, "kind": "Played", "card": "R7", "count": 0, "color": NSNull(), "bySeat": NSNull()]],
+            "actions": 3, "lastResult": NSNull(), "ranking": [], "winner": NSNull(), "shuffles": 1,
+        ]
+        value.merge(changes) { $1 }
+        guard case .finalCard(let game) = try TestSession.game("FinalCard", value) else {
+            throw XCTSkip("not Final Card")
+        }
+        return FinalCardTexts(game: game, state: try TestSession.state("FinalCard", value), texts: .english)
+    }
+
+    func testFinalCardFacesAndNames() throws {
+        XCTAssertEqual(FinalCardState.face("R7"), "7♥")
+        XCTAssertEqual(FinalCardState.face("BS"), "S♠")
+        XCTAssertEqual(FinalCardState.face("GT"), "TAKI♣")
+        XCTAssertEqual(FinalCardState.face("Y+2"), "+2♦")
+        XCTAssertEqual(FinalCardState.face("W"), "COLOR")
+        XCTAssertEqual(FinalCardState.face("W+4"), "+4")
+        XCTAssertEqual(FinalCardState.face("WT"), "TAKI")
+        XCTAssertEqual(FinalCardState.face("WC"), "CROWN")
+        XCTAssertEqual(FinalCardState.face("W+3X"), "+3X")
+        let texts = try finalCard()
+        XCTAssertEqual(texts.cardName("R7"), "Red ♥\u{FE0E} 7")
+        XCTAssertEqual(texts.cardName("BR"), "Blue ♠\u{FE0E} Change Direction")
+        XCTAssertEqual(texts.cardName("W+3X"), "+3 Breaker")
+    }
+
+    func testFinalCardStatusAndMessageWithMarkedColors() throws {
+        let texts = try finalCard()
+        XCTAssertEqual(texts.status, "⏳ Waiting for Ben")
+        XCTAssertEqual(FinalCardTexts.parts(texts.message).map(\.text), ["Ada played ", "Red ♥\u{FE0E} 7", "."])
+        XCTAssertEqual(FinalCardTexts.parts(texts.message).map(\.color), [nil, "Red", nil])
+        let chose = try finalCard(["events": [["seat": 0, "kind": "Played", "card": "W", "count": 0, "color": "Blue", "bySeat": NSNull()]]])
+        XCTAssertEqual(FinalCardTexts.parts(chose.message).map(\.text), ["Ada played Change Color and chose ", "Blue ♠\u{FE0E}", "."])
+        let caught = try finalCard(["events": [["seat": 1, "kind": "Caught", "card": NSNull(), "count": 2, "color": NSNull(), "bySeat": 0]]])
+        XCTAssertEqual(caught.message, "Ada caught Ben without Final Card: Ben must draw 2 cards.")
+        XCTAssertEqual(try finalCard(["phase": "GameOver", "winner": 0]).status, "🏆 Ada wins!")
+        XCTAssertEqual(try finalCard(["phase": "HandOver", "lastResult": ["seat": 1, "points": 30]]).status,
+                       "🏁 Ben wins hand 1 and scores 30 points.")
+        XCTAssertEqual(try finalCard().sides.right.map(\.seat), [0, 1])
+    }
+
+    private func yaniv(_ changes: [String: Any] = [:]) throws -> YanivTexts {
+        var value: [String: Any] = [
+            "end": "Score", "target": 200, "bonus": true, "roundNumber": 3, "phase": "Playing", "turn": 1, "caller": NSNull(), "lastTurns": [],
+            "openTop": "5♦", "openPile": 4, "closedPile": 30, "players": [
+                ["seat": 0, "cardCount": 4, "score": 20, "isOut": false], ["seat": 1, "cardCount": 5, "score": 35, "isOut": false],
+            ],
+            "lastTurn": ["seat": 0, "cards": ["5♦"], "tookOpen": true, "taken": "JOKER", "skipped": false, "passed": false],
+            "actions": 8, "lastResult": NSNull(), "winner": NSNull(), "shuffles": 3,
+        ]
+        value.merge(changes) { $1 }
+        guard case .yaniv(let game) = try TestSession.game("Yaniv", value) else {
+            throw XCTSkip("not Yaniv")
+        }
+        return YanivTexts(game: game, state: try TestSession.state("Yaniv", value), texts: .english)
+    }
+
+    func testYanivStatusMessageAndRound() throws {
+        XCTAssertEqual(try yaniv().status, "⏳ Waiting for Ben")
+        XCTAssertEqual(try yaniv().message, "Ada discarded 5♦ and took Joker.")
+        XCTAssertEqual(try yaniv(["caller": 0]).message, "Ada discarded 5♦ and took Joker. Ada called Yaniv!")
+        XCTAssertEqual(try yaniv().round, "Round 3 · To 200 points")
+        let assaf: [String: Any] = ["phase": "RoundOver", "lastResult": ["callerSeat": 0, "winnerSeat": 1, "assaf": true, "players": []]]
+        XCTAssertEqual(try yaniv(assaf).status, "🏁 Assaf! Ben has the lowest hand and wins round 3.")
+        let called: [String: Any] = ["phase": "RoundOver", "lastResult": ["callerSeat": 0, "winnerSeat": 0, "assaf": false, "players": []]]
+        XCTAssertEqual(try yaniv(called).status, "🏁 Ada called Yaniv and wins round 3.")
+    }
+}

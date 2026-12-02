@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The shapes of the GamesLane cards, from common.js: the suits in a 100 × 100 box (`SUIT_SHAPES`), and the ranks as
-/// script roads in a 60 × 80 box (`ROAD_RANKS`).
+/// The shapes of the GamesLane cards, from common.js: the suits in a 100 × 100 box (`SUIT_SHAPES`), the ranks as
+/// script roads in a 60 × 80 box (`ROAD_RANKS`), the plus and digit ranks side by side (`WIDE_ROAD_RANKS`), and TAKI and
+/// the crown in their own boxes (`BOXED_ROADS`).
 enum CardShapes {
     static let suitColors: [Character: Color] = [
         "♥": Color(hex: 0xD62828),
@@ -26,10 +27,50 @@ enum CardShapes {
         "J": "M32 10C41 4 53 4 54 8C48 32 38 58 26 70C16 80 3 76 3 64",
         "Q": "M37 6C21 6 10 28 8 42C4 60 12 72 24 72C38 72 49 56 52 40C56 22 51 6 37 6ZM20 60C27 64 34 72 45 76",
         "K": "M25 6C20 28 14 52 5 74M57 6C44 20 29 34 15 44C27 44 33 56 39 74",
+        "0": "M37 6C23 6 12 28 9 44C6 62 11 76 23 76C35 76 46 58 50 40C54 22 51 6 37 6Z",
+        "1": "M22 20C29 16 36 10 43 4C36 28 30 52 23 76",
+        "S": "M30 12C14 12 6 26 6 40C6 56 18 68 30 68C46 68 54 54 54 40C54 24 44 12 30 12ZM13 58L47 22",
+        "R": "M10 36C10 18 24 10 42 12M34 3L43 12L34 21M50 44C50 62 36 70 18 68M26 59L17 68L26 77",
+        "+": "M4 40H56M30 12V68",
     ]
 
-    /// The road's box: the ranks' 60 × 80 box with room for the road's width.
-    static let roadBox = CGRect(x: -6, y: -6, width: 72, height: 92)
+    /// How a rank shows in a card's corners: Skip and Reverse as symbols.
+    static let rankLabels = ["S": "⊘", "R": "⇄"]
+
+    static let plusRoad = "M4 40H30M17 27V53"
+    /// The slash across a crossed-out +3, in the +3's box.
+    static let crossOut = "M4 78L96 2"
+
+    /// A rank's road: its parts (path data, moved right by an offset), its box, and its size as a multiple of the card's
+    /// font size (`.card-road` in styles.css), or nil for a rank without one.
+    struct Road {
+        let parts: [(data: String, dx: CGFloat)]
+        let viewBox: CGRect
+        let width: CGFloat
+        let height: CGFloat
+    }
+
+    static func road(_ rank: String) -> Road? {
+        switch rank {
+        case "TAKI":
+            let parts = ["M0 0H42M21 0V52", "M58 52L79 0L100 52M65 34H93", "M4 68V120M40 68L4 96M14 88L40 120", "M66 68H92M79 68V120M66 120H92"]
+            return Road(parts: parts.map { ($0, 0) }, viewBox: CGRect(x: -8, y: -8, width: 116, height: 136), width: 1.6, height: 1.9)
+        case "CROWN":
+            let parts = [
+                "M14 66L6 24C16 34 24 40 30 40C36 32 44 20 50 8C56 20 64 32 70 40C76 40 84 34 94 24L86 66C66 71 34 71 14 66Z",
+                "M0 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M46 -2a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M92 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+                "M47 50a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+            ]
+            return Road(parts: parts.map { ($0, 0) }, viewBox: CGRect(x: -12, y: -14, width: 124, height: 100), width: 2.1, height: 1.7)
+        case "+2", "+3", "+4":
+            guard let digit = roadRanks[String(rank.dropFirst())] else {
+                return nil
+            }
+            return Road(parts: [(plusRoad, 0), (digit, 40)], viewBox: CGRect(x: -6, y: -6, width: 112, height: 92), width: 2.1, height: 2.3)
+        default:
+            return roadRanks[rank].map { Road(parts: [($0, 0)], viewBox: CGRect(x: -6, y: -6, width: 72, height: 92), width: 1.8, height: 2.3) }
+        }
+    }
 
     /// A suit's shape in its 100 × 100 box, or nil for a suit without one (e.g. Poker Heist's suitless "★").
     static func suit(_ suit: Character) -> Path? {
@@ -65,23 +106,45 @@ struct SuitShape: Shape {
     }
 }
 
-/// A rank drawn as a road (see `roadRank` in common.js): a dark kerb, a rim in the suit's color, black asphalt and a
-/// dashed yellow centre line, sized to `width` (the road's box is 72 × 92).
+/// A rank drawn as a road (see `roadRank` in common.js): a dark kerb, a rim in the suit's color (or each part's own in
+/// `rims`), black asphalt and a dashed yellow centre line, sized from `size` (the card's font size); a crossed-out +3
+/// has a red slash edged in white across it.
 struct RoadView: View {
-    let data: String
+    let road: CardShapes.Road
     let color: Color
-    let width: CGFloat
+    let size: CGFloat
+    var rims: [Color] = []
+    var crossed = false
 
     var body: some View {
-        let scale = width / CardShapes.roadBox.width
-        let shape = SVGShape(data: data, viewBox: CardShapes.roadBox)
+        let width = road.width * size, height = road.height * size
+        let scale = min(width / road.viewBox.width, height / road.viewBox.height)
         ZStack {
-            shape.stroke(Color(hex: 0x3A2A10), style: StrokeStyle(lineWidth: 14 * scale, lineCap: .round, lineJoin: .round))
-            shape.stroke(color, style: StrokeStyle(lineWidth: 12 * scale, lineCap: .round, lineJoin: .round))
-            shape.stroke(Color(hex: 0x1B1B1B), style: StrokeStyle(lineWidth: 7.5 * scale, lineCap: .round, lineJoin: .round))
-            shape.stroke(Color(hex: 0xF5C518), style: StrokeStyle(lineWidth: 1.2 * scale, lineCap: .butt, dash: [3 * scale, 2.6 * scale]))
+            layer(Color(hex: 0x3A2A10), 14 * scale)
+            ForEach(road.parts.indices, id: \.self) { i in
+                part(i).stroke(i < rims.count ? rims[i] : color, style: StrokeStyle(lineWidth: 12 * scale, lineCap: .round, lineJoin: .round))
+            }
+            layer(Color(hex: 0x1B1B1B), 7.5 * scale)
+            ForEach(road.parts.indices, id: \.self) { i in
+                part(i).stroke(Color(hex: 0xF5C518), style: StrokeStyle(lineWidth: 1.2 * scale, lineCap: .butt, dash: [3 * scale, 2.6 * scale]))
+            }
+            if crossed {
+                let slash = SVGShape(data: CardShapes.crossOut, viewBox: road.viewBox)
+                slash.stroke(.white, style: StrokeStyle(lineWidth: 15 * scale, lineCap: .round))
+                slash.stroke(Color(hex: 0xD62828), style: StrokeStyle(lineWidth: 9 * scale, lineCap: .round))
+            }
         }
-        .frame(width: width, height: width * CardShapes.roadBox.height / CardShapes.roadBox.width)
-        .shadow(color: .black.opacity(0.4), radius: 0.04 * width / 1.8, y: 0.03 * width / 1.8)
+        .frame(width: width, height: height)
+        .shadow(color: .black.opacity(0.4), radius: 0.04 * size, y: 0.03 * size)
+    }
+
+    private func part(_ i: Int) -> some Shape {
+        SVGShape(data: road.parts[i].data, viewBox: road.viewBox.offsetBy(dx: -road.parts[i].dx, dy: 0))
+    }
+
+    private func layer(_ color: Color, _ width: CGFloat) -> some View {
+        ForEach(road.parts.indices, id: \.self) { i in
+            part(i).stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+        }
     }
 }

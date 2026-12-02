@@ -276,8 +276,7 @@ TRYING IT (needs a second device: an iPhone, iPad or computer)
 4. In the profile, turn on Watch on TV for this TV.
 5. Back on the main screen, under Private games, tap Create a game and choose Poker Heist. The TV shows the lobby with the seated player.
 6. In the lobby, tap Sit here on two more seats (Poker Heist needs 3 players), then Start. The TV shows the game: the shared cards, the chips and the chip table, then the hands as they are revealed, with the game's sounds.
-Rummy also shows on the TV during the game: the sets of cards on the table as each player changes them, the players, the deck and the discard pile, and the turn timer.
-Other games show their lobby on the TV, and "This game cannot be shown on the TV yet." during the game; they are being added.
+Every other game shows on the TV in the same way, as someone watching it sees it: for example Tic-tac-toe (2 players) or Backgammon (2 players) with the board, Hearts (4 players) with the cards played around the table, or Wazoo (1 player is enough) with the dice and the scorecard.
 
 PRIVACY
 The TV never shows anyone's hidden cards or the chat. The TV's name and its pairings are kept with the paired accounts; unpairing in the profile, or deleting the account, removes them.

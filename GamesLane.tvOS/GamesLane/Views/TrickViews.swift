@@ -1,0 +1,224 @@
+import SwiftUI
+
+/// Hearts as observers see it on the page (hearts.js): on the felt, the four players around the trick (Passed while
+/// passing), who won the last trick, and after a hand each player's points with who shot the moon and the winners; then
+/// the players' table with the hearts and the Q♠ each took in this hand, and their scores.
+struct HeartsView: View {
+    let game: HeartsState
+    let state: SessionState
+    let texts: Texts
+    let server: URL
+
+    var body: some View {
+        let hearts = HeartsTexts(game: game, state: state, texts: texts)
+        GameScreen(state: state, texts: texts, server: server, status: Text(hearts.status)) {
+            EmptyView()
+        } content: {
+            VStack(spacing: 22) {
+                VStack(spacing: 16) {
+                    TrickTableView(trick: game.shownTrick, turn: game.phase == "Playing" ? game.turn : nil, state: state, texts: texts,
+                                   server: server, name: hearts.name) { seat in
+                        if game.phase == "Passing" && game.player(seat)?.hasPassed == true {
+                            Tag(text: texts.t("Passed"), kind: .given)
+                        }
+                    }
+                    if !hearts.message.isEmpty {
+                        Text(hearts.message).font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.feltInk)
+                    }
+                    if game.phase != "Playing" && game.phase != "Passing", let result = game.lastResult {
+                        ForEach(result.players, id: \.seat) { player in
+                            TrickResultRow(points: hearts.points(player)) {
+                                SeatLabel(seat: state.seat(player.seat), fallback: hearts.name(player.seat), texts: texts, server: server, size: 34)
+                            } tags: {
+                                if result.moonSeat == player.seat {
+                                    Tag(text: "🌙 \(texts.t("Shot the moon!"))", kind: .finished)
+                                }
+                                if game.winners.contains(player.seat) {
+                                    Tag(text: "🏆 \(texts.t("Winner"))", kind: .finished)
+                                }
+                            }
+                        }
+                    }
+                }
+                .felt()
+                PlayersTable(head: hearts.head, count: game.players.count) {
+                    ForEach(game.players, id: \.seat) { player in
+                        PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat) {
+                            SeatLabel(seat: state.seat(player.seat), fallback: hearts.name(player.seat), texts: texts, server: server, size: 36)
+                            if game.phase == "Passing" && player.hasPassed {
+                                Tag(text: texts.t("Passed"), kind: .given)
+                            }
+                        } end: {
+                            Text("♥ \(player.heartsTaken)").foregroundStyle(Theme.muted)
+                            if player.tookQueen {
+                                Tag(text: "Q♠", kind: .queen)
+                            }
+                            Text(texts.t("{n} points", ["n": player.score])).bold()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Spades as observers see it on the page (spades.js): on the felt, the four players around the trick (partners across)
+/// with the dealer, their bids and the tricks they took, who won the last trick, and after a hand each team's result;
+/// then the teams' table with their bids, tricks, bags and scores.
+struct SpadesView: View {
+    let game: SpadesState
+    let state: SessionState
+    let texts: Texts
+    let server: URL
+
+    var body: some View {
+        let spades = SpadesTexts(game: game, state: state, texts: texts)
+        GameScreen(state: state, texts: texts, server: server, status: Text(spades.status)) {
+            EmptyView()
+        } content: {
+            VStack(spacing: 22) {
+                VStack(spacing: 16) {
+                    TrickTableView(trick: game.shownTrick, turn: game.acting, state: state, texts: texts, server: server, name: spades.name) { seat in
+                        ForEach(Array(spades.facts(seat).enumerated()), id: \.offset) { _, fact in
+                            Tag(text: fact.text, kind: fact.isBid ? .call : .plain)
+                        }
+                    }
+                    if !spades.message.isEmpty {
+                        Text(spades.message).font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.feltInk)
+                    }
+                    if game.phase == "HandOver" || game.phase == "GameOver", let result = game.lastResult {
+                        ForEach(result.teams, id: \.team) { team in
+                            TrickResultRow(points: spades.resultPoints(team)) {
+                                Text(spades.teamNames(team.team))
+                            } tags: {
+                                ForEach(Array(spades.resultTags(team).enumerated()), id: \.offset) { _, tag in
+                                    Tag(text: tag.text, kind: tag.good ? .finished : .poor)
+                                }
+                            }
+                        }
+                    }
+                }
+                .felt()
+                PlayersTable(head: spades.head, count: game.teams.count) {
+                    ForEach(game.teams, id: \.team) { team in
+                        PlayerRow(turn: game.acting.map(team.seats.contains) ?? false) {
+                            Text(spades.teamNames(team.team))
+                        } end: {
+                            Tag(text: texts.t("Bid: {bid}", ["bid": spades.teamBid(team)]), kind: .call)
+                            if game.phase != "Bidding" {
+                                Text(texts.t("Tricks: {n}", ["n": spades.teamTricks(team)])).foregroundStyle(Theme.muted)
+                            }
+                            Text(texts.t("Bags: {n}", ["n": team.bags])).foregroundStyle(Theme.muted)
+                            Text(texts.t("{n} points", ["n": team.score])).bold()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The table of the trick-taking games as observers see it (`trickTable` in tricks.js): on the felt, the first seat at
+/// the bottom, then clockwise on the left, at the top and on the right, each with their name, `facts` and the card they
+/// played to the trick shown (the winner's outlined in gold); the cards are spaced across the table in the order left,
+/// top, bottom, right. The player whose turn it is is outlined, and a card just played slides in from its player's side.
+struct TrickTableView<Facts: View>: View {
+    static var cardSize: CGFloat { 56 }
+
+    let trick: TrickState
+    let turn: Int?
+    let state: SessionState
+    let texts: Texts
+    let server: URL
+    let name: (Int) -> String
+    @ViewBuilder let facts: (Int) -> Facts
+
+    var body: some View {
+        let size = Self.cardSize
+        HStack(spacing: 0) {
+            place(1, alignment: .center)
+            place(2, alignment: .top)
+            place(0, alignment: .bottom)
+            place(3, alignment: .center)
+        }
+        .frame(height: 3 * 3.9 * size)
+        .environment(\.layoutDirection, .leftToRight)
+        .animation(.spring(duration: 0.45, bounce: 0.2), value: trick)
+    }
+
+    // The seat at a place around the table, and where its card slides in from.
+    private func place(_ seat: Int, alignment: VerticalAlignment) -> some View {
+        let played = trick.cards.first { $0.seat == seat }
+        let from: CGSize = switch seat {
+        case 1: CGSize(width: -80, height: 0)
+        case 2: CGSize(width: 0, height: -80)
+        case 0: CGSize(width: 0, height: 100)
+        default: CGSize(width: 80, height: 0)
+        }
+        let card = ZStack {
+            RoundedRectangle(cornerRadius: 0.3 * Self.cardSize)
+                .strokeBorder(Color.white.opacity(0.35), lineWidth: 2)
+                .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 0.3 * Self.cardSize))
+                .frame(width: 2.6 * Self.cardSize, height: 3.9 * Self.cardSize)
+            if let played {
+                CardView(text: played.card, size: Self.cardSize)
+                    .overlay(RoundedRectangle(cornerRadius: 0.3 * Self.cardSize + 3)
+                        .strokeBorder(trick.winnerSeat == seat ? Theme.gold : .clear, lineWidth: 3).padding(-3))
+                    .transition(.offset(from).combined(with: .scale(scale: 0.8)).combined(with: .opacity))
+            }
+        }
+        return VStack(spacing: 12) {
+            switch alignment {
+            case .top:
+                HStack(alignment: .top, spacing: 14) { card; player(seat) }
+                Spacer(minLength: 0)
+            case .bottom:
+                Spacer(minLength: 0)
+                HStack(alignment: .bottom, spacing: 14) { player(seat); card }
+            default:
+                Spacer(minLength: 0)
+                player(seat)
+                card
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func player(_ seat: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SeatLabel(seat: state.seat(seat), fallback: name(seat), texts: texts, server: server, size: 34)
+            HStack(spacing: 8) { facts(seat) }
+        }
+        .font(.system(size: 26, weight: .semibold))
+        .lineLimit(1)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(turn == seat ? Theme.gold : .clear, lineWidth: 4))
+        .foregroundStyle(Theme.ink)
+        .fixedSize()
+    }
+}
+
+/// After a hand: a line per player (or team) with `who`, its tags and its points (`trickResult` in tricks.js).
+struct TrickResultRow<Who: View, Tags: View>: View {
+    let points: String
+    @ViewBuilder let who: Who
+    @ViewBuilder let tags: Tags
+
+    var body: some View {
+        HStack(spacing: 12) {
+            who
+            tags
+            Spacer(minLength: 12)
+            Text(points).bold()
+        }
+        .font(.system(size: 26, weight: .semibold))
+        .lineLimit(1)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 12))
+        .foregroundStyle(Theme.ink)
+    }
+}

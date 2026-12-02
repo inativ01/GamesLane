@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The screen for the TV's state: connecting, the pairing code, waiting for the user to open a game, the session lobby,
-/// the game, or the TV background for a game the TV cannot show yet; with confetti and the shuffle on top.
+/// or the game; with the shuffle, Spit's countdown, the banners and confetti on top.
 struct RootView: View {
     let model: TvModel
 
@@ -10,6 +10,10 @@ struct RootView: View {
         ZStack {
             screen(texts)
             ShuffleView(trigger: model.shuffle)
+            if let countdown = model.countdown {
+                CountdownView(countdown: countdown)
+            }
+            BannerView(shown: model.banner)
             ConfettiView(trigger: model.celebration)
             if model.status != nil && !model.connected {
                 VStack {
@@ -28,7 +32,7 @@ struct RootView: View {
         .environment(\.locale, Locale(identifier: texts.code))
         .onChange(of: model.screen, initial: true) { _, screen in
             // The screen saver stays away while a game or its lobby is on screen.
-            UIApplication.shared.isIdleTimerDisabled = [TvModel.Screen.lobby, .game, .rummy].contains(screen)
+            UIApplication.shared.isIdleTimerDisabled = [TvModel.Screen.lobby, .game].contains(screen)
         }
     }
 
@@ -47,11 +51,32 @@ struct RootView: View {
         case .lobby:
             LobbyView(state: model.state!, texts: texts, server: model.server)
         case .game:
-            PokerHeistView(game: model.heist!, state: model.state!, texts: texts, server: model.server)
-        case .rummy:
-            RummyView(game: model.rummy!, state: model.state!, texts: texts, server: model.server)
-        case .unsupported:
-            UnsupportedGameView(gameType: model.state?.gameType ?? "", texts: texts)
+            GameView(game: model.game!, state: model.state!, texts: texts, server: model.server)
+        }
+    }
+}
+
+/// The game's screen, as its page shows it to observers.
+struct GameView: View {
+    let game: TvGame
+    let state: SessionState
+    let texts: Texts
+    let server: URL
+
+    var body: some View {
+        switch game {
+        case .ticTacToe(let game): TicTacToeView(game: game, state: state, texts: texts, server: server)
+        case .pokerHeist(let game): PokerHeistView(game: game, state: state, texts: texts, server: server)
+        case .backgammon(let game): BackgammonView(game: game, state: state, texts: texts, server: server)
+        case .richManPoorMan(let game): RichManPoorManView(game: game, state: state, texts: texts, server: server)
+        case .wazoo(let game): WazooView(game: game, state: state, texts: texts, server: server)
+        case .finalCard(let game): FinalCardView(game: game, state: state, texts: texts, server: server)
+        case .yaniv(let game): YanivView(game: game, state: state, texts: texts, server: server)
+        case .hearts(let game): HeartsView(game: game, state: state, texts: texts, server: server)
+        case .spades(let game): SpadesView(game: game, state: state, texts: texts, server: server)
+        case .dominoes(let game): DominoesView(game: game, state: state, texts: texts, server: server)
+        case .rummy(let game): RummyView(game: game, state: state, texts: texts, server: server)
+        case .spit(let game): SpitView(game: game, state: state, texts: texts, server: server)
         }
     }
 }
@@ -107,28 +132,6 @@ struct WaitingView: View {
                     IconView(icon: viewer.icon, server: server, size: 90)
                     Text(texts.t("Waiting for {name} to open a game…", ["name": viewer.name]))
                         .font(.title2)
-                }
-            }
-        }
-    }
-}
-
-/// A game the TV cannot show yet: the TV background with the game's name and a note.
-struct UnsupportedGameView: View {
-    let gameType: String
-    let texts: Texts
-
-    var body: some View {
-        SplashScreen {
-            Panel {
-                HStack(spacing: 28) {
-                    if let picture = Games.pictures[gameType] {
-                        Image("Games/\(picture)").resizable().scaledToFit().frame(width: 90, height: 90)
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(texts.t(Games.names[gameType] ?? gameType)).font(.title2.bold())
-                        Text(texts.t("This game cannot be shown on the TV yet.")).font(.title3)
-                    }
                 }
             }
         }

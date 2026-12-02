@@ -87,3 +87,89 @@ struct ShuffleView: View {
         }
     }
 }
+
+/// The banner on screen (`.game-banner` in styles.css): it pops in across the middle of the screen (a small one near the
+/// top), holds and fades out; the alarm one shakes.
+struct BannerView: View {
+    let shown: TvModel.ShownBanner?
+    @State private var shake = false
+
+    var body: some View {
+        GeometryReader { geometry in
+            if let shown {
+                let banner = shown.banner
+                VStack(spacing: 8) {
+                    Text(banner.title).font(.system(size: banner.kind == .small ? 40 : 120, weight: banner.kind == .small ? .heavy : .black))
+                    if !banner.text.isEmpty {
+                        Text(banner.text).font(.system(size: 36, weight: .bold)).multilineTextAlignment(.center)
+                    }
+                }
+                .padding(.horizontal, banner.kind == .small ? 40 : 70)
+                .padding(.vertical, banner.kind == .small ? 14 : 30)
+                .frame(maxWidth: 0.9 * geometry.size.width)
+                .background(background(banner.kind), in: RoundedRectangle(cornerRadius: banner.kind == .small ? 60 : 30))
+                .overlay(RoundedRectangle(cornerRadius: banner.kind == .small ? 60 : 30)
+                    .strokeBorder(banner.kind == .small ? Theme.gold : .white.opacity(0.6), lineWidth: 3))
+                .foregroundStyle(banner.kind == .gold || banner.kind == .small ? Theme.primaryDark : .white)
+                .shadow(color: .black.opacity(0.35), radius: 30, y: 10)
+                .offset(x: shake ? 12 : 0)
+                .position(x: geometry.size.width / 2, y: banner.kind == .small ? 150 : 0.38 * geometry.size.height)
+                .id(shown.id)
+                .transition(.asymmetric(insertion: .scale(scale: 0.4).combined(with: .opacity), removal: .opacity))
+                .onAppear {
+                    guard banner.kind == .caught else {
+                        return
+                    }
+                    withAnimation(.easeInOut(duration: 0.1).repeatCount(4, autoreverses: true).delay(0.25)) { shake = true }
+                    Task {
+                        try? await Task.sleep(for: .seconds(0.8))
+                        shake = false
+                    }
+                }
+            }
+        }
+        .animation(.spring(duration: 0.4, bounce: 0.4), value: shown)
+        .allowsHitTesting(false)
+        .ignoresSafeArea()
+    }
+
+    private func background(_ kind: Banner.Kind) -> AnyShapeStyle {
+        func gradient(_ top: UInt32, _ bottom: UInt32) -> AnyShapeStyle {
+            AnyShapeStyle(LinearGradient(colors: [Color(hex: top), Color(hex: bottom)], startPoint: .top, endPoint: .bottom))
+        }
+        switch kind {
+        case .gold: return gradient(0xFFE08A, 0xE6A93C)
+        case .assaf: return gradient(0xF3A19A, 0xC0281B)
+        case .protect: return gradient(0xA8E0B8, 0x2F7D45)
+        case .caught: return gradient(0xF6B26B, 0xC2561A)
+        case .small: return AnyShapeStyle(Color.white.opacity(0.95))
+        }
+    }
+}
+
+/// Spit's countdown over a dimmed screen (`.spit-countdown` in styles.css): a big 5, 4, 3, 2, 1, each popping in, then
+/// the call in gold.
+struct CountdownView: View {
+    let countdown: TvModel.Countdown
+
+    var body: some View {
+        TimelineView(.periodic(from: countdown.started, by: 0.1)) { timeline in
+            let left = max(1, TvModel.Countdown.seconds - Int(timeline.date.timeIntervalSince(countdown.started)))
+            let text = countdown.finished == nil ? String(left) : countdown.word
+            ZStack {
+                Color.black.opacity(0.35)
+                Text(text)
+                    .font(.system(size: countdown.finished == nil ? 480 : 300, weight: .black))
+                    .foregroundStyle(countdown.finished == nil ? .white : Theme.gold)
+                    .shadow(color: Theme.gold, radius: 20)
+                    .shadow(color: .black.opacity(0.6), radius: 24, y: 10)
+                    .id(text)
+                    .transition(.scale(scale: 1.6).combined(with: .opacity))
+            }
+            .animation(.easeOut(duration: 0.2), value: text)
+        }
+        .allowsHitTesting(false)
+        .ignoresSafeArea()
+    }
+}
+
