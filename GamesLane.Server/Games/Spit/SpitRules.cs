@@ -70,7 +70,7 @@ public record SpitRules(SpitStyle Style = SpitStyle.Spit)
     public const int SidePile = 6;
 
     /// <summary>The time between both players calling and the cards turning up.</summary>
-    public static readonly TimeSpan Countdown = TimeSpan.FromSeconds(5);
+    public static readonly TimeSpan Countdown = TimeSpan.FromSeconds(3);
 }
 
 /// <summary>

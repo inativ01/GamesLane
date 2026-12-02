@@ -4,10 +4,21 @@ using GamesLane.Server.Sessions;
 namespace GamesLane.Server.Stats;
 
 /// <summary>
-/// Where the number of games started per day and game is kept (the database).
+/// Where the number of games started per day and game, and per saved user and game, is kept (the database).
 /// </summary>
 public interface IGamePlayRepository
 {
+    /// <summary>
+    /// Adds <paramref name="count"/> games of <paramref name="type"/> started at <paramref name="at"/> to each of
+    /// <paramref name="userIds"/> (saved users; other IDs are ignored).
+    /// </summary>
+    Task AddUserPlaysAsync(GameType type, IReadOnlyCollection<Guid> userIds, int count, DateTimeOffset at);
+
+    /// <summary>
+    /// How often and when the user last played each game they played.
+    /// </summary>
+    Task<IReadOnlyList<UserGamePlay>> GetUserPlaysAsync(Guid userId);
+
     /// <summary>
     /// Adds <paramref name="count"/> games of <paramref name="type"/> started on <paramref name="day"/> (UTC).
     /// </summary>

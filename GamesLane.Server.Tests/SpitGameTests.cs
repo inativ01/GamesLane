@@ -62,12 +62,12 @@ public class SpitGameTests
         Assert.Equal("Waiting for the other player.", error);
         Assert.True(game.TryCall(1, Now.AddSeconds(1), out _));
         Assert.Equal(SpitPhase.Countdown, game.Phase);
-        Assert.Equal(Now.AddSeconds(6), game.FlipAt);
+        Assert.Equal(Now.AddSeconds(4), game.FlipAt);
         Assert.False(game.TryPlay(0, C("2♣"), 0, out error));
         Assert.Equal("Wait for the cards to turn up.", error);
 
-        Assert.False(game.Update(Now.AddSeconds(5.9)));
-        Assert.True(game.Update(Now.AddSeconds(6)));
+        Assert.False(game.Update(Now.AddSeconds(3.9)));
+        Assert.True(game.Update(Now.AddSeconds(4)));
         Assert.Equal((SpitPhase.Playing, 1), (game.Phase, game.Countdowns));
         Assert.Equal(("A♦", "A♠"), (game.Centre(0)[^1].ToString(), game.Centre(1)[^1].ToString()));
         Assert.Equal(10, game.SpitCount(0));
@@ -277,8 +277,8 @@ public class SpitGameTests
         Assert.True(session.TryCall("user:bob", 1, Now, out error), error);
         Assert.Equal(Now + SpitRules.Countdown, session.CountdownEndsAt);
 
-        Assert.False(session.UpdateTimers(Now.AddSeconds(4)));
-        Assert.True(session.UpdateTimers(Now.AddSeconds(5)));
+        Assert.False(session.UpdateTimers(Now.AddSeconds(2)));
+        Assert.True(session.UpdateTimers(Now.AddSeconds(3)));
         var state = Assert.IsType<SpitState>(session.GetPublicState().Game);
         Assert.Equal((SpitStyle.Speed, SpitPhase.Playing), (state.Style, state.Phase));
         Assert.Equal(["8♠", "A♠"], state.Piles.Select(p => p.Top));

@@ -216,8 +216,8 @@ TRANSLATIONS.he = {
     "The game could not be saved.": "לא ניתן היה לשמור את המשחק.",
     "The selected game could not be replaced.": "לא ניתן להחליף את המשחק שנבחר.",
     "You are no longer in this game.": "כבר אינך במשחק הזה.",
-    "Drag a game by its ⋮⋮ handle to change the order.": "גררו משחק בידית ⋮⋮ כדי לשנות את הסדר.",
-    "Drag to move": "גררו כדי להזיז",
+    "Like this game": "סמנו שאתם אוהבים את המשחק",
+    "Unlike this game": "הסירו את הסימון שאתם אוהבים את המשחק",
     "Poker Heist": "שוד פוקר",
     "A team poker heist. Rank your hands in secret.": "שוד פוקר קבוצתי. דרגו את הידיים שלכם בסוד.",
     "3–8 players": "3–8 שחקנים",
@@ -250,7 +250,7 @@ TRANSLATIONS.he = {
     "Enter a game code.": "הזינו קוד משחק.",
     "No game with code {code} was found.": "לא נמצא משחק עם הקוד {code}.",
     "No game with code {code} was found. It may have ended.": "לא נמצא משחק עם הקוד {code}. ייתכן שהוא הסתיים.",
-    "The order of the games could not be saved.": "לא ניתן היה לשמור את סדר המשחקים.",
+    "Your liked games could not be saved.": "לא ניתן היה לשמור את המשחקים שאתם אוהבים.",
 
     // Backgammon
     "Backgammon - GamesLane": "שש־בש - GamesLane",

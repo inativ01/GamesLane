@@ -86,6 +86,11 @@ public interface IGameSession
     int GamesStarted { get; }
 
     /// <summary>
+    /// The user keys holding the seats of the current game, each once (empty before the first game).
+    /// </summary>
+    IReadOnlyList<string> GamePlayerKeys { get; }
+
+    /// <summary>
     /// Whether the current game was played to its end and its result is showing (not ended early, back in the lobby).
     /// </summary>
     bool HasFinishedGame { get; }

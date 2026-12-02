@@ -6,8 +6,7 @@ using GamesLane.Server.Users;
 namespace GamesLane.Server.Stats;
 
 /// <summary>
-/// The games-played and activity endpoints: the admin page's reports, the order of the games by popularity for the main
-/// screen, and the pages' visit reports.
+/// The games-played and activity endpoints: the admin page's reports, and the pages' visit reports.
 /// </summary>
 public static class StatsEndpoints
 {
@@ -20,8 +19,8 @@ public static class StatsEndpoints
     private const int VisitReportsPerHour = 30;
 
     /// <summary>
-    /// Registers where the games started and the activity counts are kept, the activity counter, and the visit reports'
-    /// rate limit.
+    /// Registers where the games started (per day, and per saved user) and the activity counts are kept, the activity
+    /// counter, and the visit reports' rate limit.
     /// </summary>
     public static void AddGamesLaneStats(this WebApplicationBuilder builder)
     {
@@ -34,7 +33,7 @@ public static class StatsEndpoints
     }
 
     /// <summary>
-    /// Maps <c>/api/admin/stats</c>, <c>/api/admin/activity</c>, <c>/api/games/popular</c> and <c>/api/visits</c>.
+    /// Maps <c>/api/admin/stats</c>, <c>/api/admin/activity</c> and <c>/api/visits</c>.
     /// </summary>
     public static void MapStatsEndpoints(this WebApplication app)
     {
@@ -94,14 +93,6 @@ public static class StatsEndpoints
 
             return Results.NoContent();
         }).RequireRateLimiting(VisitRateLimit);
-
-        // For everyone: the games, most played in the last 30 days first. Only the order, not the counts.
-        app.MapGet("/api/games/popular", async (IGamePlayRepository plays, TimeProvider timeProvider) =>
-        {
-            var today = Today(timeProvider);
-            var kept = await plays.GetAsync(GamePlayStats.FirstDay(today, GamePlayStats.PopularityDays), today);
-            return Results.Ok(GamePlayStats.PopularOrder(kept));
-        });
     }
 
     private static DateOnly Today(TimeProvider timeProvider) => DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);

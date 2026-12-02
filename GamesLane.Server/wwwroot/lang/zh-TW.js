@@ -215,8 +215,8 @@ TRANSLATIONS["zh-TW"] = {
     "The game could not be saved.": "無法儲存遊戲。",
     "The selected game could not be replaced.": "無法取代所選遊戲。",
     "You are no longer in this game.": "您已不在這局遊戲中。",
-    "Drag a game by its ⋮⋮ handle to change the order.": "按住遊戲的 ⋮⋮ 握把拖曳即可變更順序。",
-    "Drag to move": "拖曳以移動",
+    "Like this game": "喜歡這個遊戲",
+    "Unlike this game": "取消喜歡這個遊戲",
     "Poker Heist": "Poker Heist",
     "A team poker heist. Rank your hands in secret.": "團隊撲克大劫案。祕密地為你們的手牌排名。",
     "3–8 players": "3–8 位玩家",
@@ -249,7 +249,7 @@ TRANSLATIONS["zh-TW"] = {
     "Enter a game code.": "請輸入遊戲代碼。",
     "No game with code {code} was found.": "找不到代碼為 {code} 的遊戲。",
     "No game with code {code} was found. It may have ended.": "找不到代碼為 {code} 的遊戲。它可能已經結束。",
-    "The order of the games could not be saved.": "無法儲存遊戲順序。",
+    "Your liked games could not be saved.": "無法儲存你喜歡的遊戲。",
 
     // Backgammon
     "Backgammon - GamesLane": "雙陸棋 - GamesLane",

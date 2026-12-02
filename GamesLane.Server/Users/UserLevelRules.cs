@@ -9,14 +9,6 @@ namespace GamesLane.Server.Users;
 public static class UserLevelRules
 {
     /// <summary>
-    /// The games named in the <c>PremiumGames</c> table, leaving out names that are not a <see cref="GameType"/>.
-    /// </summary>
-    public static IReadOnlySet<GameType> ParseGames(IEnumerable<string> names) =>
-        names.Where(name => Enum.TryParse<GameType>(name, out var type) && type.ToString() == name)
-            .Select(Enum.Parse<GameType>)
-            .ToHashSet();
-
-    /// <summary>
     /// Whether a user can open the admin page and the all-cards page.
     /// </summary>
     public static bool IsAdmin(UserLevel? level) => level == UserLevel.Admin;

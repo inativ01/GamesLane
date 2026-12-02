@@ -230,16 +230,13 @@ public class UserService(
     public Task<UserIcon?> GetIconAsync(Guid iconId) => db.UserIcons.AsNoTracking().SingleOrDefaultAsync(i => i.Id == iconId);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<string>?> GetGameOrderAsync(Guid userId)
-    {
-        var stored = await db.Users.Where(u => u.Id == userId).Select(u => u.GameOrder).FirstOrDefaultAsync();
-        return stored is null ? null : UserRules.ParseGameOrder(stored);
-    }
+    public async Task<IReadOnlyList<string>> GetLikedGamesAsync(Guid userId) =>
+        UserRules.ParseLikedGames(await db.Users.Where(u => u.Id == userId).Select(u => u.LikedGames).FirstOrDefaultAsync());
 
     /// <inheritdoc />
-    public async Task<string?> SetGameOrderAsync(Guid userId, IReadOnlyList<string>? games)
+    public async Task<string?> SetLikedGamesAsync(Guid userId, IReadOnlyList<string>? games)
     {
-        if (!UserRules.TryNormalizeGameOrder(games, out var stored, out var error))
+        if (!UserRules.TryNormalizeLikedGames(games, out var stored, out var error))
         {
             return error;
         }
@@ -249,7 +246,7 @@ public class UserService(
             return "Your account no longer exists. Log in again.";
         }
 
-        user.GameOrder = stored;
+        user.LikedGames = stored == "" ? null : stored;
         await db.SaveChangesAsync();
         return null;
     }

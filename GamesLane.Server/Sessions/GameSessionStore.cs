@@ -9,8 +9,8 @@ namespace GamesLane.Server.Sessions;
 /// <summary>
 /// The sessions: those being played in memory, all of them saved in the database (see <see cref="ISessionRepository"/>).
 /// Codes are 6 characters, without easily confused characters such as 0/O and 1/I. Each game started in a session is
-/// counted in <paramref name="plays"/> (if given) when the session is next saved, on that day (UTC); each game played to
-/// its end, in <paramref name="activity"/> (if given).
+/// counted in <paramref name="plays"/> (if given) when the session is next saved, on that day (UTC), and for each saved
+/// user seated in it; each game played to its end, in <paramref name="activity"/> (if given).
 /// </summary>
 public class GameSessionStore(
     ISessionRepository repository,
@@ -213,13 +213,23 @@ public class GameSessionStore(
 
         try
         {
-            await plays.AddAsync(session.Type, DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime), started - counted);
+            var now = _time.GetUtcNow();
+            await plays.AddAsync(session.Type, DateOnly.FromDateTime(now.UtcDateTime), started - counted);
+            await plays.AddUserPlaysAsync(session.Type, SavedUserIds(session.GamePlayerKeys), started - counted, now);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not count the games started in session {SessionId}.", session.Id);
         }
     }
+
+    /// <summary>
+    /// The IDs of the saved users among <paramref name="userKeys"/> (<c>user:</c> and a GUID; guests' IDs are not GUIDs).
+    /// </summary>
+    public static IReadOnlyList<Guid> SavedUserIds(IEnumerable<string> userKeys) =>
+        [.. userKeys.Select(key => key.StartsWith("user:", StringComparison.Ordinal) && Guid.TryParse(key["user:".Length..], out var id) ? id : (Guid?)null)
+            .OfType<Guid>()
+            .Distinct()];
 
     /// <summary>
     /// Counts the current game of <paramref name="session"/> as finished if it was played to its end and has not been

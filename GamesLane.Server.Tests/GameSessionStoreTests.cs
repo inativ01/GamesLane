@@ -2,6 +2,7 @@ using GamesLane.Server.Data;
 using GamesLane.Server.Games.Wazoo;
 using GamesLane.Server.Sessions;
 using GamesLane.Server.Stats;
+using GamesLane.Server.Users;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace GamesLane.Server.Tests;
@@ -277,22 +278,88 @@ public class GameSessionStoreTests
     }
 
     [Fact]
-    public void Popular_games_come_first_and_ties_keep_the_usual_order()
+    public async Task Each_game_started_counts_for_each_saved_user_seated_in_it_but_not_for_guests()
     {
-        var today = new DateOnly(2026, 11, 10);
-        GamePlay[] kept =
-        [
-            new() { Day = today, GameType = "Wazoo", Count = 2 },
-            new() { Day = today.AddDays(-1), GameType = "Wazoo", Count = 2 },
-            new() { Day = today, GameType = "Yaniv", Count = 4 },
-            new() { Day = today, GameType = "TicTacToe", Count = 1 },
-        ];
+        var plays = new MemoryPlays();
+        var clock = new Clock();
+        var store = new GameSessionStore(new MemoryRepository(), clock, null, plays);
+        var session = await store.CreateAsync(GameType.TicTacToe);
+        session.TryTakeSeat($"user:{AliceId}", Alice, "conn-a", 0, out _);
+        session.TryTakeSeat("user:guest:bob", Bob, "conn-b", 1, out _);
+        await store.SaveAsync(session);
+        Assert.Empty(plays.UserPlays);
 
-        Assert.Equal(
-            [GameType.Yaniv, GameType.Wazoo, GameType.TicTacToe, GameType.PokerHeist, GameType.Backgammon, GameType.RichManPoorMan, GameType.FinalCard,
-                GameType.Hearts, GameType.Spades, GameType.Dominoes, GameType.Rummy, GameType.Spit],
-            GamePlayStats.PopularOrder(kept));
-        Assert.Equal(GamePlayStats.UsualOrder, GamePlayStats.PopularOrder([]));
+        session.TryNewGame($"user:{AliceId}", 0, out _);
+        await store.SaveAsync(session);
+        await store.SaveAsync(session);
+        Assert.Equal([(AliceId, "TicTacToe", 1, clock.Now)], plays.UserPlays);
+
+        clock.Now += TimeSpan.FromHours(1);
+        Assert.True(session.TryEndGame($"user:{AliceId}", out var error), error);
+        Assert.True(session.TryNewGame($"user:{AliceId}", 1, out error), error);
+        await store.SaveAsync(session);
+        Assert.Equal([(AliceId, "TicTacToe", 1, clock.Now - TimeSpan.FromHours(1)), (AliceId, "TicTacToe", 1, clock.Now)], plays.UserPlays);
+    }
+
+    [Fact]
+    public void Only_saved_users_keys_give_their_ids()
+    {
+        Assert.Equal([AliceId, BobId], GameSessionStore.SavedUserIds([$"user:{AliceId}", "user:guest:abc", "connection:x", $"user:{BobId}", $"user:{AliceId}"]));
+        Assert.Empty(GameSessionStore.SavedUserIds([]));
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(1, 0, 0.6931)]
+    [InlineData(3, 0, 1.3863)]
+    [InlineData(3, 30, 0.6931)]
+    [InlineData(20, 60, 0.7611)]
+    [InlineData(20, -5, 3.0445)]
+    public void A_games_score_grows_slowly_with_plays_and_halves_every_30_days(int plays, double daysAgo, double expected)
+    {
+        var now = new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
+        Assert.Equal(expected, GameRanking.Score(plays, now - TimeSpan.FromDays(daysAgo), now), 4);
+    }
+
+    [Fact]
+    public void Liked_games_come_first_then_by_score_then_by_sort_priority()
+    {
+        var now = new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
+        var priorities = GamePlayStats.UsualOrder.Select((type, index) => (type, index)).ToDictionary(g => g.type, g => 100 - g.index);
+        priorities.Remove(GameType.Spit);
+        UserGamePlay[] played =
+        [
+            new() { GameType = "Yaniv", PlayCount = 3, LastPlayedAt = now.AddDays(-1) },
+            new() { GameType = "Hearts", PlayCount = 20, LastPlayedAt = now.AddDays(-7) },
+            new() { GameType = "Rummy", PlayCount = 1, LastPlayedAt = now },
+            new() { GameType = "Chess", PlayCount = 50, LastPlayedAt = now },
+        ];
+        var scores = GameRanking.Scores(played, now);
+
+        var order = GameRanking.Order(priorities, new HashSet<GameType> { GameType.Rummy, GameType.Backgammon }, scores);
+
+        Assert.Equal([GameType.Rummy, GameType.Backgammon, GameType.Hearts, GameType.Yaniv], order.Take(4));
+        Assert.Equal(GameType.TicTacToe, order[4]);
+        Assert.Equal(GameType.Spit, order[^1]);
+        Assert.Equal(GamePlayStats.UsualOrder.Order(), order.Order());
+        Assert.Equal([.. priorities.OrderBy(p => p.Value).Select(p => p.Key), GameType.Spit],
+            GameRanking.Order(priorities, new HashSet<GameType>(), new Dictionary<GameType, double>()));
+    }
+
+    [Fact]
+    public void The_games_table_keeps_only_existing_games()
+    {
+        var catalog = GameCatalog.Parse(
+        [
+            new Game { GameType = "Spades", SortPriority = 70, IsPremium = true },
+            new Game { GameType = "Yaniv", SortPriority = 50 },
+            new Game { GameType = "Chess", SortPriority = 1, IsPremium = true },
+            new Game { GameType = "spades", SortPriority = 2, IsPremium = true },
+            new Game { GameType = "2", SortPriority = 3 },
+        ]);
+
+        Assert.Equal(new Dictionary<GameType, int> { [GameType.Spades] = 70, [GameType.Yaniv] = 50 }, catalog.SortPriorities);
+        Assert.Equal([GameType.Spades], catalog.Premium.Order());
     }
 
     [Fact]
@@ -685,10 +752,22 @@ public class GameSessionStoreTests
         public override DateTimeOffset GetUtcNow() => Now;
     }
 
-    // The games-played counts, in memory.
+    // The games-played counts, in memory; each saved user's plays as added.
     private sealed class MemoryPlays : IGamePlayRepository
     {
         public List<(DateOnly Day, string GameType, int Count)> Counts { get; } = [];
+
+        public List<(Guid UserId, string GameType, int Count, DateTimeOffset At)> UserPlays { get; } = [];
+
+        public Task AddUserPlaysAsync(GameType type, IReadOnlyCollection<Guid> userIds, int count, DateTimeOffset at)
+        {
+            UserPlays.AddRange(userIds.Select(id => (id, type.ToString(), count, at)));
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<UserGamePlay>> GetUserPlaysAsync(Guid userId) =>
+            Task.FromResult<IReadOnlyList<UserGamePlay>>([.. UserPlays.Where(p => p.UserId == userId).GroupBy(p => p.GameType)
+                .Select(g => new UserGamePlay { UserId = userId, GameType = g.Key, PlayCount = g.Sum(p => p.Count), LastPlayedAt = g.Max(p => p.At) })]);
 
         public Task AddAsync(GameType type, DateOnly day, int count)
         {

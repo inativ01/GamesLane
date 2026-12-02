@@ -5,6 +5,7 @@ using GamesLane.Server.Games;
 using GamesLane.Server.Hubs;
 using GamesLane.Server.Notifications;
 using GamesLane.Server.Sessions;
+using GamesLane.Server.Stats;
 using GamesLane.Server.Tv;
 using GamesLane.Server.Users;
 using Microsoft.AspNetCore.SignalR;
@@ -33,20 +34,21 @@ public record LoginRequest(string? Username, string? Password);
 
 /// <summary>
 /// The account endpoints: who is logged in, becoming a guest, logging in as a registered user, registering, moving seats
-/// to the new user after logging in or out, deleting one's account, the profile (display name and icon), and saved game
-/// options. Every successful login or profile call returns a fresh login token, which the page keeps for this tab.
+/// to the new user after logging in or out, deleting one's account, the profile (display name and icon), liked games, and
+/// saved game options. Every successful login or profile call returns a fresh login token, which the page keeps for this
+/// tab.
 /// </summary>
 public static class AccountEndpoints
 {
     /// <summary>
     /// Maps <c>/auth/me</c>, <c>/auth/guest</c>, <c>/auth/register</c>, <c>/auth/login</c>, <c>/auth/transfer</c>,
-    /// <c>/auth/delete</c>, <c>/auth/profile</c>, <c>/auth/icon</c>, <c>/api/icons/{id}</c>, <c>/api/game-order</c>,
+    /// <c>/auth/delete</c>, <c>/auth/profile</c>, <c>/auth/icon</c>, <c>/api/icons/{id}</c>, <c>/api/liked-games</c>,
     /// <c>/api/settings</c> and <c>/api/options/{gameType}</c>.
     /// </summary>
     public static void MapAccountEndpoints(this WebApplication app)
     {
         app.MapGet("/auth/me", async (HttpContext context, IUserService users, AuthProviders providers, IIssueTracker issues,
-            IPremiumGames premiumGames) =>
+            IGameCatalog games, IGamePlayRepository plays, TimeProvider timeProvider) =>
         {
             var user = await RefreshAsync(context.User, users);
             var savedId = AuthSetup.GetSavedUserId(user);
@@ -54,6 +56,8 @@ public static class AccountEndpoints
             var userLevel = savedId is { } levelId
                 ? await users.GetUserLevelAsync(levelId) ?? UserLevel.Basic
                 : UserLevel.Basic;
+            var catalog = await games.GetAsync();
+            var likedGames = savedId is { } likedId ? await users.GetLikedGamesAsync(likedId) : [];
             return Results.Ok(new
             {
                 signedIn = user is not null,
@@ -61,7 +65,8 @@ public static class AccountEndpoints
                 name = profile?.Name,
                 icon = profile?.Icon,
                 uploadedIcon = savedId is { } id ? await users.GetUploadedIconPathAsync(id) : null,
-                gameOrder = savedId is { } orderId ? await users.GetGameOrderAsync(orderId) : null,
+                likedGames,
+                gameOrder = await GameOrderAsync(savedId, likedGames, catalog, plays, timeProvider),
                 settings = savedId is { } settingsId ? await users.GetSettingsAsync(settingsId) : null,
                 accessToken = user is null ? null : AuthSetup.IssueToken(context, user),
                 providers = providers.Names,
@@ -69,7 +74,7 @@ public static class AccountEndpoints
                 feedback = issues.IsConfigured,
                 userLevel,
                 isAdmin = UserLevelRules.IsAdmin(userLevel),
-                premiumGames = (await premiumGames.GetAsync()).Order(),
+                premiumGames = catalog.Premium.Order(),
             });
         });
 
@@ -187,15 +192,23 @@ public static class AccountEndpoints
             return Results.File(icon.Data, icon.ContentType);
         });
 
-        // Saved users' order of the games on the main screen: a list of game names, e.g. ["Backgammon", "PokerHeist"].
-        app.MapPut("/api/game-order", async (string[]? body, HttpContext context, IUserService users) =>
+        // Saved users' liked games: a list of game names, e.g. ["Backgammon", "PokerHeist"]. Responds with
+        // { gameOrder }, the games in their new order.
+        app.MapPut("/api/liked-games", async (string[]? body, HttpContext context, IUserService users, IGameCatalog games,
+            IGamePlayRepository plays, TimeProvider timeProvider) =>
         {
             if (AuthSetup.GetSavedUserId(context.User) is not { } id)
             {
                 return Results.Unauthorized();
             }
 
-            return await users.SetGameOrderAsync(id, body) is { } error ? Error(error) : Results.NoContent();
+            if (await users.SetLikedGamesAsync(id, body) is { } error)
+            {
+                return Error(error);
+            }
+
+            var gameOrder = await GameOrderAsync(id, await users.GetLikedGamesAsync(id), await games.GetAsync(), plays, timeProvider);
+            return Results.Ok(new { gameOrder });
         });
 
         // Saved users' chat, sound and card style settings: { chat, sound, cards }. Guests keep theirs in the browser.
@@ -249,6 +262,20 @@ public static class AccountEndpoints
         Enum.TryParse<GameType>(name, ignoreCase: true, out var type) && Enum.IsDefined(type) && !int.TryParse(name, out _)
             ? type
             : null;
+
+    /// <summary>
+    /// Every game in the order of the list of games (see <see cref="GameRanking"/>): for a saved user, by their liked
+    /// games and how much they play each game; for others (<paramref name="savedId"/> null), by sort priority.
+    /// </summary>
+    private static async Task<IReadOnlyList<GameType>> GameOrderAsync(Guid? savedId, IReadOnlyList<string> likedGames,
+        GameCatalogSnapshot catalog, IGamePlayRepository plays, TimeProvider timeProvider)
+    {
+        var liked = likedGames.Select(Enum.Parse<GameType>).ToHashSet();
+        var scores = savedId is { } id
+            ? GameRanking.Scores(await plays.GetUserPlaysAsync(id), timeProvider.GetUtcNow())
+            : new Dictionary<GameType, double>();
+        return GameRanking.Order(catalog.SortPriorities, liked, scores);
+    }
 
     /// <summary>
     /// The logged-in user with their current saved name and icon, or null if no one is logged in or the saved user

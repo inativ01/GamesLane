@@ -8,8 +8,8 @@ using GamesLane.Server.Sessions;
 namespace GamesLane.Server.Tests;
 
 // Checks the translation files in wwwroot/lang against each other, the languages in i18n.js, the pages, the
-// translated help, the app manifest, the main screen's pictures and splash screen, the sounds, dark
-// mode, and the iPhone app's notifications.
+// translated help, the app manifest, the main screen's pictures and tabs, the sounds, dark mode, and the iPhone app's
+// notifications.
 public partial class TranslationsTests
 {
     private static readonly string Wwwroot = FindWwwroot();
@@ -170,7 +170,7 @@ public partial class TranslationsTests
     }
 
     // Every page draws to the screen's edges on a phone (under the status bar in the iPhone app, the home indicator and
-    // the notch), so the splash screen fills the screen; styles.css keeps the pages' content clear of them. The
+    // the notch), so backgrounds fill the screen; styles.css keeps the pages' content clear of them. The
     // black-translucent status bar is not used: iOS draws a blur over it in an installed web app.
     [Fact]
     public void Every_page_draws_to_the_screen_edges()
@@ -189,29 +189,48 @@ public partial class TranslationsTests
         }
     }
 
-    // The main screen's pictures (the splash screens, the GamesLane name and the games) are all in wwwroot/images.
+    // The main screen's pictures (the GamesLane name and the games, and its background pictures in styles.css) are all
+    // in wwwroot/images.
     [Fact]
     public void Every_picture_on_the_main_screen_exists()
     {
         var sources = ImageSource().Matches(File.ReadAllText(Path.Combine(Wwwroot, "index.html"))).Select(match => match.Groups[1].Value).ToList();
-        Assert.Contains("images/splash-landscape.jpg", sources);
-        Assert.Contains("images/splash-portrait.jpg", sources);
+        var styles = File.ReadAllText(Path.Combine(Wwwroot, "styles.css"));
+        Assert.Contains("url(\"images/menu-landscape.jpg\")", styles);
+        Assert.Contains("url(\"images/menu-portrait.jpg\")", styles);
+        sources.AddRange(["images/menu-landscape.jpg", "images/menu-portrait.jpg"]);
         Assert.All(sources, source => Assert.True(File.Exists(Path.Combine(Wwwroot, source)), $"{source} is missing."));
     }
 
-    // The splash screen shows for 2 seconds when the app opens, and the GamesLane name in the top bar of every page goes
-    // straight to the main screen, without it.
+    // There is no splash screen, and the GamesLane name in the top bar of every page goes to the main screen.
     [Fact]
-    public void The_splash_screen_is_short_and_the_gameslane_name_skips_it()
+    public void There_is_no_splash_screen_and_the_gameslane_name_goes_to_the_main_screen()
     {
-        Assert.Contains("const length = 2000;", File.ReadAllText(Path.Combine(Wwwroot, "index.html")));
+        Assert.DoesNotContain("splash", File.ReadAllText(Path.Combine(Wwwroot, "index.html")));
+        Assert.DoesNotContain("splash", File.ReadAllText(Path.Combine(Wwwroot, "styles.css")));
+        Assert.DoesNotContain("splash", File.ReadAllText(Path.Combine(Wwwroot, "common.js")));
         foreach (var page in Directory.GetFiles(Wwwroot, "*.html"))
         {
             var html = File.ReadAllText(page);
-            Assert.DoesNotContain("?splash", html);
             Assert.All(Regex.Matches(html, @"<a href=""([^""]*)"" class=""brand""").Select(match => match.Groups[1].Value),
                 href => Assert.Equal("/", href));
         }
+    }
+
+    // The main menu has a private games tab, shown at first, and a public games tab; the tab last chosen is kept.
+    [Fact]
+    public void The_main_menu_has_a_private_and_a_public_tab()
+    {
+        var html = File.ReadAllText(Path.Combine(Wwwroot, "index.html"));
+        Assert.Contains("data-tab=\"private\"", html);
+        Assert.Contains("data-tab=\"public\"", html);
+        Assert.Matches(@"id=""menu-public""[^>]*hidden", html);
+        Assert.DoesNotMatch(@"id=""menu-private""[^>]*hidden", html);
+        var home = File.ReadAllText(Path.Combine(Wwwroot, "home.js"));
+        Assert.Contains("localStorage.setItem(MENU_TAB_KEY", home);
+        Assert.Contains(": \"private\");", home);
+        Assert.DoesNotContain("/api/game-order", home);
+        Assert.DoesNotContain("/api/games/popular", home);
     }
 
     // Run as a TV opens the web TV app from the main screen, only on screens wider than a phone held upright.

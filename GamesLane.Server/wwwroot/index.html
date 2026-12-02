@@ -10,20 +10,6 @@
     <meta name="apple-mobile-web-app-title" content="GamesLane">
     <meta name="theme-color" content="#19285d">
     <link rel="stylesheet" href="styles.css">
-    <script>
-        // The splash screen shows for 2 seconds when the app is first opened in this tab, and not again (the GamesLane
-        // name goes straight to the main screen). It runs on its own, so it ends even if the page's other scripts are
-        // slow or fail to load.
-        if (!sessionStorage.getItem("splashShown")) {
-            const root = document.documentElement;
-            const length = 2000;
-            root.classList.add("splashing");
-            root.dataset.splashLength = String(length);
-            sessionStorage.setItem("splashShown", "1");
-            setTimeout(() => root.classList.add("splash-done"), length);
-            setTimeout(() => root.classList.remove("splashing", "splash-done"), length + 500);
-        }
-    </script>
     <!-- SignalR sets a global "t" while it loads, so it comes before i18n.js, which defines t(). -->
     <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@10.0.11/dist/browser/signalr.min.js"></script>
     <script src="lang/he.js"></script>
@@ -35,12 +21,6 @@
     <script src="i18n.js"></script>
 </head>
 <body>
-<div id="splash" class="splash" aria-hidden="true">
-    <picture>
-        <source media="(orientation: portrait)" srcset="images/splash-portrait.jpg">
-        <img src="images/splash-landscape.jpg" alt="">
-    </picture>
-</div>
 <header class="top">
     <a href="/" class="brand" title="Main screen" data-i18n-attr="title"><img class="brand-name" src="images/name.png" alt="GamesLane"></a>
     <div id="account" class="account"></div>
@@ -55,12 +35,13 @@
             <ul id="saved-list" class="saved-list"></ul>
         </div>
         <div id="waiting-games" class="waiting-games" hidden></div>
-        <div id="menu" class="menu-columns">
-            <div class="panel menu-column">
-                <div class="menu-head">
-                    <h2 data-i18n>Private games</h2>
-                    <p class="hint" data-i18n>Play with family and friends, sharing the game code</p>
-                </div>
+        <div id="menu" class="panel menu-tabs">
+            <div class="tab-bar" role="tablist">
+                <button type="button" id="tab-private" class="tab" role="tab" aria-controls="menu-private" data-tab="private" data-i18n>Private games</button>
+                <button type="button" id="tab-public" class="tab" role="tab" aria-controls="menu-public" data-tab="public" data-i18n>Public games</button>
+            </div>
+            <div id="menu-private" class="menu-column" role="tabpanel" aria-labelledby="tab-private">
+                <p class="hint" data-i18n>Play with family and friends, sharing the game code</p>
                 <button type="button" class="big" data-pick="private-create" data-i18n>Create a game</button>
                 <form id="join-form">
                     <p class="hint" data-i18n>Got a code from a friend? Enter it to join the game.</p>
@@ -70,13 +51,10 @@
                     </div>
                 </form>
             </div>
-            <div class="panel menu-column">
-                <div class="menu-head">
-                    <h2 data-i18n>Public games</h2>
-                    <p class="hint" data-i18n>Play with other people on GamesLane.</p>
-                </div>
+            <div id="menu-public" class="menu-column" role="tabpanel" aria-labelledby="tab-public" hidden>
+                <p class="hint" data-i18n>Play with other people on GamesLane.</p>
                 <button type="button" class="big" data-pick="public-create" data-i18n>Create a game</button>
-                <button type="button" class="big menu-join" data-pick="public-join" data-i18n>Join a game</button>
+                <button type="button" class="big" data-pick="public-join" data-i18n>Join a game</button>
             </div>
         </div>
         <div id="run-as-tv" class="run-as-tv" hidden>
@@ -93,7 +71,6 @@
 
         <div id="picker" class="panel" hidden>
             <h2 id="picker-title"></h2>
-            <p id="arrange-hint" class="hint arrange-hint" hidden data-i18n>Drag a game by its ⋮⋮ handle to change the order.</p>
             <div id="game-list" class="game-list" hidden>
                 <button type="button" class="game-tile" data-create="PokerHeist">
                     <img src="images/games/poker-heist.svg" alt="">

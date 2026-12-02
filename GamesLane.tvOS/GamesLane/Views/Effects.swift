@@ -147,7 +147,7 @@ struct BannerView: View {
     }
 }
 
-/// Spit's countdown over a dimmed screen (`.spit-countdown` in styles.css): a big 5, 4, 3, 2, 1, each popping in, then
+/// Spit's countdown over a dimmed screen (`.spit-countdown` in styles.css): a big 3, 2, 1, each popping in, then
 /// the call in gold.
 struct CountdownView: View {
     let countdown: TvModel.Countdown

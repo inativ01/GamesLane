@@ -7,7 +7,7 @@ import AVFoundation
 final class GameSounds {
     enum Sound: Hashable {
         case card, chip, shuffle, fanfare, checker, dice, finished, yaniv, assaf, protect, caught, glass, doom, burst
-        /// A second of Spit's countdown, from 0 (5 seconds left).
+        /// A second of Spit's countdown, from 0 (3 seconds left).
         case beep(Int)
     }
 
