@@ -14,6 +14,11 @@ public interface ITvPairingRepository
     Task SaveAsync(Guid userId, string tvId, string tvName, DateTimeOffset now);
 
     /// <summary>
+    /// Updates the name of the TV in all of its pairings.
+    /// </summary>
+    Task RenameAsync(string tvId, string tvName);
+
+    /// <summary>
     /// Marks the user's pairing with the TV used at <paramref name="now"/>. Returns false if they are not paired.
     /// </summary>
     Task<bool> TouchAsync(Guid userId, string tvId, DateTimeOffset now);

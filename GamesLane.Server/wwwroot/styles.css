@@ -6339,7 +6339,7 @@ button.rummy-pile:disabled {
     align-items: center;
     gap: 0.6rem;
     margin: 0.4rem 0;
-    padding: 0.6rem;
+    padding: 0.6rem 1rem;
     border-radius: var(--radius);
     background: radial-gradient(circle at 50% 50%, #2f6b45, #173f27);
     color: #fff;

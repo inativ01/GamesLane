@@ -10,6 +10,11 @@ namespace GamesLane.Server.Tv;
 public record TvRegisterRequest(string? Name);
 
 /// <summary>
+/// The body of <c>POST /api/tv/name</c>: the TV's new name.
+/// </summary>
+public record TvRenameRequest(string? Name);
+
+/// <summary>
 /// The body of <c>POST /api/tv/pair</c>: the code the TV shows.
 /// </summary>
 public record TvPairRequest(string? Code);
@@ -21,8 +26,8 @@ public record TvTexts(IReadOnlyDictionary<string, IReadOnlyDictionary<string, st
 
 /// <summary>
 /// The TV apps (the Apple TV app, and the web TV app, <c>tv.html</c>; see <see cref="TvService"/>): the services, and the
-/// endpoints where a TV registers and gets the site's texts and its pairing QR code, and where users pair TVs, list them
-/// and unpair them.
+/// endpoints where a TV registers, renames itself, and gets the site's texts and its pairing QR code, and where users
+/// pair TVs, list them and unpair them.
 /// </summary>
 public static class TvEndpoints
 {
@@ -82,6 +87,22 @@ public static class TvEndpoints
     }
 
     /// <summary>
+    /// Renames an authenticated TV, updates the names stored with its pairings, and returns a replacement token, or null
+    /// when the caller is not a TV.
+    /// </summary>
+    public static async Task<string?> RenameTvAsync(TvRenameRequest request, HttpContext context, ITvPairingRepository pairings)
+    {
+        if (AuthSetup.GetKind(context.User) != AuthSetup.TvKind || AuthSetup.GetUserId(context.User) is not { } tvId)
+        {
+            return null;
+        }
+
+        var name = TvName(request.Name);
+        await pairings.RenameAsync(tvId, name);
+        return AuthSetup.IssueToken(context, AuthSetup.CreateUser(tvId, name, Icon, AuthSetup.TvKind));
+    }
+
+    /// <summary>
     /// The QR code of <paramref name="text"/> as an SVG picture, or null for no text or one longer than
     /// <see cref="MaxQrTextLength"/>.
     /// </summary>
@@ -100,8 +121,8 @@ public static class TvEndpoints
     }
 
     /// <summary>
-    /// Maps <c>/pair/{code}</c>, <c>/api/tv/register</c>, <c>/api/tv/texts/{language}</c>, <c>/api/tv/qr</c>,
-    /// <c>/api/tv/pair</c>, <c>/api/tv</c> and <c>/api/tv/{tvId}</c>.
+    /// Maps <c>/pair/{code}</c>, <c>/api/tv/register</c>, <c>/api/tv/name</c>, <c>/api/tv/texts/{language}</c>,
+    /// <c>/api/tv/qr</c>, <c>/api/tv/pair</c>, <c>/api/tv</c> and <c>/api/tv/{tvId}</c>.
     /// </summary>
     public static void MapTvEndpoints(this WebApplication app)
     {
@@ -114,6 +135,12 @@ public static class TvEndpoints
             var tv = AuthSetup.CreateUser(tvId, TvName(request.Name), Icon, AuthSetup.TvKind);
             return Results.Ok(new { tvId, accessToken = AuthSetup.IssueToken(context, tv) });
         }).RequireRateLimiting(TvRateLimit);
+
+        app.MapPost("/api/tv/name", async (TvRenameRequest request, HttpContext context, ITvPairingRepository pairings) =>
+        {
+            var token = await RenameTvAsync(request, context, pairings);
+            return token is null ? Results.Unauthorized() : Results.Ok(new { accessToken = token });
+        });
 
         app.MapGet("/api/tv/texts/{language}", (string language, TvTexts texts) =>
             Results.Ok(texts.Translations.TryGetValue(language, out var translations) ? translations : new Dictionary<string, string>()));

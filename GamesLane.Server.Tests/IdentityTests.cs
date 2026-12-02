@@ -280,6 +280,50 @@ public class IdentityTests
     public void A_tv_is_named_on_one_short_line(string? name, string expected) =>
         Assert.Equal(expected, TvEndpoints.TvName(name));
 
+    [Fact]
+    public async Task A_tv_can_rename_itself_without_losing_its_pairings()
+    {
+        const string tvId = "tv:0123";
+        var context = TokenContext(new TestTime { Now = TvStart });
+        context.User = AuthSetup.CreateUser(tvId, "TV", TvEndpoints.Icon, AuthSetup.TvKind);
+        var pairings = new MemoryTvPairings();
+        pairings.Pairings.AddRange([
+            new TvPairing { UserId = SavedId, TvId = tvId, TvName = "TV", PairedAt = TvStart, LastActiveAt = TvStart },
+            new TvPairing { UserId = OtherId, TvId = tvId, TvName = "TV", PairedAt = TvStart, LastActiveAt = TvStart },
+            new TvPairing { UserId = SavedId, TvId = "tv:other", TvName = "Other TV", PairedAt = TvStart, LastActiveAt = TvStart },
+        ]);
+
+        var token = await TvEndpoints.RenameTvAsync(new TvRenameRequest("PC - Windows"), context, pairings);
+        var renamed = token is null ? null : AuthSetup.ReadToken(context, token);
+
+        Assert.Equal(tvId, AuthSetup.GetUserId(renamed));
+        Assert.Equal("PC - Windows", renamed?.FindFirstValue(ClaimTypes.Name));
+        Assert.Equal(2, pairings.Pairings.Count(p => p.TvId == tvId));
+        Assert.All(pairings.Pairings.Where(p => p.TvId == tvId), p => Assert.Equal("PC - Windows", p.TvName));
+        Assert.Equal("Other TV", pairings.Pairings.Single(p => p.TvId == "tv:other").TvName);
+    }
+
+    [Fact]
+    public async Task A_non_tv_cannot_rename_a_tv()
+    {
+        var context = TokenContext(new TestTime { Now = TvStart });
+        context.User = AuthSetup.CreateUser(SavedId.ToString(), "Ada", "🦊", AuthSetup.Google);
+        var pairings = new MemoryTvPairings();
+        pairings.Pairings.Add(new TvPairing
+        {
+            UserId = SavedId,
+            TvId = "tv:0123",
+            TvName = "TV",
+            PairedAt = TvStart,
+            LastActiveAt = TvStart,
+        });
+
+        var token = await TvEndpoints.RenameTvAsync(new TvRenameRequest("PC - Windows"), context, pairings);
+
+        Assert.Null(token);
+        Assert.Equal("TV", pairings.Pairings.Single().TvName);
+    }
+
     // The standard's example: "HELLO WORLD" in version 1-M, and its 10 error correction codewords.
     [Fact]
     public void A_qr_codes_error_correction_matches_the_standard()
@@ -752,6 +796,15 @@ public class IdentityTests
         {
             Pairings.RemoveAll(p => p.UserId == userId && p.TvId == tvId);
             Pairings.Add(new TvPairing { UserId = userId, TvId = tvId, TvName = tvName, PairedAt = now, LastActiveAt = now });
+            return Task.CompletedTask;
+        }
+
+        public Task RenameAsync(string tvId, string tvName)
+        {
+            foreach (var pairing in Pairings.Where(p => p.TvId == tvId))
+            {
+                pairing.TvName = tvName;
+            }
             return Task.CompletedTask;
         }
 

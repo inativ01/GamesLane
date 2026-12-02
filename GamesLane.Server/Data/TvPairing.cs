@@ -17,7 +17,7 @@ public class TvPairing
     public required string TvId { get; set; }
 
     /// <summary>
-    /// The TV's name when it was paired, e.g. "Living Room".
+    /// The TV's current name, e.g. "Living Room".
     /// </summary>
     public required string TvName { get; set; }
 
