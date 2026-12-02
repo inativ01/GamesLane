@@ -6331,7 +6331,12 @@ button.rummy-pile:disabled {
 }
 
 /* Spit / Speed: on green felt, the other player at the top, the centre piles in the middle and the user at the bottom.
-   Cards are sized with the screen, so the whole table fits. */
+   Cards are sized with the screen, so the whole table fits, and the table has the screen's full width, with at least a
+   quarter of a card (0.65em of a card's 2.6em) beside the cards. */
+main.spit {
+    max-width: none;
+}
+
 .spit-table {
     --spit-card: calc(clamp(1.3rem, min(6.4vw, 4.4vh), 2.6rem) * var(--spit-fit, 1));
     display: flex;
@@ -6339,7 +6344,7 @@ button.rummy-pile:disabled {
     align-items: center;
     gap: 0.6rem;
     margin: 0.4rem 0;
-    padding: 0.6rem 1rem;
+    padding: 0.6rem calc(var(--spit-card) * 0.65);
     border-radius: var(--radius);
     background: radial-gradient(circle at 50% 50%, #2f6b45, #173f27);
     color: #fff;
