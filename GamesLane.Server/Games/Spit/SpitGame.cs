@@ -9,7 +9,7 @@ namespace GamesLane.Server.Games.Spit;
 /// first to each of the 5 stock piles, the next to piles 2 to 5, and so on, so pile 1 has 1 card and pile 5 has 5; the
 /// top card of each pile is face up, and the rest of the cards are the spit cards, turned up from the end of the list.
 /// A player with 15 cards or fewer has no spit cards (fewer than 15 do not fill the row), and the deal has one centre
-/// pile, the other player's. A face-down card on top of a stock pile turns up by itself.
+/// pile, the other player's. A face-down card left on top of a stock pile stays face down until its player turns it up.
 /// Speed: each player gets 20 cards (player 0 the first 20), of which the first 5 are the hand and the rest the draw pile,
 /// drawn from its end; the last 12 cards make the two side piles of 6, turned up from their ends onto the centre piles.
 /// The hand is filled up to 5 from the draw pile after every card played.

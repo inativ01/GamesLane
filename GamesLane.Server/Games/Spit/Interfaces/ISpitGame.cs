@@ -57,7 +57,10 @@ public interface ISpitGame
     /// <summary>Whether <paramref name="player"/> has called Spit (or Flip) and waits for the other player.</summary>
     bool HasCalled(int player);
 
-    /// <summary>Whether <paramref name="player"/> can play a card now (or, in Spit, move one that turns up a new card).</summary>
+    /// <summary>
+    /// Whether <paramref name="player"/> can play a card now (or, in Spit, turn a card face up, or move one that uncovers
+    /// a face-down card).
+    /// </summary>
     bool CanPlay(int player);
 
     /// <summary>The cards <paramref name="player"/> holds: in Spit their stock and spit cards, in Speed their hand and draw pile.</summary>
@@ -98,10 +101,16 @@ public interface ISpitGame
     bool TryPlay(int player, Card card, int pile, out string? error);
 
     /// <summary>
-    /// Spit: <paramref name="player"/> moves the top card of stock pile <paramref name="from"/> to stock pile
-    /// <paramref name="to"/>, which is empty or has a card of the same rank on top.
+    /// Spit: <paramref name="player"/> moves the face-up top card of stock pile <paramref name="from"/> to stock pile
+    /// <paramref name="to"/>, which is empty or has a face-up card of the same rank on top.
     /// </summary>
     bool TryMove(int player, int from, int to, out string? error);
+
+    /// <summary>
+    /// Spit: <paramref name="player"/> turns face up the face-down card on top of stock pile <paramref name="pile"/>
+    /// (left there once the card above it was played or moved); until then it cannot be played or moved.
+    /// </summary>
+    bool TryTurnUp(int player, int pile, out string? error);
 
     /// <summary>Spit: the <see cref="Chooser"/> takes centre pile <paramref name="pile"/>; the other player takes the other.</summary>
     bool TryTakePile(int player, int pile, out string? error);

@@ -6414,6 +6414,12 @@ button.rummy-pile:disabled {
     box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
 }
 
+/* The place of a dragged card with nothing under it: just the table. */
+.card.spit-gap {
+    background: none;
+    box-shadow: none;
+}
+
 button.spit-card,
 button.spit-pile {
     display: inline-flex;

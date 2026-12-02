@@ -119,6 +119,10 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
         WithPlayer(userKey, seat, (game, player) => (game.TryMove(player, from, to, out var e), e), out error);
 
     /// <inheritdoc />
+    public bool TryTurnUp(string userKey, int seat, int pile, [NotNullWhen(false)] out string? error) =>
+        WithPlayer(userKey, seat, (game, player) => (game.TryTurnUp(player, pile, out var e), e), out error);
+
+    /// <inheritdoc />
     public bool TryTakePile(string userKey, int seat, int pile, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => (game.TryTakePile(player, pile, out var e), e), out error);
 

@@ -110,15 +110,21 @@ public partial class SpitGame
     private int StockCount(int player) => _stock[player].Sum(pile => pile.Count);
 
     /// <summary>
-    /// Changes how many cards of a stock pile are face up by <paramref name="change"/>, and turns up a face-down card left on top.
+    /// Spit: whether <paramref name="player"/> can turn up a face-down card, or uncover one with a move: a face-down
+    /// card on top of a pile; the only face-up card of a pile with face-down cards under it, which can go to an empty
+    /// place or onto a face-up card of the same rank; or, while a pile has face-down cards, a pile of one card that can go
+    /// onto a face-up card of the same rank, making an empty place.
     /// </summary>
-    private void TurnUp(int player, int pile, int change)
+    private bool HasRevealingMove(int player)
     {
-        _faceUp[player][pile] += change;
-        if (_faceUp[player][pile] == 0 && _stock[player][pile].Count > 0)
-        {
-            _faceUp[player][pile] = 1;
-        }
+        var piles = _stock[player];
+        var up = _faceUp[player];
+        var all = Enumerable.Range(0, SpitRules.StockPiles).ToArray();
+        bool HasDown(int i) => piles[i].Count > up[i];
+        bool SameRank(int from, int to) => to != from && up[to] > 0 && piles[to][^1].Rank == piles[from][^1].Rank;
+        return all.Any(i => piles[i].Count > 0 && up[i] == 0)
+            || all.Any(q => up[q] == 1 && HasDown(q) && all.Any(t => t != q && (piles[t].Count == 0 || SameRank(q, t))))
+            || (all.Any(HasDown) && all.Any(q => piles[q].Count == 1 && up[q] == 1 && all.Any(t => SameRank(q, t))));
     }
 
     /// <summary>
@@ -139,21 +145,6 @@ public partial class SpitGame
         _side[0].AddRange(cards[..half]);
         _side[1].Clear();
         _side[1].AddRange(cards[half..]);
-    }
-
-    /// <summary>
-    /// Spit: whether moving stock cards can turn up a face-down card: a pile with face-down cards and an empty place, or
-    /// a card of the same rank as its top; or a pile of face-up cards only that can go onto one of the same rank.
-    /// </summary>
-    private bool HasRevealingMove(int player)
-    {
-        var piles = _stock[player];
-        var all = Enumerable.Range(0, SpitRules.StockPiles).ToArray();
-        bool HasDown(int i) => piles[i].Count > _faceUp[player][i];
-        bool SameTop(int i, int j) => i != j && piles[i].Count > 0 && piles[j].Count > 0 && piles[i][^1].Rank == piles[j][^1].Rank;
-        return all.Any(HasDown) && (all.Any(i => piles[i].Count == 0)
-            || all.Any(a => HasDown(a) && all.Any(b => SameTop(a, b)))
-            || all.Any(q => piles[q].Count > 0 && !HasDown(q) && all.Any(r => SameTop(q, r))));
     }
 
     private static void MoveTop(List<Card> from, List<Card> to)

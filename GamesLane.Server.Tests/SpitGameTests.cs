@@ -87,7 +87,7 @@ public class SpitGameTests
     }
 
     [Fact]
-    public void A_stock_pile_top_card_is_played_on_either_centre_pile_and_the_next_card_turns_up()
+    public void A_stock_pile_top_card_is_played_on_either_centre_pile_and_the_card_under_it_is_turned_up_by_its_player()
     {
         var game = Unshuffled();
         Start(game);
@@ -106,7 +106,19 @@ public class SpitGameTests
         Assert.False(game.TryPlay(1, C("2♥"), 1, out error));
         Assert.True(game.TryPlay(1, C("2♥"), 0, out error), error);
         Assert.True(game.TryPlay(0, C("3♦"), 1, out error), error);
+        Assert.Equal((4, 0), (game.Stock(0, 4).Count, game.FaceUp(0, 4)));
+        Assert.True(game.CanPlay(0));
+        Assert.False(game.TryPlay(0, C("2♦"), 1, out error));
+        Assert.Equal("That card is not on top of your stock piles.", error);
+        Assert.False(game.TryMove(0, 4, 0, out error));
+        Assert.Equal("Turn the card face up first.", error);
+
+        Assert.True(game.TryTurnUp(0, 4, out error), error);
         Assert.Equal(["2♦"], game.Stock(0, 4).TakeLast(game.FaceUp(0, 4)).Select(c => c.ToString()));
+        Assert.False(game.TryTurnUp(0, 4, out error));
+        Assert.Equal("That card is already face up.", error);
+        Assert.False(game.TryTurnUp(0, 0, out error));
+        Assert.Equal("Choose one of your stock piles.", error);
     }
 
     [Fact]
@@ -121,7 +133,9 @@ public class SpitGameTests
         Assert.True(game.TryMove(0, 3, 0, out error), error);
         Assert.Equal(["A♣"], game.Stock(0, 0).Select(c => c.ToString()));
         Assert.Equal("Q♣", game.Stock(0, 3)[^1].ToString());
-        Assert.Equal(1, game.FaceUp(0, 3));
+        Assert.Equal(0, game.FaceUp(0, 3));
+        Assert.False(game.TryMove(0, 1, 3, out error));
+        Assert.Equal("Move a card to an empty place or onto a card of the same rank.", error);
         Assert.Equal(26 - 1 - 1, game.CardCount(0));
     }
 
@@ -195,7 +209,7 @@ public class SpitGameTests
         Assert.Equal(52, CardsInPlay(game));
     }
 
-    // Plays the first card that fits, or else makes the first move that turns up a card.
+    // Plays the first card that fits, or else turns a card face up, or makes the first move that uncovers a face-down card.
     private static bool TryAnything(SpitGame game, int player)
     {
         var cards = game.Rules.Style == SpitStyle.Speed ? game.Hand(player).ToArray()
@@ -216,12 +230,20 @@ public class SpitGameTests
             return false;
         }
 
-        var hidden = Enumerable.Range(0, 5).Where(i => game.Stock(player, i).Count > game.FaceUp(player, i)).ToArray();
-        foreach (var from in Enumerable.Range(0, 5).OrderBy(i => hidden.Contains(i) ? 0 : 1))
+        var piles = Enumerable.Range(0, 5).ToArray();
+        if (piles.FirstOrDefault(i => game.Stock(player, i).Count > 0 && game.FaceUp(player, i) == 0, -1) is var down and >= 0)
         {
-            foreach (var to in Enumerable.Range(0, 5).Where(to => to != from && (hidden.Contains(from) || game.Stock(player, from).Count == game.FaceUp(player, from))))
+            Assert.True(game.TryTurnUp(player, down, out var error), error);
+            return true;
+        }
+
+        bool Hidden(int i) => game.Stock(player, i).Count > game.FaceUp(player, i);
+        var anyHidden = piles.Any(Hidden);
+        foreach (var from in piles.Where(i => game.FaceUp(player, i) == 1 && (Hidden(i) || (anyHidden && game.Stock(player, i).Count == 1))))
+        {
+            foreach (var to in piles.Where(to => to != from && (Hidden(from) || game.Stock(player, to).Count > 0)))
             {
-                if ((game.Stock(player, to).Count > 0 || hidden.Contains(from)) && game.TryMove(player, from, to, out _))
+                if (game.TryMove(player, from, to, out _))
                 {
                     return true;
                 }

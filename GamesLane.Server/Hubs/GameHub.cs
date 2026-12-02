@@ -612,6 +612,10 @@ public class GameHub(
         Act(sessionId, (ISpitSession s, out string? error) => s.TryMove(UserKey, seat, from, to, out error));
 
     /// <inheritdoc />
+    public Task TurnUpSpitCard(string sessionId, int seat, int pile) =>
+        Act(sessionId, (ISpitSession s, out string? error) => s.TryTurnUp(UserKey, seat, pile, out error));
+
+    /// <inheritdoc />
     public Task TakeSpitPile(string sessionId, int seat, int pile) =>
         Act(sessionId, (ISpitSession s, out string? error) => s.TryTakePile(UserKey, seat, pile, out error));
 

@@ -32,6 +32,11 @@ public interface ISpitSession : IGameSession
     bool TryMove(string userKey, int seat, int from, int to, [NotNullWhen(false)] out string? error);
 
     /// <summary>
+    /// Spit: <paramref name="seat"/> turns face up the face-down card on top of its stock pile <paramref name="pile"/>.
+    /// </summary>
+    bool TryTurnUp(string userKey, int seat, int pile, [NotNullWhen(false)] out string? error);
+
+    /// <summary>
     /// Spit, at the end of a deal: <paramref name="seat"/>, the one that chooses, takes centre pile <paramref name="pile"/>.
     /// </summary>
     bool TryTakePile(string userKey, int seat, int pile, [NotNullWhen(false)] out string? error);

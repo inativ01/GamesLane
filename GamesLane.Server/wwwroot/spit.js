@@ -47,11 +47,13 @@ const pilesFor = (game, card) => (game.phase === "Playing" ? [0, 1].filter((i) =
 const isSame = (a, b) => Boolean(a && b) && a.seat === b.seat && a.from === b.from && a.card === b.card;
 
 // Whether the card `source` ({ seat, card, from }) can move to stock pile `index` of `seat`: one of its own other stock
-// piles, empty or with a card of the same rank on top (as the server checks).
+// piles, empty or with a face-up card of the same rank on top (as the server checks).
 function canMove(game, source, seat, index) {
-    const top = playerOf(game, seat)?.stock[index]?.faceUp.at(-1) ?? null;
-    return game.phase !== "Choosing" && game.phase !== "Over" && source.from >= 0 && seat === source.seat
-        && index !== source.from && (!top || sameRank(top, source.card));
+    const pile = playerOf(game, seat)?.stock[index];
+    const top = pile?.faceUp.at(-1) ?? null;
+    const empty = pile ? pile.faceUp.length + pile.faceDown === 0 : false;
+    return game.phase === "Playing" && source.from >= 0 && seat === source.seat
+        && index !== source.from && (empty || sameRank(top, source.card));
 }
 
 // Puts the card `source` at `place` (data-drop: "pile:<i>", "stock:<seat>:<i>", or "none" for any other place on the
@@ -115,15 +117,16 @@ function draggable(button, seat, card, from) {
             removeEventListener("pointerup", up);
             removeEventListener("pointercancel", up);
             if (!ghost) return;
-            ghost.remove();
             lastDragEnd = performance.now();
+            ghost.style.pointerEvents = "none";
             const target = document.elementFromPoint(e.clientX, e.clientY);
             const place = target?.closest("[data-drop]")?.dataset.drop ?? "none";
             const dropped = e.type === "pointerup" && target?.closest("#spit-table")
                 && place !== `stock:${seat}:${from}` && !(from < 0 && target.closest(`[data-hand="${seat}"]`));
-            if (!dropped || !putCard(currentGame, { seat, card, from }, place)) {
-                lifted = null;
-                spit.refresh();
+            if (dropped && putCard(currentGame, { seat, card, from }, place)) {
+                ghost.remove();
+            } else {
+                returnHome(ghost);
             }
         };
         addEventListener("pointermove", move);
@@ -132,8 +135,30 @@ function draggable(button, seat, card, from) {
     });
 }
 
+// A dragged card dropped where it cannot go, or off the table, slides back to its place (data-lifted), which then shows
+// it again.
+function returnHome(ghost) {
+    const settle = () => {
+        ghost.remove();
+        lifted = null;
+        spit.refresh();
+    };
+    const home = document.querySelector("[data-lifted]")?.getBoundingClientRect();
+    if (!home?.width || reducedMotion()) {
+        settle();
+        return;
+    }
+    const slide = ghost.animate([
+        { left: ghost.style.left, top: ghost.style.top },
+        { left: `${home.left + home.width / 2}px`, top: `${home.top + home.height / 2}px`, transform: "translate(-50%, -50%)" },
+    ], { duration: 250, easing: "ease-out", fill: "forwards" });
+    slide.onfinish = slide.oncancel = settle;
+}
+
+// The user's card at `from` (a stock pile, or -1 for the Speed hand), as a button to tap or drag. While it is dragged, its
+// place shows what is under it instead (see stockElement), or in the Speed hand the table.
 function cardButton(game, seat, card, from) {
-    const face = isSame(lifted, { seat, card, from }) ? el("span", "card spit-no-card") : cardElement(card);
+    const face = isSame(lifted, { seat, card, from }) ? liftedPlace(el("span", "card spit-gap")) : cardElement(card);
     const button = el("button", "spit-card", face);
     button.type = "button";
     button.classList.toggle("chosen", isSame(selected, { seat, card, from }));
@@ -153,13 +178,45 @@ function reserve(count, label) {
     return box;
 }
 
-// A Spit stock pile: its top card, with how many cards are under it.
+const liftedPlace = (element) => {
+    element.dataset.lifted = "1";
+    return element;
+};
+
+// A Spit stock pile: its top card (face up, or the back of a card its player has not turned up yet: the user taps it to
+// turn it up), with how many cards are under it. While its top card is dragged, it shows the card under it (its back
+// while face down), or the table when there is none.
 function stockElement(game, seat, pile, index, mine) {
+    const total = pile.faceDown + pile.faceUp.length;
     const top = pile.faceUp.at(-1) ?? null;
-    const under = pile.faceDown + pile.faceUp.length - 1;
-    const face = top && mine ? cardButton(game, seat, top, index) : top ? cardElement(top) : el("span", "card spit-no-card");
+    const dragged = mine && top !== null && isSame(lifted, { seat, card: top, from: index });
+    let face;
+    if (dragged) {
+        const next = pile.faceUp.at(-2);
+        face = liftedPlace(next ? cardElement(next) : total > 1 ? cardElement() : el("span", "card spit-gap"));
+    } else if (top && mine) {
+        face = cardButton(game, seat, top, index);
+    } else if (top) {
+        face = cardElement(top);
+    } else if (total > 0 && mine) {
+        face = el("button", "spit-card", cardElement());
+        face.type = "button";
+        face.title = t("Turn the card face up");
+        face.setAttribute("aria-label", t("Turn the card face up"));
+        face.addEventListener("click", (event) => {
+            event.stopPropagation();
+            if (selected) {
+                tapPlace(game, `stock:${seat}:${index}`);
+            } else {
+                quietly("TurnUpSpitCard", seat, index);
+            }
+        });
+    } else {
+        face = total > 0 ? cardElement() : el("span", "card spit-no-card");
+    }
     const slot = el("div", "spit-stock", face);
-    if (top) face.dataset.card = `${seat}:${top}`;
+    if (top && !dragged) face.dataset.card = `${seat}:${top}`;
+    const under = total - (dragged ? 2 : 1);
     slot.classList.toggle("stacked", under > 0);
     if (under > 0) slot.append(el("span", "spit-under", `+${under}`));
     slot.dataset.drop = `stock:${seat}:${index}`;

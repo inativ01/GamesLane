@@ -99,7 +99,7 @@ public partial class SpitGame
         else
         {
             _stock[player][from].RemoveAt(_stock[player][from].Count - 1);
-            TurnUp(player, from, -1);
+            _faceUp[player][from]--;
         }
 
         _centre[pile].Add(card);
@@ -121,11 +121,13 @@ public partial class SpitGame
     public bool TryMove(int player, int from, int to, out string? error)
     {
         var piles = _stock[player];
+        var up = _faceUp[player];
         error = IsSpeed ? "Speed has no stock piles."
-            : Phase is SpitPhase.Choosing or SpitPhase.Over ? "This deal is over."
+            : PhaseError() is { } phaseError ? phaseError
             : from is < 0 or >= SpitRules.StockPiles || to is < 0 or >= SpitRules.StockPiles || from == to || piles[from].Count == 0
                 ? "Choose two of your stock piles."
-            : piles[to].Count > 0 && piles[to][^1].Rank != piles[from][^1].Rank
+            : up[from] == 0 ? "Turn the card face up first."
+            : piles[to].Count > 0 && (up[to] == 0 || piles[to][^1].Rank != piles[from][^1].Rank)
                 ? "Move a card to an empty place or onto a card of the same rank."
             : null;
         if (error is not null)
@@ -134,11 +136,40 @@ public partial class SpitGame
         }
 
         MoveTop(piles[from], piles[to]);
-        TurnUp(player, from, -1);
-        _faceUp[player][to]++;
+        up[from]--;
+        up[to]++;
         Actions++;
         return true;
     }
+
+    /// <inheritdoc />
+    public bool TryTurnUp(int player, int pile, out string? error)
+    {
+        error = IsSpeed ? "Speed has no stock piles."
+            : PhaseError() is { } phaseError ? phaseError
+            : pile is < 0 or >= SpitRules.StockPiles || _stock[player][pile].Count == 0 ? "Choose one of your stock piles."
+            : _faceUp[player][pile] > 0 ? "That card is already face up."
+            : null;
+        if (error is not null)
+        {
+            return false;
+        }
+
+        _faceUp[player][pile] = 1;
+        Actions++;
+        return true;
+    }
+
+    /// <summary>
+    /// Why the stock cards cannot be touched now (outside <see cref="SpitPhase.Playing"/>), or null.
+    /// </summary>
+    private string? PhaseError() => Phase switch
+    {
+        SpitPhase.Ready => "Call Spit to start.",
+        SpitPhase.Countdown => "Wait for the cards to turn up.",
+        SpitPhase.Choosing or SpitPhase.Over => "This deal is over.",
+        _ => null,
+    };
 
     /// <inheritdoc />
     public bool TryTakePile(int player, int pile, out string? error)

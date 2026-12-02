@@ -486,6 +486,12 @@ public interface IGameHub
     Task MoveSpitCard(string sessionId, int seat, int from, int to);
 
     /// <summary>
+    /// Spit: <paramref name="seat"/>, which the caller must hold, turns face up the face-down card on top of its stock
+    /// pile <paramref name="pile"/> (0 to 4), so it can be played or moved.
+    /// </summary>
+    Task TurnUpSpitCard(string sessionId, int seat, int pile);
+
+    /// <summary>
     /// Spit, at the end of a deal: <paramref name="seat"/>, the one that chooses, takes centre pile <paramref name="pile"/>;
     /// the other seat takes the other one, and the next deal is laid out.
     /// </summary>
