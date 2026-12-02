@@ -8,7 +8,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 - [Public games](#public-games)
 - [During a game](#during-a-game)
 - [Game options](#game-options)
-- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [Wazoo](#wazoo), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy)
+- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [Wazoo](#wazoo), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Spit / Speed](#spit--speed)
 - [Installing the app](#installing-the-app)
 - [Watching on a TV](#watching-on-a-tv)
 - [Languages](#languages)
@@ -54,7 +54,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
   | Game | Players |
   | --- | --- |
-  | Tic-tac-toe, Backgammon | 2 |
+  | Tic-tac-toe, Backgammon, Spit / Speed | 2 |
   | Poker Heist | 3–8 |
   | Rich man, poor man | 4–12 |
   | Wazoo | 1–8 |
@@ -191,6 +191,13 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - **End turn** checks the table and ends your turn (in Tile style, once you have played a card from your hand; in Classic, when you play your last card). **Undo** takes back your last change, and **Reset** all of them. In Tile style with no changes, **Draw a card**, or **Pass** once the deck is empty.
 - **Sort by suit** and **Sort by rank** order your hand, on this device.
 - In the last 10 seconds of your turn, the timer ticks each second, a little higher each time (unless your sound is off).
+
+### Spit / Speed
+
+- There are no turns: both players play at the same time. The other player is at the top, the centre piles in the middle, and your cards at the bottom.
+- Tap **Spit!** (in Speed, **Flip!**) to start a deal, and whenever nobody can play: it flashes then. Once you both have tapped it, a big countdown from 5 runs, with a beep each second, and new cards turn up.
+- Tap a card to play it on the centre pile it fits; when it fits both, tap the pile next. You can also drag a card onto a pile. The cards you can play are outlined. If you both go for the same pile at once, the first card counts.
+- **Spit:** to move a card in your row, tap it, then an empty place or a card of the same rank (or drag it there). At the end of a deal, the player who chooses taps the centre pile to take.
 
 ## Installing the app
 
@@ -410,3 +417,16 @@ Round after round (or one round), with GamesLane playing cards. The first seat s
 - **A missing player** cannot be skipped in Rummy: the others wait for them (the timer is paused) or end the game.
 - **The end of a round:** the first to play all their cards (**Rummy!**) gains what the cards left in the other hands count for; in Tile style, each of the others loses what their own cards count for. When a round ends without anyone going out, each player (in Tile style) loses what their cards count for above the lowest, and the player with the lowest (if only one) gains it all.
 - **The game** ends after the round in which a player reaches the target (or after the one round); the highest score wins (on a tie, all the highest win).
+
+### Spit / Speed rules
+
+2 players with one 52-card deck, without turns: both play at once, as fast as they can.
+
+- **Playing a card:** on either centre pile, one rank above or below its top card, whatever the suit; an ace goes on a king or a two (and a king or a two on an ace).
+- **Style** (option): **Spit** (the default) or **Speed**.
+- **Spit! / Flip!:** to start a deal, and whenever neither player can play, both call it; after a countdown of 5 seconds, a card turns up on each centre pile.
+- **Spit:** each player gets 26 cards: five stock piles of 1 to 5 cards, the top card of each face up, and the other 11 as spit cards, which turn up on the centre piles (each player on their own pile). When a stock pile's top card is played, the card under it turns up. A top card can also move to an empty place or onto a card of the same rank, so that a face-down card turns up.
+  - **End of a deal:** the first player to play all their stock cards takes one of the two centre piles, and the other player the other. If nobody can play and no spit cards are left, the player with fewer stock cards chooses (with as many each, each takes the pile they spat on). Each player adds their remaining stock and spit cards to the pile they took, shuffles, and deals again.
+  - **One centre pile:** a player with 15 cards or fewer cannot make a full row and has no spit cards, so only the other player spits, on one pile. The first to play all their stock cards then takes nothing, and the other player takes the pile with their own cards. The player with no cards left wins.
+- **Speed:** each player gets 20 cards, a hand of 5 and a draw pile of 15; the other 12 make two side piles of 6. After each card played, the hand fills up to 5 from the draw pile. At each Flip!, each side pile turns up a card on its centre pile; when they run out, the centre cards under the top ones are shuffled into new side piles. The first to play all 20 cards wins.
+- **A missing player** cannot be skipped: the other waits for them or ends the game.

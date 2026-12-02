@@ -82,11 +82,12 @@ const GAME_PAGES = {
     Spades: "/spades.html",
     Dominoes: "/dominoes.html",
     Rummy: "/rummy.html",
+    Spit: "/spit.html",
 };
 const GAME_TITLES = {
     TicTacToe: "Tic-tac-toe", PokerHeist: "Poker Heist", Backgammon: "Backgammon",
     RichManPoorMan: "Rich man, poor man", Wazoo: "Wazoo", FinalCard: "Final Card", Yaniv: "Yaniv",
-    Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy",
+    Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Spit / Speed",
 };
 
 const help = startHelp();
@@ -161,7 +162,8 @@ let busyElement = null;
 let busyTimer = null;
 
 // The current user, set once accountReady resolves:
-// { signedIn, kind, name, icon, uploadedIcon, gameOrder, settings, providers, icons, feedback, userLevel, isAdmin }. kind
+// { signedIn, kind, name, icon, uploadedIcon, gameOrder, settings, providers, icons, feedback, userLevel, isAdmin,
+// premiumGames }. premiumGames lists the games only Premium and Admin users can find and start. kind
 // is "Guest", "Registered" or a provider such as "Google"; gameOrder is a saved user's order of games on the main screen,
 // or null; settings is a saved user's { chat, sound, cards } (see userSettings), or null. Everyone is logged in, as a
 // guest at least; signedIn is false only if the server could not be reached.
@@ -249,7 +251,7 @@ const accountReady = (async () => {
             account = await fetchAccount();
         }
     }
-    account ??= { signedIn: false, providers: [], icons: [] };
+    account ??= { signedIn: false, providers: [], icons: [], premiumGames: [] };
     // Every visit renews the login token, so a saved user's keeps working as long as they come back within 30 days.
     if (account.signedIn && account.accessToken) {
         saveToken(account.accessToken);
@@ -1341,7 +1343,7 @@ function startHelp() {
         .then((html) => {
             const content = new DOMParser().parseFromString(html, "text/html").querySelector(".help-content");
             if (!["Premium", "Admin"].includes(account.userLevel)) {
-                ["spades", "dominoes"].forEach((game) => {
+                (account.premiumGames ?? []).map((type) => GAME_PAGES[type]?.slice(1, -".html".length)).forEach((game) => {
                     const gameSection = content.querySelector(`#help-${game}`);
                     if (gameSection?.id !== `help-${section}`) gameSection?.remove();
                 });

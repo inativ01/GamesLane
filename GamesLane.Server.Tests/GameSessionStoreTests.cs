@@ -63,6 +63,8 @@ public class GameSessionStoreTests
         Assert.Equal("/dominoes.html", GameSessionStore.PageFor(GameType.Dominoes));
         Assert.IsType<RummySession>(await store.CreateAsync(GameType.Rummy));
         Assert.Equal("/rummy.html", GameSessionStore.PageFor(GameType.Rummy));
+        Assert.IsType<SpitSession>(await store.CreateAsync(GameType.Spit));
+        Assert.Equal("/spit.html", GameSessionStore.PageFor(GameType.Spit));
     }
 
     [Fact]
@@ -288,7 +290,7 @@ public class GameSessionStoreTests
 
         Assert.Equal(
             [GameType.Yaniv, GameType.Wazoo, GameType.TicTacToe, GameType.PokerHeist, GameType.Backgammon, GameType.RichManPoorMan, GameType.FinalCard,
-                GameType.Hearts, GameType.Spades, GameType.Dominoes, GameType.Rummy],
+                GameType.Hearts, GameType.Spades, GameType.Dominoes, GameType.Rummy, GameType.Spit],
             GamePlayStats.PopularOrder(kept));
         Assert.Equal(GamePlayStats.UsualOrder, GamePlayStats.PopularOrder([]));
     }

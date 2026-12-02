@@ -130,6 +130,17 @@ namespace GamesLane.Server.Data.Migrations
                     b.ToTable("GamePlays");
                 });
 
+            modelBuilder.Entity("GamesLane.Server.Data.PremiumGame", b =>
+                {
+                    b.Property<string>("GameType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("GameType");
+
+                    b.ToTable("PremiumGames");
+                });
+
             modelBuilder.Entity("GamesLane.Server.Data.SavedGame", b =>
                 {
                     b.Property<Guid>("UserId")

@@ -6,7 +6,7 @@ namespace GamesLane.Server.Data;
 /// <summary>
 /// The GamesLane database: saved users, their external accounts, icons, game options and saved games, saved game
 /// sessions, the number of games started per day, the anonymous daily activity counts, the iPhones that get turn
-/// notifications, the TVs paired with users, and the keys that sign login tokens.
+/// notifications, the TVs paired with users, the premium games, and the keys that sign login tokens.
 /// </summary>
 public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : DbContext(options), IDataProtectionKeyContext
 {
@@ -59,6 +59,11 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
     /// The TVs (the TV apps) paired with users.
     /// </summary>
     public DbSet<TvPairing> TvPairings => Set<TvPairing>();
+
+    /// <summary>
+    /// The games only Premium and Admin users can find and start.
+    /// </summary>
+    public DbSet<PremiumGame> PremiumGames => Set<PremiumGame>();
 
     /// <summary>
     /// The keys ASP.NET Core uses to encrypt and sign login tokens, so tokens stay valid after a restart.
@@ -159,6 +164,12 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
             pairing.HasIndex(p => p.TvId);
             pairing.HasIndex(p => p.LastActiveAt);
             pairing.HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PremiumGame>(game =>
+        {
+            game.HasKey(g => g.GameType);
+            game.Property(g => g.GameType).HasMaxLength(50);
         });
     }
 }

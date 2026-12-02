@@ -19,6 +19,7 @@ public enum GameType
     Spades,
     Dominoes,
     Rummy,
+    Spit,
 }
 
 /// <summary>

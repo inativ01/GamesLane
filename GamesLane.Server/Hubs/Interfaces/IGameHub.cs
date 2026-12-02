@@ -465,6 +465,32 @@ public interface IGameHub
     Task EndRummyTurn(string sessionId, int seat);
 
     /// <summary>
+    /// Spit / Speed: <paramref name="seat"/>, which the caller must hold, calls Spit (Flip in Speed): to start the deal,
+    /// or when stuck. Once both seats have called, the cards turn up after a countdown of 5 seconds.
+    /// </summary>
+    Task CallSpit(string sessionId, int seat);
+
+    /// <summary>
+    /// Spit / Speed: <paramref name="seat"/>, which the caller must hold, plays <paramref name="card"/> (short text such as
+    /// "10♥"; in Spit the top card of one of its stock piles, in Speed a card in its hand) on centre pile
+    /// <paramref name="pile"/> (0 or 1): one rank above or below its top card, the ace on the king or the two.
+    /// </summary>
+    Task PlaySpitCard(string sessionId, int seat, string? card, int pile);
+
+    /// <summary>
+    /// Spit: <paramref name="seat"/>, which the caller must hold, moves the top card of its stock pile
+    /// <paramref name="from"/> to its stock pile <paramref name="to"/> (0 to 4), which is empty or has a card of the same
+    /// rank on top.
+    /// </summary>
+    Task MoveSpitCard(string sessionId, int seat, int from, int to);
+
+    /// <summary>
+    /// Spit, at the end of a deal: <paramref name="seat"/>, the one that chooses, takes centre pile <paramref name="pile"/>;
+    /// the other seat takes the other one, and the next deal is laid out.
+    /// </summary>
+    Task TakeSpitPile(string sessionId, int seat, int pile);
+
+    /// <summary>
     /// Poker Heist: reveals the next hand, if <paramref name="revealed"/> hands have been revealed so far.
     /// </summary>
     Task RevealNext(string sessionId, int revealed);

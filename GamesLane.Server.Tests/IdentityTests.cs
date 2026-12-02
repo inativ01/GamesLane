@@ -930,18 +930,25 @@ public class IdentityTests
         Assert.False(UserLevelRules.IsAdmin(UserLevel.Basic));
         Assert.False(UserLevelRules.IsAdmin(null));
 
-        Assert.Equal([GameType.Spades, GameType.Dominoes], UserLevelRules.RestrictedGames.Order());
-        foreach (var gameType in UserLevelRules.RestrictedGames)
+        var premium = new HashSet<GameType> { GameType.Spades, GameType.Dominoes };
+        foreach (var gameType in premium)
         {
-            Assert.True(UserLevelRules.CanStart(UserLevel.Admin, gameType));
-            Assert.True(UserLevelRules.CanStart(UserLevel.Premium, gameType));
-            Assert.False(UserLevelRules.CanStart(UserLevel.Basic, gameType));
-            Assert.False(UserLevelRules.CanStart(null, gameType));
+            Assert.True(UserLevelRules.CanStart(UserLevel.Admin, gameType, premium));
+            Assert.True(UserLevelRules.CanStart(UserLevel.Premium, gameType, premium));
+            Assert.False(UserLevelRules.CanStart(UserLevel.Basic, gameType, premium));
+            Assert.False(UserLevelRules.CanStart(null, gameType, premium));
         }
 
-        Assert.True(UserLevelRules.CanStart(UserLevel.Basic, GameType.FinalCard));
-        Assert.True(UserLevelRules.CanStart(null, GameType.Hearts));
-        Assert.True(UserLevelRules.CanStart(null, GameType.Rummy));
+        Assert.True(UserLevelRules.CanStart(UserLevel.Basic, GameType.FinalCard, premium));
+        Assert.True(UserLevelRules.CanStart(null, GameType.Hearts, premium));
+        Assert.True(UserLevelRules.CanStart(null, GameType.Spades, new HashSet<GameType>()));
+    }
+
+    [Fact]
+    public void The_premium_games_table_keeps_only_existing_games()
+    {
+        Assert.Equal([GameType.Spades, GameType.Dominoes, GameType.Spit],
+            UserLevelRules.ParseGames(["Spades", "Dominoes", "Spit", "Chess", "spades", "2", " Rummy"]).Order());
     }
 
     [Fact]

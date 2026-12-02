@@ -1,0 +1,337 @@
+"use strict";
+
+// Spit / Speed: two players play at once, without turns, a card one rank above or below the top card of either centre
+// pile (the ace on the king or the two). In Spit each player's five stock piles are on the table for all to see; in Speed
+// each has a hidden hand of five (in view.private) and a draw pile. To start a deal, and when neither can play, both tap
+// Spit! (Flip! in Speed); after a big countdown of 5 seconds, cards turn up on the centre piles. The page shows the other
+// player at the top, the centre piles in the middle, and the user (for observers, the first player) at the bottom.
+// A card is played by tapping it (when it fits one pile; otherwise it is chosen, then a pile is tapped) or by dragging it.
+
+const RANKS = { A: 14, J: 11, Q: 12, K: 13 };
+const rankOf = (card) => RANKS[card.slice(0, -1)] ?? Number(card.slice(0, -1));
+const fits = (card, top) => Boolean(top) && [1, 12].includes(Math.abs(rankOf(card) - rankOf(top)));
+const sameRank = (a, b) => Boolean(a && b) && rankOf(a) === rankOf(b);
+
+// The card chosen: its seat, the card and where it is (a stock pile, or -1 for the Speed hand).
+let selected = null;
+let currentGame = null;
+let played = { seat: null, at: -Infinity };
+let lastDragEnd = -Infinity;
+
+const playerName = (state, seat) => state.seats[seat]?.name ?? t("Seat {n}", { n: seat + 1 });
+const playerOf = (game, seat) => game.players.find((p) => p.seat === seat);
+const callWord = (game) => (game.style === "Speed" ? t("Flip!") : t("Spit!"));
+
+// A text about a seat: its "you" form for the viewer (unless they hold both seats), otherwise with its name.
+function about(state, view, seat, you, other, values = {}) {
+    return view.isMe(seat) && view.mySeats.length === 1 ? t(you, values) : t(other, { name: playerName(state, seat), ...values });
+}
+
+// Plays and moves are sent without showing errors: when both players go for the same pile, the first card counts and
+// the other is refused.
+function quietly(method, ...args) {
+    selected = null;
+    ready.then(() => connection.invoke(method, spit.sessionId, ...args)).catch(() => spit.refresh());
+}
+
+const pilesFor = (game, card) => (game.phase === "Playing" ? [0, 1].filter((i) => fits(card, game.piles[i].top)) : []);
+
+function play(game, seat, card, pile) {
+    if (pilesFor(game, card).includes(pile)) quietly("PlaySpitCard", seat, card, pile);
+}
+
+// Tapping a card plays it when it fits one centre pile only; otherwise it is chosen (or no longer chosen).
+function tapCard(game, seat, card, from) {
+    if (performance.now() - lastDragEnd < 300) return;
+    const piles = pilesFor(game, card);
+    if (piles.length === 1) {
+        play(game, seat, card, piles[0]);
+        return;
+    }
+    selected = selected?.seat === seat && selected.from === from && selected.card === card ? null : { seat, card, from };
+    spit.refresh();
+}
+
+// Tapping a stock pile while a card is chosen moves the card there (an empty place, or a card of the same rank).
+function tapStock(game, seat, index, top) {
+    if (selected?.seat === seat && selected.from >= 0 && selected.from !== index && (!top || sameRank(top, selected.card))) {
+        quietly("MoveSpitCard", seat, selected.from, index);
+    } else if (top) {
+        tapCard(game, seat, top, index);
+    }
+}
+
+// Dragging a card: a copy follows the pointer, and the card is played on the centre pile, or moved to the stock pile,
+// it is dropped on (marked data-drop). The page may be redrawn meanwhile, so the pointer is followed on the window.
+function draggable(button, seat, card, from) {
+    button.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        let ghost = null;
+        const move = (e) => {
+            if (e.pointerId !== event.pointerId) return;
+            if (!ghost && Math.hypot(e.clientX - event.clientX, e.clientY - event.clientY) > 8) {
+                ghost = cardElement(card);
+                ghost.classList.add("spit-ghost");
+                document.body.append(ghost);
+            }
+            if (ghost) Object.assign(ghost.style, { left: `${e.clientX}px`, top: `${e.clientY}px` });
+        };
+        const up = (e) => {
+            if (e.pointerId !== event.pointerId) return;
+            removeEventListener("pointermove", move);
+            removeEventListener("pointerup", up);
+            removeEventListener("pointercancel", up);
+            if (!ghost) return;
+            ghost.remove();
+            lastDragEnd = performance.now();
+            const [kind, a, b] = (document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-drop]")?.dataset.drop ?? "").split(":");
+            if (e.type !== "pointerup") return;
+            if (kind === "pile") play(currentGame, seat, card, Number(a));
+            if (kind === "stock" && Number(a) === seat && from >= 0 && Number(b) !== from) quietly("MoveSpitCard", seat, from, Number(b));
+        };
+        addEventListener("pointermove", move);
+        addEventListener("pointerup", up);
+        addEventListener("pointercancel", up);
+    });
+}
+
+function cardButton(game, seat, card, from) {
+    const button = el("button", "spit-card", cardElement(card));
+    button.type = "button";
+    button.classList.toggle("chosen", selected?.seat === seat && selected.from === from && selected.card === card);
+    button.classList.toggle("fits", pilesFor(game, card).length > 0);
+    button.addEventListener("click", () => (from >= 0 ? tapStock(game, seat, from, card) : tapCard(game, seat, card, from)));
+    draggable(button, seat, card, from);
+    return button;
+}
+
+// A face-down pile (spit cards, a draw pile or a side pile) with its count.
+function reserve(count, label) {
+    const box = el("div", "spit-reserve", count > 0 ? cardElement() : el("span", "card spit-no-card"), el("span", "spit-count", String(count)));
+    box.title = `${label}: ${count}`;
+    return box;
+}
+
+// A Spit stock pile: its top card, with how many cards are under it.
+function stockElement(game, seat, pile, index, mine) {
+    const top = pile.faceUp.at(-1) ?? null;
+    const under = pile.faceDown + pile.faceUp.length - 1;
+    const face = top && mine ? cardButton(game, seat, top, index) : top ? cardElement(top) : el("span", "card spit-no-card");
+    const slot = el("div", "spit-stock", face);
+    slot.classList.toggle("stacked", under > 0);
+    if (under > 0) slot.append(el("span", "spit-under", `+${under}`));
+    if (mine) {
+        slot.dataset.drop = `stock:${seat}:${index}`;
+        const target = selected?.seat === seat && selected.from >= 0 && selected.from !== index && (!top || sameRank(top, selected.card));
+        slot.classList.toggle("target", target);
+        if (!top) slot.addEventListener("click", () => tapStock(game, seat, index, null));
+    }
+    return slot;
+}
+
+// A player's side of the table: their name, cards and call, and in Spit their stock piles and spit cards, in Speed their
+// hand (the user's own cards; others see the backs) and draw pile. The user's side has the name under the cards.
+function sideElement(game, state, view, seat, near) {
+    const player = playerOf(game, seat);
+    const mine = view.isMe(seat);
+    const head = el("div", "spit-head", seatLabel(state, seat, view), el("span", "spit-tally", t("{n} cards", { n: player.cards })));
+    if (player.called && (game.phase === "Ready" || game.phase === "Playing")) head.append(el("span", "rp-tag finished", callWord(game)));
+    let row;
+    if (game.style === "Speed") {
+        const hand = mine ? view.private?.hands.find((h) => h.seat === seat) : null;
+        const cards = hand ? hand.cards.map((card) => cardButton(game, seat, card, -1)) : Array.from({ length: player.hand }, () => cardElement());
+        row = el("div", "spit-row", el("div", "spit-hand", ...cards), reserve(player.draw, t("Draw pile")));
+    } else {
+        row = el("div", "spit-row", el("div", "spit-stocks", ...player.stock.map((pile, i) => stockElement(game, seat, pile, i, mine))),
+            reserve(player.spitCards, t("Spit cards")));
+    }
+    const side = el("div", `spit-player${mine ? " mine" : ""}`, ...(near ? [row, head] : [head, row]));
+    side.dataset.seat = String(seat);
+    return side;
+}
+
+// The centre piles (with Speed's side piles at both ends). A pile is a target for the chosen card when it fits, and at
+// the end of a Spit deal, for the player who chooses, a pile to take.
+function centreElement(game, view) {
+    const choosing = game.phase === "Choosing" && game.chooser !== null && view.isMe(game.chooser);
+    const piles = game.piles.map((pile, i) => {
+        const face = pile.top ? cardElement(pile.top) : el("span", "card spit-no-card");
+        const button = el("button", "spit-pile", face, el("span", "spit-count", t("{n} cards", { n: pile.count })));
+        button.type = "button";
+        button.dataset.drop = `pile:${i}`;
+        button.hidden = game.onePile !== null && game.onePile !== i && pile.count === 0;
+        const target = Boolean(selected) && pilesFor(game, selected.card).includes(i);
+        button.classList.toggle("target", target || choosing);
+        button.disabled = !(target || choosing);
+        button.addEventListener("click", () => {
+            if (choosing) {
+                call("TakeSpitPile", spit.sessionId, game.chooser, i).catch(() => {});
+            } else if (selected) {
+                play(game, selected.seat, selected.card, i);
+            }
+        });
+        return button;
+    });
+    if (game.style !== "Speed") return el("div", "spit-piles", ...piles);
+    return el("div", "spit-piles", reserve(game.sidePiles[0], t("Side pile")), ...piles, reserve(game.sidePiles[1], t("Side pile")));
+}
+
+// The status line: 👉 when the viewer must act (the status bar then turns gold), ⏳ while they wait and 🏆 for the winner.
+function statusText(game, state, view) {
+    const waiting = game.players.filter((p) => !p.called).map((p) => p.seat);
+    const mine = (seat) => view.isMe(seat);
+    if (game.phase === "Over") {
+        return `🏆 ${about(state, view, game.winner, "You win!", "{name} wins!")}`;
+    }
+    if (game.phase === "Choosing") {
+        return mine(game.chooser) ? `👉 ${t("Take a centre pile.")}` : `⏳ ${t("{name} chooses a centre pile.", { name: playerName(state, game.chooser) })}`;
+    }
+    if (game.phase === "Countdown") {
+        return `⏳ ${t("Get ready…")}`;
+    }
+    const toCall = waiting.some(mine);
+    if (game.phase === "Ready") {
+        if (toCall) return `👉 ${t(game.style === "Speed" ? "Tap Flip! when you are ready." : "Tap Spit! when you are ready.")}`;
+        return `⏳ ${t("Waiting for {name}", { name: waiting.map((seat) => playerName(state, seat)).join(", ") })}`;
+    }
+    if (game.stuck) {
+        if (toCall) return `👉 ${t(game.style === "Speed" ? "Nobody can play. Tap Flip!" : "Nobody can play. Tap Spit!")}`;
+        return view.isPlayer ? `⏳ ${t("Waiting for {name}", { name: waiting.map((seat) => playerName(state, seat)).join(", ") })}` : t("Nobody can play.");
+    }
+    return view.isPlayer ? `👉 ${t("Play a card one rank above or below a centre card, as fast as you can.")}` : `⚡ ${t("Both players play at once.")}`;
+}
+
+// How the last Spit deal ended, while the next one is about to start.
+function messageText(game, state, view) {
+    const deal = game.lastDeal;
+    if (!deal || (game.phase !== "Ready" && game.phase !== "Over")) return "";
+    const parts = [deal.blocked ? t("Nobody could play, and no spit cards were left.")
+        : about(state, view, deal.firstOut, "You played all your stock cards first.", "{name} played all their stock cards first.")];
+    if (game.phase === "Ready") {
+        parts.push(...deal.players.map((p) => about(state, view, p.seat, "You now have {n} cards.", "{name} now has {n} cards.", { n: p.cards })));
+        if (game.onePile !== null) parts.push(t("This deal has one centre pile."));
+    }
+    return parts.join(" ");
+}
+
+// The countdown, once both players have called: a big 5, 4, 3, 2, 1 in the middle of the screen, a rising beep each
+// second, then Spit! (or Flip!) with a burst as the cards turn up. It ends early if the cards turn up first.
+const COUNTDOWN_SECONDS = 5;
+let countdown = null;
+
+const beep = (step) => (audio, at) => {
+    const f = 440 * 2 ** ((step * 2) / 12);
+    tone(audio, at, f, 0.25, { volume: 0.16, type: "square" });
+    tone(audio, at, f / 2, 0.3, { volume: 0.1, type: "triangle" });
+};
+
+const burst = (audio, at) => {
+    [523, 659, 784, 1047].forEach((f) => tone(audio, at, f, 0.8, { volume: 0.07, type: "sawtooth" }));
+    noise(audio, at, 0.4, { volume: 0.3, frequency: 3000, q: 0.7 });
+};
+
+function showCount(text, go = false) {
+    countdown.layer.replaceChildren(el("strong", `spit-countdown-number${go ? " go" : ""}`, text));
+}
+
+function startCountdown(key, word) {
+    if (countdown?.key === key) return;
+    stopCountdown();
+    const layer = el("div", "spit-countdown");
+    layer.setAttribute("role", "status");
+    document.body.append(layer);
+    countdown = { key, word, layer, left: COUNTDOWN_SECONDS, timer: 0, done: false };
+    showCount(String(COUNTDOWN_SECONDS));
+    playSound(beep(0));
+    countdown.timer = setInterval(() => {
+        countdown.left--;
+        if (countdown.left > 0) {
+            showCount(String(countdown.left));
+            playSound(beep(COUNTDOWN_SECONDS - countdown.left));
+        } else {
+            finishCountdown();
+        }
+    }, 1000);
+}
+
+function finishCountdown() {
+    if (!countdown || countdown.done) return;
+    clearInterval(countdown.timer);
+    countdown.done = true;
+    showCount(countdown.word, true);
+    playSound(burst);
+    const { layer } = countdown;
+    setTimeout(() => {
+        layer.remove();
+        if (countdown?.layer === layer) countdown = null;
+    }, 800);
+}
+
+function stopCountdown() {
+    if (!countdown) return;
+    clearInterval(countdown.timer);
+    countdown.layer.remove();
+    countdown = null;
+}
+
+function noticeCountdown(game, state) {
+    const key = `${state.gameNumber}:${game.countdowns}`;
+    if (game.phase === "Countdown") {
+        startCountdown(key, callWord(game));
+    } else if (countdown?.key === key) {
+        finishCountdown();
+    } else if (countdown && !countdown.done) {
+        stopCountdown();
+    }
+}
+
+// What changed for everyone, once (not when the page opens): a card played lands on its pile from its player's side,
+// with the card's sound.
+function noticePlays(game, state, view) {
+    if (view.changed("actions", [state.gameNumber, game.actions]) && game.actions > 0) {
+        playGameSound("card");
+        if (game.lastPlay) played = { seat: game.lastPlay.seat, at: performance.now() };
+    }
+}
+
+// The user's seats in the game that have not called yet.
+const toCall = (game, view) => game.players.filter((p) => !p.called && view.isMe(p.seat));
+
+const spit = startSessionPage("Spit", (game, state, view) => {
+    currentGame = game;
+    view.turnSound = false;
+    const near = game.players.find((p) => view.isMe(p.seat))?.seat ?? game.players[0].seat;
+    const far = game.players.find((p) => p.seat !== near).seat;
+    const cards = game.style === "Speed"
+        ? (view.private?.hands ?? []).flatMap((h) => h.cards.map((card) => `${h.seat}:${card}:-1`))
+        : game.players.flatMap((p) => p.stock.map((pile, i) => `${p.seat}:${pile.faceUp.at(-1)}:${i}`));
+    if (selected && !cards.includes(`${selected.seat}:${selected.card}:${selected.from}`)) selected = null;
+
+    $("status").textContent = statusText(game, state, view);
+    noticeShuffles(view, state, game.shuffles);
+    noticePlays(game, state, view);
+    noticeCountdown(game, state);
+    if (game.phase === "Over" && view.isMe(game.winner)) celebrate(state, "win");
+
+    $("spit-far").replaceChildren(sideElement(game, state, view, far, false));
+    $("spit-centre").replaceChildren(centreElement(game, view));
+    $("spit-near").replaceChildren(sideElement(game, state, view, near, true));
+    const message = messageText(game, state, view);
+    $("spit-message").textContent = message;
+    $("spit-message").hidden = !message;
+    const age = animationAge(played.at, 450);
+    const landed = game.lastPlay && document.querySelector(`[data-drop="pile:${game.lastPlay.pile}"] .card`);
+    if (age !== null && landed) flyFrom(landed, document.querySelector(`.spit-player[data-seat="${played.seat}"]`), age);
+
+    const calling = toCall(game, view);
+    const button = $("spit-call");
+    button.hidden = !view.isPlayer || !(game.phase === "Ready" || game.phase === "Playing");
+    button.textContent = callWord(game);
+    button.disabled = calling.length === 0;
+    button.classList.toggle("urgent", calling.length > 0 && (game.phase === "Ready" || game.stuck));
+});
+
+$("spit-call").addEventListener("click", () => {
+    if (!currentGame) return;
+    toCall(currentGame, spit).forEach((p) => call("CallSpit", spit.sessionId, p.seat).catch(() => {}));
+});
