@@ -127,7 +127,7 @@ GamesLane.Server/              ASP.NET Core backend
     spades.html/.js            Spades page (the table and hands of tricks.js; the bid under the hand)
     dominoes.html/.js          Dominoes page (tiles drawn with pips, the line or the trains, choosing where a tile goes; the players' table of tricks.js)
     rummy.html/.js             Rummy page (GamesLane cards; each set on the table a row of overlapping cards showing their corners, with the turn's draft; dragging or picking up a card and putting it in a set, a new set or the hand; in Classic, the deck and the discard pile to draw from and discard to (by tap or drag); the hand sorted by rank or suit; the turn timer; the players' table of tricks.js)
-    spit.html/.js              Spit / Speed page (GamesLane cards; the other player at the top, the centre piles in the middle and the user at the bottom; tapping a card then a pile, or dragging it onto a pile, moving stock cards, Spit! or Flip! and the big countdown)
+    spit.html/.js              Spit / Speed page (GamesLane cards; the other player at the top, the centre piles in the middle and the user at the bottom; cards sized to the screen and to the table's width, so a row of six keeps the table's padding; tapping a card then a pile, or dragging it onto a pile, moving stock cards, Spit! or Flip! and the big countdown)
     tv.html/.js                The web TV app (Google TV, LG, Samsung): registering, the pairing code and QR code, waiting, and the game's own page in a frame as a TV (see Web TV app below)
     manifest.webmanifest       Makes the site installable as an app (name, colors, start page, icons); linked from every page. The main screen (home.js) offers Install app: the browser's own dialog where it sends beforeinstallprompt (Chrome, Edge), otherwise on iPhone and iPad a dialog with the Share steps; not in the installed app (display-mode standalone), in the iPhone and Android apps (window.Capacitor.isNativePlatform()) or after Not now (installDismissed in localStorage)
     sw.js                      Service worker, registered by common.js: caches nothing (games are live); only when a page cannot be reached does it show a short offline page in the device's language, with Try again
@@ -170,14 +170,14 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | Bash | 10 | 5 |
 | Batch | 94 | 71 |
 | C# | 34,082 | 22,417 |
-| CSS | 6,591 | 5,318 |
+| CSS | 6,593 | 5,319 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 4,791 | 4,546 |
 | Java | 446 | 341 |
 | JavaScript | 16,087 | 14,082 |
 | Swift | 3,842 | 3,228 |
 | TypeScript | 40 | 27 |
-| **Total** | **66,137** | **50,158** |
+| **Total** | **66,139** | **50,159** |
 
 ## Sessions and seats
 
