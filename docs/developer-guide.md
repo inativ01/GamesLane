@@ -159,6 +159,24 @@ GamesLane.tvOS/                Apple TV app (native SwiftUI, see Apple TV app be
 docs/                          This guide, the user manual, the App Store submission (app-store.md: the iPhone, iPad and Apple TV apps) and the Google Play submission (play-store.md): listings, privacy answers and review notes; original logo, name and splash pictures (kept out of git)
 ```
 
+### Source size
+
+Tracked implementation and test files, as of 2026-12-02. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data and project configuration, generated files, build output, dependencies and binary assets are excluded.
+
+| Language | All lines | True LOC |
+| --- | ---: | ---: |
+| Bash | 10 | 5 |
+| Batch | 94 | 71 |
+| C# | 34,082 | 22,417 |
+| CSS | 6,591 | 5,318 |
+| Groovy (Gradle) | 154 | 123 |
+| HTML | 4,791 | 4,546 |
+| Java | 446 | 341 |
+| JavaScript | 16,087 | 14,082 |
+| Swift | 3,842 | 3,228 |
+| TypeScript | 40 | 27 |
+| **Total** | **66,137** | **50,158** |
+
 ## Sessions and seats
 
 | Seat state | Meaning | Starts | Ends |
