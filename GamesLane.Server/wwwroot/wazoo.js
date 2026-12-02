@@ -240,7 +240,7 @@ function renderTable(game, state, view, players) {
 }
 
 // The dice and the scorecard take the largest font size (9 to 18 pixels) at which they fit the screen; then a name too
-// long for its column shows only the icon, and a note too long for its row is left out.
+// long for its column makes all the columns show only their icons, and a note too long for its row is left out.
 function fitPlay() {
     if ($("game-screen").hidden) return;
     const play = $("yz-play");
@@ -256,11 +256,13 @@ function fitPlay() {
         }
         play.style.fontSize = `${low}px`;
     }
-    play.querySelectorAll("thead th").forEach((th) => {
-        th.classList.remove("icon-only");
+    const heads = [...play.querySelectorAll("thead th")];
+    heads.forEach((th) => th.classList.remove("icon-only"));
+    const cut = heads.some((th) => {
         const name = th.querySelector(".seat-label-name");
-        if (name && name.scrollWidth > name.clientWidth) th.classList.add("icon-only");
+        return name && name.scrollWidth > name.clientWidth;
     });
+    if (cut) heads.forEach((th) => th.classList.add("icon-only"));
     play.querySelectorAll("th[scope='row']").forEach((th) => {
         th.classList.remove("no-note");
         if (th.scrollWidth > th.clientWidth) th.classList.add("no-note");
