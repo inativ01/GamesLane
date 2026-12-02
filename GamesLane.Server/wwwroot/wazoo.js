@@ -280,7 +280,7 @@ function fitPlay() {
     const heads = [...$("yz-upper").querySelectorAll("thead th[scope='col']")];
     // The width each player's heading needs, measured in columns too wide to cut it.
     const needs = (iconOnly) => {
-        heads.forEach((th) => th.classList.toggle("icon-only", iconOnly));
+        $("yz-sheet").querySelectorAll("thead th").forEach((th) => th.classList.toggle("icon-only", iconOnly));
         setColumns([FIRST_COLUMN_EM * em, ...heads.map(() => 40 * em)]);
         return heads.map((th) => {
             const style = getComputedStyle(th);
