@@ -196,7 +196,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 - There are no turns: both players play at the same time. The other player is at the top, the centre piles in the middle, and your cards at the bottom.
 - Tap **Spit!** (in Speed, **Flip!**) to start a deal, and whenever nobody can play: it flashes then. Once you both have tapped it, a big countdown from 5 runs, with a beep each second, and new cards turn up.
-- Tap a card to play it on the centre pile it fits; when it fits both, tap the pile next. You can also drag a card onto a pile. The cards you can play are outlined. If you both go for the same pile at once, the first card counts.
+- Tap a card to pick it up, then tap a centre pile; or drag the card onto a pile. A card that does not fit the pile stays where it is, with a short buzz. The cards you can play are outlined. If you both go for the same pile at once, the first card counts.
 - **Spit:** to move a card in your row, tap it, then an empty place or a card of the same rank (or drag it there). At the end of a deal, the player who chooses taps the centre pile to take.
 
 ## Installing the app

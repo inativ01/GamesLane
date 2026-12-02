@@ -5,7 +5,7 @@
 // each has a hidden hand of five (in view.private) and a draw pile. To start a deal, and when neither can play, both tap
 // Spit! (Flip! in Speed); after a big countdown of 5 seconds, cards turn up on the centre piles. The page shows the other
 // player at the top, the centre piles in the middle, and the user (for observers, the first player) at the bottom.
-// A card is played by tapping it (when it fits one pile; otherwise it is chosen, then a pile is tapped) or by dragging it.
+// A card is played by tapping it (it is chosen) and then a pile, or by dragging it onto a pile.
 
 const RANKS = { A: 14, J: 11, Q: 12, K: 13 };
 const rankOf = (card) => RANKS[card.slice(0, -1)] ?? Number(card.slice(0, -1));
@@ -36,18 +36,18 @@ function quietly(method, ...args) {
 
 const pilesFor = (game, card) => (game.phase === "Playing" ? [0, 1].filter((i) => fits(card, game.piles[i].top)) : []);
 
+// A card put on a centre pile it does not fit stays where it is, with the "wrong" buzz.
 function play(game, seat, card, pile) {
-    if (pilesFor(game, card).includes(pile)) quietly("PlaySpitCard", seat, card, pile);
+    if (pilesFor(game, card).includes(pile)) {
+        quietly("PlaySpitCard", seat, card, pile);
+    } else if (game.phase === "Playing") {
+        playGameSound("wrong");
+    }
 }
 
-// Tapping a card plays it when it fits one centre pile only; otherwise it is chosen (or no longer chosen).
+// Tapping a card chooses it (or, when chosen, no longer chooses it); a centre pile tapped next gets it.
 function tapCard(game, seat, card, from) {
     if (performance.now() - lastDragEnd < 300) return;
-    const piles = pilesFor(game, card);
-    if (piles.length === 1) {
-        play(game, seat, card, piles[0]);
-        return;
-    }
     selected = selected?.seat === seat && selected.from === from && selected.card === card ? null : { seat, card, from };
     spit.refresh();
 }
@@ -150,8 +150,8 @@ function sideElement(game, state, view, seat, near) {
     return side;
 }
 
-// The centre piles (with Speed's side piles at both ends). A pile is a target for the chosen card when it fits, and at
-// the end of a Spit deal, for the player who chooses, a pile to take.
+// The centre piles (with Speed's side piles at both ends). While a card is chosen, the piles can be tapped, and those it
+// fits are outlined; at the end of a Spit deal, for the player who chooses, a pile to take.
 function centreElement(game, view) {
     const choosing = game.phase === "Choosing" && game.chooser !== null && view.isMe(game.chooser);
     const piles = game.piles.map((pile, i) => {
@@ -162,7 +162,7 @@ function centreElement(game, view) {
         button.hidden = game.onePile !== null && game.onePile !== i && pile.count === 0;
         const target = Boolean(selected) && pilesFor(game, selected.card).includes(i);
         button.classList.toggle("target", target || choosing);
-        button.disabled = !(target || choosing);
+        button.disabled = !(choosing || (selected && game.phase === "Playing"));
         button.addEventListener("click", () => {
             if (choosing) {
                 call("TakeSpitPile", spit.sessionId, game.chooser, i).catch(() => {});

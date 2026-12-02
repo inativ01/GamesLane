@@ -1578,6 +1578,11 @@ const GAME_SOUNDS = {
     },
     // One of the last seconds of the user's turn timer: a short tick, a semitone higher at each `step` (from 0).
     tick: (audio, at, step = 0) => tone(audio, at, 660 * 2 ** (step / 12), 0.08, { volume: 0.08, type: "triangle" }),
+    // A card put where it cannot go: a short, low buzz.
+    wrong: (audio, at) => {
+        tone(audio, at, 150, 0.09, { volume: 0.07, type: "square", to: 110 });
+        tone(audio, at + 0.1, 120, 0.12, { volume: 0.07, type: "square", to: 90 });
+    },
     // The user's turn has come: two rising notes.
     turn: (audio, at) => {
         tone(audio, at, 660, 0.14, { volume: 0.12 });
