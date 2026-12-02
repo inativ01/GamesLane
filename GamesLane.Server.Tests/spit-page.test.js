@@ -1,0 +1,77 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "spit.js"), "utf8").replace(/\r\n/g, "\n");
+
+function loadFunction(name, globals = {}) {
+    const start = source.indexOf(`function ${name}(`);
+    assert.notEqual(start, -1, `${name} is defined in spit.js`);
+    const end = source.indexOf("\n}\n", start);
+    assert.notEqual(end, -1, `${name} has a function body`);
+    const context = { ...globals };
+    vm.runInNewContext(`${source.slice(start, end + 2)}\nthis.testFunction = ${name};`, context);
+    return context.testFunction;
+}
+
+test("the Spit table fitter shrinks overflowing rows and restores their normal size when they fit", () => {
+    let fit = 1;
+    const screen = { hidden: false };
+    const table = {
+        clientWidth: 300,
+        style: {
+            removeProperty() { fit = 1; },
+            setProperty(_name, value) { fit = Number(value); },
+        },
+        get scrollWidth() { return Math.ceil(500 * fit); },
+    };
+    const fitSpitTable = loadFunction("fitSpitTable", {
+        SPIT_MIN_FIT: 0.5,
+        $: (id) => id === "spit-table" ? table : screen,
+    });
+
+    fitSpitTable();
+    assert.ok(table.scrollWidth <= table.clientWidth + 1);
+    assert.ok(fit < 1);
+
+    table.clientWidth = 600;
+    fitSpitTable();
+    assert.equal(fit, 1);
+});
+
+test("deal celebrations occur once for a new non-final win, not for blocked or final deals", () => {
+    const state = { gameNumber: 7 };
+    const celebrated = [];
+    const seen = new Map();
+    const view = {
+        changed(name, value) {
+            const now = JSON.stringify(value);
+            const before = seen.has(name) ? seen.get(name) : now;
+            seen.set(name, now);
+            return before !== now;
+        },
+        isMe(seat) { return seat === 1; },
+    };
+    const noticeDealWin = loadFunction("noticeDealWin", {
+        celebrate: (currentState, key) => celebrated.push([currentState, key]),
+    });
+    const game = { phase: "Ready", winner: null, lastDeal: null };
+
+    noticeDealWin(game, state, view);
+    game.lastDeal = { deal: 2, firstOut: 1 };
+    noticeDealWin(game, state, view);
+    noticeDealWin(game, state, view);
+    assert.deepEqual(celebrated.map(([, key]) => key), ["deal-2"]);
+
+    game.lastDeal = { deal: 3, firstOut: null };
+    noticeDealWin(game, state, view);
+    game.phase = "Over";
+    game.winner = 1;
+    game.lastDeal = { deal: 4, firstOut: 1 };
+    noticeDealWin(game, state, view);
+    assert.deepEqual(celebrated.map(([, key]) => key), ["deal-2"]);
+});

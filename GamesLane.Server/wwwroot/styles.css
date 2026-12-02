@@ -6333,7 +6333,7 @@ button.rummy-pile:disabled {
 /* Spit / Speed: on green felt, the other player at the top, the centre piles in the middle and the user at the bottom.
    Cards are sized with the screen, so the whole table fits. */
 .spit-table {
-    --spit-card: calc(clamp(1.3rem, min(6.4vw, 4.4vh), 2.6rem) * var(--card-fit, 1));
+    --spit-card: calc(clamp(1.3rem, min(6.4vw, 4.4vh), 2.6rem) * var(--spit-fit, 1));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -6378,15 +6378,15 @@ button.rummy-pile:disabled {
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    gap: 0.35rem;
+    gap: calc(0.35rem * var(--spit-fit, 1));
 }
 
 .spit-row {
-    gap: 0.9rem;
+    gap: calc(0.9rem * var(--spit-fit, 1));
 }
 
 .spit-piles {
-    gap: 0.8rem;
+    gap: calc(0.8rem * var(--spit-fit, 1));
     align-items: center;
 }
 
@@ -6413,7 +6413,7 @@ button.rummy-pile:disabled {
 }
 
 .spit-count {
-    font-size: 0.75rem;
+    font-size: calc(0.75rem * var(--spit-fit, 1));
     font-weight: 700;
     color: #e9f2ea;
 }
@@ -6498,14 +6498,37 @@ button.spit-card.chosen .card {
     box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
+button.spit-pile.target:not(:disabled),
+button.spit-pile.target:not(:disabled):hover,
+button.spit-pile.target:focus-visible {
+    background: rgba(230, 169, 60, 0.18);
+    box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(230, 169, 60, 0.65);
+    animation: spit-pile-target 1s ease-in-out infinite alternate;
+}
+
 button.spit-pile.target .card {
-    box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 0 0 4px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes spit-pile-target {
+    to { transform: translateY(-0.2rem); }
 }
 
 .spit-message {
+    max-width: 100%;
     margin: 0;
     text-align: center;
     color: #e9f2ea;
+}
+
+.spit-message.choosing {
+    padding: 0.35rem 0.75rem;
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    background: rgba(13, 12, 11, 0.45);
+    color: #fff;
+    font-weight: 900;
+    box-shadow: 0 0 12px rgba(230, 169, 60, 0.55);
 }
 
 /* The copy of a dragged card that follows the pointer (spit.js sets its place). */
@@ -6569,7 +6592,8 @@ button.spit-call.urgent {
 
 @media (prefers-reduced-motion: reduce) {
     .spit-countdown-number,
-    button.spit-call.urgent {
+    button.spit-call.urgent,
+    button.spit-pile.target {
         animation: none;
     }
 }
