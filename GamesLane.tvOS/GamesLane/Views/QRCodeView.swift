@@ -35,18 +35,21 @@ struct SessionCodeView: View {
     let server: URL
     var size: CGFloat = 192
     /// The code's text size, kept apart from the QR code's `size`.
-    var textSize: CGFloat = 156
+    var textSize: CGFloat = 110
 
     var body: some View {
         if !state.isPublic {
             HStack(spacing: 18) {
                 QRCodeView(text: ServerAddress.joinURL(server, code: state.sessionId).absoluteString, margin: 6)
                     .frame(width: size, height: size)
-                Text("🔑 \(state.sessionId)")
+                Text(state.sessionId)
                     .font(.system(size: textSize, weight: .heavy, design: .monospaced))
                     .foregroundStyle(Theme.primaryDark)
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .environment(\.layoutDirection, .leftToRight)
+            .layoutPriority(1)
         }
     }
 }

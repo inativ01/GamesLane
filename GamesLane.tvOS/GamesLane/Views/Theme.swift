@@ -94,7 +94,7 @@ struct GameHeader<Content: View>: View {
                 Image("Games/\(picture)").resizable().scaledToFit().frame(width: 192, height: 192)
             }
             Text(texts.t(Games.names[state.gameType] ?? state.gameType))
-                .font(.system(size: 156, weight: .heavy))
+                .font(.system(size: 130, weight: .heavy))
                 .lineLimit(1)
                 .minimumScaleFactor(0.3)
             content
@@ -103,8 +103,8 @@ struct GameHeader<Content: View>: View {
     }
 }
 
-/// The TV background picture (the app icon's background, without text) filling the screen, with the GamesLane name
-/// above `content` in the middle (as the web TV app, tv.html).
+/// The TV background picture (the app icon's background, without text) filling the screen, with `content` in the
+/// middle and the GamesLane name filling most of the room above it (as the web TV app, tv.html).
 struct SplashScreen<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -114,14 +114,20 @@ struct SplashScreen<Content: View>: View {
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
-            VStack(spacing: 48) {
-                Image("Name")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 170)
-                    .shadow(color: .black.opacity(0.5), radius: 12, y: 4)
-                    .accessibilityLabel("GamesLane")
-                content
+            GeometryReader { geometry in
+                VStack(spacing: 0) {
+                    Image("Name")
+                        .resizable()
+                        .scaledToFit()
+                        .shadow(color: .black.opacity(0.5), radius: 12, y: 4)
+                        .accessibilityLabel("GamesLane")
+                        .frame(maxWidth: 0.8 * geometry.size.width)
+                        .padding(.vertical, 0.04 * geometry.size.height)
+                        .frame(maxHeight: .infinity)
+                    content
+                    Color.clear.frame(maxHeight: .infinity)
+                }
+                .frame(width: geometry.size.width, height: geometry.size.height)
             }
         }
     }
