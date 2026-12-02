@@ -205,8 +205,9 @@ const liftedPlace = (element) => {
 };
 
 // A Spit stock pile: its top card (face up, or the back of a card its player has not turned up yet: the user taps it to
-// turn it up), with how many cards are under it. While its top card is dragged, it shows the card under it (its back
-// while face down), or the table when there is none.
+// turn it up), with the cards under it peeking out above it, each a little higher, so their number can be seen (backs
+// for face-down cards). While its top card is dragged, the card under it is the top one, or the table shows when there
+// is none.
 function stockElement(game, seat, pile, index, mine) {
     const total = pile.faceDown + pile.faceUp.length;
     const top = pile.faceUp.at(-1) ?? null;
@@ -235,11 +236,18 @@ function stockElement(game, seat, pile, index, mine) {
     } else {
         face = total > 0 ? cardElement() : el("span", "card spit-no-card");
     }
-    const slot = el("div", "spit-stock", face);
     if (top && !dragged) face.dataset.card = `${seat}:${top}`;
-    const under = total - (dragged ? 2 : 1);
-    slot.classList.toggle("stacked", under > 0);
-    if (under > 0) slot.append(el("span", "spit-under", `+${under}`));
+    const below = [...Array(pile.faceDown).fill(null), ...pile.faceUp].slice(0, Math.max(0, total - (dragged ? 2 : 1)));
+    const edges = below.map((card, i) => {
+        const edge = card ? cardElement(card) : cardElement();
+        edge.classList.add("spit-under");
+        edge.style.setProperty("--i", String(below.length - i));
+        edge.setAttribute("aria-hidden", "true");
+        return edge;
+    });
+    const slot = el("div", "spit-stock", ...edges, face);
+    slot.style.setProperty("--under", String(below.length));
+    slot.title = t("{n} cards", { n: total });
     slot.dataset.drop = `stock:${seat}:${index}`;
     return slot;
 }

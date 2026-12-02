@@ -6397,12 +6397,19 @@ button.rummy-pile:disabled {
     gap: 0.15rem;
 }
 
-/* A stock pile with cards under its top card: a second edge, and their count. */
-.spit-stock.stacked .card {
-    box-shadow: 0.12em 0.12em 0 -0.02em #e9e2d6, 0.14em 0.14em 0 0 rgba(0, 0, 0, 0.3), 0 2px 5px rgba(0, 0, 0, 0.3);
+/* A stock pile: the cards under its top card peek out above it, each a step higher (spit.js sets --under, their
+   number, on the pile and --i on each, 1 for the card just under the top one), so their number can be counted. */
+.spit-stock {
+    --spit-step: calc(var(--spit-card) * 0.28);
+    padding-top: calc(var(--under, 0) * var(--spit-step));
 }
 
-.spit-under,
+.spit-stock > .card.spit-under {
+    position: absolute;
+    top: calc((var(--under) - var(--i)) * var(--spit-step));
+    left: 0;
+}
+
 .spit-count {
     font-size: 0.75rem;
     font-weight: 700;
