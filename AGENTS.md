@@ -15,6 +15,7 @@ How to work on GamesLane. The [README](README.md) describes the project, and the
 
 - **User manual** (`docs/user-manual.md`) and **help pages** (`wwwroot/help*.html`): what users can do and see, briefly. No implementation details: no sizes, layout, fitting or scaling, internal names or code. Leave out changes that do not change what users can do. When a help page changes, change it in every language.
 - **Developer guide** (`docs/developer-guide.md`): the implementation details, as the code is now. No earlier behavior, changes made or bugs fixed (those belong in commits and pull requests).
+  - Whenever tracked implementation or test source changes, recalculate and update its source-size table, including the snapshot date, using the table's stated scope and definitions.
 - **README**: only the project's overview; change it only when that changes.
 
 ## Texts and languages
