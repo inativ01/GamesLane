@@ -88,9 +88,9 @@ struct GameHeader<Content: View>: View {
     var body: some View {
         HStack(spacing: 24) {
             if let picture = Games.pictures[state.gameType] {
-                Image("Games/\(picture)").resizable().scaledToFit().frame(width: 72, height: 72)
+                Image("Games/\(picture)").resizable().scaledToFit().frame(width: 192, height: 192)
             }
-            Text(texts.t(Games.names[state.gameType] ?? state.gameType)).font(.system(size: 52, weight: .heavy))
+            Text(texts.t(Games.names[state.gameType] ?? state.gameType)).font(.system(size: 156, weight: .heavy))
             content
             SessionCodeView(state: state, server: server)
         }

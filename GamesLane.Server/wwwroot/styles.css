@@ -5191,6 +5191,10 @@ button.yz-roll span {
     opacity: 1;
 }
 
+.yz-die.watching:disabled {
+    opacity: 1;
+}
+
 .yz-die svg {
     display: block;
     width: 100%;
@@ -6399,6 +6403,37 @@ html.tv-display .status-bar {
     padding-top: calc(0.25rem + env(safe-area-inset-top));
 }
 
+/* The session bar is bigger on a TV, without the user's role (a TV only watches) and with the game code as plain text,
+   not a button. */
+html.tv-display .session-info,
+html.tv-display .game-options,
+html.tv-display .lobby-options {
+    display: none !important;
+}
+
+html.tv-display .session-art {
+    width: 6.4rem;
+    height: 6.4rem;
+    border-radius: 14px;
+}
+
+html.tv-display .session-name {
+    font-size: 4rem;
+}
+
+html.tv-display button.code {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+}
+
+html.tv-display .code span,
+html.tv-display .code strong {
+    font-size: 4rem;
+}
+
 /* On a TV, a private game's code with the QR code of its invite link (see setUpTvInvite in common.js): small beside the
    code in the session bar, and large at the top of the lobby. */
 .tv-code-qr,
@@ -6408,9 +6443,9 @@ html.tv-display .status-bar {
 
 html.tv-display .tv-code-qr {
     display: block;
-    width: 3.2rem;
-    height: 3.2rem;
-    padding: 0.15rem;
+    width: 6.4rem;
+    height: 6.4rem;
+    padding: 0.3rem;
     border-radius: 6px;
     background: #fff;
     image-rendering: pixelated;

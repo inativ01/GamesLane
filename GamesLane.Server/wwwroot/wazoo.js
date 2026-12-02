@@ -102,8 +102,9 @@ function wazooTexts(game, state, view) {
     return { status, message };
 }
 
-// The five dice. On the viewer's turn, between rolls, tapping a die keeps it (or lets it go again).
-function renderDice(game, canAct, rolling) {
+// The five dice. On the viewer's turn, between rolls, tapping a die keeps it (or lets it go again). They are faded while
+// others play, but not for an observer, who is always watching.
+function renderDice(game, canAct, rolling, isPlayer) {
     const canHold = canAct && game.rollsLeft > 0 && game.rollsLeft < ROLLS;
     $("yz-dice").replaceChildren(...game.dice.map((value, i) => {
         const held = game.held[i];
@@ -111,6 +112,7 @@ function renderDice(game, canAct, rolling) {
         const die = el("button", "yz-die", dieFace(tumbling ? 1 + Math.floor(Math.random() * 6) : value));
         die.type = "button";
         die.disabled = !canHold;
+        die.classList.toggle("watching", !isPlayer);
         die.classList.toggle("held", held);
         die.classList.toggle("blank", value === 0);
         die.classList.toggle("tumbling", tumbling);
@@ -292,7 +294,7 @@ const wazoo = startSessionPage("Wazoo", (game, state, view) => {
     }
     $("yz-message").textContent = message;
     $("yz-message").hidden = !message;
-    renderDice(game, canAct, rolling);
+    renderDice(game, canAct, rolling, view.isPlayer);
     const roll = $("yz-roll");
     roll.hidden = !(canAct && game.rollsLeft > 0);
     roll.title = game.rollsLeft === ROLLS ? t("Roll") : t("Roll again ({n} left)", { n: game.rollsLeft });
