@@ -17,6 +17,9 @@ let selected = null;
 let currentGame = null;
 let played = { from: null, at: -Infinity };
 let lastDragEnd = -Infinity;
+// The card being dragged, or dropped and sent to the server ({ seat, card, from }): its place shows a blank card until
+// the drop is refused or the server has answered.
+let lifted = null;
 
 const playerName = (state, seat) => state.seats[seat]?.name ?? t("Seat {n}", { n: seat + 1 });
 const playerOf = (game, seat) => game.players.find((p) => p.seat === seat);
@@ -28,10 +31,15 @@ function about(state, view, seat, you, other, values = {}) {
 }
 
 // Plays and moves are sent without showing errors: when both players go for the same pile, the first card counts and
-// the other is refused.
+// the other is refused. A dragged card's place stays blank until the answer.
 function quietly(method, ...args) {
     selected = null;
-    ready.then(() => connection.invoke(method, spit.sessionId, ...args)).catch(() => spit.refresh());
+    const sent = lifted;
+    const settle = () => {
+        if (lifted === sent) lifted = null;
+        spit.refresh();
+    };
+    ready.then(() => connection.invoke(method, spit.sessionId, ...args)).then(settle, settle);
 }
 
 const pilesFor = (game, card) => (game.phase === "Playing" ? [0, 1].filter((i) => fits(card, game.piles[i].top)) : []);
@@ -48,16 +56,19 @@ function canMove(game, source, seat, index) {
 
 // Puts the card `source` at `place` (data-drop: "pile:<i>", "stock:<seat>:<i>", or "none" for any other place on the
 // table): it is played or moved when the rules allow it; otherwise it stays where it is, with the "wrong" buzz. The
-// places it may go are not shown.
+// places it may go are not shown. Returns whether it was sent.
 function putCard(game, source, place) {
     const [kind, a, b] = place.split(":");
     if (kind === "pile" && pilesFor(game, source.card).includes(Number(a))) {
         quietly("PlaySpitCard", source.seat, source.card, Number(a));
-    } else if (kind === "stock" && canMove(game, source, Number(a), Number(b))) {
-        quietly("MoveSpitCard", source.seat, source.from, Number(b));
-    } else {
-        playGameSound("wrong");
+        return true;
     }
+    if (kind === "stock" && canMove(game, source, Number(a), Number(b))) {
+        quietly("MoveSpitCard", source.seat, source.from, Number(b));
+        return true;
+    }
+    playGameSound("wrong");
+    return false;
 }
 
 // Tapping a card chooses it, and tapping it again no longer chooses it. With a card chosen, tapping a place on the table
@@ -93,6 +104,8 @@ function draggable(button, seat, card, from) {
                 ghost = cardElement(card);
                 ghost.classList.add("spit-ghost");
                 document.body.append(ghost);
+                lifted = { seat, card, from };
+                spit.refresh();
             }
             if (ghost) Object.assign(ghost.style, { left: `${e.clientX}px`, top: `${e.clientY}px` });
         };
@@ -105,10 +118,13 @@ function draggable(button, seat, card, from) {
             ghost.remove();
             lastDragEnd = performance.now();
             const target = document.elementFromPoint(e.clientX, e.clientY);
-            if (e.type !== "pointerup" || !target?.closest("#spit-table")) return;
-            const place = target.closest("[data-drop]")?.dataset.drop ?? "none";
-            if (place === `stock:${seat}:${from}` || (from < 0 && target.closest(`[data-hand="${seat}"]`))) return;
-            putCard(currentGame, { seat, card, from }, place);
+            const place = target?.closest("[data-drop]")?.dataset.drop ?? "none";
+            const dropped = e.type === "pointerup" && target?.closest("#spit-table")
+                && place !== `stock:${seat}:${from}` && !(from < 0 && target.closest(`[data-hand="${seat}"]`));
+            if (!dropped || !putCard(currentGame, { seat, card, from }, place)) {
+                lifted = null;
+                spit.refresh();
+            }
         };
         addEventListener("pointermove", move);
         addEventListener("pointerup", up);
@@ -117,7 +133,8 @@ function draggable(button, seat, card, from) {
 }
 
 function cardButton(game, seat, card, from) {
-    const button = el("button", "spit-card", cardElement(card));
+    const face = isSame(lifted, { seat, card, from }) ? el("span", "card spit-no-card") : cardElement(card);
+    const button = el("button", "spit-card", face);
     button.type = "button";
     button.classList.toggle("chosen", isSame(selected, { seat, card, from }));
     button.addEventListener("click", (event) => {
