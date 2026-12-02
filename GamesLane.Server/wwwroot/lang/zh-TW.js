@@ -1260,6 +1260,7 @@ TRANSLATIONS["zh-TW"] = {
     "Turn the card face up first.": "請先翻開這張牌。",
     "That card is already face up.": "這張牌已經翻開了。",
     "Choose one of your stock piles.": "請選擇您的一個牌堆。",
+    "Too slow!": "慢了一步！",
     "Call Flip to start.": "請點按「翻牌！」開始。",
     "Call Spit to start.": "請點按「Spit!」開始。",
     "Wait for the cards to turn up.": "請等待牌翻開。",

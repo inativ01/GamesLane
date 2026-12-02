@@ -30,16 +30,37 @@ function about(state, view, seat, you, other, values = {}) {
     return view.isMe(seat) && view.mySeats.length === 1 ? t(you, values) : t(other, { name: playerName(state, seat), ...values });
 }
 
-// Plays and moves are sent without showing errors: when both players go for the same pile, the first card counts and
-// the other is refused. A dragged card's place stays blank until the answer.
-function quietly(method, ...args) {
+// Plays, moves and turn-ups are sent without showing errors: when both players go for the same pile, the first card
+// counts and the other is refused. A dragged card's place stays as it is until the answer. When a play or move of
+// `source` ({ seat, card, from }) to `place` is refused, the card slides back from there to its place with the "wrong"
+// buzz, and a refused play also shows "Too slow!" by the pile.
+function quietly(method, args, source = null, place = null) {
     selected = null;
     const sent = lifted;
     const settle = () => {
         if (lifted === sent) lifted = null;
         spit.refresh();
     };
-    ready.then(() => connection.invoke(method, spit.sessionId, ...args)).then(settle, settle);
+    const refused = () => {
+        const from = place && document.querySelector(`[data-drop="${place}"]`)?.getBoundingClientRect();
+        settle();
+        if (!source) return;
+        playGameSound("wrong");
+        const home = document.querySelector(`[data-card="${source.seat}:${source.card}"]`);
+        if (home && from?.width) flyFrom(home, from, 0, 300);
+        if (place?.startsWith("pile:") && from?.width) tooSlow(from);
+    };
+    ready.then(() => connection.invoke(method, spit.sessionId, ...args)).then(settle, refused);
+}
+
+// "Too slow!" over a centre pile for a moment: the other player's card got there first.
+function tooSlow(rect) {
+    const note = el("div", "spit-too-slow", t("Too slow!"));
+    note.setAttribute("role", "status");
+    note.style.left = `${rect.left + rect.width / 2}px`;
+    note.style.top = `${rect.top + rect.height / 2}px`;
+    document.body.append(note);
+    setTimeout(() => note.remove(), 1200);
 }
 
 const pilesFor = (game, card) => (game.phase === "Playing" ? [0, 1].filter((i) => fits(card, game.piles[i].top)) : []);
@@ -62,11 +83,11 @@ function canMove(game, source, seat, index) {
 function putCard(game, source, place) {
     const [kind, a, b] = place.split(":");
     if (kind === "pile" && pilesFor(game, source.card).includes(Number(a))) {
-        quietly("PlaySpitCard", source.seat, source.card, Number(a));
+        quietly("PlaySpitCard", [source.seat, source.card, Number(a)], source, place);
         return true;
     }
     if (kind === "stock" && canMove(game, source, Number(a), Number(b))) {
-        quietly("MoveSpitCard", source.seat, source.from, Number(b));
+        quietly("MoveSpitCard", [source.seat, source.from, Number(b)], source, place);
         return true;
     }
     playGameSound("wrong");
@@ -208,7 +229,7 @@ function stockElement(game, seat, pile, index, mine) {
             if (selected) {
                 tapPlace(game, `stock:${seat}:${index}`);
             } else {
-                quietly("TurnUpSpitCard", seat, index);
+                quietly("TurnUpSpitCard", [seat, index]);
             }
         });
     } else {

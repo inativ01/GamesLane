@@ -1260,6 +1260,7 @@ TRANSLATIONS.he = {
     "Turn the card face up first.": "קודם הפכו את הקלף.",
     "That card is already face up.": "הקלף הזה כבר גלוי.",
     "Choose one of your stock piles.": "בחרו אחת מהערימות שלכם.",
+    "Too slow!": "לאט מדי!",
     "Call Flip to start.": "הקישו על הופכים! כדי להתחיל.",
     "Call Spit to start.": "הקישו על Spit! כדי להתחיל.",
     "Wait for the cards to turn up.": "חכו שהקלפים ייחשפו.",

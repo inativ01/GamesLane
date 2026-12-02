@@ -1261,6 +1261,7 @@ TRANSLATIONS.pt = {
     "Turn the card face up first.": "Primeiro vire a carta.",
     "That card is already face up.": "Essa carta já está virada para cima.",
     "Choose one of your stock piles.": "Escolha um dos seus montes.",
+    "Too slow!": "Muito lento!",
     "Call Flip to start.": "Toque em Vira! para começar.",
     "Call Spit to start.": "Toque em Spit! para começar.",
     "Wait for the cards to turn up.": "Espere as cartas serem viradas.",

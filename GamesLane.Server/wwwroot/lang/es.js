@@ -1260,6 +1260,7 @@ TRANSLATIONS.es = {
     "Turn the card face up first.": "Primero voltea la carta.",
     "That card is already face up.": "Esa carta ya está boca arriba.",
     "Choose one of your stock piles.": "Elige una de tus pilas.",
+    "Too slow!": "¡Muy lento!",
     "Call Flip to start.": "Toca ¡Volteo! para empezar.",
     "Call Spit to start.": "Toca Spit! para empezar.",
     "Wait for the cards to turn up.": "Espera a que se volteen las cartas.",

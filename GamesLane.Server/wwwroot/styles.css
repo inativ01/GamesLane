@@ -6414,6 +6414,35 @@ button.rummy-pile:disabled {
     box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
 }
 
+/* "Too slow!" over a centre pile when the other player's card got there first: it pops up and fades. */
+.spit-too-slow {
+    position: fixed;
+    z-index: 950;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: #c0281b;
+    color: #fff;
+    font-weight: 900;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: spit-too-slow 1.2s ease-out both;
+}
+
+@keyframes spit-too-slow {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    30% { transform: translate(-50%, -50%) scale(1); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spit-too-slow {
+        animation: none;
+    }
+}
+
 /* The place of a dragged card with nothing under it: just the table. */
 .card.spit-gap {
     background: none;

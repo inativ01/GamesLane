@@ -1260,6 +1260,7 @@ TRANSLATIONS.fr = {
     "Turn the card face up first.": "Retourne d'abord la carte.",
     "That card is already face up.": "Cette carte est déjà retournée.",
     "Choose one of your stock piles.": "Choisis une de tes piles.",
+    "Too slow!": "Trop lent !",
     "Call Flip to start.": "Touche Retourne ! pour commencer.",
     "Call Spit to start.": "Touche Spit ! pour commencer.",
     "Wait for the cards to turn up.": "Attends que les cartes se retournent.",
