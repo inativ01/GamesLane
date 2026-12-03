@@ -52,6 +52,12 @@ public class TvService(
         StatusAsync(links.ConnectTv(tvId, name, connectionId));
 
     /// <summary>
+    /// Whether an open TV connection is linked to <paramref name="sessionId"/>.
+    /// </summary>
+    public bool IsWatchingSession(string tvId, string sessionId, string connectionId) =>
+        links.IsWatchingSession(tvId, sessionId, connectionId);
+
+    /// <summary>
     /// Pairs the open TV showing <paramref name="code"/> with the user. Returns the TV's name, or null if no TV shows it.
     /// </summary>
     public async Task<string?> PairAsync(Guid userId, string? code)
@@ -85,7 +91,8 @@ public class TvService(
     /// <summary>
     /// Shows the user's games on their paired TV <paramref name="tvId"/>, in <paramref name="language"/>, starting with
     /// the session <paramref name="sessionId"/> (null on the site's other pages), for as long as their connection
-    /// <paramref name="connectionId"/> or a later one is open. Returns an error message, or null.
+    /// <paramref name="connectionId"/> or a later one is open. In a public game, the user must hold a seat. Returns an
+    /// error message, or null.
     /// </summary>
     public async Task<string?> WatchAsync(Guid userId, PlayerProfile profile, string? language, string? tvId, string? sessionId,
         string connectionId)
@@ -96,6 +103,11 @@ public class TvService(
         }
 
         var session = string.IsNullOrEmpty(sessionId) ? null : await store.GetAsync(sessionId);
+        if (session is { IsPublic: true } && !session.IsSeated($"user:{userId}"))
+        {
+            return $"No game with code {session.Id} was found. It may have ended.";
+        }
+
         var link = new TvLink(userId, profile.Name, profile.Icon, texts.Language(language), session?.Id, session?.Type);
         if (!links.TryLink(tvId, link, connectionId, out var change, out var error))
         {

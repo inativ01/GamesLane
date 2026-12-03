@@ -13,8 +13,8 @@ namespace GamesLane.Server.Hubs;
 
 /// <summary>
 /// Real-time connection point for game sessions.
-/// Everyone with a session's page open (players and spectators) joins the session's group and receives public
-/// <see cref="StateUpdated"/> messages. Private, per-player information is returned only to the calling connection.
+/// Players and spectators in private sessions, and seated players and their linked TVs in public sessions, receive
+/// public <see cref="StateUpdated"/> messages. Private, per-player information is returned only to the calling connection.
 /// Players are logged-in users, identified by their user ID, so they keep their seats after a refresh or reconnect.
 /// Games created and players joining someone else's game are counted in <see cref="ActivityCounter"/>. After every
 /// change, <see cref="ITurnNotifier"/> notifies the iPhone app's users whose turn it has become. TVs (the TV apps)
@@ -69,6 +69,15 @@ public class GameHub(
     public async Task<SessionEntry> EnterSession(string sessionId)
     {
         var session = await GetSession(sessionId);
+        if (session.IsPublic && !session.IsSeated(UserKey))
+        {
+            var tvId = AuthSetup.GetKind(Context.User) == AuthSetup.TvKind ? AuthSetup.GetUserId(Context.User) : null;
+            if (tvId is null || !tvs.IsWatchingSession(tvId, session.Id, Context.ConnectionId))
+            {
+                throw new HubException($"No game with code {session.Id} was found. It may have ended.");
+            }
+        }
+
         await Groups.AddToGroupAsync(Context.ConnectionId, SessionGroup(session.Id));
         var joinsOthers = !session.IsPublic && session.HasSeatedPlayers && !session.IsSeated(UserKey);
         var playerId = session.Enter(UserKey, AuthSetup.GetProfile(Context.User), Context.ConnectionId);

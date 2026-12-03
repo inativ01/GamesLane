@@ -14,10 +14,12 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
@@ -60,6 +62,23 @@ public class IdentityTests
         Assert.Equal("connection:conn", GameHub.GetUserKey(null, "conn"));
         Assert.Null(AuthSetup.GetProfile(anonymous));
         Assert.Null(AuthSetup.GetKind(anonymous));
+    }
+
+    [Fact]
+    public async Task A_non_player_cannot_enter_a_public_session_by_code()
+    {
+        var session = new TicTacToeSession("ABC123");
+        session.MakePublic();
+        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, null!, null!, null!, null!, null!, null!, null!, null!,
+            NullLogger<GameHub>.Instance)
+        {
+            Context = new TestHubCallerContext("observer", new ClaimsPrincipal(new ClaimsIdentity())),
+        };
+
+        var error = await Assert.ThrowsAsync<HubException>(() => hub.EnterSession(session.Id));
+
+        Assert.Equal("No game with code ABC123 was found. It may have ended.", error.Message);
+        Assert.Equal(0, session.GetPublicState().ObserverCount);
     }
 
     [Theory]
@@ -443,6 +462,47 @@ public class IdentityTests
     }
 
     [Fact]
+    public async Task Only_a_seated_player_can_link_a_public_game_to_a_tv()
+    {
+        var time = new TestTime { Now = TvStart };
+        var session = new TicTacToeSession("ABC123");
+        session.MakePublic();
+        var ada = new PlayerProfile("Ada", "🦊");
+        Assert.True(session.TryTakeNextSeat($"user:{SavedId}", ada, "ada", out var error), error);
+
+        var links = new TvLinks(time);
+        links.ConnectTv("tv:1", "Living Room", "tv1");
+        var pairings = new MemoryTvPairings { Names = { [SavedId] = "Ada", [OtherId] = "Ben" } };
+        await pairings.SaveAsync(SavedId, "tv:1", "Living Room", time.Now);
+        await pairings.SaveAsync(OtherId, "tv:1", "Living Room", time.Now);
+        var hub = new RecordingHub();
+        var texts = new NotificationTexts(new Dictionary<string, IReadOnlyDictionary<string, string>> { ["he"] = new Dictionary<string, string>() });
+        var tvs = new TvService(links, pairings, new OneSessionStore(session), hub, texts, time);
+
+        Assert.Equal("No game with code ABC123 was found. It may have ended.",
+            await tvs.WatchAsync(OtherId, new("Ben", "🐼"), "en", "tv:1", session.Id, "ben"));
+        Assert.Null(links.Find("tv:1")!.Link);
+
+        Assert.Null(await tvs.WatchAsync(SavedId, ada, "en", "tv:1", session.Id, "ada"));
+        Assert.True(tvs.IsWatchingSession("tv:1", session.Id, "tv1"));
+        Assert.False(tvs.IsWatchingSession("tv:1", "OTHER1", "tv1"));
+        Assert.False(tvs.IsWatchingSession("tv:1", session.Id, "another-tv-connection"));
+
+        var tvUser = AuthSetup.CreateUser("tv:1", "Living Room", UserRules.DefaultIcon, AuthSetup.TvKind);
+        var tvHub = new GameHub(new OneSessionStore(session), time, null!, null!, null!, null!, tvs, null!, null!,
+            new RecordingHub(), NullLogger<GameHub>.Instance)
+        {
+            Context = new TestHubCallerContext("tv1", tvUser),
+            Clients = new RecordingHub().CallerClients,
+            Groups = new TestGroupManager(),
+        };
+        var entry = await tvHub.EnterSession(session.Id);
+
+        Assert.Null(entry.PlayerId);
+        Assert.Equal(1, entry.State.ObserverCount);
+    }
+
+    [Fact]
     public void Watch_on_tv_follows_the_user_from_page_to_page_and_ends_once_the_user_or_the_tv_is_gone()
     {
         var time = new TestTime { Now = TvStart };
@@ -778,6 +838,26 @@ public class IdentityTests
         return new DefaultHttpContext { RequestServices = services.BuildServiceProvider() };
     }
 
+    private sealed class TestHubCallerContext(string connectionId, ClaimsPrincipal? user) : HubCallerContext
+    {
+        public override string ConnectionId => connectionId;
+        public override string? UserIdentifier => null;
+        public override ClaimsPrincipal? User => user;
+        public override IDictionary<object, object?> Items { get; } = new Dictionary<object, object?>();
+        public override IFeatureCollection Features { get; } = new FeatureCollection();
+        public override CancellationToken ConnectionAborted => CancellationToken.None;
+        public override void Abort() { }
+    }
+
+    private sealed class TestGroupManager : IGroupManager
+    {
+        public Task AddToGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+
+        public Task RemoveFromGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+    }
+
     private sealed class TestTime : TimeProvider
     {
         public DateTimeOffset Now { get; set; }
@@ -855,24 +935,31 @@ public class IdentityTests
         public List<(IReadOnlyList<string> Connections, string Method, object?[] Args)> Sent { get; } = [];
 
         public IHubClients Clients => new RecordingClients(this);
+        public IHubCallerClients CallerClients => (IHubCallerClients)Clients;
 
         public IGroupManager Groups => throw new NotSupportedException();
 
-        private sealed class RecordingClients(RecordingHub hub) : IHubClients
+        private sealed class RecordingClients(RecordingHub hub) : IHubClients, IHubCallerClients
         {
             public IClientProxy Clients(IReadOnlyList<string> connectionIds) => new Proxy(hub, connectionIds);
 
             public IClientProxy Client(string connectionId) => new Proxy(hub, [connectionId]);
 
+            public IClientProxy Caller => new Proxy(hub, ["caller"]);
+
+            public IClientProxy Others => throw new NotSupportedException();
+
             public IClientProxy All => throw new NotSupportedException();
 
             public IClientProxy AllExcept(IReadOnlyList<string> excludedConnectionIds) => throw new NotSupportedException();
 
-            public IClientProxy Group(string groupName) => throw new NotSupportedException();
+            public IClientProxy Group(string groupName) => new Proxy(hub, [groupName]);
 
             public IClientProxy GroupExcept(string groupName, IReadOnlyList<string> excludedConnectionIds) => throw new NotSupportedException();
 
             public IClientProxy Groups(IReadOnlyList<string> groupNames) => throw new NotSupportedException();
+
+            public IClientProxy OthersInGroup(string groupName) => throw new NotSupportedException();
 
             public IClientProxy User(string userId) => throw new NotSupportedException();
 
