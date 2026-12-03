@@ -1,5 +1,5 @@
 using GamesLane.Server.Data;
-using GamesLane.Server.Games.Wazoo;
+using GamesLane.Server.Games.FiveDice;
 using GamesLane.Server.Sessions;
 using GamesLane.Server.Stats;
 using GamesLane.Server.Users;
@@ -50,8 +50,8 @@ public class GameSessionStoreTests
         Assert.Equal("/backgammon.html", GameSessionStore.PageFor(GameType.Backgammon));
         Assert.IsType<RichManPoorManSession>(await store.CreateAsync(GameType.RichManPoorMan));
         Assert.Equal("/rich-man-poor-man.html", GameSessionStore.PageFor(GameType.RichManPoorMan));
-        Assert.IsType<WazooSession>(await store.CreateAsync(GameType.Wazoo));
-        Assert.Equal("/wazoo.html", GameSessionStore.PageFor(GameType.Wazoo));
+        Assert.IsType<FiveDiceSession>(await store.CreateAsync(GameType.FiveDice));
+        Assert.Equal("/five-dice.html", GameSessionStore.PageFor(GameType.FiveDice));
         Assert.IsType<FinalCardSession>(await store.CreateAsync(GameType.FinalCard));
         Assert.Equal("/final-card.html", GameSessionStore.PageFor(GameType.FinalCard));
         Assert.IsType<YanivSession>(await store.CreateAsync(GameType.Yaniv));
@@ -368,14 +368,14 @@ public class GameSessionStoreTests
         var activity = new MemoryActivity();
         var clock = new Clock();
         var store = new GameSessionStore(new MemoryRepository(), clock, null, null, new ActivityCounter(activity, clock));
-        var session = await StartedWazoo(store);
+        var session = await StartedFiveDice(store);
         await store.SaveAsync(session);
         Assert.Empty(activity.Counts);
 
         PlayToTheEnd(session);
         await store.SaveAsync(session);
         await store.SaveAsync(session);
-        Assert.Equal([(new DateOnly(2026, 11, 4), "FinishGame", "Wazoo", "", 1)], activity.Counts);
+        Assert.Equal([(new DateOnly(2026, 11, 4), "FinishGame", "FiveDice", "", 1)], activity.Counts);
 
         Assert.True(session.TryNewGame("user:alice", 1, out var error), error);
         Assert.True(session.TryEndGame("user:alice", out error), error);
@@ -389,7 +389,7 @@ public class GameSessionStoreTests
         var activity = new MemoryActivity();
         var clock = new Clock();
         var store = new GameSessionStore(new MemoryRepository(), clock, null, null, new ActivityCounter(activity, clock));
-        var session = await StartedWazoo(store);
+        var session = await StartedFiveDice(store);
         PlayToTheEnd(session);
         await store.UnloadAsync(session);
         Assert.Equal(1, activity.Counts.Sum(c => c.Count));
@@ -517,7 +517,7 @@ public class GameSessionStoreTests
         Assert.Equal([0, 2, 4], report.Visits);
         Assert.Equal(GamePlayStats.UsualOrder, report.Games.Select(g => g.GameType));
         Assert.Equal(new ActivityGameRow(GameType.Yaniv, 5, 3, 4, 3, 2, 4, 3), report.Games.Single(g => g.GameType == GameType.Yaniv));
-        Assert.Equal(new ActivityGameRow(GameType.Wazoo, 0, 0, 0, 0, 0, 0, 0), report.Games.Single(g => g.GameType == GameType.Wazoo));
+        Assert.Equal(new ActivityGameRow(GameType.FiveDice, 0, 0, 0, 0, 0, 0, 0), report.Games.Single(g => g.GameType == GameType.FiveDice));
         Assert.Equal([new NamedCount("New", 3), new NamedCount("Within7Days", 0), new NamedCount("After7Days", 1)], report.Returning);
         Assert.Equal([new NamedCount("direct", 3), new NamedCount("facebook.com", 3)], report.Sources);
         Assert.Equal([new NamedCount("he-IL", 4)], report.Languages);
@@ -599,7 +599,7 @@ public class GameSessionStoreTests
         var games = new SavedGameService(repository, store, new Clock());
         var publicGame = await store.CreateAsync(GameType.TicTacToe, s => s.MakePublic());
         var first = await Started(store);
-        var second = await store.CreateAsync(GameType.Wazoo);
+        var second = await store.CreateAsync(GameType.FiveDice);
 
         Assert.Equal("Only private games can be saved.", await games.SaveAsync(AliceId, publicGame));
         Assert.Null(await games.SaveAsync(AliceId, first));
@@ -714,19 +714,19 @@ public class GameSessionStoreTests
     private static readonly Guid AliceId = Guid.NewGuid();
     private static readonly Guid BobId = Guid.NewGuid();
 
-    // A Wazoo session with Alice alone seated and a game started.
-    private static async Task<WazooSession> StartedWazoo(GameSessionStore store)
+    // A FiveDice session with Alice alone seated and a game started.
+    private static async Task<FiveDiceSession> StartedFiveDice(GameSessionStore store)
     {
-        var session = (WazooSession)await store.CreateAsync(GameType.Wazoo);
+        var session = (FiveDiceSession)await store.CreateAsync(GameType.FiveDice);
         session.TryTakeSeat("user:alice", Alice, "conn-a", 0, out _);
         session.TryNewGame("user:alice", 0, out _);
         return session;
     }
 
     // Alice scores every category, which ends the game.
-    private static void PlayToTheEnd(WazooSession session)
+    private static void PlayToTheEnd(FiveDiceSession session)
     {
-        foreach (var category in Enum.GetValues<WazooCategory>())
+        foreach (var category in Enum.GetValues<FiveDiceCategory>())
         {
             Assert.True(session.TryRoll("user:alice", 0, out var error), error);
             Assert.True(session.TryScore("user:alice", 0, category, out error), error);

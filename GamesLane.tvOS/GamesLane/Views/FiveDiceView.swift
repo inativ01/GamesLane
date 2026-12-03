@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Wazoo as observers see it on the page on a TV (wazoo.js): the five dice (kept ones lifted and outlined in gold) with
+/// FiveDice as observers see it on the page on a TV (fiveDice.js): the five dice (kept ones lifted and outlined in gold) with
 /// the players' totals after them, the last turn, the scorecard of every player (the upper section beside the lower one;
 /// the player to play highlighted, their open boxes showing what the dice would score), then the players' table. Dice
 /// just rolled tumble, and a box just scored flashes.
-struct WazooView: View {
-    let game: WazooState
+struct FiveDiceView: View {
+    let game: FiveDiceState
     let state: SessionState
     let texts: Texts
     let server: URL
@@ -14,33 +14,33 @@ struct WazooView: View {
     @State private var scored: String?
 
     var body: some View {
-        let wazoo = WazooTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(wazoo.status)) {
+        let fiveDice = FiveDiceTexts(game: game, state: state, texts: texts)
+        GameScreen(state: state, texts: texts, server: server, status: Text(fiveDice.status)) {
             EmptyView()
         } content: {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(spacing: 28) {
-                    WazooDice(game: game, texts: texts, rolled: rolled)
+                    FiveDiceDice(game: game, texts: texts, rolled: rolled)
                     FlowLayout(spacing: 14) {
                         ForEach(game.players, id: \.seat) { player in
-                            ScoreChip(state: state, seat: player.seat, fallback: wazoo.name(player.seat), texts: texts, server: server,
+                            ScoreChip(state: state, seat: player.seat, fallback: fiveDice.name(player.seat), texts: texts, server: server,
                                       score: player.total, acting: !game.isOver && player.seat == game.turn) {
                                 EmptyView()
                             }
                         }
                     }
                 }
-                if !wazoo.message.isEmpty {
-                    Text(wazoo.message).font(.system(size: 30, weight: .semibold))
+                if !fiveDice.message.isEmpty {
+                    Text(fiveDice.message).font(.system(size: 30, weight: .semibold))
                 }
                 HStack(alignment: .top, spacing: 16) {
-                    WazooCard(wazoo: wazoo, server: server, boxes: 0..<WazooTexts.upper, scored: scored, preview: !rolling)
-                    WazooCard(wazoo: wazoo, server: server, boxes: WazooTexts.upper..<WazooTexts.boxes.count, scored: scored, preview: !rolling)
+                    FiveDiceCard(fiveDice: fiveDice, server: server, boxes: 0..<FiveDiceTexts.upper, scored: scored, preview: !rolling)
+                    FiveDiceCard(fiveDice: fiveDice, server: server, boxes: FiveDiceTexts.upper..<FiveDiceTexts.boxes.count, scored: scored, preview: !rolling)
                 }
-                PlayersTable(head: wazoo.round, count: game.players.count) {
+                PlayersTable(head: fiveDice.round, count: game.players.count) {
                     ForEach(game.players, id: \.seat) { player in
                         PlayerRow(turn: !game.isOver && player.seat == game.turn, background: Color(hex: 0xFFE9BF)) {
-                            SeatLabel(seat: state.seat(player.seat), fallback: wazoo.name(player.seat), texts: texts, server: server, size: 36)
+                            SeatLabel(seat: state.seat(player.seat), fallback: fiveDice.name(player.seat), texts: texts, server: server, size: 36)
                         } middle: {
                             EmptyView()
                         } end: {
@@ -75,8 +75,8 @@ struct WazooView: View {
 
 /// The five dice as observers see them (always white): kept ones lifted and outlined in gold with "Kept" under them,
 /// blank ones before the first roll; the ones not kept tumble for 0.8 seconds after a roll.
-struct WazooDice: View {
-    let game: WazooState
+struct FiveDiceDice: View {
+    let game: FiveDiceState
     let texts: Texts
     let rolled: Date
 
@@ -106,12 +106,12 @@ struct WazooDice: View {
     }
 }
 
-/// Half of the scorecard (`renderCard` in wazoo.js): a column per player (the player to play highlighted, 🏆 by the
-/// winners), a row per box in `boxes`, then the upper section's total and bonus, or the Wazoo bonus and the total. The
+/// Half of the scorecard (`renderCard` in fiveDice.js): a column per player (the player to play highlighted, 🏆 by the
+/// winners), a row per box in `boxes`, then the upper section's total and bonus, or the FiveDice bonus and the total. The
 /// player to play's open boxes show, faintly, what the dice would score there once they have stopped. With more than two
 /// players, the columns show only the players' icons.
-struct WazooCard: View {
-    let wazoo: WazooTexts
+struct FiveDiceCard: View {
+    let fiveDice: FiveDiceTexts
     let server: URL
     let boxes: Range<Int>
     let scored: String?
@@ -121,7 +121,7 @@ struct WazooCard: View {
     private static let width: CGFloat = 922
 
     var body: some View {
-        let game = wazoo.game
+        let game = fiveDice.game
         let column = (Self.width - Self.firstColumn) / CGFloat(max(game.players.count, 1))
         let upper = boxes.lowerBound == 0
         Grid(horizontalSpacing: 0, verticalSpacing: 0) {
@@ -129,7 +129,7 @@ struct WazooCard: View {
                 Color.clear.frame(width: Self.firstColumn, height: 1)
                 ForEach(game.players, id: \.seat) { player in
                     HStack(spacing: 4) {
-                        SeatLabel(seat: wazoo.state.seat(player.seat), fallback: wazoo.name(player.seat), texts: wazoo.texts, server: server,
+                        SeatLabel(seat: fiveDice.state.seat(player.seat), fallback: fiveDice.name(player.seat), texts: fiveDice.texts, server: server,
                                   size: 34, iconOnly: game.players.count > 2)
                         if game.winners.contains(player.seat) {
                             Text("🏆")
@@ -142,20 +142,20 @@ struct WazooCard: View {
                 }
             }
             ForEach(boxes, id: \.self) { i in
-                let box = WazooTexts.boxes[i]
+                let box = FiveDiceTexts.boxes[i]
                 GridRow {
-                    head(wazoo.texts.t(box.label), box.note.map { wazoo.texts.t($0) })
+                    head(fiveDice.texts.t(box.label), box.note.map { fiveDice.texts.t($0) })
                     ForEach(game.players, id: \.seat) { player in
                         cell(player, i, box)
                     }
                 }
                 Divider().gridCellUnsizedAxes(.horizontal)
             }
-            sum(upper ? wazoo.texts.t("Upper total") : wazoo.texts.t("Wazoo bonus"), upper ? nil : wazoo.texts.t("100 for each extra Wazoo")) {
-                upper ? String($0.upperTotal) : WazooTexts.plus($0.wazooBonus)
+            sum(upper ? fiveDice.texts.t("Upper total") : fiveDice.texts.t("5 Dice bonus"), upper ? nil : fiveDice.texts.t("100 for each extra five of a kind")) {
+                upper ? String($0.upperTotal) : FiveDiceTexts.plus($0.fiveDiceBonus)
             }
-            sum(upper ? wazoo.texts.t("Bonus") : wazoo.texts.t("Total"), upper ? wazoo.texts.t("35 for 63 or more") : nil, total: !upper) {
-                upper ? WazooTexts.plus($0.upperBonus) : String($0.total)
+            sum(upper ? fiveDice.texts.t("Bonus") : fiveDice.texts.t("Total"), upper ? fiveDice.texts.t("35 for 63 or more") : nil, total: !upper) {
+                upper ? FiveDiceTexts.plus($0.upperBonus) : String($0.total)
             }
         }
         .frame(width: Self.width)
@@ -165,8 +165,8 @@ struct WazooCard: View {
         .lineLimit(1)
     }
 
-    private func turn(_ player: WazooState.Player) -> Bool {
-        !wazoo.game.isOver && player.seat == wazoo.game.turn
+    private func turn(_ player: FiveDiceState.Player) -> Bool {
+        !fiveDice.game.isOver && player.seat == fiveDice.game.turn
     }
 
     private func head(_ name: String, _ note: String?, sum: Bool = false) -> some View {
@@ -181,9 +181,9 @@ struct WazooCard: View {
         .background(sum ? Theme.surfaceSoft : .clear)
     }
 
-    private func cell(_ player: WazooState.Player, _ i: Int, _ box: WazooTexts.Box) -> some View {
+    private func cell(_ player: FiveDiceState.Player, _ i: Int, _ box: FiveDiceTexts.Box) -> some View {
         let score = i < player.scores.count ? player.scores[i] : nil
-        let option = turn(player) && preview && i < wazoo.game.possibleScores.count ? wazoo.game.possibleScores[i] : nil
+        let option = turn(player) && preview && i < fiveDice.game.possibleScores.count ? fiveDice.game.possibleScores[i] : nil
         let flash = scored == "\(player.seat):\(box.key)"
         return ZStack {
             if let score {
@@ -197,10 +197,10 @@ struct WazooCard: View {
         .overlay(alignment: .leading) { Rectangle().fill(Color(hex: 0xC9AE86)).frame(width: 2) }
     }
 
-    private func sum(_ name: String, _ note: String?, total: Bool = false, _ value: @escaping (WazooState.Player) -> String) -> some View {
+    private func sum(_ name: String, _ note: String?, total: Bool = false, _ value: @escaping (FiveDiceState.Player) -> String) -> some View {
         GridRow {
             head(name, note, sum: true)
-            ForEach(wazoo.game.players, id: \.seat) { player in
+            ForEach(fiveDice.game.players, id: \.seat) { player in
                 Text(value(player))
                     .font(.system(size: total ? 30 : 26, weight: .bold))
                     .frame(maxWidth: .infinity, minHeight: 46)

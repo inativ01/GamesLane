@@ -116,8 +116,8 @@ struct GameNotices {
                 }
             }
             success(game.players.first { $0.finished == 1 && $0.cardCount == 0 }.map { "\(game.gameNumber)-\($0.seat)" })
-        case .wazoo(let game):
-            if changed("rolls", "\(game.rolls)"), case .wazoo(let old) = previous, game.rolls > old.rolls {
+        case .fiveDice(let game):
+            if changed("rolls", "\(game.rolls)"), case .fiveDice(let old) = previous, game.rolls > old.rolls {
                 effects.append(.sound(.dice))
             }
             if changed("score", "\(game.round):\(String(describing: game.lastTurn?.seat)):\(game.lastTurn?.category ?? "")") && game.lastTurn != nil {

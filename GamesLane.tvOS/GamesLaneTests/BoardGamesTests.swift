@@ -92,10 +92,10 @@ final class BoardGamesTests: XCTestCase {
         XCTAssertEqual(try backgammon(dropped).message, "Ada dropped the double: Ben wins 1 point.")
     }
 
-    private func wazoo(_ changes: [String: Any] = [:]) throws -> WazooTexts {
+    private func fiveDice(_ changes: [String: Any] = [:]) throws -> FiveDiceTexts {
         let player: (Int, Int) -> [String: Any] = { seat, total in
             ["seat": seat, "scores": [3] + Array(repeating: NSNull(), count: 12), "upperTotal": 3, "upperBonus": 0, "lowerTotal": 0,
-             "wazooBonus": 0, "total": total]
+             "fiveDiceBonus": 0, "total": total]
         }
         var value: [String: Any] = [
             "round": 4, "turn": 1, "dice": [2, 2, 5, 6, 1], "held": [true, true, false, false, false], "rollsLeft": 1, "rolls": 9,
@@ -103,22 +103,22 @@ final class BoardGamesTests: XCTestCase {
             "lastTurn": ["seat": 0, "category": "FullHouse", "points": 25, "bonus": false, "dice": [2, 2, 3, 3, 3]], "isOver": false, "winners": [],
         ]
         value.merge(changes) { $1 }
-        guard case .wazoo(let game) = try TestSession.game("Wazoo", value) else {
-            throw XCTSkip("not Wazoo")
+        guard case .fiveDice(let game) = try TestSession.game("FiveDice", value) else {
+            throw XCTSkip("not FiveDice")
         }
-        return WazooTexts(game: game, state: try TestSession.state("Wazoo", value), texts: .english)
+        return FiveDiceTexts(game: game, state: try TestSession.state("FiveDice", value), texts: .english)
     }
 
-    func testWazooStatusLastTurnAndRound() throws {
-        XCTAssertEqual(try wazoo().status, "⏳ Waiting for Ben")
-        XCTAssertEqual(try wazoo().message, "Ada scored 25 in Full house.")
-        XCTAssertEqual(try wazoo(["lastTurn": ["seat": 1, "category": "Wazoo", "points": 50, "bonus": true, "dice": [6, 6, 6, 6, 6]]]).message,
-                       "Ben scored 50 in Wazoo. Wazoo bonus: +100!")
-        XCTAssertEqual(try wazoo().round, "Round 4 of 13")
-        XCTAssertEqual(try wazoo(["isOver": true, "winners": [0]]).status, "🏆 Ada wins with 40 points!")
-        XCTAssertEqual(try wazoo(["isOver": true, "winners": [0]]).round, "Final scores")
-        XCTAssertEqual(WazooTexts.boxes.count, 13)
-        XCTAssertEqual(WazooTexts.plus(35), "+35")
-        XCTAssertEqual(WazooTexts.plus(0), "–")
+    func testFiveDiceStatusLastTurnAndRound() throws {
+        XCTAssertEqual(try fiveDice().status, "⏳ Waiting for Ben")
+        XCTAssertEqual(try fiveDice().message, "Ada scored 25 in Full house.")
+        XCTAssertEqual(try fiveDice(["lastTurn": ["seat": 1, "category": "FiveDice", "points": 50, "bonus": true, "dice": [6, 6, 6, 6, 6]]]).message,
+                       "Ben scored 50 in Five of a kind. 5 Dice bonus: +100!")
+        XCTAssertEqual(try fiveDice().round, "Round 4 of 13")
+        XCTAssertEqual(try fiveDice(["isOver": true, "winners": [0]]).status, "🏆 Ada wins with 40 points!")
+        XCTAssertEqual(try fiveDice(["isOver": true, "winners": [0]]).round, "Final scores")
+        XCTAssertEqual(FiveDiceTexts.boxes.count, 13)
+        XCTAssertEqual(FiveDiceTexts.plus(35), "+35")
+        XCTAssertEqual(FiveDiceTexts.plus(0), "–")
     }
 }

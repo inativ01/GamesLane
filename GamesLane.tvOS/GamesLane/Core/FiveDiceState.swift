@@ -1,16 +1,16 @@
 import Foundation
 
-/// Wazoo's public state (`WazooState` in Sessions/WazooSession.cs). Seats are session seats; each player's `scores` and
-/// the player to play's `possibleScores` follow the boxes' order (`WazooTexts.boxes`), nil for a box not scored (or that
+/// FiveDice's public state (`FiveDiceState` in Sessions/FiveDiceSession.cs). Seats are session seats; each player's `scores` and
+/// the player to play's `possibleScores` follow the boxes' order (`FiveDiceTexts.boxes`), nil for a box not scored (or that
 /// cannot be scored). `dice` are 0 until rolled.
-struct WazooState: Decodable, Equatable {
+struct FiveDiceState: Decodable, Equatable {
     struct Player: Decodable, Equatable {
         let seat: Int
         let scores: [Int?]
         let upperTotal: Int
         let upperBonus: Int
         let lowerTotal: Int
-        let wazooBonus: Int
+        let fiveDiceBonus: Int
         let total: Int
     }
 
@@ -34,9 +34,9 @@ struct WazooState: Decodable, Equatable {
     let winners: [Int]
 }
 
-/// What the Wazoo screen says, as an observer sees it on the page (`wazoo.js` is the reference): the status, the last
+/// What the FiveDice screen says, as an observer sees it on the page (`fiveDice.js` is the reference): the status, the last
 /// turn, the round, and the scorecard's boxes.
-struct WazooTexts {
+struct FiveDiceTexts {
     struct Box {
         let key: String
         let label: String
@@ -53,11 +53,11 @@ struct WazooTexts {
         Box(key: "FullHouse", label: "Full house", note: "25"),
         Box(key: "SmallStraight", label: "Small straight", note: "30"),
         Box(key: "LargeStraight", label: "Large straight", note: "40"),
-        Box(key: "Wazoo", label: "Wazoo", note: "50"),
+        Box(key: "FiveDice", label: "Five of a kind", note: "50"),
         Box(key: "Chance", label: "Chance", note: "Total of all dice"),
     ]
 
-    let game: WazooState
+    let game: FiveDiceState
     let state: SessionState
     let texts: Texts
 
@@ -88,7 +88,7 @@ struct WazooTexts {
             return ""
         }
         let scored = texts.t("{name} scored {points} in {box}.", ["name": name(last.seat), "points": last.points, "box": boxName(last.category)])
-        return last.bonus ? "\(scored) \(texts.t("Wazoo bonus: +100!"))" : scored
+        return last.bonus ? "\(scored) \(texts.t("5 Dice bonus: +100!"))" : scored
     }
 
     var round: String {

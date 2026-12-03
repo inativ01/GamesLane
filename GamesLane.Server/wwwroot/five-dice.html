@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Wazoo - GamesLane</title>
+    <title>5 Dice - GamesLane</title>
     <link rel="icon" href="images/logo-32.png">
     <link rel="apple-touch-icon" href="images/logo-180.png">
     <link rel="manifest" href="/manifest.webmanifest">
@@ -27,8 +27,8 @@
         <div id="account" class="account"></div>
     </header>
     <div class="session-bar">
-        <img class="session-art" src="images/games/wazoo.svg" alt="">
-        <h2 class="session-name" data-i18n>Wazoo</h2>
+        <img class="session-art" src="images/games/five-dice.svg" alt="">
+        <h2 class="session-name" data-i18n>5 Dice</h2>
         <span id="session-info" class="session-info"></span>
         <button type="button" class="code" title="Invite friends" data-i18n-attr="title"><span aria-hidden="true">🔑</span> <strong id="session-code"></strong></button>
     </div>
@@ -37,7 +37,7 @@
         <ul id="scores" class="score-row"></ul>
     </div>
 </div>
-<main class="wazoo">
+<main class="five-dice">
     <section id="session">
         <div id="session-lobby" class="panel lobby" hidden>
             <div class="lobby-head">
@@ -53,7 +53,7 @@
         </div>
 
         <div id="game-screen" hidden>
-            <!-- The dice and the scorecard, sized to fit the screen (see fitPlay in wazoo.js). -->
+            <!-- The dice and the scorecard, sized to fit the screen (see fitPlay in five-dice.js). -->
             <div id="yz-play" class="yz-play">
                 <!-- On a landscape screen, the players' scores are moved here from the status bar, after the Roll button
                      (placeScores in common.js). -->
@@ -92,6 +92,6 @@
     <p id="error" class="error" role="alert"></p>
 </main>
 <script src="common.js"></script>
-<script src="wazoo.js"></script>
+<script src="five-dice.js"></script>
 </body>
 </html>

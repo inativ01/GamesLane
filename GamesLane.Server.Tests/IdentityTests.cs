@@ -952,7 +952,7 @@ public class IdentityTests
     }
 
     [Theory]
-    [InlineData("Backgammon PokerHeist TicTacToe Wazoo", true)]
+    [InlineData("Backgammon PokerHeist TicTacToe FiveDice", true)]
     [InlineData("PokerHeist", true)]
     [InlineData("", true)]
     [InlineData("PokerHeist Chess", false)]

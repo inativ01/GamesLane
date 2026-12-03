@@ -30,7 +30,7 @@ public partial class NotificationTexts
         [GameType.PokerHeist] = "Poker Heist",
         [GameType.Backgammon] = "Backgammon",
         [GameType.RichManPoorMan] = "Rich man, poor man",
-        [GameType.Wazoo] = "Wazoo",
+        [GameType.FiveDice] = "5 Dice",
         [GameType.FinalCard] = "Final Card",
         [GameType.Yaniv] = "Yaniv",
         [GameType.Hearts] = "Hearts",

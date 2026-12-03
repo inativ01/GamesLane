@@ -12,7 +12,7 @@ public enum GameType
     PokerHeist,
     Backgammon,
     RichManPoorMan,
-    Wazoo,
+    FiveDice,
     FinalCard,
     Yaniv,
     Hearts,

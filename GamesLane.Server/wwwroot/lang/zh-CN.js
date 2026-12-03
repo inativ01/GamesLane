@@ -423,9 +423,9 @@ TRANSLATIONS["zh-CN"] = {
     "Unknown card.": "未知的牌。",
     "Log in to ask to join.": "请登录后请求加入。",
 
-    // Wazoo
-    "Wazoo": "Wazoo",
-    "Wazoo - GamesLane": "Wazoo - GamesLane",
+    // 5 Dice
+    "5 Dice": "5 Dice",
+    "5 Dice - GamesLane": "5 Dice - GamesLane",
     "Roll five dice, three times a turn, and fill your scorecard.": "掷五颗骰子，每回合最多掷三次，填满您的计分卡。",
     "1–8 players": "1–8 名玩家",
     "Ones": "一点",
@@ -439,13 +439,14 @@ TRANSLATIONS["zh-CN"] = {
     "Full house": "葫芦",
     "Small straight": "小顺",
     "Large straight": "大顺",
+    "Five of a kind": "五颗相同",
     "Chance": "机会",
     "Total of all dice": "所有骰子的总和",
     "Upper total": "上半部分合计",
     "Bonus": "奖励",
     "35 for 63 or more": "达到 63 分或以上奖励 35 分",
-    "Wazoo bonus": "Wazoo 奖励",
-    "100 for each extra Wazoo": "每多一个 Wazoo 奖励 100 分",
+    "5 Dice bonus": "5 Dice 奖励",
+    "100 for each extra five of a kind": "每多一次五颗相同奖励 100 分",
     "Total": "总分",
     "Final scores": "最终得分",
     "Round {n} of {total}": "第 {n} 轮，共 {total} 轮",
@@ -460,19 +461,19 @@ TRANSLATIONS["zh-CN"] = {
     "Score 0 in {box}?": "在{box}记 0 分？",
     "You scored {points} in {box}.": "您在{box}得了 {points} 分。",
     "{name} scored {points} in {box}.": "{name} 在{box}得了 {points} 分。",
-    "Wazoo bonus: +100!": "Wazoo 奖励：+100！",
+    "5 Dice bonus: +100!": "5 Dice 奖励：+100！",
     "Game over: {n} points.": "游戏结束：{n} 分。",
     "You win with {n} points!": "您以 {n} 分获胜！",
     "{name} wins with {n} points!": "{name} 以 {n} 分获胜！",
     "A tie at {n} points: {names}.": "{n} 分平局：{names}。",
 
-    // Wazoo: messages from the server
+    // 5 Dice: messages from the server
     "You have no rolls left. Choose a box to score.": "您已没有掷骰次数。请选择一个格子计分。",
     "There is no such die.": "没有这颗骰子。",
     "There is no such box.": "没有这个格子。",
     "That box is already filled.": "这个格子已经填过了。",
-    "This Wazoo must be scored in the upper box of its number.": "这个 Wazoo 必须记在上半部分对应点数的格子里。",
-    "This Wazoo must be scored in an open lower box.": "这个 Wazoo 必须记在下半部分的空格子里。",
+    "This five of a kind must be scored in the upper box of its number.": "这五颗相同的骰子必须记在上半部分对应点数的格子里。",
+    "This five of a kind must be scored in an open lower box.": "这五颗相同的骰子必须记在下半部分的空格子里。",
 
     // Final Card
     "Final Card": "最后一张",

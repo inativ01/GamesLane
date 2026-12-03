@@ -31,7 +31,7 @@ public static class GamePlayStats
     public static IReadOnlyList<GameType> UsualOrder { get; } =
     [
         GameType.PokerHeist, GameType.Backgammon, GameType.RichManPoorMan, GameType.FinalCard, GameType.Yaniv, GameType.Hearts,
-        GameType.Spades, GameType.Dominoes, GameType.Rummy, GameType.Spit, GameType.Wazoo, GameType.TicTacToe,
+        GameType.Spades, GameType.Dominoes, GameType.Rummy, GameType.Spit, GameType.FiveDice, GameType.TicTacToe,
     ];
 
     /// <summary>

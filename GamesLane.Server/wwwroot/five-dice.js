@@ -1,6 +1,6 @@
 "use strict";
 
-// Wazoo: 1 to 8 players take turns in seat order for 13 rounds. On their turn, a player rolls the five dice up to three
+// FiveDice: 1 to 8 players take turns in seat order for 13 rounds. On their turn, a player rolls the five dice up to three
 // times, tapping dice to keep them between rolls, then taps an open box of their scorecard to score the dice there.
 // Everyone sees the dice; the scorecard shows the user's column and the player to play's (or the player tapped in the
 // players' table, until the turn passes), and the players' table every player's total. The open boxes of the player to
@@ -19,7 +19,7 @@ const BOXES = [
     { key: "FullHouse", label: "Full house", note: "25" },
     { key: "SmallStraight", label: "Small straight", note: "30" },
     { key: "LargeStraight", label: "Large straight", note: "40" },
-    { key: "Wazoo", label: "Wazoo", note: "50" },
+    { key: "FiveDice", label: "Five of a kind", note: "50" },
     { key: "Chance", label: "Chance", note: "Total of all dice" },
 ];
 const UPPER = 6;
@@ -61,7 +61,7 @@ function noticeRoll(game) {
         // The last redraw is the one that starts after the animation's end, so it shows the dice rolled.
         rollTimer = setInterval(() => {
             if (Date.now() >= rollingUntil) clearInterval(rollTimer);
-            wazoo.refresh();
+            fiveDice.refresh();
         }, 90);
     }
     seenRolls = game.rolls;
@@ -70,7 +70,7 @@ function noticeRoll(game) {
 // The status line and the message about the last turn. The status starts with 👉 when the viewer must act (the status bar
 // then turns gold), ⏳ while they wait, and 🏆 or 🤝 for the result. Each message has a form for the viewer ("You
 // scored…") and one for a named player ("Dana scored…"); a user holding several seats sees the named forms.
-function wazooTexts(game, state, view) {
+function fiveDiceTexts(game, state, view) {
     const name = (seat) => state.seats[seat]?.name ?? t("Seat {n}", { n: seat + 1 });
     const several = view.mySeats.length > 1;
     const about = (seat, you, other, values = {}) =>
@@ -96,7 +96,7 @@ function wazooTexts(game, state, view) {
         message = about(last.seat, "You scored {points} in {box}.", "{name} scored {points} in {box}.",
             { points: last.points, box: boxName(last.category) });
         if (last.bonus) {
-            message += ` ${t("Wazoo bonus: +100!")}`;
+            message += ` ${t("5 Dice bonus: +100!")}`;
         }
     }
     return { status, message };
@@ -121,7 +121,7 @@ function renderDice(game, canAct, rolling, isPlayer) {
         if (held) {
             die.append(el("span", "yz-die-label", t("Kept")));
         }
-        die.addEventListener("click", () => call("HoldDie", wazoo.sessionId, game.turn, i, !held).catch(() => {}));
+        die.addEventListener("click", () => call("HoldDie", fiveDice.sessionId, game.turn, i, !held).catch(() => {}));
         return die;
     }));
 }
@@ -129,7 +129,7 @@ function renderDice(game, canAct, rolling, isPlayer) {
 // Scoring 0 in a box asks first, since it is easy to tap by mistake.
 function scoreBox(game, box, points) {
     if (points === 0 && !confirm(t("Score 0 in {box}?", { box: t(box.label) }))) return;
-    call("Score", wazoo.sessionId, game.turn, box.key).catch(() => {});
+    call("Score", fiveDice.sessionId, game.turn, box.key).catch(() => {});
 }
 
 // The user's seat in the scorecard: the seat to play if the user holds it, otherwise the one of theirs that played last
@@ -158,7 +158,7 @@ function cardPlayers(game, view) {
 }
 
 // The scorecard: a column per player shown (the player to play is highlighted), a row per box, and the totals, in two
-// tables: the upper section with its total and bonus, and the lower one with the Wazoo bonus and the total. The open
+// tables: the upper section with its total and bonus, and the lower one with the FiveDice bonus and the total. The open
 // boxes of the player to play show what the dice would score there; on the viewer's turn, tapping one scores it.
 function renderCard(game, state, view, canAct, rolling, players) {
     const turnClass = (player) => (!game.isOver && player.seat === game.turn ? "turn" : null);
@@ -205,12 +205,12 @@ function renderCard(game, state, view, canAct, rolling, players) {
         sumRow(t("Bonus"), t("35 for 63 or more"), (player) => plus(player.upperBonus), "yz-sum")));
     $("yz-lower").replaceChildren(columns(), head(), el("tbody", null,
         ...BOXES.slice(UPPER).map((box, i) => boxRow(box, UPPER + i)),
-        sumRow(t("Wazoo bonus"), t("100 for each extra Wazoo"), (player) => plus(player.wazooBonus), "yz-sum"),
+        sumRow(t("5 Dice bonus"), t("100 for each extra five of a kind"), (player) => plus(player.fiveDiceBonus), "yz-sum"),
         sumRow(t("Total"), null, (player) => player.total, "yz-sum yz-total")));
 }
 
 // The players' table: shown until a player hides it (remembered on this device). Observers always see it.
-const TABLE_SHOWN_KEY = "wazoo.tableShown";
+const TABLE_SHOWN_KEY = "fiveDice.tableShown";
 const tableShown = () => localStorage.getItem(TABLE_SHOWN_KEY) !== "0";
 
 // A player in the table: name and total; the player to play is outlined, and the players in the scorecard are marked.
@@ -222,7 +222,7 @@ function playerItem(game, state, view, player, shown) {
     button.setAttribute("aria-pressed", String(shown));
     button.addEventListener("click", () => {
         picked = { seat: player.seat, turn: turnKey(game) };
-        wazoo.refresh();
+        fiveDice.refresh();
     });
     const item = el("li", null, button);
     item.classList.toggle("turn", !game.isOver && player.seat === game.turn);
@@ -311,7 +311,7 @@ function noticeScore(game, view) {
     $("yz-sheet").querySelector(`td[data-seat="${last.seat}"][data-box="${last.category}"]`)?.classList.add("scored");
 }
 
-const wazoo = startSessionPage("Wazoo", (game, state, view) => {
+const fiveDice = startSessionPage("FiveDice", (game, state, view) => {
     noticeRoll(game);
     const rolling = Date.now() < rollingUntil;
     const canAct = !game.isOver && view.isMe(game.turn);
@@ -320,7 +320,7 @@ const wazoo = startSessionPage("Wazoo", (game, state, view) => {
     placeScores($("yz-dice-row"));
     showScores(state, view, [],
         game.players.map((player) => ({ seat: player.seat, score: player.total, acting: !game.isOver && player.seat === game.turn })));
-    const { status, message } = wazooTexts(game, state, view);
+    const { status, message } = fiveDiceTexts(game, state, view);
     $("status").textContent = status;
     // Confetti for the winner, and for a player alone at the end of their game.
     if (game.isOver && game.winners.some((seat) => view.isMe(seat))) {
@@ -341,11 +341,11 @@ const wazoo = startSessionPage("Wazoo", (game, state, view) => {
 });
 
 $("yz-roll").addEventListener("click", () => {
-    if (current?.canAct) call("RollDice", wazoo.sessionId, current.game.turn).catch(() => {});
+    if (current?.canAct) call("RollDice", fiveDice.sessionId, current.game.turn).catch(() => {});
 });
 $("yz-toggle-table").addEventListener("click", () => {
     localStorage.setItem(TABLE_SHOWN_KEY, tableShown() ? "0" : "1");
-    wazoo.refresh();
+    fiveDice.refresh();
 });
 addEventListener("resize", () => requestAnimationFrame(() => {
     placeScores($("yz-dice-row"));

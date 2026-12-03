@@ -77,7 +77,7 @@ $("account").before(languagePicker() ?? "");
 
 const GAME_PAGES = {
     TicTacToe: "/tictactoe.html", PokerHeist: "/poker-heist.html", Backgammon: "/backgammon.html",
-    RichManPoorMan: "/rich-man-poor-man.html", Wazoo: "/wazoo.html", FinalCard: "/final-card.html", Yaniv: "/yaniv.html",
+    RichManPoorMan: "/rich-man-poor-man.html", FiveDice: "/five-dice.html", FinalCard: "/final-card.html", Yaniv: "/yaniv.html",
     Hearts: "/hearts.html",
     Spades: "/spades.html",
     Dominoes: "/dominoes.html",
@@ -86,7 +86,7 @@ const GAME_PAGES = {
 };
 const GAME_TITLES = {
     TicTacToe: "Tic-tac-toe", PokerHeist: "Poker Heist", Backgammon: "Backgammon",
-    RichManPoorMan: "Rich man, poor man", Wazoo: "Wazoo", FinalCard: "Final Card", Yaniv: "Yaniv",
+    RichManPoorMan: "Rich man, poor man", FiveDice: "5 Dice", FinalCard: "Final Card", Yaniv: "Yaniv",
     Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Spit / Speed",
 };
 
@@ -2133,7 +2133,7 @@ function fitGameScreen() {
 addEventListener("resize", () => requestAnimationFrame(fitGameScreen));
 
 // The score row: in the status bar, or on a landscape screen, first in the game screen's element place (Tic-tac-toe,
-// Backgammon and Wazoo), which gives the board or the dice their full size and the scores the room left.
+// Backgammon and FiveDice), which gives the board or the dice their full size and the scores the room left.
 function placeScores(place) {
     const scores = $("scores");
     if (landscapeScreen.matches) {

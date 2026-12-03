@@ -423,9 +423,9 @@ TRANSLATIONS.he = {
     "Unknown card.": "קלף לא מוכר.",
     "Log in to ask to join.": "התחברו כדי לבקש להצטרף.",
 
-    // Wazoo
-    "Wazoo": "וואזו",
-    "Wazoo - GamesLane": "וואזו - GamesLane",
+    // 5 Dice
+    "5 Dice": "5 Dice",
+    "5 Dice - GamesLane": "5 Dice - GamesLane",
     "Roll five dice, three times a turn, and fill your scorecard.": "מטילים חמש קוביות, עד שלוש פעמים בתור, וממלאים את כרטיס הניקוד.",
     "1–8 players": "1–8 שחקנים",
     "Ones": "אחדים",
@@ -439,13 +439,14 @@ TRANSLATIONS.he = {
     "Full house": "פול האוס",
     "Small straight": "רצף קטן",
     "Large straight": "רצף גדול",
+    "Five of a kind": "חמישה זהים",
     "Chance": "צ'אנס",
     "Total of all dice": "סכום כל הקוביות",
     "Upper total": "סכום החלק העליון",
     "Bonus": "בונוס",
     "35 for 63 or more": "35 על 63 ומעלה",
-    "Wazoo bonus": "בונוס וואזו",
-    "100 for each extra Wazoo": "100 על כל וואזו נוסף",
+    "5 Dice bonus": "בונוס 5 Dice",
+    "100 for each extra five of a kind": "100 על כל חמישייה נוספת של קוביות זהות",
     "Total": "סך הכול",
     "Final scores": "תוצאות סופיות",
     "Round {n} of {total}": "סיבוב {n} מתוך {total}",
@@ -460,19 +461,19 @@ TRANSLATIONS.he = {
     "Score 0 in {box}?": "לרשום 0 במשבצת {box}?",
     "You scored {points} in {box}.": "רשמת {points} במשבצת {box}.",
     "{name} scored {points} in {box}.": "ל־{name} נרשמו {points} במשבצת {box}.",
-    "Wazoo bonus: +100!": "בונוס וואזו: 100 נקודות!",
+    "5 Dice bonus: +100!": "בונוס 5 Dice: 100 נקודות!",
     "Game over: {n} points.": "המשחק הסתיים: {n} נקודות.",
     "You win with {n} points!": "ניצחת עם {n} נקודות!",
     "{name} wins with {n} points!": "{name} זוכה עם {n} נקודות!",
     "A tie at {n} points: {names}.": "תיקו ב־{n} נקודות: {names}.",
 
-    // Wazoo: messages from the server
+    // 5 Dice: messages from the server
     "You have no rolls left. Choose a box to score.": "לא נשארו הטלות. בחרו משבצת לניקוד.",
     "There is no such die.": "אין קובייה כזו.",
     "There is no such box.": "אין משבצת כזו.",
     "That box is already filled.": "המשבצת הזו כבר מלאה.",
-    "This Wazoo must be scored in the upper box of its number.": "את הוואזו הזה צריך לרשום במשבצת העליונה של המספר שלו.",
-    "This Wazoo must be scored in an open lower box.": "את הוואזו הזה צריך לרשום במשבצת פנויה בחלק התחתון.",
+    "This five of a kind must be scored in the upper box of its number.": "חמש קוביות זהות חייבות להירשם במשבצת העליונה של המספר שלהן.",
+    "This five of a kind must be scored in an open lower box.": "חמש קוביות זהות חייבות להירשם במשבצת פנויה בחלק התחתון.",
 
     // Final Card
     "Final Card": "קלף אחרון",

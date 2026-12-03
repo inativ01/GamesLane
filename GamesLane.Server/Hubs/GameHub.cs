@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using GamesLane.Server.Auth;
 using GamesLane.Server.Games.FinalCard;
-using GamesLane.Server.Games.Wazoo;
+using GamesLane.Server.Games.FiveDice;
 using GamesLane.Server.Notifications;
 using GamesLane.Server.Sessions;
 using GamesLane.Server.Stats;
@@ -493,15 +493,15 @@ public class GameHub(
 
     /// <inheritdoc />
     public Task RollDice(string sessionId, int seat) =>
-        Act(sessionId, (IWazooSession s, out string? error) => s.TryRoll(UserKey, seat, out error));
+        Act(sessionId, (IFiveDiceSession s, out string? error) => s.TryRoll(UserKey, seat, out error));
 
     /// <inheritdoc />
     public Task HoldDie(string sessionId, int seat, int die, bool held) =>
-        Act(sessionId, (IWazooSession s, out string? error) => s.TryHold(UserKey, seat, die, held, out error));
+        Act(sessionId, (IFiveDiceSession s, out string? error) => s.TryHold(UserKey, seat, die, held, out error));
 
     /// <inheritdoc />
-    public Task Score(string sessionId, int seat, WazooCategory category) =>
-        Act(sessionId, (IWazooSession s, out string? error) => s.TryScore(UserKey, seat, category, out error));
+    public Task Score(string sessionId, int seat, FiveDiceCategory category) =>
+        Act(sessionId, (IFiveDiceSession s, out string? error) => s.TryScore(UserKey, seat, category, out error));
 
     /// <inheritdoc />
     public Task PlayCard(string sessionId, int seat, string? card, FinalCardColor? color) =>

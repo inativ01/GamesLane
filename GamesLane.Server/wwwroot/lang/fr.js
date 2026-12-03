@@ -423,9 +423,9 @@ TRANSLATIONS.fr = {
     "Unknown card.": "Carte inconnue.",
     "Log in to ask to join.": "Connecte-toi pour demander à rejoindre.",
 
-    // Wazoo
-    "Wazoo": "Wazoo",
-    "Wazoo - GamesLane": "Wazoo - GamesLane",
+    // 5 Dice
+    "5 Dice": "5 Dice",
+    "5 Dice - GamesLane": "5 Dice - GamesLane",
     "Roll five dice, three times a turn, and fill your scorecard.": "Lance cinq dés, jusqu'à trois fois par tour, et remplis ta feuille de score.",
     "1–8 players": "1–8 joueurs",
     "Ones": "As",
@@ -439,13 +439,14 @@ TRANSLATIONS.fr = {
     "Full house": "Full",
     "Small straight": "Petite suite",
     "Large straight": "Grande suite",
+    "Five of a kind": "Cinq identiques",
     "Chance": "Chance",
     "Total of all dice": "Total de tous les dés",
     "Upper total": "Total du haut",
     "Bonus": "Bonus",
     "35 for 63 or more": "35 pour 63 ou plus",
-    "Wazoo bonus": "Bonus Wazoo",
-    "100 for each extra Wazoo": "100 par Wazoo supplémentaire",
+    "5 Dice bonus": "Bonus 5 Dice",
+    "100 for each extra five of a kind": "100 pour chaque combinaison supplémentaire de cinq identiques",
     "Total": "Total",
     "Final scores": "Scores finaux",
     "Round {n} of {total}": "Tour {n} sur {total}",
@@ -460,19 +461,19 @@ TRANSLATIONS.fr = {
     "Score 0 in {box}?": "Marquer 0 en {box} ?",
     "You scored {points} in {box}.": "Tu marques {points} en {box}.",
     "{name} scored {points} in {box}.": "{name} marque {points} en {box}.",
-    "Wazoo bonus: +100!": "Bonus Wazoo : +100 !",
+    "5 Dice bonus: +100!": "Bonus 5 Dice : +100 !",
     "Game over: {n} points.": "Partie terminée : {n} points.",
     "You win with {n} points!": "Tu gagnes avec {n} points !",
     "{name} wins with {n} points!": "{name} gagne avec {n} points !",
     "A tie at {n} points: {names}.": "Égalité à {n} points : {names}.",
 
-    // Wazoo: messages from the server
+    // 5 Dice: messages from the server
     "You have no rolls left. Choose a box to score.": "Tu n'as plus de lancers. Choisis une case à remplir.",
     "There is no such die.": "Ce dé n'existe pas.",
     "There is no such box.": "Cette case n'existe pas.",
     "That box is already filled.": "Cette case est déjà remplie.",
-    "This Wazoo must be scored in the upper box of its number.": "Ce Wazoo doit être marqué dans la case du haut de son numéro.",
-    "This Wazoo must be scored in an open lower box.": "Ce Wazoo doit être marqué dans une case libre du bas.",
+    "This five of a kind must be scored in the upper box of its number.": "Cette combinaison de cinq dés identiques doit être inscrite dans la case du haut correspondant à son numéro.",
+    "This five of a kind must be scored in an open lower box.": "Cette combinaison de cinq dés identiques doit être inscrite dans une case libre du bas.",
 
     // Final Card
     "Final Card": "Dernière carte",
