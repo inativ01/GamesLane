@@ -13,7 +13,6 @@ public partial class DominoesGame
         error = !Rules.Draws ? "In Block, a player who cannot play passes."
             : Moves(player).Count > 0 ? "You can play a tile."
             : _boneyard.Count == 0 ? "The boneyard is empty."
-            : !CanDraw(player) ? "You have already drawn. Play the tile you drew, or pass."
             : null;
         if (error is not null)
         {
@@ -80,43 +79,40 @@ public partial class DominoesGame
     }
 
     /// <summary>
-    /// The plays <paramref name="player"/> could make: in the line styles, at either end of the line (any tile on an empty
-    /// line, at the left); in Mexican Train, on their own train, the Mexican train and the trains with a marker (or, with
-    /// <paramref name="openTrains"/>, every train), but only on a double left uncovered at the end of a train if there is one.
+    /// The plays <paramref name="player"/> could make at each available end.
     /// </summary>
-    private List<DominoesMove> MovesOf(int player, bool openTrains)
+    private List<DominoesMove> MovesOf(int player)
     {
         var hand = _hands[player];
-        if (Rules.IsLine)
+        if (_line.Count == 0)
         {
-            return _line.Count == 0
-                ? [.. hand.Select(t => new DominoesMove(t, 0))]
-                : [.. hand.Where(t => t.Has(_line[0].Left)).Select(t => new DominoesMove(t, 0)),
-                    .. hand.Where(t => t.Has(_line[^1].Right)).Select(t => new DominoesMove(t, 1))];
+            return [.. hand.Select(t => new DominoesMove(t, 0))];
         }
 
-        var all = Enumerable.Range(0, Players).Append(MexicanTarget).ToList();
-        var uncovered = all.FirstOrDefault(t => TrainOf(t) is [.., { IsDouble: true }], int.MinValue);
-        List<int> targets = uncovered != int.MinValue ? [uncovered]
-            : all.Where(t => t == player || t == MexicanTarget || openTrains || _markers[t]).ToList();
-        return [.. targets.SelectMany(t => hand.Where(tile => tile.Has(EndOf(t))).Select(tile => new DominoesMove(tile, t)))];
+        List<(int Target, int End)> ends = [];
+        if (_spinner is null || _line.Count != 1)
+        {
+            ends.Add((0, _line[0].Left));
+        }
+
+        ends.Add((1, _line[^1].Right));
+        if (_spinner is { } spinner && _line.Count > 2
+            && !(_line[0].IsDouble && _line[0].Left == spinner)
+            && !(_line[^1].IsDouble && _line[^1].Left == spinner))
+        {
+            ends.Add((2, _north.Count > 0 ? _north[^1].Right : spinner));
+            if (_north.Count > 0)
+            {
+                ends.Add((3, _south.Count > 0 ? _south[^1].Right : spinner));
+            }
+        }
+
+        return [.. ends.SelectMany(end => hand.Where(t => t.Has(end.End)).Select(t => new DominoesMove(t, end.Target)))];
     }
-
-    private List<LaidTile> TrainOf(int target) => target == MexicanTarget ? _mexican : _trains[target];
-
-    private int EndOf(int target) => TrainOf(target) is [.., var last] ? last.Right : Engine!.Value;
 
     /// <summary>Lays <paramref name="tile"/> at <paramref name="target"/> (see <see cref="TryPlay"/>), and returns it as laid.</summary>
     private LaidTile Lay(Tile tile, int target)
     {
-        if (!Rules.IsLine)
-        {
-            var end = EndOf(target);
-            var laid = new LaidTile(end, tile.Other(end));
-            TrainOf(target).Add(laid);
-            return laid;
-        }
-
         if (_line.Count == 0)
         {
             _line.Add(new LaidTile(tile.Low, tile.High));
@@ -125,12 +121,26 @@ public partial class DominoesGame
         {
             _line.Insert(0, new LaidTile(tile.Other(_line[0].Left), _line[0].Left));
         }
-        else
+        else if (target == 1)
         {
             _line.Add(new LaidTile(_line[^1].Right, tile.Other(_line[^1].Right)));
         }
+        else
+        {
+            var arm = target == 2 ? _north : _south;
+            var end = arm.Count > 0 ? arm[^1].Right : _spinner!.Value;
+            var laid = new LaidTile(end, tile.Other(end));
+            arm.Add(laid);
+            return laid;
+        }
 
-        return target == 0 ? _line[0] : _line[^1];
+        var result = target == 0 ? _line[0] : _line[^1];
+        if (Rules.HasSpinner && _spinner is null && result.IsDouble)
+        {
+            _spinner = result.Left;
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -141,6 +151,14 @@ public partial class DominoesGame
     {
         var sum = _line.Count == 1 ? _line[0].Left + _line[0].Right
             : (_line[0].IsDouble ? 2 : 1) * _line[0].Left + (_line[^1].IsDouble ? 2 : 1) * _line[^1].Right;
+        foreach (var arm in new[] { _north, _south })
+        {
+            if (arm.Count > 0)
+            {
+                var end = arm[^1];
+                sum += (end.IsDouble ? 2 : 1) * end.Right;
+            }
+        }
         return sum > 0 && sum % 5 == 0 ? sum : 0;
     }
 }

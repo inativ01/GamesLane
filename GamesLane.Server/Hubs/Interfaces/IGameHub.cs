@@ -409,10 +409,8 @@ public interface IGameHub
     Task Bid(string sessionId, int seat, int tricks, bool blind);
 
     /// <summary>
-
     /// Dominoes: <paramref name="seat"/>, which the caller must hold, plays <paramref name="tile"/> (short text such as
-    /// "3-5") on its turn: in the line styles at the left end (<paramref name="target"/> 0) or the right end (1); in
-    /// Mexican Train on the train of seat <paramref name="target"/>, or on the Mexican train (-1).
+    /// "3-5") on its turn: at the left end (<paramref name="target"/> 0), right end (1), north arm (2) or south arm (3).
     /// </summary>
     Task PlayTile(string sessionId, int seat, string? tile, int target);
 
@@ -422,8 +420,7 @@ public interface IGameHub
     Task DrawTile(string sessionId, int seat);
 
     /// <summary>
-    /// Dominoes: <paramref name="seat"/>, which the caller must hold and which cannot play or draw, passes (in Mexican
-    /// Train, its train gets a marker).
+    /// Dominoes: <paramref name="seat"/>, which the caller must hold and which cannot play or draw, passes.
     /// </summary>
     Task PassTurn(string sessionId, int seat);
 

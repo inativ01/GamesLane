@@ -87,8 +87,9 @@ final class TableGamesTests: XCTestCase {
 
     private func dominoes(_ changes: [String: Any] = [:]) throws -> DominoesTexts {
         var value: [String: Any] = [
-            "style": "Block", "teams": false, "target": 100, "totalRounds": NSNull(), "roundNumber": 2, "phase": "Playing", "turn": 0,
-            "hasDrawn": false, "line": ["3-5", "5-5", "5-1"], "engine": NSNull(), "trains": [], "boneyard": 14,
+            "style": "Block", "teams": false, "target": 100, "roundNumber": 2, "phase": "Playing", "turn": 0,
+            "hasDrawn": false, "line": ["3-5", "5-5", "5-1"], "boneyard": 14,
+            "board": ["width": 5, "height": 2, "tiles": [["tile": "5-5", "x": 2, "y": 0, "rotation": 90]]],
             "players": [["seat": 0, "side": 0, "tileCount": 6], ["seat": 1, "side": 1, "tileCount": 5]],
             "sideScores": [["side": 0, "seats": [0], "score": 12], ["side": 1, "seats": [1], "score": 30]],
             "lastAction": ["seat": 1, "kind": "Played", "tile": "5-1", "target": 1, "points": 0], "actions": 3,
@@ -107,7 +108,7 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(playing.message, "Ben played 5-1.")
         XCTAssertEqual(playing.head, "Round 2 · To 100 points · Boneyard: 14")
         XCTAssertEqual(DominoesState.ends("12-3"), [12, 3])
-        XCTAssertEqual(try dominoes(["style": "MexicanTrain", "totalRounds": 13, "engine": 12]).head, "Round 2 of 13 · Boneyard: 14")
+        XCTAssertEqual(playing.game.board.tiles.first?.rotation, 90)
         let result: [String: Any] = ["round": 2, "dominoSeat": 1, "blocked": false, "players": [["seat": 0, "tiles": ["6-6"], "pips": 12]],
                                      "points": [0, 12], "scores": [12, 42]]
         let over = try dominoes(["phase": "GameOver", "lastResult": result, "winners": [1]])

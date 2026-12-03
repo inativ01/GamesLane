@@ -72,7 +72,7 @@ Apple TV (see [Apple TV](#apple-tv)):
 > • Backgammon: matches with the doubling cube
 > • Hearts: passing cards, to 100 points
 > • Spades: two teams, bidding with Nil and Blind Nil
-> • Dominoes: Block, Draw, All Fives and Mexican Train
+> • Dominoes: Block, Draw and All Fives
 > • Yaniv: call Yaniv with the lowest hand, but beware of Assaf
 > • Final Card: the fast shedding game, in US or Israeli style
 > • Rich man, poor man: the shedding game for 4 to 12 players
@@ -167,7 +167,7 @@ Suggested screens, each in a game in progress with a few players seated (several
 1. The main screen with the list of games.
 2. Backgammon.
 3. A card game with the hand showing (Hearts, Yaniv or Final Card).
-4. Dominoes, Mexican Train.
+4. Dominoes.
 5. The lobby with the players seated, or the invite dialog (tap the game code) with its QR code.
 6. A turn notification on the lock screen.
 7. The same game in Hebrew or Chinese, to show the languages.
