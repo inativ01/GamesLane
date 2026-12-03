@@ -312,8 +312,7 @@ function sideElement(game, state, view, seat, near) {
 
 // The centre piles (with Speed's side piles at both ends). While a card is chosen, the piles can be tapped (nothing shows
 // which one it fits); at the end of a Spit deal, for the player who chooses, the piles to take are outlined.
-function centreElement(game, view) {
-    const choosing = game.phase === "Choosing" && game.chooser !== null && view.isMe(game.chooser);
+function centreElement(game, choosing) {
     const piles = game.piles.map((pile, i) => {
         const face = pile.top ? cardElement(pile.top) : el("span", "card spit-no-card");
         const button = el("button", "spit-pile", face, el("span", "spit-count", t("{n} cards", { n: pile.count })));
@@ -321,7 +320,7 @@ function centreElement(game, view) {
         button.dataset.drop = `pile:${i}`;
         button.hidden = game.onePile !== null && game.onePile !== i && pile.count === 0;
         button.classList.toggle("target", choosing);
-        button.disabled = !(choosing || selected);
+        button.disabled = game.phase === "Choosing" ? !choosing : !selected;
         button.addEventListener("click", (event) => {
             event.stopPropagation();
             if (choosing) {
@@ -337,13 +336,14 @@ function centreElement(game, view) {
 }
 
 // The status line: 👉 when the viewer must act (the status bar then turns gold), ⏳ while they wait and 🏆 for the winner.
-function statusText(game, state, view) {
+function statusText(game, state, view, celebrating = false) {
     const waiting = game.players.filter((p) => !p.called).map((p) => p.seat);
     const mine = (seat) => view.isMe(seat);
     if (game.phase === "Over") {
         return `🏆 ${about(state, view, game.winner, "You win!", "{name} wins!")}`;
     }
     if (game.phase === "Choosing") {
+        if (celebrating) return `🏆 ${about(state, view, game.chooser, "You played all your stock cards first.", "{name} played all their stock cards first.")}`;
         return mine(game.chooser) ? `👉 ${t("Take a centre pile.")}` : `⏳ ${t("{name} chooses a centre pile.", { name: playerName(state, game.chooser) })}`;
     }
     if (game.phase === "Countdown") {
@@ -445,13 +445,33 @@ function noticeCountdown(game, state) {
     }
 }
 
+let dealCelebration = null;
+
 function noticeDealWin(game, state, view) {
-    const changed = view.changed("deal-win", [state.gameNumber, game.lastDeal?.deal ?? null]);
-    const deal = game.lastDeal;
+    if (dealCelebration && (game.phase !== "Choosing" || state.gameNumber !== dealCelebration.gameNumber
+        || game.deal !== dealCelebration.deal || game.chooser !== dealCelebration.seat || !view.isMe(game.chooser))) {
+        clearTimeout(dealCelebration.timer);
+        dealCelebration = null;
+    }
+    const chooser = game.phase === "Choosing" ? playerOf(game, game.chooser) : null;
+    const firstOut = chooser && chooser.stock.every((pile) => pile.faceDown === 0 && pile.faceUp.length === 0)
+        ? chooser.seat : null;
+    const deal = firstOut !== null ? { deal: game.deal, firstOut } : game.lastDeal;
+    const changed = view.changed("deal-win", [state.gameNumber, deal?.deal ?? null]);
     if (changed && deal && deal.firstOut !== null
         && view.isMe(deal.firstOut) && !(game.phase === "Over" && view.isMe(game.winner))) {
         celebrate(state, `deal-${deal.deal}`);
+        if (firstOut !== null && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const pending = { gameNumber: state.gameNumber, deal: game.deal, seat: firstOut, timer: null };
+            pending.timer = setTimeout(() => {
+                if (dealCelebration !== pending) return;
+                dealCelebration = null;
+                view.refresh();
+            }, 5200);
+            dealCelebration = pending;
+        }
     }
+    return dealCelebration !== null;
 }
 
 // What changed for everyone, once (not when the page opens): a card played or moved makes the card's sound, and a new
@@ -485,17 +505,17 @@ const spit = startSessionPage("Spit", (game, state, view) => {
         : game.players.flatMap((p) => p.stock.map((pile, i) => `${p.seat}:${pile.faceUp.at(-1)}:${i}`));
     if (selected && !cards.includes(`${selected.seat}:${selected.card}:${selected.from}`)) selected = null;
 
-    $("status").textContent = statusText(game, state, view);
     noticeShuffles(view, state, game.shuffles);
     noticePlays(game, state, view);
     noticeCountdown(game, state);
-    noticeDealWin(game, state, view);
+    const celebrating = noticeDealWin(game, state, view);
     if (game.phase === "Over" && view.isMe(game.winner)) celebrate(state, "win");
 
+    $("status").textContent = statusText(game, state, view, celebrating);
     $("spit-far").replaceChildren(sideElement(game, state, view, far, false));
-    $("spit-centre").replaceChildren(centreElement(game, view));
+    const choosing = game.phase === "Choosing" && view.isMe(game.chooser) && !celebrating;
+    $("spit-centre").replaceChildren(centreElement(game, choosing));
     $("spit-near").replaceChildren(sideElement(game, state, view, near, true));
-    const choosing = game.phase === "Choosing" && view.isMe(game.chooser);
     const message = choosing ? t("Choose one of the centre piles.") : messageText(game, state, view);
     $("spit-message").textContent = message;
     $("spit-message").hidden = !message;
