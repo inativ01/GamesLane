@@ -162,11 +162,12 @@ let busyElement = null;
 let busyTimer = null;
 
 // The current user, set once accountReady resolves:
-// { signedIn, kind, name, icon, uploadedIcon, gameOrder, settings, providers, icons, feedback, userLevel, isAdmin,
-// premiumGames }. premiumGames lists the games only Premium and Admin users can find and start. kind
-// is "Guest", "Registered" or a provider such as "Google"; gameOrder is a saved user's order of games on the main screen,
-// or null; settings is a saved user's { chat, sound, cards } (see userSettings), or null. Everyone is logged in, as a
-// guest at least; signedIn is false only if the server could not be reached.
+// { signedIn, kind, name, icon, uploadedIcon, likedGames, gameOrder, settings, providers, icons, feedback, userLevel,
+// isAdmin, premiumGames }. premiumGames lists the games only Premium and Admin users can find and start. kind
+// is "Guest", "Registered" or a provider such as "Google"; likedGames is the games a saved user likes (empty for
+// guests); gameOrder is every game in the order of the list of games; settings is a saved user's { chat, sound, cards }
+// (see userSettings), or null. Everyone is logged in, as a guest at least; signedIn is false only if the server could
+// not be reached.
 let account = null;
 let isNewExternalUser = false;
 
@@ -1303,7 +1304,7 @@ function el(tag, className, ...content) {
 // inside it, More details. Opening the panel unfolds the sections about what the page shows: the main screen, or on a
 // game page the game (and the session lobby while it is shown, see setLobby), and the other available games' sections
 // stay folded. On a game page, the lobby's section links to the game's section. The first time a user opens the main
-// screen or a game's page in this browser, a tip under ? points to it for 10 seconds (after the splash screen). Pages
+// screen or a game's page in this browser, a tip under ? points to it for 10 seconds, a second after the page opens. Pages
 // without help (e.g. the admin page) have no ?, nor have game pages on a TV.
 function startHelp() {
     const page = location.pathname === "/" ? "/index.html" : location.pathname;
@@ -1390,14 +1391,12 @@ function startHelp() {
 
     const tipKey = `helpTipSeen:${section}`;
     if (!localStorage.getItem(tipKey)) {
-        const root = document.documentElement;
-        const splashing = root.classList.contains("splashing");
         setTimeout(() => {
             if (!panel.hidden) return;
             localStorage.setItem(tipKey, "1");
             tip.hidden = false;
             setTimeout(() => { tip.hidden = true; }, 10000);
-        }, splashing ? Number(root.dataset.splashLength ?? 2000) + 600 : 1000);
+        }, 1000);
     }
 
     return {

@@ -113,6 +113,23 @@ namespace GamesLane.Server.Data.Migrations
                     b.ToTable("ExternalLogins");
                 });
 
+            modelBuilder.Entity("GamesLane.Server.Data.Game", b =>
+                {
+                    b.Property<string>("GameType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("IsPremium")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("SortPriority")
+                        .HasColumnType("integer");
+
+                    b.HasKey("GameType");
+
+                    b.ToTable("Games");
+                });
+
             modelBuilder.Entity("GamesLane.Server.Data.GamePlay", b =>
                 {
                     b.Property<DateOnly>("Day")
@@ -128,17 +145,6 @@ namespace GamesLane.Server.Data.Migrations
                     b.HasKey("Day", "GameType");
 
                     b.ToTable("GamePlays");
-                });
-
-            modelBuilder.Entity("GamesLane.Server.Data.PremiumGame", b =>
-                {
-                    b.Property<string>("GameType")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.HasKey("GameType");
-
-                    b.ToTable("PremiumGames");
                 });
 
             modelBuilder.Entity("GamesLane.Server.Data.SavedGame", b =>
@@ -241,10 +247,6 @@ namespace GamesLane.Server.Data.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
-                    b.Property<string>("GameOrder")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
                     b.Property<string>("Icon")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -252,6 +254,10 @@ namespace GamesLane.Server.Data.Migrations
 
                     b.Property<DateTimeOffset>("LastActiveAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LikedGames")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
 
                     b.Property<string>("NormalizedUsername")
                         .HasMaxLength(20)
@@ -309,6 +315,26 @@ namespace GamesLane.Server.Data.Migrations
                     b.HasKey("UserId", "GameType");
 
                     b.ToTable("UserGameOptions");
+                });
+
+            modelBuilder.Entity("GamesLane.Server.Data.UserGamePlay", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("GameType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset>("LastPlayedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PlayCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "GameType");
+
+                    b.ToTable("UserGamePlays");
                 });
 
             modelBuilder.Entity("GamesLane.Server.Data.UserIcon", b =>
@@ -392,6 +418,15 @@ namespace GamesLane.Server.Data.Migrations
                 });
 
             modelBuilder.Entity("GamesLane.Server.Data.UserGameOptions", b =>
+                {
+                    b.HasOne("GamesLane.Server.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GamesLane.Server.Data.UserGamePlay", b =>
                 {
                     b.HasOne("GamesLane.Server.Data.User", null)
                         .WithMany()

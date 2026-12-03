@@ -122,8 +122,8 @@ html {
 }
 
 /* Pages draw under the phone's status bar (in the iPhone app; iOS keeps an installed web app below it), home indicator
-   and notch (viewport-fit=cover), so only the splash screen reaches the screen's edges: the page keeps clear of them at
-   the sides and bottom, and the header at the top. */
+   and notch (viewport-fit=cover), so only backgrounds reach the screen's edges: the page keeps clear of them at the
+   sides and bottom, and the header at the top. */
 body {
     margin: 0;
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -245,48 +245,6 @@ a.button.small {
     display: block;
     width: auto;
     height: 46px;
-}
-
-/* The splash screen on the main screen: when the app is opened in a tab, and when the GamesLane name on another page
-   is used. The picture fills the screen; what does not fit is cut off evenly at its edges, around the text in the
-   middle. */
-.splash {
-    display: none;
-}
-
-html.splashing .splash {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--splash-top);
-    transition: opacity 0.5s;
-}
-
-html.splash-done .splash {
-    opacity: 0;
-}
-
-/* In an installed web app, iOS keeps the page below the status bar and colors it after the page, so while the splash
-   screen shows it takes the color of the top of the portrait picture (--splash-top). */
-html.splashing {
-    --splash-top: #643d39;
-    background: var(--splash-top);
-}
-
-.splash picture {
-    position: absolute;
-    inset: 0;
-}
-
-.splash img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
 }
 
 /* The help button in the header, before the language picker, and the tip under it on a user's first visit. */
@@ -1132,18 +1090,31 @@ input {
     font-size: 1.15rem;
 }
 
-/* Main screen: public and private games side by side (one under the other on narrow portrait screens); choosing to
-   create or join a game shows the list of games instead. Each column has three rows (title and hint, Create a game,
-   then Join a game or the code box); side by side, the rows line up across the columns. Columns may shrink below their
-   content's natural width, so they fit narrow screens. The page fills the screen's height: the menu is in the middle
-   of the space under the top bar, and the privacy policy and feedback links are at the bottom. One under the other,
-   the two panels share out the free height evenly: the same space above, between and below them. */
+/* Main screen: a panel with two tabs, private games and public games; choosing to create or join a game shows the list
+   of games instead. The page fills the screen's height: the menu is in the middle of the space under the top bar, and
+   the privacy policy and feedback links are at the bottom. Both are on a picture filling the screen below the top bar
+   (--top-bar-height, set by home.js): the portrait picture on a portrait screen, otherwise the landscape one; what does
+   not fit is cut off evenly at its edges. */
 
 body:has(> main.home) {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
+}
+
+body:has(> main.home)::before {
+    content: "";
+    position: fixed;
+    inset: var(--top-bar-height, 0px) 0 0;
+    z-index: -1;
+    background: var(--bg) url("images/menu-landscape.jpg") center / cover no-repeat;
+}
+
+@media (orientation: portrait) {
+    body:has(> main.home)::before {
+        background-image: url("images/menu-portrait.jpg");
+    }
 }
 
 main.home {
@@ -1165,16 +1136,52 @@ main.home {
     justify-content: center;
 }
 
+/* The privacy policy and feedback links, on a panel so they show on the picture. */
 main.home > footer {
+    align-self: center;
     margin-top: 0.75rem;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
 }
 
-.menu-columns {
+/* The tabs: a row of two buttons over the panel's content, the chosen one underlined. */
+.menu-tabs {
+    width: 100%;
+    max-width: 560px;
+    box-sizing: border-box;
+    margin-inline: auto;
+}
+
+.menu-tabs[hidden] {
+    display: none;
+}
+
+.tab-bar {
     display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
-    justify-content: space-evenly;
-    column-gap: 0.75rem;
+    margin: -0.25rem -0.25rem 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.tab-bar .tab {
+    flex: 1;
+    padding: 0.6rem 0.5rem;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: none;
+    color: var(--muted);
+    font-size: 1.05rem;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+.tab-bar .tab:not(:disabled):hover {
+    background: var(--hover);
+}
+
+.tab-bar .tab[aria-selected="true"] {
+    color: var(--ink);
+    box-shadow: inset 0 -3px 0 var(--primary);
 }
 
 .menu-column {
@@ -1185,14 +1192,8 @@ main.home > footer {
     min-width: 0;
 }
 
-.menu-column > button {
-    align-self: start;
-}
-
-/* Public Join a game sits level with the private code box and its Join button (at the bottom of their row), all of the
-   same height. */
-.menu-column > button.menu-join {
-    align-self: end;
+.menu-column[hidden] {
+    display: none;
 }
 
 .menu-column > button.big,
@@ -1201,31 +1202,13 @@ main.home > footer {
     min-height: 3.25rem;
 }
 
-@media (min-width: 700px), (orientation: landscape) and (min-width: 560px) {
-    .menu-columns {
-        display: grid;
-        flex: none;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: repeat(3, auto);
-    }
-
-    .menu-column {
-        grid-row: span 3;
-        grid-template-rows: subgrid;
-    }
-}
-
-.menu-columns[hidden] {
-    display: none;
+.menu-column > .hint,
+.menu-column form .hint {
+    margin: 0 0 0.5rem;
 }
 
 .menu-head h2 {
     margin-bottom: 0.25rem;
-}
-
-.menu-head .hint,
-.menu-column form .hint {
-    margin: 0 0 0.5rem;
 }
 
 /* Short screens, such as a phone on its side: a slimmer top bar and tighter panels, so the menu fits. */
@@ -1243,9 +1226,17 @@ main.home > footer {
         padding-top: 0.25rem;
     }
 
-    .menu-columns .panel {
-        margin: 0.4rem 0;
+    .menu-tabs {
+        margin-block: 0.4rem;
         padding: 0.75rem;
+    }
+
+    .tab-bar {
+        margin-bottom: 0.6rem;
+    }
+
+    .tab-bar .tab {
+        padding-block: 0.4rem;
     }
 
     .menu-column {
@@ -1450,36 +1441,38 @@ main.home > footer {
     display: none;
 }
 
-/* Arranging the games: each tile has a handle to drag it up or down the list. */
-.arrange-hint {
-    margin: -0.4rem 0 0.6rem;
-    font-size: 0.8rem;
-}
-
-.game-handle {
-    align-self: stretch;
-    display: flex;
-    align-items: center;
-    margin-block: -0.6rem;
-    margin-inline: -0.6rem -0.5rem;
-    padding: 0 0.45rem;
-    color: var(--muted);
-    font-size: 1.2rem;
-    letter-spacing: -0.35em;
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-}
-
-.game-tile.dragging {
+/* A saved user's heart on each game, over the corner of its picture: ♡, or a red ♥ for a game they like. */
+.game-item {
     position: relative;
-    z-index: 1;
-    opacity: 0.85;
-    box-shadow: inset 0 0 0 2px var(--primary), 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
-.game-tile.dragging .game-handle {
-    cursor: grabbing;
+.game-item[hidden] {
+    display: none;
+}
+
+.game-like {
+    position: absolute;
+    top: 0.25rem;
+    inset-inline-start: 0.25rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 1.25rem;
+    line-height: 1;
+    box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+}
+
+.game-like:not(:disabled):hover {
+    background: var(--hover);
+}
+
+.game-like.liked {
+    color: #d93a4a;
 }
 
 /* Each game is one big button: picture, name and number of players, description, and an arrow. */

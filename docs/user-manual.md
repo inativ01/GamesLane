@@ -18,11 +18,11 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 ## Getting started
 
 1. Open https://gameslane.onrender.com. You can play straight away as a guest.
-2. Under **Private games**, tap **Create a game** and choose a game.
+2. On the **Private games** tab, tap **Create a game** and choose a game.
 3. Send the others the invite link, or tell them the game code.
 4. Once enough players are seated, any player taps **Start**.
 
-To play with people you don't know, use [Public games](#public-games) instead.
+To play with people you don't know, use the [Public games](#public-games) tab instead. The main screen opens on the tab you used last.
 
 The top bar of every page has the GamesLane name (back to the main screen), **?** for help, the language flag, and your icon and name, which open your profile.
 
@@ -34,7 +34,7 @@ GamesLane follows your device's light or dark mode setting. In dark mode, the ga
 
 Tap your icon and name in the top bar. Every change is saved as soon as you make it; ✕ closes the profile.
 
-- **Guest or account:** you start as a guest, with a random name and icon kept in this browser only. To keep your profile, game order and game options on any device, tap **Log in or create account**: create a GamesLane account, or sign in with Apple, Google, Microsoft or Discord. GamesLane collects no email, so a forgotten password cannot be reset.
+- **Guest or account:** you start as a guest, with a random name and icon kept in this browser only. To keep your profile, liked games and game options on any device, tap **Log in or create account**: create a GamesLane account, or sign in with Apple, Google, Microsoft or Discord. GamesLane collects no email, so a forgotten password cannot be reset.
 - **Name and icon:** ✎ changes your name: type it and tap ✓ (or press Enter); ✕ (or Esc) keeps the old one. Tap your icon to choose another. With an account, you can also upload a picture.
 - **Preferences:** tap **Preferences** to unfold it.
   - **Chat in games:** turn it off to hide the chat.
@@ -46,7 +46,8 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
 ## Playing with family and friends
 
-- **Create:** under **Private games**, tap **Create a game** and choose a game. You are seated at once. To change the order of the list, drag a game by its ⋮⋮ handle.
+- **Create:** on the **Private games** tab, tap **Create a game** and choose a game. You are seated at once.
+- **The list of games:** with an account, tap a game's ♡ to like it (♥), and tap again to unlike it. The games you like come first, then the others; in each, the games you play most often and most recently come first.
 - **Invite:** the game code is the button in the bar under the top bar (🔑). Tap it to open **Invite friends**: a QR code the others can scan to join, the game code, and **Share…** for the invite link (**Copy link** where the device cannot share). On a phone with the GamesLane app (iPhone or Android), the link opens in the app.
 - **Join:** open the link, or enter the code on the main screen and tap **Join**. You are seated at once if a seat is free; otherwise you watch.
 - **Seats:** tap **Sit here** to take a seat, and tap your seat to leave it and watch. You can take more than one seat, to play for several players on one device.
@@ -75,7 +76,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
 Play with other people on GamesLane.
 
-- **Create a game** under **Public games**, then choose a game. As its creator, you choose the [game options](#game-options) and tap **Start**.
+- **Create a game** on the **Public games** tab, then choose a game. As its creator, you choose the [game options](#game-options) and tap **Start**.
 - **Join a game** seats you in a game of your choice that is waiting for players. If there is none, you can create one.
 - A public game has no code or invite link and no chat, and nobody can watch it, except a TV one of its players watches their games on (see [Watching on a TV](#watching-on-a-tv)).
 - It starts by itself once all its seats are taken; the creator can also start it once enough players are seated. Until then, the lobby shows the players who have joined and says that it is waiting for more players.
@@ -195,7 +196,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 ### Spit / Speed
 
 - There are no turns: both players play at the same time. The other player is at the top, the centre piles in the middle, and your cards at the bottom.
-- Tap **Spit!** (in Speed, **Flip!**) to start a deal, and whenever nobody can play: only then can it be tapped, and it flashes. Once you both have tapped it, a big countdown from 5 runs, with a beep each second, and new cards turn up.
+- Tap **Spit!** (in Speed, **Flip!**) to start a deal, and whenever nobody can play: only then can it be tapped, and it flashes. Once you both have tapped it, a big countdown from 3 runs, with a beep each second, and new cards turn up.
 - Tap a card to pick it up, then tap where it goes; or drag the card there. While you drag it, its place shows what is under it. Nothing shows which cards can be played or where: a card put where it cannot go slides back to its place, with a short buzz. If you both go for the same pile at once, the first card to reach the server counts; the other card slides back with the buzz, and **Too slow!** shows by the pile.
 - **Spit:** the cards under a pile's top card are face down. Once the top card is played or moved, tap the face-down card left on top to turn it up; only then can you use it. To move a card in your row, tap it, then an empty place or a card of the same rank (or drag it there). At the end of a deal, the player who chooses taps the centre pile to take.
 
@@ -424,7 +425,7 @@ Round after round (or one round), with GamesLane playing cards. The first seat s
 
 - **Playing a card:** on either centre pile, one rank above or below its top card, whatever the suit; an ace goes on a king or a two (and a king or a two on an ace).
 - **Style** (option): **Spit** (the default) or **Speed**.
-- **Spit! / Flip!:** to start a deal, and whenever neither player can play, both call it; after a countdown of 5 seconds, a card turns up on each centre pile.
+- **Spit! / Flip!:** to start a deal, and whenever neither player can play, both call it; after a countdown of 3 seconds, a card turns up on each centre pile.
 - **Spit:** each player gets 26 cards: five stock piles of 1 to 5 cards, the top card of each face up, and the other 11 as spit cards, which turn up on the centre piles (each player on their own pile). When a stock pile's top card is played or moved, the card under it stays face down until its player turns it up, and only then can be played or moved. A face-up top card can also move to an empty place or onto a face-up card of the same rank, to uncover a face-down card.
   - **End of a deal:** the first player to play all their stock cards takes one of the two centre piles, and the other player the other. If nobody can play and no spit cards are left, the player with fewer stock cards chooses (with as many each, each takes the pile they spat on). Each player adds their remaining stock and spit cards to the pile they took, shuffles, and deals again.
   - **One centre pile:** a player with 15 cards or fewer cannot make a full row and has no spit cards, so only the other player spits, on one pile. The first to play all their stock cards then takes nothing, and the other player takes the pile with their own cards. The player with no cards left wins.

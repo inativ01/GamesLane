@@ -19,7 +19,7 @@ namespace GamesLane.Server.Hubs;
 /// Games created and players joining someone else's game are counted in <see cref="ActivityCounter"/>. After every
 /// change, <see cref="ITurnNotifier"/> notifies the iPhone app's users whose turn it has become. TVs (the TV apps)
 /// connect here too, and show the games of the user who links them (<see cref="TvService"/>). Premium and Admin users
-/// can start, or join as a public game, the <see cref="IPremiumGames"/>.
+/// can start, or join as a public game, the premium games (<see cref="IGameCatalog"/>).
 /// </summary>
 public class GameHub(
     IGameSessionStore store,
@@ -30,7 +30,7 @@ public class GameHub(
     ITurnNotifier notifier,
     TvService tvs,
     IUserService users,
-    IPremiumGames premiumGames,
+    IGameCatalog games,
     IHubContext<GameHub> hubContext,
     ILogger<GameHub> logger) : Hub, IGameHub
 {
@@ -208,7 +208,7 @@ public class GameHub(
 
     private async Task<bool> CanStart(GameType gameType)
     {
-        var premium = await premiumGames.GetAsync();
+        var premium = (await games.GetAsync()).Premium;
         if (!premium.Contains(gameType))
         {
             return true;

@@ -116,11 +116,10 @@ public static partial class UserRules
     public static bool IsCardStyle([NotNullWhen(true)] string? style) => style is not null && UserSettings.CardStyles.Contains(style);
 
     /// <summary>
-    /// Checks the order of games chosen on the main screen: game names (e.g. <c>PokerHeist</c>), each an existing game,
-    /// listed once. Games left out keep their usual place after the listed ones. On success, <paramref name="stored"/>
-    /// is the order as saved: the names separated by commas.
+    /// Checks the games a user likes: game names (e.g. <c>PokerHeist</c>), each an existing game, listed once. On
+    /// success, <paramref name="stored"/> is the list as saved: the names separated by commas.
     /// </summary>
-    public static bool TryNormalizeGameOrder(IReadOnlyList<string>? games, out string stored, out string? error)
+    public static bool TryNormalizeLikedGames(IReadOnlyList<string>? games, out string stored, out string? error)
     {
         stored = "";
         var names = games ?? [];
@@ -142,9 +141,9 @@ public static partial class UserRules
     }
 
     /// <summary>
-    /// A saved game order: the games in it that still exist, in order.
+    /// A user's saved liked games: the games in it that still exist.
     /// </summary>
-    public static IReadOnlyList<string> ParseGameOrder(string? stored) =>
+    public static IReadOnlyList<string> ParseLikedGames(string? stored) =>
         [.. (stored ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)
             .Where(name => Enum.TryParse<GameType>(name, out var type) && Enum.IsDefined(type) && type.ToString() == name)
             .Distinct()];

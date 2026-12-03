@@ -516,7 +516,7 @@ public class IdentityTests
         new(userId, "Ada", "🦊", "en", sessionId, sessionId is null ? null : GameType.TicTacToe);
 
     // Deleting a user (Delete account, and the 30-day cleanup) deletes their external accounts, icons, game options,
-    // saved games and paired TVs.
+    // saved games, games played and paired TVs.
     [Fact]
     public void Everything_linked_to_a_user_is_deleted_with_them()
     {
@@ -526,7 +526,7 @@ public class IdentityTests
         var linked = db.Model.FindEntityType(typeof(User))!.GetReferencingForeignKeys().ToList();
 
         Assert.Equal(
-            new[] { typeof(ExternalLogin), typeof(SavedGame), typeof(TvPairing), typeof(UserGameOptions), typeof(UserIcon) }.Select(t => t.Name),
+            new[] { typeof(ExternalLogin), typeof(SavedGame), typeof(TvPairing), typeof(UserGameOptions), typeof(UserGamePlay), typeof(UserIcon) }.Select(t => t.Name),
             linked.Select(key => key.DeclaringEntityType.ClrType.Name).Order());
         Assert.All(linked, key => Assert.Equal(DeleteBehavior.Cascade, key.DeleteBehavior));
     }
@@ -959,20 +959,20 @@ public class IdentityTests
     [InlineData("pokerheist", false)]
     [InlineData("2", false)]
     [InlineData("PokerHeist PokerHeist", false)]
-    public void A_game_order_lists_existing_games_once_each(string games, bool valid)
+    public void Liked_games_list_existing_games_once_each(string games, bool valid)
     {
         var list = games.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-        Assert.Equal(valid, UserRules.TryNormalizeGameOrder(list, out var stored, out var error));
+        Assert.Equal(valid, UserRules.TryNormalizeLikedGames(list, out var stored, out var error));
         Assert.Equal(valid ? string.Join(",", list) : "", stored);
         Assert.Equal(valid, error is null);
     }
 
     [Fact]
-    public void A_saved_game_order_keeps_only_games_that_still_exist()
+    public void Saved_liked_games_keep_only_games_that_still_exist()
     {
-        Assert.Equal(["Backgammon", "PokerHeist"], UserRules.ParseGameOrder("Backgammon,Chess,PokerHeist,Backgammon"));
-        Assert.Empty(UserRules.ParseGameOrder(null));
+        Assert.Equal(["Backgammon", "PokerHeist"], UserRules.ParseLikedGames("Backgammon,Chess,PokerHeist,Backgammon"));
+        Assert.Empty(UserRules.ParseLikedGames(null));
     }
 
     [Fact]
@@ -995,13 +995,6 @@ public class IdentityTests
         Assert.True(UserLevelRules.CanStart(UserLevel.Basic, GameType.FinalCard, premium));
         Assert.True(UserLevelRules.CanStart(null, GameType.Hearts, premium));
         Assert.True(UserLevelRules.CanStart(null, GameType.Spades, new HashSet<GameType>()));
-    }
-
-    [Fact]
-    public void The_premium_games_table_keeps_only_existing_games()
-    {
-        Assert.Equal([GameType.Spades, GameType.Dominoes, GameType.Spit],
-            UserLevelRules.ParseGames(["Spades", "Dominoes", "Spit", "Chess", "spades", "2", " Rummy"]).Order());
     }
 
     [Fact]

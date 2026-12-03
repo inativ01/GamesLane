@@ -1,8 +1,8 @@
 "use strict";
 
-// Main screen: a saved user's Saved games (when they have any), public games (create one, or join a random one waiting
-// for players) and private games (create one, or join one by its code), then go to that game's page. Choosing to create
-// or join a game shows the list of games.
+// Main screen: a saved user's Saved games (when they have any), then a tab of private games (create one, or join one by
+// its code) and a tab of public games (create one, or join a random one waiting for players), then go to that game's
+// page. Choosing to create or join a game shows the list of games.
 
 function goToSession(gameType, sessionId) {
     location.href = `${GAME_PAGES[gameType]}?session=${sessionId}`;
@@ -113,6 +113,35 @@ document.querySelectorAll("[data-pick]").forEach((button) => {
 });
 $("picker-back").addEventListener("click", backToMenu);
 
+// The menu's two tabs, private games and public games. The tab last chosen in this browser is shown (private games at
+// first). The arrow keys move between the tabs.
+const MENU_TAB_KEY = "menuTab";
+const menuTabs = [...document.querySelectorAll("[data-tab]")];
+
+function showTab(name) {
+    menuTabs.forEach((tab) => {
+        const selected = tab.dataset.tab === name;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        $(tab.getAttribute("aria-controls")).hidden = !selected;
+    });
+}
+
+menuTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => {
+        localStorage.setItem(MENU_TAB_KEY, tab.dataset.tab);
+        showTab(tab.dataset.tab);
+    });
+    tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const other = menuTabs[(index + 1) % menuTabs.length];
+        other.focus();
+        other.click();
+    });
+});
+showTab(menuTabs.some((tab) => tab.dataset.tab === localStorage.getItem(MENU_TAB_KEY)) ? localStorage.getItem(MENU_TAB_KEY) : "private");
+
 // The GamesLane name in the top bar shows the main menu. Here it does not reload the page, since a reload keeps the
 // history step of the list of games, which would show the list again.
 document.querySelector(".brand").addEventListener("click", (event) => {
@@ -121,122 +150,88 @@ document.querySelector(".brand").addEventListener("click", (event) => {
     scrollTo(0, 0);
 });
 
-// The order of the games, the same whichever button opened the list. Users drag a game by its handle to move it. A
-// saved user's order is kept with their account; a guest's in this browser. It is applied whenever the main screen opens.
-// Games not in the order (all of them for users who never arranged them, and new ones) follow, most played in the last
-// 30 days first (from /api/games/popular; ties, or without it, in their usual order). Alt+Up and Alt+Down move the
-// focused game with the keyboard.
-const GAME_ORDER_KEY = "gameOrder";
+// The background picture starts under the top bar (see styles.css), whose height changes with the screen.
+new ResizeObserver(([entry]) => {
+    document.documentElement.style.setProperty("--top-bar-height", `${entry.target.offsetHeight}px`);
+}).observe(document.querySelector(".top"));
+
+// The order of the games, the same whichever button opened the list, comes from the server (account.gameOrder): for a
+// saved user, the games they like first, then the others, each by how often and how recently they played them; for
+// guests, the games' sort priority. Saved users like or unlike a game with its heart, which saves their liked games and
+// puts the games in the new order the server returns.
 const gameList = $("game-list");
 const gameTiles = () => [...gameList.querySelectorAll("[data-create]")];
-const currentOrder = () => gameTiles().map((tile) => tile.dataset.create);
-const usualOrder = currentOrder();
 const isSavedUser = () => account.signedIn && account.kind !== "Guest";
+let likedGames = new Set();
 
-async function popularOrder() {
-    const response = await fetch("/api/games/popular").catch(() => null);
-    const order = response?.ok ? await response.json().catch(() => null) : null;
-    return Array.isArray(order) ? order : usualOrder;
+// Each game tile is wrapped with its heart, a button of its own beside the tile's button.
+const gameItems = gameTiles().map((tile) => {
+    const item = el("div", "game-item");
+    tile.before(item);
+    item.append(tile);
+    return item;
+});
+
+function applyGameOrder(order) {
+    const rank = (type) => (order.includes(type) ? order.indexOf(type) : order.length);
+    gameItems
+        .sort((a, b) => rank(a.firstChild.dataset.create) - rank(b.firstChild.dataset.create))
+        .forEach((item) => gameList.appendChild(item));
 }
 
-function applyGameOrder(order, rest) {
-    const after = (type) => (rest.includes(type) ? rest.indexOf(type) : rest.length + usualOrder.indexOf(type));
-    const rank = (type) => (order.includes(type) ? order.indexOf(type) : order.length + after(type));
-    gameTiles()
-        .sort((a, b) => rank(a.dataset.create) - rank(b.dataset.create))
-        .forEach((tile) => gameList.appendChild(tile));
+function showLike(heart, gameType) {
+    const liked = likedGames.has(gameType);
+    heart.textContent = liked ? "♥" : "♡";
+    heart.classList.toggle("liked", liked);
+    heart.setAttribute("aria-pressed", String(liked));
+    heart.title = t(liked ? "Unlike this game" : "Like this game");
+    heart.setAttribute("aria-label", heart.title);
 }
 
-async function saveGameOrder() {
-    if (!isSavedUser()) {
-        localStorage.setItem(GAME_ORDER_KEY, JSON.stringify(currentOrder()));
-        return;
-    }
-    const response = await authFetch("/api/game-order", {
+async function toggleLike(heart, gameType) {
+    const before = new Set(likedGames);
+    likedGames.has(gameType) ? likedGames.delete(gameType) : likedGames.add(gameType);
+    showLike(heart, gameType);
+    const response = await authFetch("/api/liked-games", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(currentOrder()),
+        body: JSON.stringify([...likedGames]),
     }).catch(() => null);
+    const result = await response?.json().catch(() => null);
     if (!response?.ok) {
-        showError(translateServerText((await response?.json().catch(() => null))?.error) ?? t("The order of the games could not be saved."));
+        likedGames = before;
+        showLike(heart, gameType);
+        showError(translateServerText(result?.error) ?? t("Your liked games could not be saved."));
+        return;
+    }
+    if (Array.isArray(result?.gameOrder)) {
+        applyGameOrder(result.gameOrder);
     }
 }
 
-// Dragging a game by its handle: the game follows the pointer up and down the list, and the new order is saved when it
-// is dropped. Works with a mouse and with touch. The other games move around the dragged one, which itself stays in
-// place in the page, so the browser keeps sending it the pointer's movements.
-function makeDraggable(tile) {
-    const handle = Object.assign(document.createElement("span"), { className: "game-handle", textContent: "⋮⋮", title: t("Drag to move") });
-    handle.setAttribute("aria-hidden", "true");
-    tile.prepend(handle);
-    handle.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-    });
-    handle.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
-        handle.setPointerCapture(event.pointerId);
-        const before = currentOrder().join();
-        tile.classList.add("dragging");
-        const middle = (t) => {
-            const box = t.getBoundingClientRect();
-            return box.top + box.height / 2;
-        };
-        const move = (e) => {
-            if (e.pointerId !== event.pointerId) return;
-            let other;
-            while ((other = tile.previousElementSibling) && e.clientY < middle(other)) {
-                gameList.insertBefore(other, tile.nextElementSibling);
-            }
-            while ((other = tile.nextElementSibling) && e.clientY > middle(other)) {
-                gameList.insertBefore(other, tile);
-            }
-        };
-        const drop = (e) => {
-            if (e.pointerId !== event.pointerId) return;
-            removeEventListener("pointermove", move);
-            removeEventListener("pointerup", drop);
-            removeEventListener("pointercancel", drop);
-            tile.classList.remove("dragging");
-            if (currentOrder().join() !== before) {
-                saveGameOrder();
-            }
-        };
-        addEventListener("pointermove", move);
-        addEventListener("pointerup", drop);
-        addEventListener("pointercancel", drop);
-    });
-    tile.addEventListener("keydown", (event) => {
-        if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
-        event.preventDefault();
-        const other = event.key === "ArrowUp" ? tile.previousElementSibling : tile.nextElementSibling;
-        if (!other) return;
-        gameList.insertBefore(event.key === "ArrowUp" ? tile : other, event.key === "ArrowUp" ? other : tile);
-        tile.focus();
-        saveGameOrder();
-    });
+function addHeart(item) {
+    const gameType = item.firstChild.dataset.create;
+    const heart = el("button", "game-like");
+    heart.type = "button";
+    showLike(heart, gameType);
+    heart.addEventListener("click", () => toggleLike(heart, gameType));
+    item.append(heart);
 }
 
 // The premium games (account.premiumGames, from the server) show in the list only to Premium and Admin users (the list
 // is hidden in index.html until the user is known); others can still join one by its code or invite link. The server
 // also enforces this rule.
-accountReady.then(async () => {
+accountReady.then(() => {
     const canSeePremiumGames = account.userLevel === "Premium" || account.userLevel === "Admin";
-    gameTiles().forEach((tile) => {
-        tile.hidden = !canSeePremiumGames && (account.premiumGames ?? []).includes(tile.dataset.create);
+    gameItems.forEach((item) => {
+        item.hidden = !canSeePremiumGames && (account.premiumGames ?? []).includes(item.firstChild.dataset.create);
     });
     gameList.hidden = false;
-    const saved = isSavedUser() ? account.gameOrder : JSON.parse(localStorage.getItem(GAME_ORDER_KEY) ?? "null");
-    const order = Array.isArray(saved) ? saved : [];
-    if (order.length < usualOrder.length) {
-        applyGameOrder(order, await popularOrder());
-    } else {
-        applyGameOrder(order, usualOrder);
-    }
-    if (account.signedIn) {
-        gameTiles().forEach(makeDraggable);
-        gameList.classList.add("arrangeable");
-        $("arrange-hint").hidden = false;
+    applyGameOrder(Array.isArray(account.gameOrder) ? account.gameOrder : []);
+    if (isSavedUser()) {
+        likedGames = new Set(account.likedGames ?? []);
+        gameItems.forEach(addHeart);
+        gameList.classList.add("likeable");
     }
 });
 

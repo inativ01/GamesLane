@@ -3,7 +3,7 @@
 // Spit / Speed: two players play at once, without turns, a card one rank above or below the top card of either centre
 // pile (the ace on the king or the two). In Spit each player's five stock piles are on the table for all to see; in Speed
 // each has a hidden hand of five (in view.private) and a draw pile. To start a deal, and when neither can play, both tap
-// Spit! (Flip! in Speed); after a big countdown of 5 seconds, cards turn up on the centre piles. The page shows the other
+// Spit! (Flip! in Speed); after a big countdown of 3 seconds, cards turn up on the centre piles. The page shows the other
 // player at the top, the centre piles in the middle, and the user (for observers, the first player) at the bottom.
 // A card is played by tapping it (it is chosen) and then a pile, or by dragging it onto a pile.
 
@@ -374,9 +374,9 @@ function messageText(game, state, view) {
     return parts.join(" ");
 }
 
-// The countdown, once both players have called: a big 5, 4, 3, 2, 1 in the middle of the screen, a rising beep each
+// The countdown, once both players have called: a big 3, 2, 1 in the middle of the screen, a rising beep each
 // second, then Spit! (or Flip!) with a burst as the cards turn up. It ends early if the cards turn up first.
-const COUNTDOWN_SECONDS = 5;
+const COUNTDOWN_SECONDS = 3;
 let countdown = null;
 
 const beep = (step) => (audio, at) => {

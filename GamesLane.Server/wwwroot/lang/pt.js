@@ -216,8 +216,8 @@ TRANSLATIONS.pt = {
     "The game could not be saved.": "Não foi possível salvar a partida.",
     "The selected game could not be replaced.": "Não foi possível substituir a partida selecionada.",
     "You are no longer in this game.": "Você não está mais nesta partida.",
-    "Drag a game by its ⋮⋮ handle to change the order.": "Arraste um jogo pela alça ⋮⋮ para mudar a ordem.",
-    "Drag to move": "Arraste para mover",
+    "Like this game": "Curtir este jogo",
+    "Unlike this game": "Descurtir este jogo",
     "Poker Heist": "Poker Heist",
     "A team poker heist. Rank your hands in secret.": "Um assalto de pôquer em equipe. Classifiquem suas mãos em segredo.",
     "3–8 players": "3–8 jogadores",
@@ -250,7 +250,7 @@ TRANSLATIONS.pt = {
     "Enter a game code.": "Digite um código de partida.",
     "No game with code {code} was found.": "Nenhuma partida com o código {code} foi encontrada.",
     "No game with code {code} was found. It may have ended.": "Nenhuma partida com o código {code} foi encontrada. Talvez ela já tenha terminado.",
-    "The order of the games could not be saved.": "Não foi possível salvar a ordem dos jogos.",
+    "Your liked games could not be saved.": "Não foi possível salvar os jogos que você curtiu.",
 
     // Backgammon
     "Backgammon - GamesLane": "Gamão - GamesLane",

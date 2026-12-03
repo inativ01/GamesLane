@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 namespace GamesLane.Server.Stats;
 
 /// <summary>
-/// Keeps the games started per day in the database. Each call uses its own database context, so it can be used by the
-/// session store, which lives as long as the server.
+/// Keeps the games started per day, and per saved user, in the database. Each call uses its own database context, so it
+/// can be used by the session store, which lives as long as the server.
 /// </summary>
 public class GamePlayRepository(IServiceScopeFactory scopeFactory) : IGamePlayRepository
 {
@@ -15,6 +15,19 @@ public class GamePlayRepository(IServiceScopeFactory scopeFactory) : IGamePlayRe
         INSERT INTO "GamePlays" ("Day", "GameType", "Count") VALUES ({day}, {type.ToString()}, {count})
         ON CONFLICT ("Day", "GameType") DO UPDATE SET "Count" = "GamePlays"."Count" + EXCLUDED."Count"
         """));
+
+    /// <inheritdoc />
+    public Task AddUserPlaysAsync(GameType type, IReadOnlyCollection<Guid> userIds, int count, DateTimeOffset at) =>
+        userIds.Count == 0 ? Task.CompletedTask : Use(db => db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "UserGamePlays" ("UserId", "GameType", "PlayCount", "LastPlayedAt")
+            SELECT "Id", {type.ToString()}, {count}, {at} FROM "Users" WHERE "Id" = ANY({userIds.ToArray()})
+            ON CONFLICT ("UserId", "GameType") DO UPDATE SET
+                "PlayCount" = "UserGamePlays"."PlayCount" + EXCLUDED."PlayCount", "LastPlayedAt" = EXCLUDED."LastPlayedAt"
+            """));
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<UserGamePlay>> GetUserPlaysAsync(Guid userId) =>
+        await Use(db => db.UserGamePlays.AsNoTracking().Where(p => p.UserId == userId).ToListAsync());
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<GamePlay>> GetAsync(DateOnly from, DateOnly to) =>

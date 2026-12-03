@@ -87,15 +87,15 @@ public interface IUserService
     Task<UserIcon?> GetIconAsync(Guid iconId);
 
     /// <summary>
-    /// The order the user chose for the games on the main screen, or null if they have not chosen one.
+    /// The games the user likes (game names such as <c>PokerHeist</c>); empty if none.
     /// </summary>
-    Task<IReadOnlyList<string>?> GetGameOrderAsync(Guid userId);
+    Task<IReadOnlyList<string>> GetLikedGamesAsync(Guid userId);
 
     /// <summary>
-    /// Saves the order of the games on the user's main screen (game names such as <c>PokerHeist</c>). Returns an error
-    /// message, or null on success.
+    /// Saves the games the user likes (game names such as <c>PokerHeist</c>). Returns an error message, or null on
+    /// success.
     /// </summary>
-    Task<string?> SetGameOrderAsync(Guid userId, IReadOnlyList<string>? games);
+    Task<string?> SetLikedGamesAsync(Guid userId, IReadOnlyList<string>? games);
 
     /// <summary>
     /// The user's chat, sound and card style settings, or null if the user does not exist.

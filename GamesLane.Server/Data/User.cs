@@ -67,10 +67,10 @@ public class User
     public UserLevel UserLevel { get; set; } = UserLevel.Basic;
 
     /// <summary>
-    /// The order of the games on the user's main screen: game names separated by commas, e.g. <c>Backgammon,PokerHeist</c>,
-    /// or null for the usual order.
+    /// The games the user likes, listed first on their main screen: game names separated by commas, e.g.
+    /// <c>Backgammon,PokerHeist</c>, or null for none.
     /// </summary>
-    public string? GameOrder { get; set; }
+    public string? LikedGames { get; set; }
 
     /// <summary>
     /// Whether the user has the chat in game sessions (see <see cref="UserSettings"/>).

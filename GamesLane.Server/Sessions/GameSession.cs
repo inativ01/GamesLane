@@ -364,6 +364,18 @@ public abstract class GameSession : IGameSession
     }
 
     /// <inheritdoc />
+    public IReadOnlyList<string> GamePlayerKeys
+    {
+        get
+        {
+            lock (Sync)
+            {
+                return [.. _gameSeats.Select(seat => _seats[seat]?.UserKey).OfType<string>().Distinct()];
+            }
+        }
+    }
+
+    /// <inheritdoc />
     public bool HasFinishedGame
     {
         get

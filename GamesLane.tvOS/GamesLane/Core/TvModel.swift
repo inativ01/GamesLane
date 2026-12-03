@@ -17,9 +17,9 @@ final class TvModel {
         let banner: Banner
     }
 
-    /// Spit's countdown on screen: from 5 seconds at `started`, then its word from `finished`.
+    /// Spit's countdown on screen: from 3 seconds at `started`, then its word from `finished`.
     struct Countdown: Equatable {
-        static let seconds = 5
+        static let seconds = 3
 
         let id: Int
         let word: String

@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 namespace GamesLane.Server.Data;
 
 /// <summary>
-/// The GamesLane database: saved users, their external accounts, icons, game options and saved games, saved game
-/// sessions, the number of games started per day, the anonymous daily activity counts, the iPhones that get turn
-/// notifications, the TVs paired with users, the premium games, and the keys that sign login tokens.
+/// The GamesLane database: saved users, their external accounts, icons, game options, saved games and games played,
+/// saved game sessions, the number of games started per day, the anonymous daily activity counts, the iPhones that get
+/// turn notifications, the TVs paired with users, the games' settings, and the keys that sign login tokens.
 /// </summary>
 public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : DbContext(options), IDataProtectionKeyContext
 {
@@ -46,6 +46,11 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
     public DbSet<GamePlay> GamePlays => Set<GamePlay>();
 
     /// <summary>
+    /// How often and when each saved user last played each game.
+    /// </summary>
+    public DbSet<UserGamePlay> UserGamePlays => Set<UserGamePlay>();
+
+    /// <summary>
     /// The anonymous activity counts per day: visits, games opened, created, joined and finished, and invites opened.
     /// </summary>
     public DbSet<ActivityCount> ActivityCounts => Set<ActivityCount>();
@@ -61,9 +66,9 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
     public DbSet<TvPairing> TvPairings => Set<TvPairing>();
 
     /// <summary>
-    /// The games only Premium and Admin users can find and start.
+    /// The games' settings: their sort priority, and whether only Premium and Admin users can find and start them.
     /// </summary>
-    public DbSet<PremiumGame> PremiumGames => Set<PremiumGame>();
+    public DbSet<Game> Games => Set<Game>();
 
     /// <summary>
     /// The keys ASP.NET Core uses to encrypt and sign login tokens, so tokens stay valid after a restart.
@@ -71,8 +76,8 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     /// <summary>
-    /// Sets keys, unique indexes, lengths, and deletes a user's external accounts, icons, game options, saved games and
-    /// paired TVs with the user. A session that a user saved cannot be deleted while it is saved.
+    /// Sets keys, unique indexes, lengths, and deletes a user's external accounts, icons, game options, saved games, games
+    /// played and paired TVs with the user. A session that a user saved cannot be deleted while it is saved.
     /// </summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -83,7 +88,7 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
             user.HasIndex(u => u.NormalizedUsername).IsUnique();
             user.Property(u => u.DisplayName).HasMaxLength(30);
             user.Property(u => u.Icon).HasMaxLength(100);
-            user.Property(u => u.GameOrder).HasMaxLength(200);
+            user.Property(u => u.LikedGames).HasMaxLength(400);
             user.Property(u => u.UserLevel).HasConversion<string>().HasMaxLength(20).HasDefaultValue(UserLevel.Basic);
             user.Property(u => u.CardStyle).HasMaxLength(20);
             user.Property(u => u.SavedGameLimit).HasDefaultValue(User.DefaultSavedGameLimit);
@@ -137,6 +142,13 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
             play.Property(p => p.GameType).HasMaxLength(50);
         });
 
+        modelBuilder.Entity<UserGamePlay>(play =>
+        {
+            play.HasKey(p => new { p.UserId, p.GameType });
+            play.Property(p => p.GameType).HasMaxLength(50);
+            play.HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<ActivityCount>(count =>
         {
             count.HasKey(c => new { c.Day, c.Event, c.GameType, c.Detail });
@@ -166,7 +178,7 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
             pairing.HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
-        modelBuilder.Entity<PremiumGame>(game =>
+        modelBuilder.Entity<Game>(game =>
         {
             game.HasKey(g => g.GameType);
             game.Property(g => g.GameType).HasMaxLength(50);
