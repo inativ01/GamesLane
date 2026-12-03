@@ -87,7 +87,7 @@ const GAME_PAGES = {
 const GAME_TITLES = {
     TicTacToe: "Tic-tac-toe", PokerHeist: "Poker Heist", Backgammon: "Backgammon",
     RichManPoorMan: "Rich man, poor man", FiveDice: "5 Dice", FinalCard: "Final Card", Yaniv: "Yaniv",
-    Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Spit / Speed",
+    Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Speed",
 };
 
 const help = startHelp();

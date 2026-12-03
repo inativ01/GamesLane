@@ -1229,11 +1229,10 @@ TRANSLATIONS.pt = {
     "Rummy!": "Rummy!",
     "Lowest cards": "Menos pontos",
 
-    // Spit / Speed
-    "Spit / Speed": "Spit / Speed",
+    // Speed
+    "Speed": "Velocidade",
     "No turns: both play at once, as fast as you can, a card above or below.": "Sem vez: os dois jogam ao mesmo tempo, o mais rápido possível, uma carta acima ou abaixo.",
     "Spit": "Spit",
-    "Speed": "Speed",
     "Five stock piles in a row, all to see. Deal after deal, until a player has no cards left.": "Cinco montes em fila, à vista de todos. Distribuição após distribuição, até um jogador ficar sem cartas.",
     "A hidden hand of five and a draw pile. The first to play all 20 cards wins.": "Uma mão escondida de cinco e um monte de compra. Ganha quem jogar primeiro as 20 cartas.",
     "Spit!": "Spit!",

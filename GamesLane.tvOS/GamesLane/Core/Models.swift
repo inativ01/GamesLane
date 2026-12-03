@@ -78,7 +78,7 @@ enum Games {
         "Spades": "Spades",
         "Dominoes": "Dominoes",
         "Rummy": "Rummy",
-        "Spit": "Spit / Speed",
+        "Spit": "Speed",
     ]
 
     static let pictures: [String: String] = [

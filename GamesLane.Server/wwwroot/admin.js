@@ -7,7 +7,7 @@
 
 const GAME_LABELS = {
     PokerHeist: "Poker Heist", Backgammon: "Backgammon", RichManPoorMan: "Rich man, poor man", FinalCard: "Final Card",
-    Yaniv: "Yaniv", Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Spit / Speed",
+    Yaniv: "Yaniv", Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Speed",
     FiveDice: "5 Dice", TicTacToe: "Tic-tac-toe",
 };
 const GAME_COLORS = {

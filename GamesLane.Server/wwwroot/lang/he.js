@@ -1228,11 +1228,10 @@ TRANSLATIONS.he = {
     "Rummy!": "רמי!",
     "Lowest cards": "הכי מעט נקודות",
 
-    // Spit / Speed
-    "Spit / Speed": "Spit / Speed",
+    // Speed
+    "Speed": "מהירות",
     "No turns: both play at once, as fast as you can, a card above or below.": "בלי תורות: שניכם משחקים יחד, כמה שיותר מהר, קלף אחד מעל או מתחת.",
     "Spit": "Spit",
-    "Speed": "Speed",
     "Five stock piles in a row, all to see. Deal after deal, until a player has no cards left.": "חמש ערימות בשורה, גלויות לכולם. חלוקה אחרי חלוקה, עד שלאחד השחקנים לא נשארים קלפים.",
     "A hidden hand of five and a draw pile. The first to play all 20 cards wins.": "יד נסתרת של חמישה קלפים וערימת משיכה. הראשון לשחק את כל 20 הקלפים מנצח.",
     "Spit!": "Spit!",

@@ -1228,11 +1228,10 @@ TRANSLATIONS["zh-CN"] = {
     "Rummy!": "拉密！",
     "Lowest cards": "分数最低",
 
-    // Spit / Speed
-    "Spit / Speed": "Spit / Speed",
+    // Speed
+    "Speed": "速度",
     "No turns: both play at once, as fast as you can, a card above or below.": "不分回合：两人同时出牌，越快越好，出大一或小一的牌。",
     "Spit": "Spit",
-    "Speed": "Speed",
     "Five stock piles in a row, all to see. Deal after deal, until a player has no cards left.": "五个牌堆排成一行，大家都看得见。一局接一局，直到有玩家没有牌。",
     "A hidden hand of five and a draw pile. The first to play all 20 cards wins.": "五张隐藏的手牌和一个摸牌堆。最先出完全部 20 张牌的人获胜。",
     "Spit!": "Spit!",

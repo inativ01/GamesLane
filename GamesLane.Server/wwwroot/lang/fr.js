@@ -1228,11 +1228,10 @@ TRANSLATIONS.fr = {
     "Rummy!": "Rami !",
     "Lowest cards": "Moins de points",
 
-    // Spit / Speed
-    "Spit / Speed": "Spit / Speed",
+    // Speed
+    "Speed": "Vitesse",
     "No turns: both play at once, as fast as you can, a card above or below.": "Pas de tour : vous jouez en même temps, le plus vite possible, une carte au-dessus ou en dessous.",
     "Spit": "Spit",
-    "Speed": "Speed",
     "Five stock piles in a row, all to see. Deal after deal, until a player has no cards left.": "Cinq piles en ligne, visibles de tous. Donne après donne, jusqu'à ce qu'un joueur n'ait plus de cartes.",
     "A hidden hand of five and a draw pile. The first to play all 20 cards wins.": "Une main cachée de cinq cartes et une pioche. Le premier à jouer ses 20 cartes gagne.",
     "Spit!": "Spit !",
