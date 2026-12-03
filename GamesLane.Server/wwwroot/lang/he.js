@@ -424,8 +424,8 @@ TRANSLATIONS.he = {
     "Log in to ask to join.": "התחברו כדי לבקש להצטרף.",
 
     // 5 Dice
-    "5 Dice": "5 Dice",
-    "5 Dice - GamesLane": "5 Dice - GamesLane",
+    "5 Dice": "5 קוביות",
+    "5 Dice - GamesLane": "5 קוביות - GamesLane",
     "Roll five dice, three times a turn, and fill your scorecard.": "מטילים חמש קוביות, עד שלוש פעמים בתור, וממלאים את כרטיס הניקוד.",
     "1–8 players": "1–8 שחקנים",
     "Ones": "אחדים",
@@ -445,7 +445,7 @@ TRANSLATIONS.he = {
     "Upper total": "סכום החלק העליון",
     "Bonus": "בונוס",
     "35 for 63 or more": "35 על 63 ומעלה",
-    "5 Dice bonus": "בונוס 5 Dice",
+    "5 Dice bonus": "בונוס 5 קוביות",
     "100 for each extra five of a kind": "100 על כל חמישייה נוספת של קוביות זהות",
     "Total": "סך הכול",
     "Final scores": "תוצאות סופיות",
@@ -461,7 +461,7 @@ TRANSLATIONS.he = {
     "Score 0 in {box}?": "לרשום 0 במשבצת {box}?",
     "You scored {points} in {box}.": "רשמת {points} במשבצת {box}.",
     "{name} scored {points} in {box}.": "ל־{name} נרשמו {points} במשבצת {box}.",
-    "5 Dice bonus: +100!": "בונוס 5 Dice: 100 נקודות!",
+    "5 Dice bonus: +100!": "בונוס 5 קוביות: 100 נקודות!",
     "Game over: {n} points.": "המשחק הסתיים: {n} נקודות.",
     "You win with {n} points!": "ניצחת עם {n} נקודות!",
     "{name} wins with {n} points!": "{name} זוכה עם {n} נקודות!",

@@ -424,8 +424,8 @@ TRANSLATIONS.es = {
     "Log in to ask to join.": "Inicia sesión para pedir unirte.",
 
     // 5 Dice
-    "5 Dice": "5 Dice",
-    "5 Dice - GamesLane": "5 Dice - GamesLane",
+    "5 Dice": "5 dados",
+    "5 Dice - GamesLane": "5 dados - GamesLane",
     "Roll five dice, three times a turn, and fill your scorecard.": "Tira cinco dados hasta tres veces por turno y llena tu hoja de puntos.",
     "1–8 players": "1–8 jugadores",
     "Ones": "Unos",
@@ -445,7 +445,7 @@ TRANSLATIONS.es = {
     "Upper total": "Total superior",
     "Bonus": "Bono",
     "35 for 63 or more": "35 por 63 o más",
-    "5 Dice bonus": "Bono de 5 Dice",
+    "5 Dice bonus": "Bono de 5 dados",
     "100 for each extra five of a kind": "100 por cada cinco iguales extra",
     "Total": "Total",
     "Final scores": "Puntuación final",
@@ -461,7 +461,7 @@ TRANSLATIONS.es = {
     "Score 0 in {box}?": "¿Anotar 0 en {box}?",
     "You scored {points} in {box}.": "Anotaste {points} en {box}.",
     "{name} scored {points} in {box}.": "{name} anotó {points} en {box}.",
-    "5 Dice bonus: +100!": "¡Bono de 5 Dice: +100!",
+    "5 Dice bonus: +100!": "¡Bono de 5 dados: +100!",
     "Game over: {n} points.": "Fin del juego: {n} puntos.",
     "You win with {n} points!": "¡Ganaste con {n} puntos!",
     "{name} wins with {n} points!": "¡{name} gana con {n} puntos!",

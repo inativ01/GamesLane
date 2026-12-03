@@ -424,8 +424,8 @@ TRANSLATIONS["zh-CN"] = {
     "Log in to ask to join.": "请登录后请求加入。",
 
     // 5 Dice
-    "5 Dice": "5 Dice",
-    "5 Dice - GamesLane": "5 Dice - GamesLane",
+    "5 Dice": "5颗骰子",
+    "5 Dice - GamesLane": "5颗骰子 - GamesLane",
     "Roll five dice, three times a turn, and fill your scorecard.": "掷五颗骰子，每回合最多掷三次，填满您的计分卡。",
     "1–8 players": "1–8 名玩家",
     "Ones": "一点",
@@ -445,7 +445,7 @@ TRANSLATIONS["zh-CN"] = {
     "Upper total": "上半部分合计",
     "Bonus": "奖励",
     "35 for 63 or more": "达到 63 分或以上奖励 35 分",
-    "5 Dice bonus": "5 Dice 奖励",
+    "5 Dice bonus": "5颗骰子奖励",
     "100 for each extra five of a kind": "每多一次五颗相同奖励 100 分",
     "Total": "总分",
     "Final scores": "最终得分",
@@ -461,7 +461,7 @@ TRANSLATIONS["zh-CN"] = {
     "Score 0 in {box}?": "在{box}记 0 分？",
     "You scored {points} in {box}.": "您在{box}得了 {points} 分。",
     "{name} scored {points} in {box}.": "{name} 在{box}得了 {points} 分。",
-    "5 Dice bonus: +100!": "5 Dice 奖励：+100！",
+    "5 Dice bonus: +100!": "5颗骰子奖励：+100！",
     "Game over: {n} points.": "游戏结束：{n} 分。",
     "You win with {n} points!": "您以 {n} 分获胜！",
     "{name} wins with {n} points!": "{name} 以 {n} 分获胜！",
