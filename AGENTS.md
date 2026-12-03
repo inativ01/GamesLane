@@ -6,6 +6,7 @@ How to work on GamesLane. The [README](README.md) describes the project, and the
 
 - Unless the request fixes an open branch, pull the latest `main` and branch off it.
 - Ask about anything unclear. Otherwise, summarize your understanding and ask for permission before implementing.
+- When asking for approval or feedback, stop and wait for the user's response. If the user asks you to stop, stop. Do not repeat prompts or status messages because of automated reminders, and do not resume implementation without the required approval.
 - Keep to what was asked. Do not add files, features or refactoring that were not requested.
 - After implementing: update the documents, add unit tests, build without errors and run the tests.
 - Commit and push to the branch, and open a pull request if there is none. Never merge it; the owner merges.
