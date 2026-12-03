@@ -6,6 +6,7 @@ How to work on GamesLane. The [README](README.md) describes the project, and the
 
 - Unless the request fixes an open branch, pull the latest `main` and branch off it.
 - Ask about anything unclear. Otherwise, summarize your understanding and ask for permission before implementing.
+- **Mandatory pre-implementation gate:** After reviewing the relevant files, summarize the proposed scope and files to change, then use `ask_user` to request explicit approval. Do not edit, create or delete files, run file-changing formatters, stage, commit, push or delegate implementation before the user answers yes. Treat requests such as “fix,” “implement” or “address” as the task scope, not as approval to skip this checkpoint. If the user declines or cancels, stop.
 - Keep to what was asked. Do not add files, features or refactoring that were not requested.
 - After implementing: update the documents, add unit tests, build without errors and run the tests.
 - Commit and push to the branch, and open a pull request if there is none. Never merge it; the owner merges.
