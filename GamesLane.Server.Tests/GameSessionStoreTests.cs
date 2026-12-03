@@ -43,29 +43,28 @@ public class GameSessionStoreTests
     public async Task Creates_a_session_of_the_requested_game_type()
     {
         var store = new GameSessionStore(new MemoryRepository());
+        var pages = new Dictionary<GameType, string>
+        {
+            [GameType.TicTacToe] = "/tictactoe.html",
+            [GameType.PokerHeist] = "/poker-heist.html",
+            [GameType.Backgammon] = "/backgammon.html",
+            [GameType.RichManPoorMan] = "/rich-man-poor-man.html",
+            [GameType.FiveDice] = "/five-dice.html",
+            [GameType.FinalCard] = "/final-card.html",
+            [GameType.Yaniv] = "/yaniv.html",
+            [GameType.Hearts] = "/hearts.html",
+            [GameType.Spades] = "/spades.html",
+            [GameType.Dominoes] = "/dominoes.html",
+            [GameType.Rummy] = "/rummy.html",
+            [GameType.Spit] = "/spit.html",
+        };
 
-        Assert.IsType<TicTacToeSession>(await store.CreateAsync(GameType.TicTacToe));
-        Assert.Equal("/tictactoe.html", GameSessionStore.PageFor(GameType.TicTacToe));
-        Assert.IsType<BackgammonSession>(await store.CreateAsync(GameType.Backgammon));
-        Assert.Equal("/backgammon.html", GameSessionStore.PageFor(GameType.Backgammon));
-        Assert.IsType<RichManPoorManSession>(await store.CreateAsync(GameType.RichManPoorMan));
-        Assert.Equal("/rich-man-poor-man.html", GameSessionStore.PageFor(GameType.RichManPoorMan));
-        Assert.IsType<FiveDiceSession>(await store.CreateAsync(GameType.FiveDice));
-        Assert.Equal("/five-dice.html", GameSessionStore.PageFor(GameType.FiveDice));
-        Assert.IsType<FinalCardSession>(await store.CreateAsync(GameType.FinalCard));
-        Assert.Equal("/final-card.html", GameSessionStore.PageFor(GameType.FinalCard));
-        Assert.IsType<YanivSession>(await store.CreateAsync(GameType.Yaniv));
-        Assert.Equal("/yaniv.html", GameSessionStore.PageFor(GameType.Yaniv));
-        Assert.IsType<HeartsSession>(await store.CreateAsync(GameType.Hearts));
-        Assert.Equal("/hearts.html", GameSessionStore.PageFor(GameType.Hearts));
-        Assert.IsType<SpadesSession>(await store.CreateAsync(GameType.Spades));
-        Assert.Equal("/spades.html", GameSessionStore.PageFor(GameType.Spades));
-        Assert.IsType<DominoesSession>(await store.CreateAsync(GameType.Dominoes));
-        Assert.Equal("/dominoes.html", GameSessionStore.PageFor(GameType.Dominoes));
-        Assert.IsType<RummySession>(await store.CreateAsync(GameType.Rummy));
-        Assert.Equal("/rummy.html", GameSessionStore.PageFor(GameType.Rummy));
-        Assert.IsType<SpitSession>(await store.CreateAsync(GameType.Spit));
-        Assert.Equal("/spit.html", GameSessionStore.PageFor(GameType.Spit));
+        Assert.Equal(Enum.GetValues<GameType>().Order(), pages.Keys.Order());
+        foreach (var (type, page) in pages)
+        {
+            Assert.Equal(type, (await store.CreateAsync(type)).Type);
+            Assert.Equal(page, GameSessionStore.PageFor(type));
+        }
     }
 
     [Fact]

@@ -13,7 +13,8 @@ public interface IGameHub
     /// <summary>
     /// Opens a session page: subscribes to updates and, for a logged-in user, reconnects them to their seats. A logged-in
     /// user opening a private game for the first time while it is in the lobby takes the next empty seat, if there is
-    /// one. Anyone with its code can watch a game, public or private.
+    /// one. Anyone with a private game's code can watch it; public games can be entered only by their seated players and
+    /// watched by a TV linked to one of those players.
     /// </summary>
     Task<SessionEntry> EnterSession(string sessionId);
 

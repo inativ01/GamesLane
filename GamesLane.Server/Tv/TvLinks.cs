@@ -140,6 +140,20 @@ public class TvLinks
     }
 
     /// <summary>
+    /// Whether this open TV connection is linked to the given session.
+    /// </summary>
+    public bool IsWatchingSession(string tvId, string sessionId, string connectionId)
+    {
+        lock (_sync)
+        {
+            return _tvs.TryGetValue(tvId, out var tv)
+                && tv.Connections.Contains(connectionId)
+                && tv.Viewer?.Link.SessionId is { } linkedSession
+                && string.Equals(linkedSession, sessionId, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    /// <summary>
     /// Uses up a pairing code: returns the ID and name of the open TV that shows it, or null if no TV shows it (it was
     /// mistyped, has expired or was already used). The TV gets a new code.
     /// </summary>
