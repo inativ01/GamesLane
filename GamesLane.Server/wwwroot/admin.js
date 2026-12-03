@@ -7,13 +7,13 @@
 
 const GAME_LABELS = {
     PokerHeist: "Poker Heist", Backgammon: "Backgammon", RichManPoorMan: "Rich man, poor man", FinalCard: "Final Card",
-    Yaniv: "Yaniv", Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Spit / Speed",
-    Wazoo: "Wazoo", TicTacToe: "Tic-tac-toe",
+    Yaniv: "Yaniv", Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Speed",
+    FiveDice: "5 Dice", TicTacToe: "Tic-tac-toe",
 };
 const GAME_COLORS = {
     PokerHeist: "#d62828", Backgammon: "#8a5a2b", RichManPoorMan: "#e5a400", FinalCard: "#1d5bd6",
     Yaniv: "#23913a", Hearts: "#e0567a", Spades: "#2c3e50", Dominoes: "#5d4037", Rummy: "#e67e22", Spit: "#00897b",
-    Wazoo: "#8e44ad", TicTacToe: "#17a2b8",
+    FiveDice: "#8e44ad", TicTacToe: "#17a2b8",
 };
 const HIDDEN_KEY = "admin.hiddenGames";
 const CHART = { width: 800, height: 320, left: 44, right: 12, top: 12, bottom: 34 };

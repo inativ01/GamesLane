@@ -10,7 +10,7 @@ using GamesLane.Server.Games.Spades;
 using GamesLane.Server.Games.Rummy;
 using GamesLane.Server.Games.Spit;
 using GamesLane.Server.Games.Yaniv;
-using GamesLane.Server.Games.Wazoo;
+using GamesLane.Server.Games.FiveDice;
 using GamesLane.Server.Hubs;
 using GamesLane.Server.Sessions;
 
@@ -367,7 +367,7 @@ public class GameSessionTests
     [Fact]
     public void A_public_game_starts_by_itself_when_a_player_fills_the_last_seat()
     {
-        var session = Public(new WazooSession("ABC123"));
+        var session = Public(new FiveDiceSession("ABC123"));
         for (var i = 0; i < 7; i++)
         {
             session.TryTakeNextSeat($"user:p{i}", new PlayerProfile($"P{i}", "🙂"), $"conn-{i}", out _);
@@ -974,7 +974,7 @@ public class GameSessionTests
     {
         var empty = new TicTacToeSession("ABC123");
         var privateLobby = Seated(new TicTacToeSession("ABC124"));
-        var publicLobby = Public(new WazooSession("ABC125"));
+        var publicLobby = Public(new FiveDiceSession("ABC125"));
         publicLobby.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out _);
         var started = Started(new TicTacToeSession("ABC126"));
 
@@ -1101,11 +1101,11 @@ public class GameSessionTests
         AssertSameAfterReload(rich, () => new RichManPoorManSession("ABC123"),
             s => s.TryThrow(Players[5], 5, ["AS"], out var e) ? null : e);
 
-        var wazoo = Started(new WazooSession("ABC123", Dice(6, 6, 2, 6, 3)));
-        wazoo.TryRoll(Alice, 0, out _);
-        wazoo.TryHold(Alice, 0, 0, true, out _);
-        AssertSameAfterReload(wazoo, () => new WazooSession("ABC123"),
-            s => s.TryScore(Alice, 0, WazooCategory.Sixes, out var e) ? null : e);
+        var fiveDice = Started(new FiveDiceSession("ABC123", Dice(6, 6, 2, 6, 3)));
+        fiveDice.TryRoll(Alice, 0, out _);
+        fiveDice.TryHold(Alice, 0, 0, true, out _);
+        AssertSameAfterReload(fiveDice, () => new FiveDiceSession("ABC123"),
+            s => s.TryScore(Alice, 0, FiveDiceCategory.Sixes, out var e) ? null : e);
 
         var finalCard = Started(new FinalCardSession("ABC123", UnshuffledFinalCard));
         finalCard.TryPlay(Alice, 0, "R1", null, out _);
@@ -1601,12 +1601,12 @@ public class GameSessionTests
         return () => queue.Dequeue();
     }
 
-    // Wazoo
+    // FiveDice
 
     [Fact]
-    public void Wazoo_seats_take_turns_in_seat_order()
+    public void FiveDice_seats_take_turns_in_seat_order()
     {
-        var session = Started(new WazooSession("ABC123", Dice(6, 6, 2, 6, 3, 6, 1)));
+        var session = Started(new FiveDiceSession("ABC123", Dice(6, 6, 2, 6, 3, 6, 1)));
         Assert.False(session.TryRoll(Bob, 1, out var error));
         Assert.Equal("It is not your turn.", error);
         Assert.False(session.TryRoll(Bob, 0, out error));
@@ -1616,17 +1616,17 @@ public class GameSessionTests
         Assert.True(session.TryHold(Alice, 0, 0, true, out error), error);
         Assert.True(session.TryHold(Alice, 0, 1, true, out error), error);
         Assert.True(session.TryHold(Alice, 0, 3, true, out error), error);
-        var state = Wazoo(session);
+        var state = FiveDice(session);
         Assert.Equal([6, 6, 2, 6, 3], state.Dice);
         Assert.Equal([true, true, false, true, false], state.Held);
         Assert.Equal(2, state.RollsLeft);
-        Assert.Equal(18, state.PossibleScores[(int)WazooCategory.Sixes]);
+        Assert.Equal(18, state.PossibleScores[(int)FiveDiceCategory.Sixes]);
         Assert.True(session.TryRoll(Alice, 0, out error), error);
-        Assert.True(session.TryScore(Alice, 0, WazooCategory.Sixes, out error), error);
+        Assert.True(session.TryScore(Alice, 0, FiveDiceCategory.Sixes, out error), error);
 
-        state = Wazoo(session);
+        state = FiveDice(session);
         Assert.Equal((1, 1, 3), (state.Turn, state.Round, state.RollsLeft));
-        Assert.Equal(new WazooTurnState(0, WazooCategory.Sixes, 24, false, state.LastTurn!.Dice), state.LastTurn);
+        Assert.Equal(new FiveDiceTurnState(0, FiveDiceCategory.Sixes, 24, false, state.LastTurn!.Dice), state.LastTurn);
         Assert.Equal([6, 6, 6, 6, 1], state.LastTurn.Dice);
         Assert.Equal([0, 1], state.Players.Select(p => p.Seat));
         Assert.Equal([24, 0], state.Players.Select(p => p.Total));
@@ -1634,14 +1634,14 @@ public class GameSessionTests
     }
 
     [Fact]
-    public void Wazoo_can_be_played_alone_and_played_again_once_over()
+    public void FiveDice_can_be_played_alone_and_played_again_once_over()
     {
         var face = 0;
-        var session = new WazooSession("ABC123", () => face++ % 6 + 1);
+        var session = new FiveDiceSession("ABC123", () => face++ % 6 + 1);
         session.TryTakeSeat(Alice, AliceProfile, "conn-a", 0, out _);
         Assert.True(session.TryNewGame(Alice, 0, out var error), error);
 
-        foreach (var category in Enum.GetValues<WazooCategory>())
+        foreach (var category in Enum.GetValues<FiveDiceCategory>())
         {
             Assert.True(session.TryRoll(Alice, 0, out error), error);
             Assert.True(session.TryScore(Alice, 0, category, out error), error);
@@ -1649,15 +1649,15 @@ public class GameSessionTests
 
         var state = session.GetPublicState();
         Assert.Equal(SessionPhase.Over, state.Phase);
-        Assert.Equal([0], Wazoo(session).Winners);
-        Assert.True(Wazoo(session).IsOver);
+        Assert.Equal([0], FiveDice(session).Winners);
+        Assert.True(FiveDice(session).IsOver);
         Assert.True(session.TryNewGame(Alice, state.GameNumber, out error), error);
         Assert.Equal(SessionPhase.Playing, session.GetPublicState().Phase);
-        Assert.All(Wazoo(session).Players[0].Scores, Assert.Null);
+        Assert.All(FiveDice(session).Players[0].Scores, Assert.Null);
     }
 
-    private static WazooState Wazoo(WazooSession session) =>
-        Assert.IsType<WazooState>(session.GetPublicState().Game);
+    private static FiveDiceState FiveDice(FiveDiceSession session) =>
+        Assert.IsType<FiveDiceState>(session.GetPublicState().Game);
 
     // Final Card
 

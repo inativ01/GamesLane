@@ -5077,10 +5077,10 @@ button.rp-card:focus-visible {
     white-space: nowrap;
 }
 
-/* Wazoo: the five dice in a row, and the scorecard with the user's column and the shown player's (see fitPlay in
-   wazoo.js: the dice and the scorecard are sized in em, at the largest font size at which they fit the screen); then
+/* FiveDice: the five dice in a row, and the scorecard with the user's column and the shown player's (see fitPlay in
+   five-dice.js: the dice and the scorecard are sized in em, at the largest font size at which they fit the screen); then
    the players' table. */
-main.wazoo {
+main.five-dice {
     max-width: 980px;
 }
 
@@ -5136,12 +5136,12 @@ button.yz-roll span {
    placeScores in common.js), in the room the dice leave; the dice and the Roll button (full size, unless they would
    take more than 80% of the row) are centred between the row's start and the scores. The rest keeps the page's width. */
 @media (orientation: landscape) {
-    main.wazoo {
+    main.five-dice {
         max-width: none;
     }
 
-    main.wazoo .yz-play > :not(.yz-dice-row),
-    main.wazoo .rp-table {
+    main.five-dice .yz-play > :not(.yz-dice-row),
+    main.five-dice .rp-table {
         max-width: calc(980px - 1.5rem);
         margin-inline: auto;
     }
@@ -5243,7 +5243,7 @@ button.yz-roll span {
 }
 
 /* The scorecard: the upper section, then the lower one under it as one table (its head is left out), or beside it on
-   a landscape screen, the two meeting at the centre. The tables are as wide as their columns (see fitPlay in wazoo.js). */
+   a landscape screen, the two meeting at the centre. The tables are as wide as their columns (see fitPlay in five-dice.js). */
 .yz-sheet {
     display: grid;
     grid-template-columns: auto;
@@ -5266,7 +5266,7 @@ button.yz-roll span {
 }
 
 @media (orientation: landscape) {
-    main.wazoo .yz-play > .yz-sheet {
+    main.five-dice .yz-play > .yz-sheet {
         max-width: none;
         grid-template-columns: auto auto;
         align-items: start;
@@ -5302,7 +5302,7 @@ button.yz-roll span {
     white-space: nowrap;
 }
 
-/* The columns' widths are set on the <col>s (see fitPlay in wazoo.js), so the upper and lower sections line up when the
+/* The columns' widths are set on the <col>s (see fitPlay in five-dice.js), so the upper and lower sections line up when the
    lower one's head is left out. A line separates the box names from the scores, and the two players' columns. */
 .yz-card tr > :nth-child(n + 2) {
     border-inline-start: 2px solid #c9ae86;

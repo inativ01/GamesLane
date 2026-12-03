@@ -1,9 +1,9 @@
-namespace GamesLane.Server.Games.Wazoo;
+namespace GamesLane.Server.Games.FiveDice;
 
 /// <summary>
 /// The 13 boxes of the scorecard, in the order they are listed: the upper section (Ones to Sixes), then the lower section.
 /// </summary>
-public enum WazooCategory
+public enum FiveDiceCategory
 {
     Ones,
     Twos,
@@ -16,19 +16,19 @@ public enum WazooCategory
     FullHouse,
     SmallStraight,
     LargeStraight,
-    Wazoo,
+    FiveDice,
     Chance,
 }
 
 /// <summary>
 /// What the dice score in each box, with the classic rules: the upper boxes count the dice of their number; three and
 /// four of a kind and Chance count all the dice; a full house scores 25, a small straight (four in a row) 30, a large
-/// straight (five in a row) 40, and a Wazoo (five of a kind) 50.
-/// A Wazoo rolled once the Wazoo box is filled is a joker: it must go in the upper box of its number if that box is
+/// straight (five in a row) 40, and a FiveDice (five of a kind) 50.
+/// A FiveDice rolled once the FiveDice box is filled is a joker: it must go in the upper box of its number if that box is
 /// open; otherwise in any open lower box, where a full house and the straights score in full; otherwise in any open
 /// upper box, for 0.
 /// </summary>
-public static class WazooScoring
+public static class FiveDiceScoring
 {
     /// <summary>The number of boxes on a scorecard.</summary>
     public const int Categories = 13;
@@ -42,51 +42,51 @@ public static class WazooScoring
     /// <summary>The points of a large straight.</summary>
     public const int LargeStraightPoints = 40;
 
-    /// <summary>The points of a Wazoo.</summary>
-    public const int WazooPoints = 50;
+    /// <summary>The points of a FiveDice.</summary>
+    public const int FiveDicePoints = 50;
 
     /// <summary>
     /// Whether <paramref name="category"/> is in the upper section (Ones to Sixes).
     /// </summary>
-    public static bool IsUpper(WazooCategory category) => category <= WazooCategory.Sixes;
+    public static bool IsUpper(FiveDiceCategory category) => category <= FiveDiceCategory.Sixes;
 
     /// <summary>
     /// Whether all five dice show the same number.
     /// </summary>
-    public static bool IsWazoo(IReadOnlyList<int> dice) => dice.Count > 0 && dice.All(d => d == dice[0]);
+    public static bool IsFiveDice(IReadOnlyList<int> dice) => dice.Count > 0 && dice.All(d => d == dice[0]);
 
     /// <summary>
     /// What <paramref name="dice"/> score in <paramref name="category"/>, without the joker rule.
     /// </summary>
-    public static int Score(WazooCategory category, IReadOnlyList<int> dice)
+    public static int Score(FiveDiceCategory category, IReadOnlyList<int> dice)
     {
         var counts = Enumerable.Range(1, 6).Select(n => dice.Count(d => d == n)).ToArray();
         var sum = dice.Sum();
         bool Run(int from, int length) => Enumerable.Range(from, length).All(n => counts[n - 1] > 0);
         return category switch
         {
-            <= WazooCategory.Sixes => counts[(int)category] * ((int)category + 1),
-            WazooCategory.ThreeOfAKind => counts.Max() >= 3 ? sum : 0,
-            WazooCategory.FourOfAKind => counts.Max() >= 4 ? sum : 0,
-            WazooCategory.FullHouse => counts.Contains(3) && counts.Contains(2) ? FullHousePoints : 0,
-            WazooCategory.SmallStraight => Run(1, 4) || Run(2, 4) || Run(3, 4) ? SmallStraightPoints : 0,
-            WazooCategory.LargeStraight => Run(1, 5) || Run(2, 5) ? LargeStraightPoints : 0,
-            WazooCategory.Wazoo => IsWazoo(dice) ? WazooPoints : 0,
+            <= FiveDiceCategory.Sixes => counts[(int)category] * ((int)category + 1),
+            FiveDiceCategory.ThreeOfAKind => counts.Max() >= 3 ? sum : 0,
+            FiveDiceCategory.FourOfAKind => counts.Max() >= 4 ? sum : 0,
+            FiveDiceCategory.FullHouse => counts.Contains(3) && counts.Contains(2) ? FullHousePoints : 0,
+            FiveDiceCategory.SmallStraight => Run(1, 4) || Run(2, 4) || Run(3, 4) ? SmallStraightPoints : 0,
+            FiveDiceCategory.LargeStraight => Run(1, 5) || Run(2, 5) ? LargeStraightPoints : 0,
+            FiveDiceCategory.FiveDice => IsFiveDice(dice) ? FiveDicePoints : 0,
             _ => sum,
         };
     }
 
     /// <summary>
-    /// For each box (in <see cref="WazooCategory"/> order), what <paramref name="dice"/> would score there on
+    /// For each box (in <see cref="FiveDiceCategory"/> order), what <paramref name="dice"/> would score there on
     /// <paramref name="card"/>, or null if the box is filled or the joker rule does not allow it.
     /// </summary>
-    public static int?[] Options(WazooScorecard card, IReadOnlyList<int> dice)
+    public static int?[] Options(FiveDiceScorecard card, IReadOnlyList<int> dice)
     {
         var options = new int?[Categories];
         var joker = IsJoker(card, dice);
-        var upper = joker ? (WazooCategory)(dice[0] - 1) : default;
-        var lowerOpen = Enum.GetValues<WazooCategory>().Any(c => !IsUpper(c) && card[c] is null);
-        foreach (var category in Enum.GetValues<WazooCategory>())
+        var upper = joker ? (FiveDiceCategory)(dice[0] - 1) : default;
+        var lowerOpen = Enum.GetValues<FiveDiceCategory>().Any(c => !IsUpper(c) && card[c] is null);
+        foreach (var category in Enum.GetValues<FiveDiceCategory>())
         {
             if (card[category] is not null)
             {
@@ -118,7 +118,7 @@ public static class WazooScoring
     /// Why <paramref name="dice"/> cannot be scored in <paramref name="category"/> on <paramref name="card"/>, or null if
     /// they can.
     /// </summary>
-    public static string? ScoreError(WazooScorecard card, IReadOnlyList<int> dice, WazooCategory category)
+    public static string? ScoreError(FiveDiceScorecard card, IReadOnlyList<int> dice, FiveDiceCategory category)
     {
         if (!Enum.IsDefined(category))
         {
@@ -135,25 +135,25 @@ public static class WazooScoring
             return null;
         }
 
-        return card[(WazooCategory)(dice[0] - 1)] is null
-            ? "This Wazoo must be scored in the upper box of its number."
-            : "This Wazoo must be scored in an open lower box.";
+        return card[(FiveDiceCategory)(dice[0] - 1)] is null
+            ? "This five of a kind must be scored in the upper box of its number."
+            : "This five of a kind must be scored in an open lower box.";
     }
 
     /// <summary>
-    /// Whether <paramref name="dice"/> are a Wazoo rolled once the Wazoo box is filled (with 50 or 0).
+    /// Whether <paramref name="dice"/> are a FiveDice rolled once the FiveDice box is filled (with 50 or 0).
     /// </summary>
-    public static bool IsJoker(WazooScorecard card, IReadOnlyList<int> dice) =>
-        IsWazoo(dice) && card[WazooCategory.Wazoo] is not null;
+    public static bool IsJoker(FiveDiceScorecard card, IReadOnlyList<int> dice) =>
+        IsFiveDice(dice) && card[FiveDiceCategory.FiveDice] is not null;
 
     /// <summary>
     /// What a joker scores in a lower box: a full house and the straights in full, the others as usual.
     /// </summary>
-    private static int JokerScore(WazooCategory category, IReadOnlyList<int> dice) => category switch
+    private static int JokerScore(FiveDiceCategory category, IReadOnlyList<int> dice) => category switch
     {
-        WazooCategory.FullHouse => FullHousePoints,
-        WazooCategory.SmallStraight => SmallStraightPoints,
-        WazooCategory.LargeStraight => LargeStraightPoints,
+        FiveDiceCategory.FullHouse => FullHousePoints,
+        FiveDiceCategory.SmallStraight => SmallStraightPoints,
+        FiveDiceCategory.LargeStraight => LargeStraightPoints,
         _ => Score(category, dice),
     };
 }

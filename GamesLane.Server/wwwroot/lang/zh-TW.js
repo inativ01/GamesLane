@@ -423,9 +423,9 @@ TRANSLATIONS["zh-TW"] = {
     "Unknown card.": "未知的牌。",
     "Log in to ask to join.": "請登入後請求加入。",
 
-    // Wazoo
-    "Wazoo": "Wazoo",
-    "Wazoo - GamesLane": "Wazoo - GamesLane",
+    // 5 Dice
+    "5 Dice": "5顆骰子",
+    "5 Dice - GamesLane": "5顆骰子 - GamesLane",
     "Roll five dice, three times a turn, and fill your scorecard.": "擲五顆骰子，每回合最多擲三次，填滿您的計分卡。",
     "1–8 players": "1–8 位玩家",
     "Ones": "一點",
@@ -439,13 +439,14 @@ TRANSLATIONS["zh-TW"] = {
     "Full house": "葫蘆",
     "Small straight": "小順",
     "Large straight": "大順",
+    "Five of a kind": "五顆相同",
     "Chance": "機會",
     "Total of all dice": "所有骰子的總和",
     "Upper total": "上半部合計",
     "Bonus": "獎勵",
     "35 for 63 or more": "達到 63 分以上獎勵 35 分",
-    "Wazoo bonus": "Wazoo 獎勵",
-    "100 for each extra Wazoo": "每多一個 Wazoo 獎勵 100 分",
+    "5 Dice bonus": "5顆骰子獎勵",
+    "100 for each extra five of a kind": "每多一次五顆相同獎勵 100 分",
     "Total": "總分",
     "Final scores": "最終得分",
     "Round {n} of {total}": "第 {n} 輪，共 {total} 輪",
@@ -460,19 +461,19 @@ TRANSLATIONS["zh-TW"] = {
     "Score 0 in {box}?": "在{box}記 0 分？",
     "You scored {points} in {box}.": "您在{box}得到 {points} 分。",
     "{name} scored {points} in {box}.": "{name} 在{box}得到 {points} 分。",
-    "Wazoo bonus: +100!": "Wazoo 獎勵：+100！",
+    "5 Dice bonus: +100!": "5顆骰子獎勵：+100！",
     "Game over: {n} points.": "遊戲結束：{n} 分。",
     "You win with {n} points!": "您以 {n} 分獲勝！",
     "{name} wins with {n} points!": "{name} 以 {n} 分獲勝！",
     "A tie at {n} points: {names}.": "{n} 分平手：{names}。",
 
-    // Wazoo: messages from the server
+    // 5 Dice: messages from the server
     "You have no rolls left. Choose a box to score.": "您已沒有擲骰次數。請選擇一個格子計分。",
     "There is no such die.": "沒有這顆骰子。",
     "There is no such box.": "沒有這個格子。",
     "That box is already filled.": "這個格子已經填過了。",
-    "This Wazoo must be scored in the upper box of its number.": "這個 Wazoo 必須記在上半部對應點數的格子裡。",
-    "This Wazoo must be scored in an open lower box.": "這個 Wazoo 必須記在下半部的空格子裡。",
+    "This five of a kind must be scored in the upper box of its number.": "這五顆相同的骰子必須記在上半部對應點數的格子裡。",
+    "This five of a kind must be scored in an open lower box.": "這五顆相同的骰子必須記在下半部的空格子裡。",
 
     // Final Card
     "Final Card": "最後一張",
@@ -1227,11 +1228,10 @@ TRANSLATIONS["zh-TW"] = {
     "Rummy!": "拉密！",
     "Lowest cards": "分數最低",
 
-    // Spit / Speed
-    "Spit / Speed": "Spit / Speed",
+    // Speed
+    "Speed": "速度",
     "No turns: both play at once, as fast as you can, a card above or below.": "不分回合：兩人同時出牌，越快越好，出大一或小一的牌。",
     "Spit": "Spit",
-    "Speed": "Speed",
     "Five stock piles in a row, all to see. Deal after deal, until a player has no cards left.": "五個牌堆排成一列，大家都看得到。一局接一局，直到有玩家沒有牌。",
     "A hidden hand of five and a draw pile. The first to play all 20 cards wins.": "五張隱藏的手牌和一個抽牌堆。最先出完全部 20 張牌的人獲勝。",
     "Spit!": "Spit!",

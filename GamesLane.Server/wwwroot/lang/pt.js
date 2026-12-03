@@ -424,9 +424,9 @@ TRANSLATIONS.pt = {
     "Unknown card.": "Carta desconhecida.",
     "Log in to ask to join.": "Entre na sua conta para pedir para entrar.",
 
-    // Wazoo
-    "Wazoo": "Wazoo",
-    "Wazoo - GamesLane": "Wazoo - GamesLane",
+    // 5 Dice
+    "5 Dice": "5 dados",
+    "5 Dice - GamesLane": "5 dados - GamesLane",
     "Roll five dice, three times a turn, and fill your scorecard.": "Role cinco dados, até três vezes por vez, e preencha sua cartela.",
     "1–8 players": "1–8 jogadores",
     "Ones": "Uns",
@@ -440,13 +440,14 @@ TRANSLATIONS.pt = {
     "Full house": "Full house",
     "Small straight": "Sequência baixa",
     "Large straight": "Sequência alta",
+    "Five of a kind": "Cinco iguais",
     "Chance": "Chance",
     "Total of all dice": "Soma de todos os dados",
     "Upper total": "Total da parte de cima",
     "Bonus": "Bônus",
     "35 for 63 or more": "35 por 63 ou mais",
-    "Wazoo bonus": "Bônus Wazoo",
-    "100 for each extra Wazoo": "100 por Wazoo extra",
+    "5 Dice bonus": "Bônus de 5 dados",
+    "100 for each extra five of a kind": "100 por cada combinação extra de cinco iguais",
     "Total": "Total",
     "Final scores": "Placar final",
     "Round {n} of {total}": "Rodada {n} de {total}",
@@ -461,19 +462,19 @@ TRANSLATIONS.pt = {
     "Score 0 in {box}?": "Marcar 0 em {box}?",
     "You scored {points} in {box}.": "Você marcou {points} em {box}.",
     "{name} scored {points} in {box}.": "{name} marcou {points} em {box}.",
-    "Wazoo bonus: +100!": "Bônus Wazoo: +100!",
+    "5 Dice bonus: +100!": "Bônus de 5 dados: +100!",
     "Game over: {n} points.": "Fim de jogo: {n} pontos.",
     "You win with {n} points!": "Você venceu com {n} pontos!",
     "{name} wins with {n} points!": "{name} venceu com {n} pontos!",
     "A tie at {n} points: {names}.": "Empate com {n} pontos: {names}.",
 
-    // Wazoo: messages from the server
+    // 5 Dice: messages from the server
     "You have no rolls left. Choose a box to score.": "Você não tem mais rolagens. Escolha uma categoria para marcar.",
     "There is no such die.": "Esse dado não existe.",
     "There is no such box.": "Essa categoria não existe.",
     "That box is already filled.": "Essa categoria já foi preenchida.",
-    "This Wazoo must be scored in the upper box of its number.": "Este Wazoo precisa ser marcado na categoria de cima do seu número.",
-    "This Wazoo must be scored in an open lower box.": "Este Wazoo precisa ser marcado numa categoria livre da parte de baixo.",
+    "This five of a kind must be scored in the upper box of its number.": "Esta combinação de cinco iguais precisa ser marcada na categoria de cima do seu número.",
+    "This five of a kind must be scored in an open lower box.": "Esta combinação de cinco iguais precisa ser marcada numa categoria livre da parte de baixo.",
 
     // Final Card
     "Final Card": "Última carta",
@@ -1228,11 +1229,10 @@ TRANSLATIONS.pt = {
     "Rummy!": "Rummy!",
     "Lowest cards": "Menos pontos",
 
-    // Spit / Speed
-    "Spit / Speed": "Spit / Speed",
+    // Speed
+    "Speed": "Velocidade",
     "No turns: both play at once, as fast as you can, a card above or below.": "Sem vez: os dois jogam ao mesmo tempo, o mais rápido possível, uma carta acima ou abaixo.",
     "Spit": "Spit",
-    "Speed": "Speed",
     "Five stock piles in a row, all to see. Deal after deal, until a player has no cards left.": "Cinco montes em fila, à vista de todos. Distribuição após distribuição, até um jogador ficar sem cartas.",
     "A hidden hand of five and a draw pile. The first to play all 20 cards wins.": "Uma mão escondida de cinco e um monte de compra. Ganha quem jogar primeiro as 20 cartas.",
     "Spit!": "Spit!",

@@ -77,7 +77,7 @@ Apple TV (see [Apple TV](#apple-tv)):
 > • Final Card: the fast shedding game, in US or Israeli style
 > • Rich man, poor man: the shedding game for 4 to 12 players
 > • Poker Heist: the cooperative poker game
-> • Wazoo: the classic five-dice game, alone or with up to 8 players
+> • 5 Dice: the classic five-dice game, alone or with up to 8 players
 > • Tic-tac-toe
 >
 > MADE FOR PLAYING TOGETHER
@@ -136,7 +136,7 @@ The Apple TV app shows the games its paired user opens, as someone watching (the
 > • The game sounds, and confetti when the crew opens a vault
 > • Never anyone's hidden cards: the TV sees what someone watching sees
 >
-> More games are coming to the TV. GamesLane itself has ten games to play together: Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich man, poor man, Poker Heist, Wazoo and Tic-tac-toe.
+> More games are coming to the TV. GamesLane itself has ten games to play together: Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich man, poor man, Poker Heist, 5 Dice and Tic-tac-toe.
 >
 > Free, with no ads, no in-app purchases and no tracking. In English, Hebrew, Spanish, French, Portuguese and Chinese.
 
@@ -239,7 +239,7 @@ A game can be played on one device by taking several seats:
 1. On the main screen, under Private games, tap Create a game and choose a game (for example Backgammon or Hearts). You are seated at once.
 2. In the lobby, tap Sit here on the other seats until enough players are seated.
 3. Tap Start. You now play for every seat you hold.
-Wazoo (the dice game) can also be played by a single player.
+5 Dice can also be played by a single player.
 
 PLAYING WITH A SECOND DEVICE
 Create a private game on the iPhone, then on a second device open the invite link, or https://gameslane.onrender.com and enter the game code shown in the lobby (the key icon). Both devices join the same game.
@@ -276,7 +276,7 @@ TRYING IT (needs a second device: an iPhone, iPad or computer)
 4. In the profile, turn on Watch on TV for this TV.
 5. Back on the main screen, under Private games, tap Create a game and choose Poker Heist. The TV shows the lobby with the seated player.
 6. In the lobby, tap Sit here on two more seats (Poker Heist needs 3 players), then Start. The TV shows the game: the shared cards, the chips and the chip table, then the hands as they are revealed, with the game's sounds.
-Every other game shows on the TV in the same way, as someone watching it sees it: for example Tic-tac-toe (2 players) or Backgammon (2 players) with the board, Hearts (4 players) with the cards played around the table, or Wazoo (1 player is enough) with the dice and the scorecard.
+Every other game shows on the TV in the same way, as someone watching it sees it: for example Tic-tac-toe (2 players) or Backgammon (2 players) with the board, Hearts (4 players) with the cards played around the table, or 5 Dice (1 player is enough) with the dice and the scorecard.
 
 PRIVACY
 The TV never shows anyone's hidden cards or the chat. The TV's name and its pairings are kept with the paired accounts; unpairing in the profile, or deleting the account, removes them.

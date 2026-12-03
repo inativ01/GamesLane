@@ -90,7 +90,7 @@ final class GameNoticesTests: XCTestCase {
     func testEveryGameTypeDecodesItsOwnState() throws {
         let data = try JSONSerialization.data(withJSONObject: TestSession.value("Unknown", [:]))
         XCTAssertNil(TvGame.decode("Unknown", from: data))
-        XCTAssertNil(TvGame.decode("Wazoo", from: data))
+        XCTAssertNil(TvGame.decode("FiveDice", from: data))
     }
 
     func testCardFacesAndRoadsForFinalCard() {

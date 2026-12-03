@@ -8,7 +8,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 - [Public games](#public-games)
 - [During a game](#during-a-game)
 - [Game options](#game-options)
-- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [Wazoo](#wazoo), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Spit / Speed](#spit--speed)
+- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Speed](#speed)
 - [Installing the app](#installing-the-app)
 - [Watching on a TV](#watching-on-a-tv)
 - [Languages](#languages)
@@ -55,10 +55,10 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
   | Game | Players |
   | --- | --- |
-  | Tic-tac-toe, Backgammon, Spit / Speed | 2 |
+  | Tic-tac-toe, Backgammon, Speed | 2 |
   | Poker Heist | 3–8 |
   | Rich man, poor man | 4–12 |
-  | Wazoo | 1–8 |
+  | 5 Dice | 1–8 |
   | Final Card | 2–10 |
   | Yaniv | 2–4 |
   | Hearts, Spades | 4 |
@@ -144,7 +144,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - During the exchange, a watcher can **Ask to join**; any player can **Accept** (choosing the newcomer's place) or **Decline**.
 - **Read throws aloud**, on a screen without a seat such as a TV, says each throw out loud.
 
-### Wazoo
+### 5 Dice
 
 - Tap 🎲 **Roll**, up to three times. Between rolls, tap dice to keep them; tap again to let them go.
 - Your open boxes show what the dice would score there: tap one to score. The game asks before scoring 0.
@@ -193,7 +193,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - **Sort by suit** and **Sort by rank** order your hand, on this device.
 - In the last 10 seconds of your turn, the timer ticks each second, a little higher each time (unless your sound is off).
 
-### Spit / Speed
+### Speed
 
 - There are no turns: both players play at the same time. The other player is at the top, the centre piles in the middle, and your cards at the bottom.
 - Tap **Spit!** (in Speed, **Flip!**) to start a deal, and whenever nobody can play: only then can it be tapped, and it flashes. Once you both have tapped it, a big countdown from 3 runs, with a beep each second, and new cards turn up.
@@ -297,14 +297,14 @@ The rules of each game, with its options, for reference.
 - **Fewer than 4 players:** a game goes on with the players left, but there is no exchange with fewer than 4, so the next game waits in the lobby until 4 are seated.
 - **First game** (option): **No exchange** (the default), or **Exchange by current standings**: the seat order gives the places, and the pairs exchange before the first game.
 
-### Wazoo rules
+### 5 Dice rules
 
 1–8 players. The classic dice game, in 13 rounds.
 
 - **A turn:** roll five dice up to three times, keeping any dice between rolls, then score them in an open box of your scorecard.
-- **The boxes:** Ones to Sixes score the dice of that number. Three of a kind and Four of a kind score the total of all the dice; a full house (three of one number and two of another) scores 25, a small straight (four in a row) 30, a large straight (five in a row) 40, a Wazoo (five of a kind) 50, and Chance the total of all the dice. A box whose pattern is not there scores 0.
-- **Bonuses:** 35 when Ones to Sixes add up to 63 or more; 100 for each extra Wazoo rolled while the Wazoo box holds 50.
-- **Joker rule:** a Wazoo rolled once the Wazoo box is filled (with 50 or 0) must go in the upper box of its number if that box is open; otherwise in any open lower box, where a full house and the straights score in full; otherwise in any open upper box, for 0.
+- **The boxes:** Ones to Sixes score the dice of that number. Three of a kind and Four of a kind score the total of all the dice; a full house (three of one number and two of another) scores 25, a small straight (four in a row) 30, a large straight (five in a row) 40, five of a kind scores 50 in the 5 Dice box, and Chance the total of all the dice. A box whose pattern is not there scores 0.
+- **Bonuses:** 35 when Ones to Sixes add up to 63 or more; 100 for each extra five of a kind rolled while the 5 Dice box holds 50.
+- **Joker rule:** a five of a kind rolled once the 5 Dice box is filled (with 50 or 0) must go in the upper box of its number if that box is open; otherwise in any open lower box, where a full house and the straights score in full; otherwise in any open upper box, for 0.
 - **The end:** once every box is filled, the highest total wins.
 
 ### Final Card rules
@@ -419,7 +419,7 @@ Round after round (or one round), with GamesLane playing cards. The first seat s
 - **The end of a round:** the first to play all their cards (**Rummy!**) gains what the cards left in the other hands count for; in Tile style, each of the others loses what their own cards count for. When a round ends without anyone going out, each player (in Tile style) loses what their cards count for above the lowest, and the player with the lowest (if only one) gains it all.
 - **The game** ends after the round in which a player reaches the target (or after the one round); the highest score wins (on a tie, all the highest win).
 
-### Spit / Speed rules
+### Speed rules
 
 2 players with one 52-card deck, without turns: both play at once, as fast as they can.
 

@@ -1,14 +1,14 @@
-namespace GamesLane.Server.Games.Wazoo;
+namespace GamesLane.Server.Games.FiveDice;
 
 /// <summary>
-/// A scored turn: the player, the box, the points scored there, whether it earned a Wazoo bonus, and the dice.
+/// A scored turn: the player, the box, the points scored there, whether it earned a FiveDice bonus, and the dice.
 /// </summary>
-public record WazooTurn(int Player, WazooCategory Category, int Points, bool Bonus, IReadOnlyList<int> Dice);
+public record FiveDiceTurn(int Player, FiveDiceCategory Category, int Points, bool Bonus, IReadOnlyList<int> Dice);
 
 /// <summary>
-/// Wazoo rules for one game. <c>rollDie</c> rolls one die (1 to 6).
+/// FiveDice rules for one game. <c>rollDie</c> rolls one die (1 to 6).
 /// </summary>
-public class WazooGame : IWazooGame
+public class FiveDiceGame : IFiveDiceGame
 {
     /// <summary>The number of dice.</summary>
     public const int DiceCount = 5;
@@ -17,18 +17,18 @@ public class WazooGame : IWazooGame
     public const int RollsPerTurn = 3;
 
     private Func<int> _rollDie;
-    private readonly WazooScorecard[] _scorecards;
+    private readonly FiveDiceScorecard[] _scorecards;
     private readonly int[] _dice = new int[DiceCount];
     private readonly bool[] _held = new bool[DiceCount];
 
     /// <summary>
     /// Starts a game for <paramref name="players"/> players; player 0 rolls first.
     /// </summary>
-    public WazooGame(int players, Func<int>? rollDie = null)
+    public FiveDiceGame(int players, Func<int>? rollDie = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(players, 1);
         _rollDie = rollDie ?? (() => Random.Shared.Next(1, 7));
-        _scorecards = [.. Enumerable.Range(0, players).Select(_ => new WazooScorecard())];
+        _scorecards = [.. Enumerable.Range(0, players).Select(_ => new FiveDiceScorecard())];
     }
 
     /// <summary>
@@ -40,7 +40,7 @@ public class WazooGame : IWazooGame
     public int Players => _scorecards.Length;
 
     /// <inheritdoc />
-    public IReadOnlyList<WazooScorecard> Scorecards => _scorecards;
+    public IReadOnlyList<FiveDiceScorecard> Scorecards => _scorecards;
 
     /// <inheritdoc />
     public int Round { get; private set; } = 1;
@@ -62,11 +62,11 @@ public class WazooGame : IWazooGame
 
     /// <inheritdoc />
     public IReadOnlyList<int?> PossibleScores => RollsUsed == 0 || IsOver
-        ? new int?[WazooScoring.Categories]
-        : WazooScoring.Options(_scorecards[Turn], _dice);
+        ? new int?[FiveDiceScoring.Categories]
+        : FiveDiceScoring.Options(_scorecards[Turn], _dice);
 
     /// <inheritdoc />
-    public WazooTurn? LastTurn { get; private set; }
+    public FiveDiceTurn? LastTurn { get; private set; }
 
     /// <inheritdoc />
     public bool IsOver { get; private set; }
@@ -135,7 +135,7 @@ public class WazooGame : IWazooGame
     }
 
     /// <inheritdoc />
-    public bool TryScore(int player, WazooCategory category, out string? error)
+    public bool TryScore(int player, FiveDiceCategory category, out string? error)
     {
         if (!TryCheckTurn(player, out error))
         {
@@ -143,16 +143,16 @@ public class WazooGame : IWazooGame
         }
 
         var card = _scorecards[player];
-        error = RollsUsed == 0 ? "Roll the dice first." : WazooScoring.ScoreError(card, _dice, category);
+        error = RollsUsed == 0 ? "Roll the dice first." : FiveDiceScoring.ScoreError(card, _dice, category);
         if (error is not null)
         {
             return false;
         }
 
-        var points = WazooScoring.Options(card, _dice)[(int)category]!.Value;
-        var bonus = WazooScoring.IsJoker(card, _dice) && card[WazooCategory.Wazoo] == WazooScoring.WazooPoints;
+        var points = FiveDiceScoring.Options(card, _dice)[(int)category]!.Value;
+        var bonus = FiveDiceScoring.IsJoker(card, _dice) && card[FiveDiceCategory.FiveDice] == FiveDiceScoring.FiveDicePoints;
         card.Fill(category, points, bonus);
-        LastTurn = new WazooTurn(player, category, points, bonus, [.. _dice]);
+        LastTurn = new FiveDiceTurn(player, category, points, bonus, [.. _dice]);
         NextTurn();
         return true;
     }

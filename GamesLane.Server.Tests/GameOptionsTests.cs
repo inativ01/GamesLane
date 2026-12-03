@@ -24,7 +24,7 @@ public class GameOptionsTests
         Assert.Equal("No", defaults[PokerHeistOptions.ShowHandRanking]);
         Assert.DoesNotContain("showCardTexts", defaults.Keys);
         Assert.Empty(GameOptions.For(GameType.TicTacToe));
-        Assert.Empty(GameOptions.Defaults(GameType.Wazoo));
+        Assert.Empty(GameOptions.Defaults(GameType.FiveDice));
     }
 
     [Theory]

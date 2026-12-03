@@ -71,14 +71,14 @@ enum Games {
         "PokerHeist": "Poker Heist",
         "Backgammon": "Backgammon",
         "RichManPoorMan": "Rich man, poor man",
-        "Wazoo": "Wazoo",
+        "FiveDice": "5 Dice",
         "FinalCard": "Final Card",
         "Yaniv": "Yaniv",
         "Hearts": "Hearts",
         "Spades": "Spades",
         "Dominoes": "Dominoes",
         "Rummy": "Rummy",
-        "Spit": "Spit / Speed",
+        "Spit": "Speed",
     ]
 
     static let pictures: [String: String] = [
@@ -86,7 +86,7 @@ enum Games {
         "PokerHeist": "poker-heist",
         "Backgammon": "backgammon",
         "RichManPoorMan": "rich-man-poor-man",
-        "Wazoo": "wazoo",
+        "FiveDice": "five-dice",
         "FinalCard": "final-card",
         "Yaniv": "yaniv",
         "Hearts": "hearts",

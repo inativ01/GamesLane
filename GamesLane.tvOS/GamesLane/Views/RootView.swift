@@ -69,7 +69,7 @@ struct GameView: View {
         case .pokerHeist(let game): PokerHeistView(game: game, state: state, texts: texts, server: server)
         case .backgammon(let game): BackgammonView(game: game, state: state, texts: texts, server: server)
         case .richManPoorMan(let game): RichManPoorManView(game: game, state: state, texts: texts, server: server)
-        case .wazoo(let game): WazooView(game: game, state: state, texts: texts, server: server)
+        case .fiveDice(let game): FiveDiceView(game: game, state: state, texts: texts, server: server)
         case .finalCard(let game): FinalCardView(game: game, state: state, texts: texts, server: server)
         case .yaniv(let game): YanivView(game: game, state: state, texts: texts, server: server)
         case .hearts(let game): HeartsView(game: game, state: state, texts: texts, server: server)
