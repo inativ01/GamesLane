@@ -6157,6 +6157,10 @@ button.domino-button {
     touch-action: none;
 }
 
+button.domino-button:not(:disabled):hover {
+    background: none;
+}
+
 /* Rummy: GamesLane cards. Each set on the table is a row of overlapping cards, each showing only its corner (rank and
    suit) and the last one in full; cards played this turn are outlined in gold and unfinished sets in red. The user's
    hand overlaps the same way, with a bit more of each card showing. A card picked by a tap is raised, and the places it

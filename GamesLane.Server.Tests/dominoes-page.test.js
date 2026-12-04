@@ -20,6 +20,12 @@ test("the Dominoes turn hand does not pulse an orange panel outline", () => {
     assert.match(rule[1], /animation:\s*none\s*;/);
 });
 
+test("hovering a Dominoes tile button does not apply the global hover fill", () => {
+    const rule = styles.match(/button\.domino-button:not\(:disabled\):hover\s*\{([^}]+)\}/);
+    assert.ok(rule);
+    assert.match(rule[1], /background:\s*none\s*;/);
+});
+
 function loadFunction(name, globals) {
     const start = source.indexOf(`function ${name}(`);
     const end = source.indexOf("\n}\n", start);
