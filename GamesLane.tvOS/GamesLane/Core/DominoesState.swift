@@ -107,6 +107,14 @@ enum DominoesLayout {
         }
         return try JSONDecoder().decode(DominoesState.Board.self, from: data)
     }
+
+    static func fit(game: DominoesState, width: CGFloat, height: CGFloat) throws -> (board: DominoesState.Board, tileSize: CGFloat) {
+        let width = max(1, width)
+        let height = max(1, height)
+        let board = try create(game: game, width: width, height: height)
+        let tileSize = min(28, min(width / CGFloat(board.width), height / CGFloat(board.height)))
+        return (board, tileSize)
+    }
 }
 
 /// What the Dominoes screen says, as an observer sees it on the page (`dominoes.js` is the reference).

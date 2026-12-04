@@ -130,7 +130,13 @@ struct RevealedHandsView: View {
 /// Scales its content down, never up, so it fits the space it is given.
 struct FitToScreen<Content: View>: View {
     @ViewBuilder let content: Content
+    var fillsAvailableHeight = false
     @State private var contentSize = CGSize.zero
+
+    init(fillsAvailableHeight: Bool = false, @ViewBuilder content: () -> Content) {
+        self.fillsAvailableHeight = fillsAvailableHeight
+        self.content = content()
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -138,7 +144,7 @@ struct FitToScreen<Content: View>: View {
                 ? min(1, geometry.size.width / contentSize.width, geometry.size.height / contentSize.height)
                 : 1
             content
-                .fixedSize()
+                .fixedSize(horizontal: true, vertical: !fillsAvailableHeight)
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { contentSize = $0 }
                 .scaleEffect(scale, anchor: .top)
                 .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)

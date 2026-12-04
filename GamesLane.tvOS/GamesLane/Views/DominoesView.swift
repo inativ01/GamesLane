@@ -10,7 +10,7 @@ struct DominoesView: View {
 
     var body: some View {
         let dominoes = DominoesTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(dominoes.status)) {
+        GameScreen(state: state, texts: texts, server: server, status: Text(dominoes.status), contentFillsAvailableHeight: true) {
             EmptyView()
         } content: {
             VStack(spacing: 22) {
@@ -31,6 +31,7 @@ struct DominoesView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .felt()
+                .frame(maxHeight: .infinity)
                 PlayersTable(head: dominoes.head, count: game.sideScores.count) {
                     ForEach(game.sideScores, id: \.side) { side in
                         PlayerRow(turn: game.phase == "Playing" && side.seats.contains(game.turn)) {
@@ -46,33 +47,41 @@ struct DominoesView: View {
                     }
                 }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
             .animation(.easeInOut(duration: 0.3), value: game)
         }
     }
 
     private var board: some View {
-        let layout = boardLayout()
-        let unit = min(24, 1700 / CGFloat(layout.width), 460 / CGFloat(layout.height))
-        return ZStack(alignment: .topLeading) {
-            ForEach(Array(layout.tiles.enumerated()), id: \.offset) { _, tile in
-                let vertical = tile.rotation % 180 != 0
-                DominoTile(tile: tile.tile, size: unit)
-                    .rotationEffect(.degrees(Double(tile.rotation)))
-                    .position(x: (CGFloat(tile.x) + (vertical ? 1 : 2)) * unit,
-                              y: (CGFloat(tile.y) + (vertical ? 2 : 1)) * unit)
+        GeometryReader { geometry in
+            let fit = boardFit(in: geometry.size)
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(fit.board.tiles.enumerated()), id: \.offset) { _, tile in
+                    let vertical = tile.rotation % 180 != 0
+                    DominoTile(tile: tile.tile, size: fit.tileSize)
+                        .rotationEffect(.degrees(Double(tile.rotation)))
+                        .position(x: (CGFloat(tile.x) + (vertical ? 1 : 2)) * fit.tileSize,
+                                  y: (CGFloat(tile.y) + (vertical ? 2 : 1)) * fit.tileSize)
+                }
             }
+            .frame(width: CGFloat(fit.board.width) * fit.tileSize,
+                   height: CGFloat(fit.board.height) * fit.tileSize)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .environment(\.layoutDirection, .leftToRight)
         }
-        .frame(width: CGFloat(layout.width) * unit, height: CGFloat(layout.height) * unit)
-        .frame(maxWidth: .infinity, minHeight: 80)
-        .environment(\.layoutDirection, .leftToRight)
+        .frame(minHeight: 80)
     }
 
-    private func boardLayout() -> DominoesState.Board {
+    private func boardFit(in size: CGSize) -> (board: DominoesState.Board, tileSize: CGFloat) {
         do {
-            return try DominoesLayout.create(game: game, width: 1700, height: 460)
+            return try DominoesLayout.fit(game: game, width: size.width, height: size.height)
         } catch {
             NSLog("Dominoes layout failed: %@", String(describing: error))
-            return game.board
+            let board = game.board
+            let width = max(1, size.width)
+            let height = max(1, size.height)
+            let tileSize = min(28, min(width / CGFloat(board.width), height / CGFloat(board.height)))
+            return (board, tileSize)
         }
     }
 
