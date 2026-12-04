@@ -7,10 +7,18 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "dominoes.js"), "utf8").replace(/\r\n/g, "\n");
+const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8").replace(/\r\n/g, "\n");
 const targetSide = vm.runInNewContext(`${source.match(/const targetSide = .+;/)[0]}\ntargetSide`);
 const layoutSource = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "dominoes-layout.js"), "utf8");
 const layoutContext = vm.createContext({});
 vm.runInContext(layoutSource, layoutContext);
+
+test("the Dominoes turn hand does not pulse an orange panel outline", () => {
+    const rule = styles.match(/main\.dominoes\s+\.my-hand\.my-turn\s*\{([^}]+)\}/);
+    assert.ok(rule);
+    assert.match(rule[1], /box-shadow:\s*var\(--shadow\)\s*;/);
+    assert.match(rule[1], /animation:\s*none\s*;/);
+});
 
 function loadFunction(name, globals) {
     const start = source.indexOf(`function ${name}(`);

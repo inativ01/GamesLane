@@ -6041,6 +6041,11 @@ main.spades #game-screen > :not(.rp-top) {
     box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
+main.dominoes .my-hand.my-turn {
+    box-shadow: var(--shadow);
+    animation: none;
+}
+
 .domino.unplayable {
     filter: grayscale(0.7) brightness(0.85);
     opacity: 0.6;
