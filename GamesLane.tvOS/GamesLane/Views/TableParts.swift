@@ -12,6 +12,7 @@ struct GameScreen<Facts: View, Extra: View, Content: View>: View {
     @ViewBuilder let facts: Facts
     @ViewBuilder let extra: Extra
     @ViewBuilder let content: Content
+    var contentFillsAvailableHeight = false
 
     var body: some View {
         ZStack {
@@ -30,7 +31,7 @@ struct GameScreen<Facts: View, Extra: View, Content: View>: View {
                 .padding(.horizontal, 28)
                 .padding(.vertical, 14)
                 .background(Theme.surfaceSoft, in: RoundedRectangle(cornerRadius: 18))
-                FitToScreen {
+                FitToScreen(fillsAvailableHeight: contentFillsAvailableHeight) {
                     content.frame(width: Self.width)
                 }
             }
@@ -41,8 +42,10 @@ struct GameScreen<Facts: View, Extra: View, Content: View>: View {
 }
 
 extension GameScreen where Extra == EmptyView {
-    init(state: SessionState, texts: Texts, server: URL, status: Text, @ViewBuilder facts: () -> Facts, @ViewBuilder content: () -> Content) {
-        self.init(state: state, texts: texts, server: server, status: status, facts: facts, extra: { EmptyView() }, content: content)
+    init(state: SessionState, texts: Texts, server: URL, status: Text, contentFillsAvailableHeight: Bool = false,
+         @ViewBuilder facts: () -> Facts, @ViewBuilder content: () -> Content) {
+        self.init(state: state, texts: texts, server: server, status: status, facts: facts, extra: { EmptyView() },
+                  content: content, contentFillsAvailableHeight: contentFillsAvailableHeight)
     }
 }
 

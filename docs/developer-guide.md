@@ -164,7 +164,7 @@ docs/                          This guide, the user manual, the App Store submis
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-03. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-04. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
@@ -176,9 +176,9 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | HTML | 5,040 | 4,776 |
 | Java | 446 | 341 |
 | JavaScript | 17,988 | 15,808 |
-| Swift | 8,033 | 6,866 |
+| Swift | 8,072 | 6,901 |
 | TypeScript | 40 | 27 |
-| **Total** | **75,236** | **57,728** |
+| **Total** | **75,275** | **57,763** |
 
 ## Sessions and seats
 
@@ -621,6 +621,8 @@ Watch on TV: a TV running the Apple TV app shows the games its linked user opens
 **Parts:** the server (`Tv/`, the hub's `TvConnect`, `WatchOnTv` and `StopWatchOnTv`, `/api/tv/*`), the website (the profile's TVs, `/pair/CODE` and `/?tv=CODE`, every page linking the TV) and the tvOS app (`GamesLane.tvOS/`: registering, pairing, following the user's games, the session lobby and every game).
 
 **Why a native app:** tvOS has no web view (WebKit is not available to apps), so the iPhone app's approach (Capacitor showing the site) cannot work there. The TV app is a native SwiftUI app that talks to the same server (HTTP to register, the SignalR hub for everything else) and draws each game itself from the session's public state ([Session state](#session-state)). It draws every game's lobby, and every game during the game, as observers see the game's page on a TV (`?display=tv`).
+
+For Dominoes, `DominoesLayout` uses the shared `dominoes-layout.js` with the board's available width and height. The board expands into the remaining content space, and each tile is sized to fit that layout, up to 28 points.
 
 **Project:** `GamesLane.tvOS/GamesLane.xcodeproj` (tvOS 18 or later, SwiftUI; requires Xcode 26+), a separate project, not a target in `GamesLane.Mobile/ios/App/App.xcodeproj`, which Capacitor's `cap sync` rewrites. Its folders are synchronized groups, so a file added to `GamesLane/` or `GamesLaneTests/` is in the app or the tests without editing the project.
 - Bundle ID `com.gameslane.app`, the iPhone app's, so the App Store offers both as one app (universal purchase, one listing); team `7Z69JFQYCV`. No third-party packages.

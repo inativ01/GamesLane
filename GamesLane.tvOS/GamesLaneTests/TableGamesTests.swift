@@ -138,6 +138,19 @@ final class TableGamesTests: XCTestCase {
                              1.5 * min(300 / Double(landscape.width), 500 / Double(landscape.height)))
     }
 
+    func testDominoesFitUsesAvailableHeightToEnlargeTilesWithoutOverflow() throws {
+        let line = (0..<40).map { "\($0)-\($0 + 1)" }
+        let game = try dominoes(["line": line, "spinner": NSNull()]).game
+        let compact = try DominoesLayout.fit(game: game, width: 1700, height: 460)
+        let expanded = try DominoesLayout.fit(game: game, width: 1700, height: 700)
+
+        XCTAssertGreaterThan(expanded.tileSize, compact.tileSize)
+        XCTAssertLessThanOrEqual(CGFloat(expanded.board.width) * expanded.tileSize, 1700)
+        XCTAssertLessThanOrEqual(CGFloat(expanded.board.height) * expanded.tileSize, 700)
+        XCTAssertEqual(expanded.tileSize,
+                       min(28, min(1700 / CGFloat(expanded.board.width), 700 / CGFloat(expanded.board.height))))
+    }
+
     private func spit(_ changes: [String: Any] = [:]) throws -> SpitTexts {
         let player: (Int, Bool) -> [String: Any] = { seat, called in
             ["seat": seat, "cards": 26, "called": called, "stock": [["faceUp": ["9♣"], "faceDown": 2]], "spitCards": 11, "hand": 0, "draw": 0]
