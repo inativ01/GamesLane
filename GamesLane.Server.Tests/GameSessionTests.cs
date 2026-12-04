@@ -1983,7 +1983,7 @@ public class GameSessionTests
     }
 
     [Fact]
-    public void Dominoes_seats_as_many_players_as_the_style_allows()
+    public void Dominoes_seats_as_many_players_as_the_set_and_style_allow()
     {
         var session = new DominoesSession("ABC123", UnshuffledDominoes);
         Assert.Equal((2, 4), (session.GetPublicState().MinSeats, session.GetPublicState().MaxSeats));
@@ -1994,7 +1994,11 @@ public class GameSessionTests
 
         Assert.False(session.TryTakeNextSeat(Players[4], new PlayerProfile("P4", "🙂"), "conn-4", out var error));
         Assert.Equal("All seats are taken.", error);
-        Assert.True(session.TrySetOptions(Players[0], new Dictionary<string, string> { [DominoesOptions.Style] = "MexicanTrain" }, out error), error);
+        Assert.True(session.TrySetOptions(Players[0], new Dictionary<string, string>
+        {
+            [DominoesOptions.Style] = "Block",
+            [DominoesOptions.Set] = "9",
+        }, out error), error);
         Assert.Equal(8, session.GetPublicState().MaxSeats);
         Sit(session, 4);
         Assert.False(session.TrySetOptions(Players[0], null, out error));
@@ -2017,6 +2021,7 @@ public class GameSessionTests
 
         Assert.True(session.TryPlayTile(Bob, 1, "2-2", 0, out error), error);
         Assert.Equal(["2-2"], Dominoes(session).Line);
+        Assert.Equal(4, Dominoes(session).OpenEndSum);
         Assert.Equal([new DominoesMoveState("0-2", 0), new DominoesMoveState("0-2", 1)],
             Assert.IsType<DominoesPrivateState>(session.GetPrivateState(Alice)).Hands.Single().Moves);
 

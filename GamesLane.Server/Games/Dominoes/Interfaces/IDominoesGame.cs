@@ -6,12 +6,10 @@ namespace GamesLane.Server.Games.Dominoes;
 public record DominoesMove(Tile Tile, int Target);
 
 /// <summary>
-/// Dominoes for 2 to 4 players (Block, Draw, All Fives) or 2 to 8 (Mexican Train), numbered from 0 in turn order, round
-/// after round. In the line styles, each player in turn adds a tile matching an open end of the line; the first to play
+/// Dominoes for 2 to 8 players (Block, Draw and All Fives), numbered from 0 in turn order, round
+/// after round. Each player in turn adds a tile matching an open end; the first to play
 /// all their tiles scores the pips left in the other hands (by team with partners), and the first side to the score
-/// target wins. In Mexican Train, each player builds their own train from the round's engine double, or the Mexican
-/// train, or another player's train once it has a marker; the players add up the pips left in their hands each round, and
-/// the lowest total after the last round wins.
+/// target wins.
 /// </summary>
 public interface IDominoesGame
 {
@@ -33,9 +31,6 @@ public interface IDominoesGame
     /// <summary>The round being played, from 1.</summary>
     int RoundNumber { get; }
 
-    /// <summary>The number of rounds of a Mexican Train game (null for the line styles, which play to a score).</summary>
-    int? TotalRounds { get; }
-
     /// <summary>What the game is waiting for.</summary>
     DominoesPhase Phase { get; }
 
@@ -47,18 +42,6 @@ public interface IDominoesGame
 
     /// <summary>The line of tiles, from its left end to its right end (line styles).</summary>
     IReadOnlyList<LaidTile> Line { get; }
-
-    /// <summary>The engine double of this round (Mexican Train), or null.</summary>
-    int? Engine { get; }
-
-    /// <summary>A player's train, from the engine (Mexican Train).</summary>
-    IReadOnlyList<LaidTile> Train(int player);
-
-    /// <summary>The Mexican train, from the engine (Mexican Train).</summary>
-    IReadOnlyList<LaidTile> MexicanTrain { get; }
-
-    /// <summary>Whether a player's train has a marker, so the others may play on it (Mexican Train).</summary>
-    bool HasMarker(int player);
 
     /// <summary>The tiles left in the boneyard.</summary>
     int BoneyardCount { get; }
@@ -94,9 +77,8 @@ public interface IDominoesGame
     IReadOnlyList<int> Winners { get; }
 
     /// <summary>
-    /// <paramref name="player"/>, whose turn it is, plays <paramref name="tile"/>: in the line styles at the left end
-    /// (<paramref name="target"/> 0) or the right end (1) of the line; in Mexican Train on player <paramref name="target"/>'s
-    /// train, or on the Mexican train (-1).
+    /// <paramref name="player"/>, whose turn it is, plays <paramref name="tile"/> at the left (0), right (1), north (2),
+    /// or south (3) end.
     /// </summary>
     bool TryPlay(int player, Tile tile, int target, out string? error);
 
@@ -104,8 +86,7 @@ public interface IDominoesGame
     bool TryDraw(int player, out string? error);
 
     /// <summary>
-    /// <paramref name="player"/>, whose turn it is and who cannot play or draw, passes (in Mexican Train, their train gets a
-    /// marker).
+    /// <paramref name="player"/>, whose turn it is and who cannot play or draw, passes.
     /// </summary>
     bool TryPass(int player, out string? error);
 

@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// Dominoes as observers see it on the page (dominoes.js): on the felt, the players with their tiles in hand (the player
-/// to play outlined), the line (or in Mexican Train the engine and every train, the open ones marked), what the last
-/// action did, and after a round each side's tiles left and points; then the players' table. A tile just played slides
-/// in.
+/// Dominoes as observers see it on the page (dominoes.js): on the felt, the connected board, what the last action did,
+/// and after a round each side's tiles left and points; then the players' table.
 struct DominoesView: View {
     let game: DominoesState
     let state: SessionState
@@ -17,23 +15,11 @@ struct DominoesView: View {
         } content: {
             VStack(spacing: 22) {
                 VStack(spacing: 18) {
-                    FlowLayout(spacing: 14) {
-                        ForEach(game.players, id: \.seat) { player in
-                            HStack(spacing: 10) {
-                                SeatLabel(seat: state.seat(player.seat), fallback: dominoes.name(player.seat), texts: texts, server: server, size: 34)
-                                Tag(text: "🁢 \(player.tileCount)")
-                            }
-                            .font(.system(size: 26, weight: .semibold))
-                            .lineLimit(1)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 6)
-                            .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder(game.phase == "Playing" && game.turn == player.seat ? Theme.gold : .clear, lineWidth: 4))
-                            .foregroundStyle(Theme.ink)
-                        }
+                    if game.style == "AllFives" {
+                        Text(texts.t("Open ends: {n}", ["n": game.openEndSum]))
+                            .font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.feltInk)
                     }
-                    board(dominoes)
+                    board
                     if !dominoes.message.isEmpty {
                         Text(dominoes.message).font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.feltInk)
                     }
@@ -64,52 +50,29 @@ struct DominoesView: View {
         }
     }
 
-    @ViewBuilder
-    private func board(_ dominoes: DominoesTexts) -> some View {
-        if game.style != "MexicanTrain" {
-            FlowLayout(spacing: 8) {
-                ForEach(Array(game.line.enumerated()), id: \.element) { _, tile in
-                    DominoTile(tile: tile).transition(.scale(scale: 0.6).combined(with: .opacity))
-                }
+    private var board: some View {
+        let layout = boardLayout()
+        let unit = min(24, 1700 / CGFloat(layout.width), 460 / CGFloat(layout.height))
+        return ZStack(alignment: .topLeading) {
+            ForEach(Array(layout.tiles.enumerated()), id: \.offset) { _, tile in
+                let vertical = tile.rotation % 180 != 0
+                DominoTile(tile: tile.tile, size: unit)
+                    .rotationEffect(.degrees(Double(tile.rotation)))
+                    .position(x: (CGFloat(tile.x) + (vertical ? 1 : 2)) * unit,
+                              y: (CGFloat(tile.y) + (vertical ? 2 : 1)) * unit)
             }
-            .frame(minHeight: 80)
-            .environment(\.layoutDirection, .leftToRight)
-        } else {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 14) {
-                    Text(texts.t("Engine")).font(.system(size: 28, weight: .bold))
-                    if let engine = game.engine {
-                        DominoTile(tile: "\(engine)-\(engine)")
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                ForEach(Array(game.trains.enumerated()), id: \.offset) { _, train in
-                    HStack(spacing: 14) {
-                        if let seat = train.seat {
-                            SeatLabel(seat: state.seat(seat), fallback: dominoes.name(seat), texts: texts, server: server, size: 34)
-                        } else {
-                            Text(texts.t("Mexican train")).bold()
-                        }
-                        if train.marker {
-                            Tag(text: "🚂 \(texts.t("Open"))")
-                        }
-                        HStack(spacing: 6) {
-                            ForEach(train.tiles.suffix(8), id: \.self) { tile in
-                                DominoTile(tile: tile).transition(.scale(scale: 0.6).combined(with: .opacity))
-                            }
-                        }
-                        .environment(\.layoutDirection, .leftToRight)
-                    }
-                    .font(.system(size: 26, weight: .semibold))
-                    .lineLimit(1)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white.opacity(train.marker ? 0.98 : 0.85), in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(train.marker ? Theme.gold : .clear, lineWidth: 3))
-                    .foregroundStyle(Theme.ink)
-                }
-            }
+        }
+        .frame(width: CGFloat(layout.width) * unit, height: CGFloat(layout.height) * unit)
+        .frame(maxWidth: .infinity, minHeight: 80)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func boardLayout() -> DominoesState.Board {
+        do {
+            return try DominoesLayout.create(game: game, width: 1700, height: 460)
+        } catch {
+            NSLog("Dominoes layout failed: %@", String(describing: error))
+            return game.board
         }
     }
 
@@ -135,9 +98,10 @@ struct DominoesView: View {
 }
 
 /// A tile such as "3-5" (`dominoTile` in dominoes.js): ivory, its two halves side by side, each a 3 × 3 grid of spots
-/// (or its number above 6), sized from `size` (the tile's font size).
+/// sized from `size` (the tile's font size).
 struct DominoTile: View {
-    private static let spots: [Int: Set<Int>] = [0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]]
+    private static let spots: [Int: Set<Int>] = [0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8], 7: [0, 2, 3, 4, 5, 6, 8], 8: [0, 1, 2, 3, 5, 6, 7, 8], 9: [0, 1, 2, 3, 4, 5, 6, 7, 8]]
 
     let tile: String
     var size: CGFloat = 28
@@ -146,10 +110,12 @@ struct DominoTile: View {
         let ends = DominoesState.ends(tile)
         HStack(spacing: 0) {
             ForEach(Array(ends.enumerated()), id: \.offset) { index, value in
-                if index > 0 {
-                    Rectangle().fill(Color(hex: 0x3B3127)).frame(width: 2, height: 2 * size)
-                }
                 half(value)
+                    .overlay(alignment: .leading) {
+                        if index > 0 {
+                            Rectangle().fill(Color(hex: 0x3B3127)).frame(width: max(1, 0.07 * size))
+                        }
+                    }
             }
         }
         .fixedSize()

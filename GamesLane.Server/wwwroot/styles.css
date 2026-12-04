@@ -40,7 +40,6 @@ html.admin-only-page:not(.admin-authorized) body {
 button.yaniv-pass,
 .trick-player,
 .trick-result-row,
-.domino-train,
 .rummy-set,
 .game-banner {
     --bg: #f5f1ea;
@@ -5997,8 +5996,7 @@ main.spades #game-screen > :not(.rp-top) {
     white-space: nowrap;
 }
 
-/* Dominoes: ivory tiles, each half a 3 × 3 grid of spots (or its number above 6), in rows that read from left to right
-   in every language; on top, the players and the line (or the engine and the trains, one per row). */
+/* Dominoes: ivory tiles, each half a 3 × 3 grid of spots, read from left to right in every language. */
 .domino {
     display: inline-flex;
     flex: none;
@@ -6043,6 +6041,11 @@ main.spades #game-screen > :not(.rp-top) {
     box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
+main.dominoes .my-hand.my-turn {
+    box-shadow: var(--shadow);
+    animation: none;
+}
+
 .domino.unplayable {
     filter: grayscale(0.7) brightness(0.85);
     opacity: 0.6;
@@ -6064,8 +6067,7 @@ main.spades #game-screen > :not(.rp-top) {
     pointer-events: none;
 }
 
-.domino-row,
-.domino-line {
+.domino-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -6073,10 +6075,75 @@ main.spades #game-screen > :not(.rp-top) {
     direction: ltr;
 }
 
-.domino-line {
-    justify-content: center;
-    min-height: 2.6rem;
-    margin: 0.4rem 0;
+.dominoes-board {
+    direction: ltr;
+}
+
+.tv-display main.dominoes {
+    max-width: none;
+}
+
+.tv-display main.dominoes .rp-players:has(li:nth-child(5)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.domino-layout {
+    --domino-unit: 12px;
+    position: relative;
+    width: calc(var(--columns) * var(--domino-unit));
+    height: calc(var(--rows) * var(--domino-unit));
+    margin: 0.4rem auto;
+}
+
+.domino-board-tile {
+    position: absolute;
+    left: calc(var(--x) * var(--domino-unit));
+    top: calc(var(--y) * var(--domino-unit));
+    width: calc(var(--tile-width) * var(--domino-unit));
+    height: calc(var(--tile-height) * var(--domino-unit));
+}
+
+.domino-board-tile > .domino {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(4 * var(--domino-unit));
+    height: calc(2 * var(--domino-unit));
+    box-sizing: border-box;
+    font-size: var(--domino-unit);
+}
+
+.domino-board-tile .domino-half {
+    box-sizing: border-box;
+    width: 50%;
+    height: 100%;
+}
+
+.domino-board-tile.available {
+    z-index: 2;
+    cursor: pointer;
+    outline: 3px solid var(--gold);
+    outline-offset: -2px;
+}
+
+button.domino-place {
+    position: absolute;
+    z-index: 3;
+    padding: 0.05rem 0.3rem;
+    line-height: 1;
+    font-size: 0.8rem;
+    transform: translate(-50%, -50%);
+}
+
+.domino-place-0 { left: 0; top: 50%; }
+.domino-place-1 { left: 100%; top: 50%; }
+.domino-place-2 { left: 50%; top: 0; }
+.domino-place-3 { left: 50%; top: 100%; }
+
+.domino-drag-ghost {
+    position: fixed;
+    z-index: 30;
+    pointer-events: none;
 }
 
 .domino-row.small .domino {
@@ -6087,58 +6154,11 @@ button.domino-button {
     padding: 0;
     border: 0;
     background: none;
+    touch-action: none;
 }
 
-.dominoes-players {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.3rem;
-}
-
-.domino-ends {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    direction: ltr;
-}
-
-.domino-engine {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0.4rem 0;
-    font-weight: 700;
-}
-
-.domino-train {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem 0.5rem;
-    margin-top: 0.3rem;
-    padding: 0.25rem 0.45rem;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--ink);
-    font-size: 0.9rem;
-}
-
-.domino-train.marker {
-    box-shadow: inset 0 0 0 2px var(--gold);
-}
-
-.domino-train-tiles {
-    display: flex;
-    flex: 1;
-    gap: 0.15rem;
-    min-width: 0;
-    overflow-x: auto;
-    direction: ltr;
-}
-
-.domino-train-tiles .domino {
-    font-size: 0.75rem;
+button.domino-button:not(:disabled):hover {
+    background: none;
 }
 
 /* Rummy: GamesLane cards. Each set on the table is a row of overlapping cards, each showing only its corner (rank and

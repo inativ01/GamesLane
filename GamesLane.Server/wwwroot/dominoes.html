@@ -52,10 +52,9 @@
         </div>
 
         <div id="game-screen" hidden>
-            <!-- On top for everyone: the players, the line (or the engine and the trains), the last action, and after a
-                 round, every player's tiles left. -->
+            <!-- On top for everyone: the board, the last action, and after a round, every player's tiles left. -->
             <section class="rp-top" aria-label="Table" data-i18n-attr="aria-label">
-                <div id="dominoes-players" class="dominoes-players"></div>
+                <p id="dominoes-end-sum" class="trick-message" hidden></p>
                 <div id="dominoes-board" class="dominoes-board"></div>
                 <p id="dominoes-message" class="trick-message" hidden></p>
                 <div id="dominoes-result" class="trick-result" hidden></div>
@@ -91,6 +90,7 @@
 </main>
 <script src="common.js"></script>
 <script src="tricks.js"></script>
+<script src="dominoes-layout.js"></script>
 <script src="dominoes.js"></script>
 </body>
 </html>

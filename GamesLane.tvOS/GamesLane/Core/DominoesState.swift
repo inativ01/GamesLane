@@ -1,8 +1,8 @@
 import Foundation
+import JavaScriptCore
 
 /// Dominoes' public state (`DominoesState` in Sessions/DominoesSession.cs). Seats are session seats; a side is a player,
-/// or a team of two. Tiles are text such as "3-5" (in a line or train, in the direction laid). In Mexican Train, each
-/// player's train (and the Mexican train, without a seat) starts from the round's engine.
+/// or a team of two. Tiles are text such as "3-5" in the direction laid.
 struct DominoesState: Decodable, Equatable {
     struct Player: Decodable, Equatable {
         let seat: Int
@@ -16,10 +16,16 @@ struct DominoesState: Decodable, Equatable {
         let score: Int
     }
 
-    struct Train: Decodable, Equatable {
-        let seat: Int?
-        let tiles: [String]
-        let marker: Bool
+    struct Board: Decodable, Equatable {
+        struct Tile: Decodable, Equatable {
+            let tile: String
+            let x: Int
+            let y: Int
+            let rotation: Int
+        }
+        let width: Int
+        let height: Int
+        let tiles: [Tile]
     }
 
     struct Action: Decodable, Equatable {
@@ -47,13 +53,15 @@ struct DominoesState: Decodable, Equatable {
     let style: String
     let teams: Bool
     let target: Int
-    let totalRounds: Int?
     let roundNumber: Int
     let phase: String
     let turn: Int
     let line: [String]
-    let engine: Int?
-    let trains: [Train]
+    let spinner: Int?
+    let north: [String]
+    let south: [String]
+    let board: Board
+    let openEndSum: Int
     let boneyard: Int
     let players: [Player]
     let sideScores: [Side]
@@ -73,6 +81,31 @@ struct DominoesState: Decodable, Equatable {
     /// A tile's two ends: "3-5" is 3 and 5.
     static func ends(_ tile: String) -> [Int] {
         tile.split(separator: "-").compactMap { Int($0) }
+    }
+}
+
+/// Lays out the board for the room available on the TV, using the same geometry as the web page.
+enum DominoesLayout {
+    static func create(game: DominoesState, width: CGFloat, height: CGFloat) throws -> DominoesState.Board {
+        guard let url = Bundle.main.url(forResource: "dominoes-layout", withExtension: "js"),
+              let context = JSContext() else {
+            throw NSError(domain: "DominoesLayout", code: 1, userInfo: [NSLocalizedDescriptionKey: "Layout script unavailable"])
+        }
+        let script = try String(contentsOf: url, encoding: .utf8)
+        context.evaluateScript(script)
+        if let exception = context.exception {
+            throw NSError(domain: "DominoesLayout", code: 2, userInfo: [NSLocalizedDescriptionKey: exception.toString() ?? "Invalid layout script"])
+        }
+        let spinner: Any = game.spinner.map { $0 as Any } ?? NSNull()
+        guard let function = context.objectForKeyedSubscript("layoutDominoes"),
+              let value = function.call(withArguments: [game.line, spinner, game.north, game.south, Double(width), Double(height)]),
+              context.exception == nil,
+              let json = context.objectForKeyedSubscript("JSON").invokeMethod("stringify", withArguments: [value])?.toString(),
+              let data = json.data(using: .utf8) else {
+            throw NSError(domain: "DominoesLayout", code: 3,
+                          userInfo: [NSLocalizedDescriptionKey: context.exception?.toString() ?? "Invalid layout result"])
+        }
+        return try JSONDecoder().decode(DominoesState.Board.self, from: data)
     }
 }
 
@@ -114,12 +147,10 @@ struct DominoesTexts {
         }
     }
 
-    /// The players' table head: the round (of the rounds in Mexican Train), the target, and the boneyard.
+    /// The players' table head: the round, the target, and the boneyard.
     var head: String {
-        let round = game.totalRounds.map { texts.t("Round {n} of {total}", ["n": game.roundNumber, "total": $0]) }
-            ?? texts.t("Round {n}", ["n": game.roundNumber])
-        return ([round] + (game.totalRounds == nil ? [texts.t("To {n} points", ["n": game.target])] : [])
-            + [texts.t("Boneyard: {n}", ["n": game.boneyard])]).joined(separator: " · ")
+        [texts.t("Round {n}", ["n": game.roundNumber]), texts.t("To {n} points", ["n": game.target]),
+         texts.t("Boneyard: {n}", ["n": game.boneyard])].joined(separator: " · ")
     }
 
     /// The round's result, shown after it.
@@ -137,7 +168,7 @@ struct DominoesTexts {
         if result.dominoSeat.map(seats.contains) == true {
             tags.append(texts.t("Domino!"))
         }
-        if result.blocked && game.style != "MexicanTrain" && side < result.points.count && result.points[side] > 0 {
+        if result.blocked && side < result.points.count && result.points[side] > 0 {
             tags.append(texts.t("Fewest pips"))
         }
         if game.winners.contains(side) {

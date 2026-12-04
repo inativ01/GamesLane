@@ -62,7 +62,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   | Final Card | 2–10 |
   | Yaniv | 2–4 |
   | Hearts, Spades | 4 |
-  | Dominoes | 2–4 (2–8 in Mexican Train) |
+  | Dominoes | 2–4 with double-six; 2–8 with double-nine (up to 6 in Draw) |
   | Rummy | 2–4 (2–6 in Classic) |
 
 - **Coming back:** a game that has started is saved, and you can come back to it up to 6 hours after everyone has left. The main screen offers your games in progress, with **Return** and **Leave**.
@@ -178,8 +178,9 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Dominoes
 
-- On your turn, tap a tile to play it; the tiles you cannot play are greyed. When it fits in more than one place, tap where: **Left end** or **Right end**, or **Play here** on a train.
+- On your turn, tap a tile to play it; the tiles you cannot play are greyed. When it fits in more than one place, tap a highlighted tile or its arrow. You can also drag a tile onto the tile to connect to.
 - When you cannot play, **Draw a tile** or **Pass**.
+- In All Fives, the board shows the current sum of the open ends.
 
 ### Rummy
 
@@ -388,21 +389,17 @@ The rules of each game, with its options, for reference.
 
 ### Dominoes rules
 
-Round after round. The **Style** option chooses the game:
+Round after round, in **Draw** (default), **Block** or **All Fives**. The **Tile set** option chooses double-six (default) or double-nine. Double-six is for 2–4 players; double-nine is for 2–8, except Draw allows up to 6.
 
-- **Draw** (default), **Block** and **All Fives**: 2–4 players with a double-six set (28 tiles). Each player gets 7 tiles (in Draw and All Fives, 5 each with 3 or 4 players); the rest is the **boneyard**.
+- **The deal:** with double-six, each player gets 7 tiles for 2 players or 5 for 3–4. With double-nine, each gets 10 for 2, 7 for 3–4, 6 for 5–6 or 5 for 7–8; the rest is the **boneyard**.
   - **Starting:** in round 1, the holder of the highest double starts (the first seat if nobody holds one) and plays any tile; in later rounds, the player who played out the round before, or after a blocked round the player after the last starter.
-  - **A turn:** add a tile whose end matches an open end of the line; the matching ends touch. The line has two open ends; a double is laid like any tile (there is no spinner).
+  - **A turn:** add a tile whose end matches an open end; the matching ends touch.
+  - **Spinner:** when enabled, the first double can have four arms. Fill its two broad sides before its other ends; the north arm opens before the south. Other open arms can still be played. The style default enables it in All Fives and disables it in Draw and Block; the option can override this.
   - **Can't play?** In **Draw** and **All Fives**, draw from the boneyard, one tile at a time, until you can play; once it is empty, pass. In **Block**, pass (nobody draws).
-  - **All Fives:** after each play, if the open ends add up to a multiple of 5 (5, 10, 15 …), the player's side scores that many; a double at an end counts both halves, and a single tile counts its pips. Reaching the target this way ends the game at once.
+  - **All Fives:** after each play, if the open ends add up to a multiple of 5 (5, 10, 15 …), the player's side scores that many; an exposed double counts both halves. A spinner counts until both broad sides are connected. Reaching the target this way ends the game at once.
   - **The end of a round:** the first to play all their tiles (**Domino!**) scores the pips left in the other sides' hands (in All Fives, to the nearest 5). When nobody can play and nothing can be drawn, the round is **blocked**: the side with the fewest pips in hand scores the pips of the others (on a tie, nobody scores).
   - **The game** ends after the round in which a side reaches the **Score target** (100, 150 or 250 points; 100 by default); the highest score wins (on a tie, all the highest win).
   - **Teams** (option, with 4 players): **Partners** makes two teams, the players in seats 1 and 3 against those in seats 2 and 4; a team scores together, and the pips of both partners count. **Every player for themselves** is the default.
-- **Mexican Train**: 2–8 players with a double-twelve set (91 tiles). Each round has an **engine** double in the middle: 12-12 in round 1, 11-11 in round 2, and so on down to 0-0 (**Rounds:** 13, the default, or 7, down to 6-6). Each player gets 15 tiles (12 with 5 or 6 players, 10 with 7 or 8); the rest is the boneyard. The first seat starts round 1, then each round the next seat.
-  - **A turn:** play one tile on your own train, on the **Mexican train** (anyone's), or on another player's train that has a marker (**Open**). Every train starts from the engine.
-  - **Can't play?** Draw one tile. If you can play it (or any tile), play; otherwise pass, and your train gets a marker so the others may play on it. Playing on your own train removes the marker. Once the boneyard is empty, pass at once.
-  - **Doubles:** after playing a double, play again. A double at the end of a train must be covered before any other play, by whoever is to play (draw, then pass, if you cannot).
-  - **The end of a round:** a player plays all their tiles, or nobody can play any more (and nothing can be drawn): each player adds the pips left in their hand to their score. After the last round, the lowest score wins.
 
 ### Rummy rules
 

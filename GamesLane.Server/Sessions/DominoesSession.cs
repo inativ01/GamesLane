@@ -15,13 +15,7 @@ public record DominoesPlayerState(int Seat, int Side, int TileCount);
 public record DominoesSideState(int Side, IReadOnlyList<int> Seats, int Score);
 
 /// <summary>
-/// A Mexican Train train: the seat it belongs to (null for the Mexican train), its tiles from the engine (short text, in
-/// the direction laid), its open end, and whether it has a marker.
-/// </summary>
-public record DominoesTrainState(int? Seat, IReadOnlyList<string> Tiles, int End, bool Marker);
-
-/// <summary>
-/// The last action: the seat, what it did, the tile played and where (a seat in Mexican Train), and the points it scored.
+/// The last action: the seat, what it did, the tile played and where, and the points it scored.
 /// </summary>
 public record DominoesActionState(int Seat, DominoesActionKind Kind, string? Tile, int Target, int Points);
 
@@ -38,7 +32,7 @@ public record DominoesResultState(int Round, int? DominoSeat, bool Blocked, IRea
     IReadOnlyList<int> Points, IReadOnlyList<int> Scores);
 
 /// <summary>
-/// Public dominoes state. <see cref="Turn"/>, <see cref="Winners"/> and the seats in the players, sides, trains and actions
+/// Public dominoes state. <see cref="Turn"/>, <see cref="Winners"/> and the seats in the players, sides and actions
 /// are seats; <see cref="Line"/> holds the line's tiles from left to right, in the direction laid (e.g. "6-3", "3-3",
 /// "3-1"). <see cref="Actions"/> counts the actions, so a page can tell a new one.
 /// </summary>
@@ -46,14 +40,16 @@ public record DominoesState(
     DominoesStyle Style,
     bool Teams,
     int Target,
-    int? TotalRounds,
     int RoundNumber,
     DominoesPhase Phase,
     int Turn,
     bool HasDrawn,
     IReadOnlyList<string> Line,
-    int? Engine,
-    IReadOnlyList<DominoesTrainState> Trains,
+    int? Spinner,
+    IReadOnlyList<string> North,
+    IReadOnlyList<string> South,
+    DominoesBoard Board,
+    int OpenEndSum,
     int Boneyard,
     IReadOnlyList<DominoesPlayerState> Players,
     IReadOnlyList<DominoesSideState> SideScores,
@@ -63,7 +59,7 @@ public record DominoesState(
     IReadOnlyList<int> Winners);
 
 /// <summary>
-/// A legal play of a seat: a tile and where it goes (0 or 1 for the line's ends; a seat's train or -1 in Mexican Train).
+/// A legal play of a seat: a tile and its target end.
 /// </summary>
 public record DominoesMoveState(string Tile, int Target);
 
@@ -79,8 +75,8 @@ public record DominoesHand(int Seat, IReadOnlyList<string> Tiles, IReadOnlyList<
 public record DominoesPrivateState(IReadOnlyList<DominoesHand> Hands);
 
 /// <summary>
-/// A dominoes game with the options' style, teams, score target and rounds: 2 to 4 seats, or 2 to 8 in Mexican Train. The
-/// players are the game's seats in seat order. The players can skip the turn of an absent player.
+/// A dominoes game with the options' style, teams, score target, set and spinner. The players are the game's seats in
+/// seat order. The players can skip the turn of an absent player.
 /// </summary>
 public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSession(id), IDominoesSession
 {
@@ -93,14 +89,14 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
     protected override int MinSeats => DominoesRules.MinPlayers;
 
     /// <inheritdoc />
-    protected override int MaxSeats => DominoesRules.TrainMaxPlayers;
+    protected override int MaxSeats => DominoesRules.MaximumPlayers;
 
     /// <inheritdoc />
     protected override int SeatLimitFor(IReadOnlyDictionary<string, string> options) => DominoesOptions.RulesFrom(options).MaxPlayers;
 
     /// <summary>With teams, the 4 seats around the table, partners across (North and South, East and West).</summary>
     protected override IReadOnlyList<string> SeatNamesFor(IReadOnlyDictionary<string, string> options) =>
-        DominoesOptions.RulesFrom(options) is { IsLine: true, Teams: true } ? CompassSeats : [];
+        DominoesOptions.RulesFrom(options).Teams ? CompassSeats : [];
 
     /// <inheritdoc />
     protected override bool IsGameOver => _game?.IsOver ?? false;
@@ -116,13 +112,9 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
                 return (false, "Unknown tile.");
             }
 
-            int? gameTarget = game.Rules.IsLine ? (target is 0 or 1 ? target : null)
-                : target == DominoesGame.MexicanTarget ? target
-                : GameSeats.Contains(target) ? PlayerOf(target)
-                : null;
-            return gameTarget is { } at
-                ? (game.TryPlay(player, parsed, at, out var e), e)
-                : (false, "That tile does not match there.");
+            return game.TryPlay(player, parsed, target, out var e)
+                ? (true, null)
+                : (false, e);
         }, out error);
 
     /// <inheritdoc />
@@ -176,27 +168,26 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
     {
         var game = Game;
         var players = Enumerable.Range(0, game.Players).ToArray();
-        DominoesTrainState Train(int? player, IReadOnlyList<LaidTile> tiles) => new(
-            player is { } p ? SeatOf(p) : null, Text(tiles), tiles is [.., var last] ? last.Right : game.Engine ?? 0,
-            player is { } owner && game.HasMarker(owner));
         return new DominoesState(
             game.Rules.Style,
             game.HasTeams,
             game.Rules.Target,
-            game.TotalRounds,
             game.RoundNumber,
             game.Phase,
             SeatOf(game.Turn),
             game.HasDrawn,
             Text(game.Line),
-            game.Engine,
-            game.Rules.IsLine ? [] : [.. players.Select(p => Train(p, game.Train(p))), Train(null, game.MexicanTrain)],
+            game.Spinner,
+            Text(game.North),
+            Text(game.South),
+            DominoesLayout.Create(game.Line, game.Spinner, game.North, game.South),
+            game.OpenEndSum,
             game.BoneyardCount,
             [.. players.Select(p => new DominoesPlayerState(SeatOf(p), game.SideOf(p), game.Hand(p).Count))],
             [.. Enumerable.Range(0, game.Sides).Select(s => new DominoesSideState(s,
                 [.. players.Where(p => game.SideOf(p) == s).Select(SeatOf)], game.Scores[s]))],
             game.LastAction is { } action
-                ? new DominoesActionState(SeatOf(action.Player), action.Kind, action.Tile?.ToString(), TargetSeat(game, action.Target), action.Points)
+                ? new DominoesActionState(SeatOf(action.Player), action.Kind, action.Tile?.ToString(), action.Target, action.Points)
                 : null,
             game.Actions,
             game.LastResult is { } result
@@ -214,14 +205,10 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
         return new DominoesPrivateState([.. seats.Select(PlayerOf).Select(player => new DominoesHand(
             SeatOf(player),
             Text(game.Hand(player)),
-            [.. game.Moves(player).Select(m => new DominoesMoveState(m.Tile.ToString(), TargetSeat(game, m.Target)))],
+            [.. game.Moves(player).Select(m => new DominoesMoveState(m.Tile.ToString(), m.Target))],
             game.CanDraw(player),
             game.CanPass(player)))]);
     }
-
-    /// <summary>A play's target for the pages: a seat for a Mexican Train player's train; otherwise as in the game.</summary>
-    private int TargetSeat(DominoesGame game, int target) =>
-        game.Rules.IsLine || target == DominoesGame.MexicanTarget ? target : SeatOf(target);
 
     private int PlayerOf(int seat) => GameSeats.ToList().IndexOf(seat);
 
