@@ -128,6 +128,14 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(wide.tiles.count, line.count)
         XCTAssertEqual(tall.tiles.count, line.count)
         XCTAssertGreaterThan(Double(wide.width) / Double(wide.height), Double(tall.width) / Double(tall.height))
+
+        let short = try dominoes(["line": ["5-0", "0-6", "6-6", "6-3", "3-4", "4-4", "4-5", "5-2"],
+                                  "spinner": 4, "north": ["4-1", "1-3"]]).game
+        let landscape = try DominoesLayout.create(game: short, width: 1200, height: 400)
+        let portrait = try DominoesLayout.create(game: short, width: 300, height: 500)
+        XCTAssertGreaterThan(portrait.height, portrait.width)
+        XCTAssertGreaterThan(min(300 / Double(portrait.width), 500 / Double(portrait.height)),
+                             1.5 * min(300 / Double(landscape.width), 500 / Double(landscape.height)))
     }
 
     private func spit(_ changes: [String: Any] = [:]) throws -> SpitTexts {

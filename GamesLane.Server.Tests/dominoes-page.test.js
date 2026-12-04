@@ -7,6 +7,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "dominoes.js"), "utf8").replace(/\r\n/g, "\n");
+const targetSide = vm.runInNewContext(`${source.match(/const targetSide = .+;/)[0]}\ntargetSide`);
 const layoutSource = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "dominoes-layout.js"), "utf8");
 const layoutContext = vm.createContext({});
 vm.runInContext(layoutSource, layoutContext);
@@ -64,6 +65,7 @@ test("dragging to a highlighted tile chooses its nearest available side", () => 
         removeEventListener: (name) => { delete listeners[name]; },
         setTimeout() {},
         send: (...args) => sent.push(args),
+        targetSide,
     });
     const button = { addEventListener: (name, handler) => { buttonHandlers[name] = handler; } };
     context.fn(button, face, { seat: 2 }, "1-2");
@@ -74,6 +76,44 @@ test("dragging to a highlighted tile chooses its nearest available side", () => 
     assert.deepEqual(sent, [["PlayTile", 2, "1-2", 1]]);
     assert.equal(refreshed, 1);
     assert.equal(context.suppressClick, true);
+
+    slot.dataset.dominoRotated = "true";
+    buttonHandlers.pointerdown({ button: 0, isPrimary: true, pointerId: 8, clientX: 10, clientY: 20 });
+    listeners.pointermove({ pointerId: 8, clientX: 30, clientY: 20, preventDefault() {} });
+    listeners.pointerup({ pointerId: 8, clientX: 50, clientY: 1 });
+    assert.deepEqual(sent[1], ["PlayTile", 2, "1-2", 0]);
+});
+
+test("rotated target buttons point to the displayed sides and send the original targets", () => {
+    const sent = [];
+    const nodes = [];
+    const element = (tag, cls, ...children) => {
+        const node = {
+            tag, cls, children, dataset: {}, attributes: {}, handlers: {},
+            style: { setProperty() {} }, classList: { toggle() {} },
+            setAttribute(name, value) { this.attributes[name] = value; },
+            addEventListener(name, handler) { this.handlers[name] = handler; },
+            append(child) { this.children.push(child); },
+        };
+        nodes.push(node);
+        return node;
+    };
+    const container = { replaceChildren(child) { this.child = child; } };
+    const context = loadFunction("renderBoard", {
+        el: element, $: () => container, handToPlay: () => ({ seat: 2 }), chosenTargets: () => [0, 1],
+        dominoTile: () => element("span", "domino"), targetSide,
+        targetNames: ["Left end", "Right end", "North end", "South end"], targetArrows: ["◀", "▶", "▲", "▼"],
+        chosen: { tile: "1-2" }, t: (text) => text, slidePlaced() {}, send: (...args) => sent.push(args),
+    });
+    context.fn({}, {}, {}, { width: 2, height: 4, rotated: true,
+        tiles: [{ tile: "1-1", x: 0, y: 0, rotation: 0, targets: [0, 1] }] });
+    const buttons = nodes.filter((node) => node.tag === "button");
+    assert.deepEqual(buttons.map((button) => [button.cls, button.children[0], button.attributes["aria-label"]]), [
+        ["domino-place domino-place-2", "▲", "North end"], ["domino-place domino-place-3", "▼", "South end"],
+    ]);
+    buttons[0].handlers.click();
+    buttons[1].handlers.click();
+    assert.deepEqual(sent, [["PlayTile", 2, "1-2", 0], ["PlayTile", 2, "1-2", 1]]);
 });
 
 test("the board fitter keeps the board inside the available width and height", () => {
@@ -200,43 +240,64 @@ test("the layout fits its screen and joins folded corners flush without unrelate
     }
 });
 
+test("a short spinner board rotates in portrait to make tiles substantially larger", () => {
+    const line = ["5-0", "0-6", "6-6", "6-3", "3-4", "4-4", "4-5", "5-2"];
+    const north = ["4-1", "1-3"];
+    const wide = layoutContext.layoutDominoes(line, 4, north, [], 1200, 400);
+    const tall = layoutContext.layoutDominoes(line, 4, north, [], 300, 500);
+    assert.equal(wide.rotated, false);
+    assert.equal(tall.rotated, true);
+    assert.ok(tall.height > tall.width);
+    const tallUnit = Math.min(300 / tall.width, 500 / tall.height);
+    const unrotatedUnit = Math.min(300 / wide.width, 500 / wide.height);
+    assert.ok(tallUnit >= 1.5 * unrotatedUnit);
+    assert.equal(tall.tiles.length, line.length + north.length);
+    assert.deepEqual(Array.from(tall.tiles.flatMap((tile) => tile.targets)).sort(), [0, 1, 2, 3]);
+});
+
 test("spinner arms and doubles remain connected on a client layout", () => {
-    const board = layoutContext.layoutDominoes(
-        ["0-1", "1-1", "1-2", "2-2", "2-3", "3-4", "4-4", "4-5", "5-6", "6-6", "6-7", "7-8", "8-9"],
-        2, ["2-5", "5-5", "5-7", "7-7", "7-9"], ["2-6", "6-8", "8-8", "8-0"], 600, 400);
-    assert.equal(board.tiles.length, 22);
-    assert.deepEqual(Array.from(board.tiles.flatMap((tile) => tile.targets)).sort(), [0, 1, 2, 3]);
-    const edges = new Set();
-    let index = 1;
-    for (const length of [3, 9, 5, 4]) {
-        let previous = 0;
-        for (let i = 0; i < length; i++) {
-            edges.add(`${previous},${index}`);
-            previous = index++;
-        }
+    const line = ["0-1", "1-1", "1-2", "2-2", "2-3", "3-4", "4-4", "4-5", "5-6", "6-6", "6-7", "7-8", "8-9"];
+    const north = ["2-5", "5-5", "5-7", "7-7", "7-9"];
+    const south = ["2-6", "6-8", "8-8", "8-0"];
+    for (const [width, height] of [[600, 400], [300, 900]]) {
+        check(layoutContext.layoutDominoes(line, 2, north, south, width, height));
     }
-    const rect = (tile) => ({
-        left: tile.x, top: tile.y, right: tile.x + (tile.rotation % 180 ? 2 : 4),
-        bottom: tile.y + (tile.rotation % 180 ? 4 : 2),
-    });
-    for (let i = 0; i < board.tiles.length; i++) {
-        const a = rect(board.tiles[i]);
-        for (let j = i + 1; j < board.tiles.length; j++) {
-            const b = rect(board.tiles[j]);
-            const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-            const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-            if (!edges.has(`${i},${j}`)) {
-                assert.ok(x < 0 || y < 0 || x === 0 && y === 0, `unrelated tiles ${i} and ${j} touch`);
-                continue;
+
+    function check(board) {
+        assert.equal(board.tiles.length, 22);
+        assert.deepEqual(Array.from(board.tiles.flatMap((tile) => tile.targets)).sort(), [0, 1, 2, 3]);
+        const edges = new Set();
+        let index = 1;
+        for (const length of [3, 9, 5, 4]) {
+            let previous = 0;
+            for (let i = 0; i < length; i++) {
+                edges.add(`${previous},${index}`);
+                previous = index++;
             }
-            assert.ok(x === 0 && y > 0 || y === 0 && x > 0, `tiles ${i} and ${j} must connect`);
-            for (const [tile, self, other] of [[board.tiles[i], a, b], [board.tiles[j], b, a]]) {
-                const [left, right] = tile.tile.split("-");
-                if (left !== right) continue;
-                if (tile.rotation % 180 && x === 0) {
-                    assert.equal((self.top + self.bottom) / 2, (other.top + other.bottom) / 2, `tiles ${i} and ${j}`);
-                } else if (!(tile.rotation % 180) && y === 0) {
-                    assert.equal((self.left + self.right) / 2, (other.left + other.right) / 2, `tiles ${i} and ${j}`);
+        }
+        const rect = (tile) => ({
+            left: tile.x, top: tile.y, right: tile.x + (tile.rotation % 180 ? 2 : 4),
+            bottom: tile.y + (tile.rotation % 180 ? 4 : 2),
+        });
+        for (let i = 0; i < board.tiles.length; i++) {
+            const a = rect(board.tiles[i]);
+            for (let j = i + 1; j < board.tiles.length; j++) {
+                const b = rect(board.tiles[j]);
+                const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+                const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                if (!edges.has(`${i},${j}`)) {
+                    assert.ok(x < 0 || y < 0 || x === 0 && y === 0, `unrelated tiles ${i} and ${j} touch`);
+                    continue;
+                }
+                assert.ok(x === 0 && y > 0 || y === 0 && x > 0, `tiles ${i} and ${j} must connect`);
+                for (const [tile, self, other] of [[board.tiles[i], a, b], [board.tiles[j], b, a]]) {
+                    const [left, right] = tile.tile.split("-");
+                    if (left !== right) continue;
+                    if (tile.rotation % 180 && x === 0) {
+                        assert.equal((self.top + self.bottom) / 2, (other.top + other.bottom) / 2, `tiles ${i} and ${j}`);
+                    } else if (!(tile.rotation % 180) && y === 0) {
+                        assert.equal((self.left + self.right) / 2, (other.left + other.right) / 2, `tiles ${i} and ${j}`);
+                    }
                 }
             }
         }

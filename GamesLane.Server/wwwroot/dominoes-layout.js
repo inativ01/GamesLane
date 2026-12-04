@@ -2,7 +2,7 @@
 
 // The same layout is used by the page and the Apple TV app.
 function layoutDominoes(line, spinner, north, south, availableWidth, availableHeight) {
-    if (line.length === 0) return { width: 1, height: 1, tiles: [] };
+    if (line.length === 0) return { width: 1, height: 1, tiles: [], rotated: false };
     const values = (tile) => tile.split("-").map(Number);
     const isDouble = (tile) => {
         const [left, right] = values(tile);
@@ -23,7 +23,7 @@ function layoutDominoes(line, spinner, north, south, availableWidth, availableHe
     const root = line[rootIndex];
     const ratio = Math.max(0.1, Math.min(10, availableWidth / Math.max(1, availableHeight)));
 
-    function build(factor) {
+    function build(factor, aspectRatio) {
         const positions = [{
             tile: root, first: { x: 1, y: 1 }, second: isDouble(root) ? { x: 1, y: 3 } : { x: 3, y: 1 },
             targets: [ ...(rootIndex === 0 ? [0] : []), ...(rootIndex === line.length - 1 ? [1] : []),
@@ -31,16 +31,16 @@ function layoutDominoes(line, spinner, north, south, availableWidth, availableHe
         }];
         const west = line.slice(0, rootIndex).reverse().map(reverse);
         const east = line.slice(rootIndex + 1);
-        addArm(west, 0, (p) => ({ x: -p.x, y: (isDouble(root) ? 2 : 1) + p.y }), ratio);
-        addArm(east, 1, (p) => ({ x: (isDouble(root) ? 2 : 4) + p.x, y: (isDouble(root) ? 2 : 1) - p.y }), ratio);
-        addArm(north, 2, (p) => ({ x: 1 - p.y, y: -p.x }), 1 / ratio);
-        addArm(south, 3, (p) => ({ x: 1 + p.y, y: 4 + p.x }), 1 / ratio);
+        addArm(west, 0, (p) => ({ x: -p.x, y: (isDouble(root) ? 2 : 1) + p.y }), aspectRatio);
+        addArm(east, 1, (p) => ({ x: (isDouble(root) ? 2 : 4) + p.x, y: (isDouble(root) ? 2 : 1) - p.y }), aspectRatio);
+        addArm(north, 2, (p) => ({ x: 1 - p.y, y: -p.x }), 1 / aspectRatio);
+        addArm(south, 3, (p) => ({ x: 1 + p.y, y: 4 + p.x }), 1 / aspectRatio);
         const rectangles = positions.map(bounds);
         const left = Math.min(...rectangles.map((r) => r.left));
         const right = Math.max(...rectangles.map((r) => r.right));
         const top = Math.min(...rectangles.map((r) => r.top));
         const bottom = Math.max(...rectangles.map((r) => r.bottom));
-        return { width: right - left, height: bottom - top, tiles: positions.map((p) => ({
+        return { width: right - left, height: bottom - top, rotated: false, tiles: positions.map((p) => ({
             tile: p.tile, x: Math.min(p.first.x, p.second.x) - 1 - left, y: Math.min(p.first.y, p.second.y) - 1 - top,
             rotation: p.second.x > p.first.x ? 0 : p.second.y > p.first.y ? 90 : p.second.x < p.first.x ? 180 : 270,
             targets: p.targets,
@@ -95,7 +95,17 @@ function layoutDominoes(line, spinner, north, south, availableWidth, availableHe
         }
     }
 
-    const layouts = [0.7, 1, 1.5].map(build);
+    function rotate(board) {
+        return {
+            width: board.height, height: board.width, rotated: true,
+            tiles: board.tiles.map((tile) => ({
+                ...tile, x: board.height - tile.y - (tile.rotation % 180 ? 4 : 2), y: tile.x,
+                rotation: (tile.rotation + 90) % 360,
+            })),
+        };
+    }
+
+    const layouts = [0.7, 1, 1.5].flatMap((factor) => [build(factor, ratio), rotate(build(factor, 1 / ratio))]);
     return layouts.reduce((best, layout) => Math.min(availableWidth / layout.width, availableHeight / layout.height)
         > Math.min(availableWidth / best.width, availableHeight / best.height) ? layout : best);
 }

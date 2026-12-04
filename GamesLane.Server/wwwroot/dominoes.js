@@ -61,6 +61,7 @@ const handToPlay = (game, view) => (game.phase === "Playing" ? myHands(game, vie
 // A target button for the chosen tile: "Left end", "Right end" or "Play here".
 const targetNames = ["Left end", "Right end", "North end", "South end"];
 const targetArrows = ["◀", "▶", "▲", "▼"];
+const targetSide = (target, rotated) => rotated ? [2, 3, 1, 0][target] : target;
 
 // The status line: 👉 when the viewer must act, ⏳ while they wait, 🏁 after a round and 🏆 for the winners.
 function statusText(game, state, view) {
@@ -146,6 +147,7 @@ function renderBoard(game, state, view, layout) {
         const available = tile.targets.filter((target) => targets.includes(target));
         slot.dataset.tile = tile.tile;
         slot.dataset.dominoTargets = available.join(",");
+        slot.dataset.dominoRotated = String(Boolean(layout.rotated));
         slot.classList.toggle("available", available.length > 0);
         slot.style.setProperty("--x", tile.x);
         slot.style.setProperty("--y", tile.y);
@@ -155,7 +157,7 @@ function renderBoard(game, state, view, layout) {
         if (available.length === 1) {
             slot.setAttribute("role", "button");
             slot.setAttribute("tabindex", "0");
-            slot.setAttribute("aria-label", t(targetNames[available[0]]));
+            slot.setAttribute("aria-label", t(targetNames[targetSide(available[0], layout.rotated)]));
             const play = () => send("PlayTile", hand.seat, chosen.tile, available[0]);
             slot.addEventListener("click", play);
             slot.addEventListener("keydown", (event) => {
@@ -166,9 +168,10 @@ function renderBoard(game, state, view, layout) {
             });
         } else if (available.length > 1) {
             for (const target of available) {
-                const button = el("button", `domino-place domino-place-${target}`, targetArrows[target]);
+                const side = targetSide(target, layout.rotated);
+                const button = el("button", `domino-place domino-place-${side}`, targetArrows[side]);
                 button.type = "button";
-                button.setAttribute("aria-label", t(targetNames[target]));
+                button.setAttribute("aria-label", t(targetNames[side]));
                 button.addEventListener("click", () => send("PlayTile", hand.seat, chosen.tile, target));
                 slot.append(button);
             }
@@ -289,7 +292,9 @@ function wireTileDrag(button, face, hand, tile) {
             const rect = slot.getBoundingClientRect();
             const distances = [Math.abs(e.clientX - rect.left), Math.abs(e.clientX - rect.right),
                 Math.abs(e.clientY - rect.top), Math.abs(e.clientY - rect.bottom)];
-            const target = targets.reduce((best, candidate) => distances[candidate] < distances[best] ? candidate : best);
+            const rotated = slot.dataset.dominoRotated === "true";
+            const target = targets.reduce((best, candidate) =>
+                distances[targetSide(candidate, rotated)] < distances[targetSide(best, rotated)] ? candidate : best);
             send("PlayTile", hand.seat, tile, target);
         };
         addEventListener("pointermove", move, { passive: false });
