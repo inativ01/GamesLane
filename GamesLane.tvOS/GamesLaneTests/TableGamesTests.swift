@@ -89,6 +89,7 @@ final class TableGamesTests: XCTestCase {
         var value: [String: Any] = [
             "style": "Block", "teams": false, "target": 100, "roundNumber": 2, "phase": "Playing", "turn": 0,
             "hasDrawn": false, "line": ["3-5", "5-5", "5-1"], "openEndSum": 4, "boneyard": 14,
+            "spinner": 5, "north": [], "south": [],
             "board": ["width": 5, "height": 2, "tiles": [["tile": "5-5", "x": 2, "y": 0, "rotation": 90]]],
             "players": [["seat": 0, "side": 0, "tileCount": 6], ["seat": 1, "side": 1, "tileCount": 5]],
             "sideScores": [["side": 0, "seats": [0], "score": 12], ["side": 1, "seats": [1], "score": 30]],
@@ -117,6 +118,16 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(over.resultTags(1), ["Domino!", "🏆 Winner"])
         XCTAssertEqual(over.resultPoints(1), "+12 · 42 points")
         XCTAssertEqual(over.message, "")
+    }
+
+    func testDominoesLayoutAdaptsToTheAvailableSpace() throws {
+        let line = (0..<40).map { "\($0)-\($0 + 1)" }
+        let game = try dominoes(["line": line, "spinner": NSNull()]).game
+        let wide = try DominoesLayout.create(game: game, width: 1200, height: 400)
+        let tall = try DominoesLayout.create(game: game, width: 400, height: 1200)
+        XCTAssertEqual(wide.tiles.count, line.count)
+        XCTAssertEqual(tall.tiles.count, line.count)
+        XCTAssertGreaterThan(Double(wide.width) / Double(wide.height), Double(tall.width) / Double(tall.height))
     }
 
     private func spit(_ changes: [String: Any] = [:]) throws -> SpitTexts {

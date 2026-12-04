@@ -1,4 +1,5 @@
 import Foundation
+import JavaScriptCore
 
 /// Dominoes' public state (`DominoesState` in Sessions/DominoesSession.cs). Seats are session seats; a side is a player,
 /// or a team of two. Tiles are text such as "3-5" in the direction laid.
@@ -56,6 +57,9 @@ struct DominoesState: Decodable, Equatable {
     let phase: String
     let turn: Int
     let line: [String]
+    let spinner: Int?
+    let north: [String]
+    let south: [String]
     let board: Board
     let openEndSum: Int
     let boneyard: Int
@@ -77,6 +81,31 @@ struct DominoesState: Decodable, Equatable {
     /// A tile's two ends: "3-5" is 3 and 5.
     static func ends(_ tile: String) -> [Int] {
         tile.split(separator: "-").compactMap { Int($0) }
+    }
+}
+
+/// Lays out the board for the room available on the TV, using the same geometry as the web page.
+enum DominoesLayout {
+    static func create(game: DominoesState, width: CGFloat, height: CGFloat) throws -> DominoesState.Board {
+        guard let url = Bundle.main.url(forResource: "dominoes-layout", withExtension: "js"),
+              let context = JSContext() else {
+            throw NSError(domain: "DominoesLayout", code: 1, userInfo: [NSLocalizedDescriptionKey: "Layout script unavailable"])
+        }
+        let script = try String(contentsOf: url, encoding: .utf8)
+        context.evaluateScript(script)
+        if let exception = context.exception {
+            throw NSError(domain: "DominoesLayout", code: 2, userInfo: [NSLocalizedDescriptionKey: exception.toString() ?? "Invalid layout script"])
+        }
+        let spinner: Any = game.spinner.map { $0 as Any } ?? NSNull()
+        guard let function = context.objectForKeyedSubscript("layoutDominoes"),
+              let value = function.call(withArguments: [game.line, spinner, game.north, game.south, Double(width), Double(height)]),
+              context.exception == nil,
+              let json = context.objectForKeyedSubscript("JSON").invokeMethod("stringify", withArguments: [value])?.toString(),
+              let data = json.data(using: .utf8) else {
+            throw NSError(domain: "DominoesLayout", code: 3,
+                          userInfo: [NSLocalizedDescriptionKey: context.exception?.toString() ?? "Invalid layout result"])
+        }
+        return try JSONDecoder().decode(DominoesState.Board.self, from: data)
     }
 }
 

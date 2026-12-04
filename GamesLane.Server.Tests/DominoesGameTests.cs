@@ -217,6 +217,11 @@ public class DominoesGameTests
                 }
                 Assert.True(overlapX == 0 && overlapY > 0 || overlapY == 0 && overlapX > 0,
                     $"Connected tiles {i} and {j} must touch without overlapping.");
+                if (!Tile.Parse(first.Tile).IsDouble && !Tile.Parse(second.Tile).IsDouble
+                    && first.Rotation % 180 != second.Rotation % 180)
+                {
+                    Assert.True(overlapX == 2 || overlapY == 2, $"Corner tiles {i} and {j} must connect flush.");
+                }
                 CheckDouble(first, a, b);
                 CheckDouble(second, b, a);
             }
@@ -235,12 +240,12 @@ public class DominoesGameTests
             if (tile.Rotation % 180 != 0 && (bounds.Left == neighbor.Right || bounds.Right == neighbor.Left))
             {
                 var middle = (bounds.Top + bounds.Bottom) / 2;
-                Assert.True(middle == neighbor.Top + 1 || middle == neighbor.Bottom - 1);
+                Assert.Equal(middle, (neighbor.Top + neighbor.Bottom) / 2);
             }
             if (tile.Rotation % 180 == 0 && (bounds.Top == neighbor.Bottom || bounds.Bottom == neighbor.Top))
             {
                 var middle = (bounds.Left + bounds.Right) / 2;
-                Assert.True(middle == neighbor.Left + 1 || middle == neighbor.Right - 1);
+                Assert.Equal(middle, (neighbor.Left + neighbor.Right) / 2);
             }
         }
     }

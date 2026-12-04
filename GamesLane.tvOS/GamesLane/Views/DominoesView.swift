@@ -51,7 +51,7 @@ struct DominoesView: View {
     }
 
     private var board: some View {
-        let layout = game.board
+        let layout = boardLayout()
         let unit = min(24, 1700 / CGFloat(layout.width), 460 / CGFloat(layout.height))
         return ZStack(alignment: .topLeading) {
             ForEach(Array(layout.tiles.enumerated()), id: \.offset) { _, tile in
@@ -65,6 +65,15 @@ struct DominoesView: View {
         .frame(width: CGFloat(layout.width) * unit, height: CGFloat(layout.height) * unit)
         .frame(maxWidth: .infinity, minHeight: 80)
         .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func boardLayout() -> DominoesState.Board {
+        do {
+            return try DominoesLayout.create(game: game, width: 1700, height: 460)
+        } catch {
+            NSLog("Dominoes layout failed: %@", String(describing: error))
+            return game.board
+        }
     }
 
     private func result(_ dominoes: DominoesTexts, _ side: DominoesState.Side) -> some View {

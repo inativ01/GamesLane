@@ -7,6 +7,9 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "dominoes.js"), "utf8").replace(/\r\n/g, "\n");
+const layoutSource = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "dominoes-layout.js"), "utf8");
+const layoutContext = vm.createContext({});
+vm.runInContext(layoutSource, layoutContext);
 
 function loadFunction(name, globals) {
     const start = source.indexOf(`function ${name}(`);
@@ -93,6 +96,8 @@ test("the board fitter keeps the board inside the available width and height", (
         $: (id) => elements[id],
         tvDisplay: false,
         currentGame: { board: { width: 20, height: 10 } },
+        currentLayout: { width: 20, height: 10 },
+        layoutDominoes: () => ({ width: 20, height: 10 }),
         screenBottom: () => 600,
     });
     context.fn();
@@ -116,11 +121,126 @@ test("a crowded TV scales the whole game instead of reducing the board to a sliv
         $: (id) => ({ "game-screen": screen, "dominoes-board": { firstElementChild: board, clientWidth: 600 } })[id],
         tvDisplay: true,
         currentGame: { board: { width: 20, height: 10 } },
+        currentLayout: { width: 20, height: 10 },
+        layoutDominoes: () => ({ width: 20, height: 10 }),
         screenBottom: () => 600,
     });
     context.fn();
     assert.equal(unit, 12);
     assert.ok(Number(screen.style.zoom) < 1);
+});
+
+test("resizing recalculates the board for the available space", () => {
+    let width = 300;
+    const seen = [];
+    const board = {
+        style: { setProperty() {} },
+        getBoundingClientRect: () => ({ top: 100, bottom: 200 }),
+    };
+    const container = { firstElementChild: board, get clientWidth() { return width; } };
+    const screen = { hidden: false, style: { removeProperty() {} } };
+    const context = loadFunction("fitDominoesBoard", {
+        $: (id) => ({ "game-screen": screen, "dominoes-board": container,
+            "dominoes-hands": { getBoundingClientRect: () => ({ bottom: 250 }) } })[id],
+        tvDisplay: false, currentGame: { line: [], spinner: null, north: [], south: [] },
+        currentState: {}, currentView: {}, currentLayout: null,
+        layoutDominoes: (_line, _spinner, _north, _south, w, h) => {
+            seen.push([w, h]);
+            return { width: w, height: 10, tiles: [] };
+        },
+        renderBoard() {},
+        screenBottom: () => 600,
+    });
+    context.fn();
+    width = 600;
+    context.fn();
+    assert.deepEqual(seen, [[300, 442], [600, 442]]);
+    assert.equal(context.currentLayout.width, 600);
+});
+
+test("the layout fits its screen and joins folded corners flush without unrelated contacts", () => {
+    const line = Array.from({ length: 40 }, (_, i) => `${i}-${i + 1}`);
+    const wide = layoutContext.layoutDominoes(line, null, [], [], 1200, 400);
+    const tall = layoutContext.layoutDominoes(line, null, [], [], 400, 1200);
+    assert.ok(wide.width / wide.height > tall.width / tall.height);
+    assert.ok(Math.min(1200 / wide.width, 400 / wide.height) > Math.min(1200 / tall.width, 400 / tall.height));
+    assert.ok(Math.min(400 / tall.width, 1200 / tall.height) > Math.min(400 / wide.width, 1200 / wide.height));
+    for (const board of [wide, tall]) {
+        assert.equal(board.tiles.length, line.length);
+        const edges = new Set();
+        let index = 1;
+        for (const length of [20, 19]) {
+            let previous = 0;
+            for (let i = 0; i < length; i++) {
+                edges.add(`${previous},${index}`);
+                previous = index++;
+            }
+        }
+        const rect = (tile) => ({
+            left: tile.x, top: tile.y, right: tile.x + (tile.rotation % 180 ? 2 : 4),
+            bottom: tile.y + (tile.rotation % 180 ? 4 : 2),
+        });
+        let corners = 0;
+        for (let i = 0; i < board.tiles.length; i++) {
+            const a = rect(board.tiles[i]);
+            assert.ok(a.left >= 0 && a.top >= 0 && a.right <= board.width && a.bottom <= board.height);
+            for (let j = i + 1; j < board.tiles.length; j++) {
+                const b = rect(board.tiles[j]);
+                const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+                const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                if (edges.has(`${i},${j}`)) {
+                    assert.ok(x === 0 && y === 2 || y === 0 && x === 2, `tiles ${i} and ${j} must connect flush`);
+                    if (board.tiles[i].rotation % 180 !== board.tiles[j].rotation % 180) corners++;
+                } else {
+                    assert.ok(x < 0 || y < 0 || x === 0 && y === 0, `unrelated tiles ${i} and ${j} touch`);
+                }
+            }
+        }
+        assert.ok(corners >= 2);
+    }
+});
+
+test("spinner arms and doubles remain connected on a client layout", () => {
+    const board = layoutContext.layoutDominoes(
+        ["0-1", "1-1", "1-2", "2-2", "2-3", "3-4", "4-4", "4-5", "5-6", "6-6", "6-7", "7-8", "8-9"],
+        2, ["2-5", "5-5", "5-7", "7-7", "7-9"], ["2-6", "6-8", "8-8", "8-0"], 600, 400);
+    assert.equal(board.tiles.length, 22);
+    assert.deepEqual(Array.from(board.tiles.flatMap((tile) => tile.targets)).sort(), [0, 1, 2, 3]);
+    const edges = new Set();
+    let index = 1;
+    for (const length of [3, 9, 5, 4]) {
+        let previous = 0;
+        for (let i = 0; i < length; i++) {
+            edges.add(`${previous},${index}`);
+            previous = index++;
+        }
+    }
+    const rect = (tile) => ({
+        left: tile.x, top: tile.y, right: tile.x + (tile.rotation % 180 ? 2 : 4),
+        bottom: tile.y + (tile.rotation % 180 ? 4 : 2),
+    });
+    for (let i = 0; i < board.tiles.length; i++) {
+        const a = rect(board.tiles[i]);
+        for (let j = i + 1; j < board.tiles.length; j++) {
+            const b = rect(board.tiles[j]);
+            const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (!edges.has(`${i},${j}`)) {
+                assert.ok(x < 0 || y < 0 || x === 0 && y === 0, `unrelated tiles ${i} and ${j} touch`);
+                continue;
+            }
+            assert.ok(x === 0 && y > 0 || y === 0 && x > 0, `tiles ${i} and ${j} must connect`);
+            for (const [tile, self, other] of [[board.tiles[i], a, b], [board.tiles[j], b, a]]) {
+                const [left, right] = tile.tile.split("-");
+                if (left !== right) continue;
+                if (tile.rotation % 180 && x === 0) {
+                    assert.equal((self.top + self.bottom) / 2, (other.top + other.bottom) / 2, `tiles ${i} and ${j}`);
+                } else if (!(tile.rotation % 180) && y === 0) {
+                    assert.equal((self.left + self.right) / 2, (other.left + other.right) / 2, `tiles ${i} and ${j}`);
+                }
+            }
+        }
+    }
 });
 
 test("the open-end counter appears only in All Fives and shows non-scoring sums", () => {

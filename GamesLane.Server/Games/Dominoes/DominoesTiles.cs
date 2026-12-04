@@ -175,11 +175,10 @@ public static class DominoesLayout
                 {
                     var first = end + new Point(heading, 0);
                     if (Try(first, first + new Point(2 * heading, 0), end + new Point(4 * heading, 0), heading)) return true;
-                    if (index > 0 && (index + 1 == tiles.Count || !tiles[index + 1].IsDouble))
+                    if (index > 0 && !tiles[index - 1].IsDouble && (index + 1 == tiles.Count || !tiles[index + 1].IsDouble))
                     {
                         var second = first + new Point(0, 2);
-                        // Offset the return row so it cannot touch the preceding row.
-                        if (Try(first, second, second + new Point(-heading, 1), -heading)) return true;
+                        if (Try(first, second, second + new Point(heading, 2), -heading)) return true;
                     }
                 }
                 return false;

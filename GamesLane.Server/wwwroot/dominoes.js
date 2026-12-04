@@ -13,6 +13,9 @@ const PIP_SPOTS = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: 
 let chosen = { seat: null, tile: null };
 let suppressClick = false;
 let currentGame = null;
+let currentState = null;
+let currentView = null;
+let currentLayout = null;
 
 const ends = (text) => text.split("-").map(Number);
 const playerOf = (game, seat) => game.players.find((p) => p.seat === seat);
@@ -131,13 +134,13 @@ function flyDrawn(view) {
     drawnBy = null;
 }
 
-function renderBoard(game, state, view) {
+function renderBoard(game, state, view, layout) {
     const hand = handToPlay(game, view);
     const targets = hand ? chosenTargets(hand) : [];
     const board = el("div", "domino-layout");
-    board.style.setProperty("--columns", game.board.width);
-    board.style.setProperty("--rows", game.board.height);
-    for (const tile of game.board.tiles) {
+    board.style.setProperty("--columns", layout.width);
+    board.style.setProperty("--rows", layout.height);
+    for (const tile of layout.tiles) {
         const face = dominoTile(tile.tile);
         const slot = el("div", "domino-board-tile", face);
         const available = tile.targets.filter((target) => targets.includes(target));
@@ -178,7 +181,7 @@ function renderBoard(game, state, view) {
 
 function fitDominoesBoard() {
     const screen = $("game-screen");
-    const board = $("dominoes-board").firstElementChild;
+    let board = $("dominoes-board").firstElementChild;
     if (screen.hidden || !board) return;
     screen.style.removeProperty("zoom");
     const boardRect = board.getBoundingClientRect();
@@ -186,9 +189,15 @@ function fitDominoesBoard() {
     const below = Math.max(0, bottom - boardRect.bottom) + 8;
     const width = $("dominoes-board").clientWidth;
     const height = Math.max(1, screenBottom() - boardRect.top - below);
-    const widthUnit = width / currentGame.board.width;
+    const layout = layoutDominoes(currentGame.line, currentGame.spinner, currentGame.north, currentGame.south, width, height);
+    if (JSON.stringify(layout) !== JSON.stringify(currentLayout)) {
+        currentLayout = layout;
+        renderBoard(currentGame, currentState, currentView, layout);
+        board = $("dominoes-board").firstElementChild;
+    }
+    const widthUnit = width / layout.width;
     const unit = Math.max(tvDisplay ? Math.min(12, widthUnit) : 0,
-        Math.min(28, widthUnit, height / currentGame.board.height));
+        Math.min(28, widthUnit, height / layout.height));
     board.style.setProperty("--domino-unit", `${unit}px`);
     if (tvDisplay) {
         const rect = screen.getBoundingClientRect();
@@ -347,13 +356,16 @@ function noticeSuccess(game, state, view) {
 
 const dominoes = startSessionPage("Dominoes", (game, state, view) => {
     currentGame = game;
+    currentState = state;
+    currentView = view;
+    currentLayout = game.board;
     const hand = handToPlay(game, view);
     if (!hand || chosenTargets(hand).length === 0) chosen = { seat: null, tile: null };
     $("status").textContent = statusText(game, state, view);
     noticeSuccess(game, state, view);
     noticeAction(game, state, view);
     renderEndSum(game);
-    renderBoard(game, state, view);
+    renderBoard(game, state, view, currentLayout);
     const message = messageText(game, state, view);
     $("dominoes-message").textContent = message;
     $("dominoes-message").hidden = !message;
