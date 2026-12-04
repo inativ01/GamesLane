@@ -64,22 +64,35 @@ public static class DominoesTiles
     public static IEnumerable<Tile> Sorted(IEnumerable<Tile> tiles) => tiles.OrderBy(t => t.Low).ThenBy(t => t.High);
 }
 
-/// <summary>A tile's position in half-tile units and its clockwise rotation.</summary>
+/// <summary>A tile's position in quarter-tile units and its clockwise rotation.</summary>
 public record DominoesBoardTile(string Tile, int X, int Y, int Rotation, IReadOnlyList<int> Targets);
 
 /// <summary>A connected layout of the line and its spinner arms.</summary>
 public record DominoesBoard(int Width, int Height, IReadOnlyList<DominoesBoardTile> Tiles);
 
-/// <summary>Places each arm in its own quadrant, folding it back when a row is full.</summary>
+/// <summary>Places connected tiles with space between unrelated tiles, folding each arm when needed.</summary>
 public static class DominoesLayout
 {
     private readonly record struct Point(int X, int Y)
     {
         public static Point operator +(Point a, Point b) => new(a.X + b.X, a.Y + b.Y);
-        public static Point operator -(Point a) => new(-a.X, -a.Y);
     }
 
     private readonly record struct Placement(LaidTile Tile, Point First, Point Second);
+
+    private readonly record struct Bounds(int Left, int Top, int Right, int Bottom)
+    {
+        public static Bounds Of(Placement tile) => new(
+            Math.Min(tile.First.X, tile.Second.X) - 1, Math.Min(tile.First.Y, tile.Second.Y) - 1,
+            Math.Max(tile.First.X, tile.Second.X) + 1, Math.Max(tile.First.Y, tile.Second.Y) + 1);
+
+        public bool Touches(Bounds other) =>
+            Left <= other.Right && Right >= other.Left && Top <= other.Bottom && Bottom >= other.Top
+            && !((Left == other.Right || Right == other.Left) && (Top == other.Bottom || Bottom == other.Top));
+
+        public bool Overlaps(Bounds other) =>
+            Left < other.Right && Right > other.Left && Top < other.Bottom && Bottom > other.Top;
+    }
 
     /// <summary>Creates a layout from the line and its spinner arms.</summary>
     public static DominoesBoard Create(IReadOnlyList<LaidTile> line, int? spinner,
@@ -94,10 +107,10 @@ public static class DominoesLayout
             ? Enumerable.Range(0, line.Count).First(i => line[i].IsDouble && line[i].Left == value)
             : line.Count / 2;
         var root = line[rootIndex];
-        var rootSecond = root.IsDouble ? new Point(0, 1) : new Point(1, 0);
+        var rootSecond = root.IsDouble ? new Point(1, 3) : new Point(3, 1);
         var positions = new List<(Placement Placement, List<int> Targets)>
         {
-            (new Placement(root, new Point(0, 0), rootSecond), []),
+            (new Placement(root, new Point(1, 1), rootSecond), []),
         };
         var rootTargets = positions[0].Targets;
         if (rootIndex == 0) rootTargets.Add(0);
@@ -107,78 +120,86 @@ public static class DominoesLayout
 
         var west = line.Take(rootIndex).Reverse().Select(t => new LaidTile(t.Right, t.Left)).ToArray();
         var east = line.Skip(rootIndex + 1).ToArray();
-        AddArm(west, 0, p => root.IsDouble ? new Point(-p.X, 1 + p.Y) : new Point(-p.X, p.Y));
-        AddArm(east, 1, p => root.IsDouble ? new Point(p.X, -p.Y) : new Point(1 + p.X, -p.Y));
-        AddArm(north, 2, p => new Point(-p.Y, -p.X));
-        AddArm(south, 3, p => new Point(p.Y, 1 + p.X));
+        AddArm(west, 0, p => new Point(-p.X, (root.IsDouble ? 2 : 1) + p.Y));
+        AddArm(east, 1, p => new Point((root.IsDouble ? 2 : 4) + p.X, (root.IsDouble ? 2 : 1) - p.Y));
+        AddArm(north, 2, p => new Point(1 - p.Y, -p.X));
+        AddArm(south, 3, p => new Point(1 + p.Y, 4 + p.X));
 
-        var minX = positions.Min(p => Math.Min(p.Placement.First.X, p.Placement.Second.X));
-        var minY = positions.Min(p => Math.Min(p.Placement.First.Y, p.Placement.Second.Y));
-        var maxX = positions.Max(p => Math.Max(p.Placement.First.X, p.Placement.Second.X));
-        var maxY = positions.Max(p => Math.Max(p.Placement.First.Y, p.Placement.Second.Y));
-        return new DominoesBoard(maxX - minX + 1, maxY - minY + 1, [.. positions.Select(p =>
+        var minX = positions.Min(p => Bounds.Of(p.Placement).Left);
+        var minY = positions.Min(p => Bounds.Of(p.Placement).Top);
+        var maxX = positions.Max(p => Bounds.Of(p.Placement).Right);
+        var maxY = positions.Max(p => Bounds.Of(p.Placement).Bottom);
+        return new DominoesBoard(maxX - minX, maxY - minY, [.. positions.Select(p =>
         {
             var first = p.Placement.First;
             var second = p.Placement.Second;
             var rotation = second.X > first.X ? 0 : second.Y > first.Y ? 90 : second.X < first.X ? 180 : 270;
-            return new DominoesBoardTile(p.Placement.Tile.ToString(), Math.Min(first.X, second.X) - minX,
-                Math.Min(first.Y, second.Y) - minY, rotation, p.Targets);
+            return new DominoesBoardTile(p.Placement.Tile.ToString(), Math.Min(first.X, second.X) - 1 - minX,
+                Math.Min(first.Y, second.Y) - 1 - minY, rotation, p.Targets);
         })]);
 
         void AddArm(IReadOnlyList<LaidTile> tiles, int target, Func<Point, Point> transform)
         {
-            var arm = PlaceArm(tiles);
+            var arm = PlaceArm(tiles, transform, positions.Select(p => p.Placement).ToArray());
             for (var i = 0; i < arm.Count; i++)
             {
                 var placed = arm[i];
-                positions.Add((new Placement(placed.Tile, transform(placed.First), transform(placed.Second)),
-                    i == arm.Count - 1 ? [target] : []));
+                positions.Add((placed, i == arm.Count - 1 ? [target] : []));
             }
         }
     }
 
-    private static IReadOnlyList<Placement> PlaceArm(IReadOnlyList<LaidTile> tiles)
+    private static IReadOnlyList<Placement> PlaceArm(IReadOnlyList<LaidTile> tiles, Func<Point, Point> transform,
+        IReadOnlyList<Placement> existing)
     {
         if (tiles.Count == 0) return [];
-        var initialWidth = Math.Max(6, (int)Math.Ceiling(Math.Sqrt(tiles.Count * 2.0)));
-        for (var width = initialWidth; width <= Math.Max(initialWidth, 2 * tiles.Count + 2); width++)
+        var initialWidth = Math.Max(12, (int)Math.Ceiling(Math.Sqrt(tiles.Count * 8.0)));
+        for (var width = initialWidth; width <= Math.Max(initialWidth, 4 * tiles.Count + 5); width += 2)
         {
-            var occupied = new HashSet<Point> { new(0, 0) };
             var result = new List<Placement>();
-            var remaining = 10000;
-            if (Place(0, new Point(0, 0), 1, false)) return result;
+            // Widen the arm if a compact layout takes too long to find.
+            var remaining = 500;
+            if (Place(0, new Point(0, 0), 1)) return result;
 
-            bool Place(int index, Point end, int heading, bool turning)
+            bool Place(int index, Point end, int heading)
             {
                 if (index == tiles.Count) return true;
                 if (--remaining < 0) return false;
                 var tile = tiles[index];
-                var direction = turning ? -heading : heading;
-                var first = end + new Point(direction, 0);
                 if (tile.IsDouble)
                 {
-                    if (Try(first, first + new Point(0, 1), direction, false)) return true;
-                    if (Try(first, first + new Point(0, -1), direction, false)) return true;
+                    var first = end + new Point(heading, -1);
+                    if (Try(first, first + new Point(0, 2), end + new Point(2 * heading, 0), heading)) return true;
                 }
                 else
                 {
-                    if (Try(first, first + new Point(direction, 0), direction, false)) return true;
-                    if (!turning && Try(first, first + new Point(0, 1), heading, true)) return true;
+                    var first = end + new Point(heading, 0);
+                    if (Try(first, first + new Point(2 * heading, 0), end + new Point(4 * heading, 0), heading)) return true;
+                    if (index > 0 && (index + 1 == tiles.Count || !tiles[index + 1].IsDouble))
+                    {
+                        var second = first + new Point(0, 2);
+                        // Offset the return row so it cannot touch the preceding row.
+                        if (Try(first, second, second + new Point(-heading, 1), -heading)) return true;
+                    }
                 }
                 return false;
 
-                bool Try(Point a, Point b, int nextHeading, bool nextTurning)
+                bool Try(Point a, Point b, Point next, int nextHeading)
                 {
-                    if (a.X < 1 || b.X < 1 || a.X > width || b.X > width || a.Y < 0 || b.Y < 0
-                        || occupied.Contains(a) || occupied.Contains(b)) return false;
-                    occupied.Add(a);
-                    occupied.Add(b);
-                    result.Add(new Placement(tile, a, b));
-                    var next = tile.IsDouble ? a : b;
-                    if (Place(index + 1, next, nextHeading, nextTurning)) return true;
+                    // Keep the corridor beside the root free for the other arms.
+                    if (Math.Min(a.X, b.X) < (index == 0 ? 1 : 3)
+                        || Math.Max(a.X, b.X) + 1 > width || Math.Min(a.Y, b.Y) < -1)
+                        return false;
+                    var placed = new Placement(tile, transform(a), transform(b));
+                    var bounds = Bounds.Of(placed);
+                    var previous = result.Count > 0 ? result[^1] : existing[0];
+                    if (bounds.Overlaps(Bounds.Of(previous))
+                        || existing.Skip(result.Count == 0 ? 1 : 0).Any(other => bounds.Touches(Bounds.Of(other)))
+                        || result.Take(Math.Max(0, result.Count - 1)).Any(other => bounds.Touches(Bounds.Of(other))))
+                        return false;
+                    result.Add(placed);
+                    if (Place(index + 1, next, nextHeading)) return true;
                     result.RemoveAt(result.Count - 1);
-                    occupied.Remove(a);
-                    occupied.Remove(b);
                     return false;
                 }
             }

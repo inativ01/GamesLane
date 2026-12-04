@@ -5996,8 +5996,7 @@ main.spades #game-screen > :not(.rp-top) {
     white-space: nowrap;
 }
 
-/* Dominoes: ivory tiles, each half a 3 × 3 grid of spots (or its number above 6), in rows that read from left to right
-   in every language; on top, the players and the line (or the engine and the trains, one per row). */
+/* Dominoes: ivory tiles, each half a 3 × 3 grid of spots, read from left to right in every language. */
 .domino {
     display: inline-flex;
     flex: none;
@@ -6084,7 +6083,7 @@ main.spades #game-screen > :not(.rp-top) {
 }
 
 .domino-layout {
-    --domino-unit: 24px;
+    --domino-unit: 12px;
     position: relative;
     width: calc(var(--columns) * var(--domino-unit));
     height: calc(var(--rows) * var(--domino-unit));
@@ -6103,10 +6102,10 @@ main.spades #game-screen > :not(.rp-top) {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: calc(2 * var(--domino-unit));
-    height: var(--domino-unit);
+    width: calc(4 * var(--domino-unit));
+    height: calc(2 * var(--domino-unit));
     box-sizing: border-box;
-    font-size: calc(var(--domino-unit) / 2);
+    font-size: var(--domino-unit);
 }
 
 .domino-board-tile .domino-half {
@@ -6151,13 +6150,6 @@ button.domino-button {
     border: 0;
     background: none;
     touch-action: none;
-}
-
-.dominoes-players {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.3rem;
 }
 
 /* Rummy: GamesLane cards. Each set on the table is a row of overlapping cards, each showing only its corner (rank and

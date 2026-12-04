@@ -1,7 +1,7 @@
 "use strict";
 
 // Dominoes: each player adds a tile matching an open end. Each player's own tiles come in view.private. On top, the
-// players and the board; below, the user's hands; at the bottom, the players' table (players can hide it).
+// board; below, the user's hands; at the bottom, the players' table (players can hide it).
 
 const TABLE_SHOWN_KEY = "dominoes.tableShown";
 const TABLE_IDS = { head: "dominoes-round", toggle: "dominoes-toggle-table", body: "dominoes-table-body", players: "dominoes-sides" };
@@ -120,14 +120,14 @@ function slidePlaced(view, board) {
     if (age === null) return;
     const key = (tile) => ends(tile).sort((a, b) => a - b).join("-");
     const tile = [...board.children].find((item) => key(item.dataset.tile) === key(placed.tile));
-    flyFrom(tile, seatSpot(view, placed.seat, "dominoes-hands", "dominoes-players"), age, TILE_MOVE_MS);
+    flyFrom(tile, seatSpot(view, placed.seat, "dominoes-hands", "dominoes-sides"), age, TILE_MOVE_MS);
 }
 
 // The tile drawn flies, face down, from the board to its player.
 function flyDrawn(view) {
     if (drawnBy === null) return;
     const back = el("span", "domino face-down", el("span", "domino-half"), el("span", "domino-half"));
-    flyCard($("dominoes-board"), seatSpot(view, drawnBy, "dominoes-hands", "dominoes-players"), back);
+    flyCard($("dominoes-board"), seatSpot(view, drawnBy, "dominoes-hands", "dominoes-sides"), back);
     drawnBy = null;
 }
 
@@ -146,8 +146,8 @@ function renderBoard(game, state, view) {
         slot.classList.toggle("available", available.length > 0);
         slot.style.setProperty("--x", tile.x);
         slot.style.setProperty("--y", tile.y);
-        slot.style.setProperty("--tile-width", tile.rotation % 180 ? 1 : 2);
-        slot.style.setProperty("--tile-height", tile.rotation % 180 ? 2 : 1);
+        slot.style.setProperty("--tile-width", tile.rotation % 180 ? 2 : 4);
+        slot.style.setProperty("--tile-height", tile.rotation % 180 ? 4 : 2);
         face.style.transform = `translate(-50%, -50%) rotate(${tile.rotation}deg)`;
         if (available.length === 1) {
             slot.setAttribute("role", "button");
@@ -187,8 +187,8 @@ function fitDominoesBoard() {
     const width = $("dominoes-board").clientWidth;
     const height = Math.max(1, screenBottom() - boardRect.top - below);
     const widthUnit = width / currentGame.board.width;
-    const unit = Math.max(tvDisplay ? Math.min(24, widthUnit) : 0,
-        Math.min(56, widthUnit, height / currentGame.board.height));
+    const unit = Math.max(tvDisplay ? Math.min(12, widthUnit) : 0,
+        Math.min(28, widthUnit, height / currentGame.board.height));
     board.style.setProperty("--domino-unit", `${unit}px`);
     if (tvDisplay) {
         const rect = screen.getBoundingClientRect();
@@ -199,14 +199,9 @@ function fitDominoesBoard() {
 
 addFitter(fitDominoesBoard);
 
-// The players: name, tiles in hand, and whose turn it is.
-function renderPlayers(game, state, view) {
-    $("dominoes-players").replaceChildren(...game.players.map((p) => {
-        const item = el("div", "trick-player", seatLabel(state, p.seat, view));
-        item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
-        item.dataset.seat = String(p.seat);
-        return item;
-    }));
+function renderEndSum(game) {
+    $("dominoes-end-sum").hidden = game.style !== "AllFives";
+    $("dominoes-end-sum").textContent = t("Open ends: {n}", { n: game.openEndSum });
 }
 
 // After a round: for each side, its players' tiles left with their pips, who played their last tile (Domino!) or had the
@@ -357,7 +352,7 @@ const dominoes = startSessionPage("Dominoes", (game, state, view) => {
     $("status").textContent = statusText(game, state, view);
     noticeSuccess(game, state, view);
     noticeAction(game, state, view);
-    renderPlayers(game, state, view);
+    renderEndSum(game);
     renderBoard(game, state, view);
     const message = messageText(game, state, view);
     $("dominoes-message").textContent = message;

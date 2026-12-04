@@ -180,6 +180,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 - On your turn, tap a tile to play it; the tiles you cannot play are greyed. When it fits in more than one place, tap a highlighted tile or its arrow. You can also drag a tile onto the tile to connect to.
 - When you cannot play, **Draw a tile** or **Pass**.
+- In All Fives, the board shows the current sum of the open ends.
 
 ### Rummy
 

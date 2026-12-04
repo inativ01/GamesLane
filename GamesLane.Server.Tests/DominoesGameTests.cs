@@ -59,14 +59,22 @@ public class DominoesGameTests
     {
         var game = Game(new(DominoesStyle.AllFives),
             "5-5 1-5 3-5 0-0 1-1 2-2 3-3", "0-5 4-5 0-1 0-2 0-3 0-4 4-4");
+        Assert.Equal(0, game.OpenEndSum);
         Assert.True(game.TryPlay(0, Tile.Parse("5-5"), 0, out var error), error);
+        Assert.Equal(10, game.OpenEndSum);
         Assert.Equal(10, game.LastAction!.Points);
         Assert.True(game.TryPlay(1, Tile.Parse("0-5"), 1, out error), error);
+        Assert.Equal(10, game.OpenEndSum);
         Assert.Equal(10, game.LastAction!.Points);
         Assert.True(game.TryPlay(0, Tile.Parse("1-5"), 0, out error), error);
+        Assert.Equal(1, game.OpenEndSum);
         Assert.Equal(0, game.LastAction!.Points);
         Assert.True(game.TryPlay(1, Tile.Parse("4-5"), 2, out error), error);
+        Assert.Equal(5, game.OpenEndSum);
         Assert.Equal(5, game.LastAction!.Points);
+        Assert.True(game.TryPlay(0, Tile.Parse("3-5"), 3, out error), error);
+        Assert.Equal(8, game.OpenEndSum);
+        Assert.Equal(0, game.LastAction!.Points);
     }
 
     [Fact]
@@ -78,47 +86,7 @@ public class DominoesGameTests
         var south = new[] { "2-6", "6-8", "8-8", "8-0" }.Select(Laid).ToArray();
         var board = DominoesLayout.Create(line, 2, north, south);
         Assert.Equal(line.Length + north.Length + south.Length, board.Tiles.Count);
-        var occupied = new HashSet<(int X, int Y)>();
-        foreach (var tile in board.Tiles)
-        {
-            var (first, second) = Cells(tile);
-            Assert.True(occupied.Add(first), $"Duplicate cell {first}");
-            Assert.True(occupied.Add(second), $"Duplicate cell {second}");
-            Assert.InRange(first.X, 0, board.Width - 1);
-            Assert.InRange(first.Y, 0, board.Height - 1);
-            Assert.InRange(second.X, 0, board.Width - 1);
-            Assert.InRange(second.Y, 0, board.Height - 1);
-        }
-
-        var root = board.Tiles[0];
-        var (top, bottom) = Cells(root);
-        var offset = 1;
-        CheckArm(line.Take(3).Reverse().ToArray(), bottom, true);
-        CheckArm(line.Skip(4).ToArray(), top, true);
-        CheckArm(north, top, false);
-        CheckArm(south, bottom, false);
-
-        void CheckArm(IReadOnlyList<LaidTile> tiles, (int X, int Y) end, bool checkRootBroadSide)
-        {
-            ((int X, int Y) First, (int X, int Y) Second)? previousDouble = checkRootBroadSide ? (top, bottom) : null;
-            for (var i = 0; i < tiles.Count; i++)
-            {
-                var (first, second) = Cells(board.Tiles[offset++]);
-                var dx = first.X - end.X;
-                var dy = first.Y - end.Y;
-                Assert.Equal(1, Math.Abs(dx) + Math.Abs(dy));
-                if (previousDouble is { } previous)
-                {
-                    Assert.Equal(0, dx * (previous.Second.X - previous.First.X) + dy * (previous.Second.Y - previous.First.Y));
-                }
-                if (tiles[i].IsDouble)
-                {
-                    Assert.Equal(0, dx * (second.X - first.X) + dy * (second.Y - first.Y));
-                }
-                previousDouble = tiles[i].IsDouble ? (first, second) : null;
-                end = tiles[i].IsDouble ? first : second;
-            }
-        }
+        AssertBoardGeometry(board, 3, 9, north.Length, south.Length);
     }
 
     [Fact]
@@ -128,13 +96,7 @@ public class DominoesGameTests
         var board = DominoesLayout.Create(line, null, [], []);
         Assert.Equal(55, board.Tiles.Count);
         Assert.True(board.Height > 1, "The line turns instead of remaining a single row.");
-        var occupied = new HashSet<(int X, int Y)>();
-        foreach (var tile in board.Tiles)
-        {
-            var (first, second) = Cells(tile);
-            Assert.True(occupied.Add(first));
-            Assert.True(occupied.Add(second));
-        }
+        AssertBoardGeometry(board, 27, 27);
 
         var rotations = board.Tiles.Skip(1).Select(tile => tile.Rotation).ToArray();
         Assert.Contains(Enumerable.Range(0, rotations.Length - 2), i =>
@@ -147,6 +109,18 @@ public class DominoesGameTests
     [InlineData(1, true)]
     [InlineData(2, true)]
     [InlineData(3, false)]
+    [InlineData(4, true)]
+    [InlineData(5, true)]
+    [InlineData(6, false)]
+    [InlineData(7, true)]
+    [InlineData(8, false)]
+    [InlineData(9, true)]
+    [InlineData(10, true)]
+    [InlineData(11, false)]
+    [InlineData(12, true)]
+    [InlineData(13, true)]
+    [InlineData(14, false)]
+    [InlineData(15, true)]
     public void Actual_double_nine_rounds_stay_connected_and_nonoverlapping(int seed, bool spinner)
     {
         var random = new Random(seed);
@@ -164,13 +138,39 @@ public class DominoesGameTests
             Assert.True(game.TryPlay(game.Turn, move.Tile, move.Target, out var error), error);
             var board = DominoesLayout.Create(game.Line, game.Spinner, game.North, game.South);
             Assert.Equal(game.Line.Count + game.North.Count + game.South.Count, board.Tiles.Count);
-            var occupied = new HashSet<(int X, int Y)>();
-            foreach (var tile in board.Tiles)
+            var root = game.Spinner is { } value
+                ? Enumerable.Range(0, game.Line.Count).First(i => game.Line[i].IsDouble && game.Line[i].Left == value)
+                : game.Line.Count / 2;
+            AssertBoardGeometry(board, root, game.Line.Count - root - 1, game.North.Count, game.South.Count);
+        }
+    }
+
+    [Theory]
+    [InlineData(21, 2)]
+    [InlineData(22, 6)]
+    public void Draw_rounds_with_a_boneyard_stay_connected(int seed, int players)
+    {
+        var random = new Random(seed);
+        var game = new DominoesGame(players, new DominoesRules(DominoesStyle.Draw, Set: 9, Spinner: true), random.Shuffle);
+        while (game.Phase == DominoesPhase.Playing)
+        {
+            var moves = game.Moves(game.Turn);
+            if (moves.Count == 0)
             {
-                var (first, second) = Cells(tile);
-                Assert.True(occupied.Add(first), $"Duplicate cell {first}");
-                Assert.True(occupied.Add(second), $"Duplicate cell {second}");
+                var done = game.CanDraw(game.Turn)
+                    ? game.TryDraw(game.Turn, out var error)
+                    : game.TryPass(game.Turn, out error);
+                Assert.True(done, error);
+                continue;
             }
+
+            var move = moves[random.Next(moves.Count)];
+            Assert.True(game.TryPlay(game.Turn, move.Tile, move.Target, out var playError), playError);
+            var board = DominoesLayout.Create(game.Line, game.Spinner, game.North, game.South);
+            var root = game.Spinner is { } value
+                ? Enumerable.Range(0, game.Line.Count).First(i => game.Line[i].IsDouble && game.Line[i].Left == value)
+                : game.Line.Count / 2;
+            AssertBoardGeometry(board, root, game.Line.Count - root - 1, game.North.Count, game.South.Count);
         }
     }
 
@@ -180,14 +180,70 @@ public class DominoesGameTests
         return new LaidTile(ends[0], ends[1]);
     }
 
-    private static ((int X, int Y) First, (int X, int Y) Second) Cells(DominoesBoardTile tile) => tile.Rotation switch
+    private static void AssertBoardGeometry(DominoesBoard board, params int[] arms)
     {
-        0 => ((tile.X, tile.Y), (tile.X + 1, tile.Y)),
-        90 => ((tile.X, tile.Y), (tile.X, tile.Y + 1)),
-        180 => ((tile.X + 1, tile.Y), (tile.X, tile.Y)),
-        270 => ((tile.X, tile.Y + 1), (tile.X, tile.Y)),
-        _ => throw new InvalidOperationException(),
-    };
+        var edges = new HashSet<(int, int)>();
+        var index = 1;
+        foreach (var length in arms)
+        {
+            var previous = 0;
+            for (var n = 0; n < length; n++)
+            {
+                edges.Add((previous, index));
+                previous = index++;
+            }
+        }
+        Assert.Equal(board.Tiles.Count, index);
+        for (var i = 0; i < board.Tiles.Count; i++)
+        {
+            var first = board.Tiles[i];
+            var a = Bounds(first);
+            Assert.InRange(a.Left, 0, board.Width);
+            Assert.InRange(a.Top, 0, board.Height);
+            Assert.InRange(a.Right, 0, board.Width);
+            Assert.InRange(a.Bottom, 0, board.Height);
+            for (var j = i + 1; j < board.Tiles.Count; j++)
+            {
+                var second = board.Tiles[j];
+                var b = Bounds(second);
+                var overlapX = Math.Min(a.Right, b.Right) - Math.Max(a.Left, b.Left);
+                var overlapY = Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Top, b.Top);
+                var connected = edges.Contains((i, j));
+                if (!connected)
+                {
+                    Assert.True(overlapX < 0 || overlapY < 0 || overlapX == 0 && overlapY == 0,
+                        $"Unrelated tiles {i} and {j} touch or overlap.");
+                    continue;
+                }
+                Assert.True(overlapX == 0 && overlapY > 0 || overlapY == 0 && overlapX > 0,
+                    $"Connected tiles {i} and {j} must touch without overlapping.");
+                CheckDouble(first, a, b);
+                CheckDouble(second, b, a);
+            }
+        }
+
+        static (int Left, int Top, int Right, int Bottom) Bounds(DominoesBoardTile tile)
+        {
+            var vertical = tile.Rotation % 180 != 0;
+            return (tile.X, tile.Y, tile.X + (vertical ? 2 : 4), tile.Y + (vertical ? 4 : 2));
+        }
+
+        static void CheckDouble(DominoesBoardTile tile, (int Left, int Top, int Right, int Bottom) bounds,
+            (int Left, int Top, int Right, int Bottom) neighbor)
+        {
+            if (!Tile.Parse(tile.Tile).IsDouble) return;
+            if (tile.Rotation % 180 != 0 && (bounds.Left == neighbor.Right || bounds.Right == neighbor.Left))
+            {
+                var middle = (bounds.Top + bounds.Bottom) / 2;
+                Assert.True(middle == neighbor.Top + 1 || middle == neighbor.Bottom - 1);
+            }
+            if (tile.Rotation % 180 == 0 && (bounds.Top == neighbor.Bottom || bounds.Bottom == neighbor.Top))
+            {
+                var middle = (bounds.Left + bounds.Right) / 2;
+                Assert.True(middle == neighbor.Left + 1 || middle == neighbor.Right - 1);
+            }
+        }
+    }
 
     [Fact]
     public void The_sets_have_28_and_91_tiles_written_low_end_first()

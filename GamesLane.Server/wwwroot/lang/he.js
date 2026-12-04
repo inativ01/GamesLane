@@ -797,6 +797,7 @@ TRANSLATIONS.he = {
     "Fewest pips": "הכי מעט נקודות",
     "Draw a tile": "משיכת אבן",
     "Boneyard: {n}": "בקופה: {n}",
+    "Open ends: {n}": "סכום הקצוות: {n}",
     "Pips: {n}": "נקודות: {n}",
 
     // Dominoes options (from the server)

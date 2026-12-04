@@ -119,6 +119,19 @@ test("a crowded TV scales the whole game instead of reducing the board to a sliv
         screenBottom: () => 600,
     });
     context.fn();
-    assert.equal(unit, 24);
+    assert.equal(unit, 12);
     assert.ok(Number(screen.style.zoom) < 1);
+});
+
+test("the open-end counter appears only in All Fives and shows non-scoring sums", () => {
+    const counter = {};
+    const context = loadFunction("renderEndSum", {
+        $: () => counter,
+        t: (_key, values) => `Open ends: ${values.n}`,
+    });
+    context.fn({ style: "AllFives", openEndSum: 7 });
+    assert.equal(counter.hidden, false);
+    assert.equal(counter.textContent, "Open ends: 7");
+    context.fn({ style: "Draw", openEndSum: 7 });
+    assert.equal(counter.hidden, true);
 });

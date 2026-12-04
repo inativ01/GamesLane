@@ -2021,6 +2021,7 @@ public class GameSessionTests
 
         Assert.True(session.TryPlayTile(Bob, 1, "2-2", 0, out error), error);
         Assert.Equal(["2-2"], Dominoes(session).Line);
+        Assert.Equal(4, Dominoes(session).OpenEndSum);
         Assert.Equal([new DominoesMoveState("0-2", 0), new DominoesMoveState("0-2", 1)],
             Assert.IsType<DominoesPrivateState>(session.GetPrivateState(Alice)).Hands.Single().Moves);
 

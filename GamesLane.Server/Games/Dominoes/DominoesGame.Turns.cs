@@ -143,22 +143,26 @@ public partial class DominoesGame
         return result;
     }
 
-    /// <summary>
-    /// All Fives: the open ends of the line added up (a double at an end counts both halves; a single tile, its pips), if
-    /// they make a multiple of 5; otherwise 0.
-    /// </summary>
-    private int FivesPoints()
+    /// <summary>The sum of the open ends, counting both halves of an exposed double.</summary>
+    public int OpenEndSum
     {
-        var sum = _line.Count == 1 ? _line[0].Left + _line[0].Right
-            : (_line[0].IsDouble ? 2 : 1) * _line[0].Left + (_line[^1].IsDouble ? 2 : 1) * _line[^1].Right;
-        foreach (var arm in new[] { _north, _south })
+        get
         {
-            if (arm.Count > 0)
+            if (_line.Count == 0) return 0;
+            var sum = _line.Count == 1 ? _line[0].Left + _line[0].Right
+                : (_line[0].IsDouble ? 2 : 1) * _line[0].Left + (_line[^1].IsDouble ? 2 : 1) * _line[^1].Right;
+            foreach (var arm in new[] { _north, _south })
             {
-                var end = arm[^1];
-                sum += (end.IsDouble ? 2 : 1) * end.Right;
+                if (arm.Count > 0)
+                {
+                    var end = arm[^1];
+                    sum += (end.IsDouble ? 2 : 1) * end.Right;
+                }
             }
+            return sum;
         }
-        return sum > 0 && sum % 5 == 0 ? sum : 0;
     }
+
+    /// <summary>All Fives scores the open-end sum when it is a multiple of five.</summary>
+    private int FivesPoints() => OpenEndSum % 5 == 0 ? OpenEndSum : 0;
 }

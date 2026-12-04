@@ -797,6 +797,7 @@ TRANSLATIONS.es = {
     "Fewest pips": "Menos puntos",
     "Draw a tile": "Robar ficha",
     "Boneyard: {n}": "Pozo: {n}",
+    "Open ends: {n}": "Suma de los extremos: {n}",
     "Pips: {n}": "Puntos: {n}",
 
     // Dominoes options (from the server)

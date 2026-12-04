@@ -797,6 +797,7 @@ TRANSLATIONS["zh-CN"] = {
     "Fewest pips": "点数最少",
     "Draw a tile": "摸牌",
     "Boneyard: {n}": "牌堆：{n}",
+    "Open ends: {n}": "开放端点之和：{n}",
     "Pips: {n}": "点数：{n}",
 
     // Dominoes options (from the server)

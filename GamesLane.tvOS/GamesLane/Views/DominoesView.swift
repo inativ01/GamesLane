@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Dominoes as observers see it on the page (dominoes.js): on the felt, the players (the player to play outlined), the
-/// connected board, what the last action did, and after a round each side's tiles left and points; then the players' table.
+/// Dominoes as observers see it on the page (dominoes.js): on the felt, the connected board, what the last action did,
+/// and after a round each side's tiles left and points; then the players' table.
 struct DominoesView: View {
     let game: DominoesState
     let state: SessionState
@@ -15,20 +15,9 @@ struct DominoesView: View {
         } content: {
             VStack(spacing: 22) {
                 VStack(spacing: 18) {
-                    FlowLayout(spacing: 14) {
-                        ForEach(game.players, id: \.seat) { player in
-                            HStack(spacing: 10) {
-                                SeatLabel(seat: state.seat(player.seat), fallback: dominoes.name(player.seat), texts: texts, server: server, size: 34)
-                            }
-                            .font(.system(size: 26, weight: .semibold))
-                            .lineLimit(1)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 6)
-                            .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder(game.phase == "Playing" && game.turn == player.seat ? Theme.gold : .clear, lineWidth: 4))
-                            .foregroundStyle(Theme.ink)
-                        }
+                    if game.style == "AllFives" {
+                        Text(texts.t("Open ends: {n}", ["n": game.openEndSum]))
+                            .font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.feltInk)
                     }
                     board
                     if !dominoes.message.isEmpty {
@@ -63,14 +52,14 @@ struct DominoesView: View {
 
     private var board: some View {
         let layout = game.board
-        let unit = min(48, 1700 / CGFloat(layout.width), 460 / CGFloat(layout.height))
+        let unit = min(24, 1700 / CGFloat(layout.width), 460 / CGFloat(layout.height))
         return ZStack(alignment: .topLeading) {
             ForEach(Array(layout.tiles.enumerated()), id: \.offset) { _, tile in
                 let vertical = tile.rotation % 180 != 0
-                DominoTile(tile: tile.tile, size: unit / 2)
+                DominoTile(tile: tile.tile, size: unit)
                     .rotationEffect(.degrees(Double(tile.rotation)))
-                    .position(x: (CGFloat(tile.x) + (vertical ? 0.5 : 1)) * unit,
-                              y: (CGFloat(tile.y) + (vertical ? 1 : 0.5)) * unit)
+                    .position(x: (CGFloat(tile.x) + (vertical ? 1 : 2)) * unit,
+                              y: (CGFloat(tile.y) + (vertical ? 2 : 1)) * unit)
             }
         }
         .frame(width: CGFloat(layout.width) * unit, height: CGFloat(layout.height) * unit)

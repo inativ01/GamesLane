@@ -797,6 +797,7 @@ TRANSLATIONS.fr = {
     "Fewest pips": "Moins de points",
     "Draw a tile": "Piocher",
     "Boneyard: {n}": "Pioche : {n}",
+    "Open ends: {n}": "Somme des bouts : {n}",
     "Pips: {n}": "Points : {n}",
 
     // Dominoes options (from the server)

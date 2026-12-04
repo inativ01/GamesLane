@@ -57,6 +57,7 @@ struct DominoesState: Decodable, Equatable {
     let turn: Int
     let line: [String]
     let board: Board
+    let openEndSum: Int
     let boneyard: Int
     let players: [Player]
     let sideScores: [Side]
