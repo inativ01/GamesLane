@@ -572,9 +572,10 @@ public class FinalCardGameTests
         Assert.Equal(26, deck.Count(c => c.Color == FinalCardColor.Red));
         Assert.DoesNotContain(deck, c => c.Value is FinalCardValue.Zero or FinalCardValue.Two or FinalCardValue.WildDrawFour);
         Assert.Equal(2, deck.Count(c => c == Card("R+")));
-        Assert.Equal(2, deck.Count(c => c == Card("RT")));
+        Assert.Equal(2, deck.Count(c => c == Card("R*")));
         Assert.Equal(4, deck.Count(c => c == Card("W")));
-        Assert.All(new[] { "WT", "WC", "W+3", "W+3X" }, text => Assert.Equal(2, deck.Count(c => c == Card(text))));
+        Assert.Equal(2, deck.Count(c => c == Card("W*")));
+        Assert.All(new[] { "W*", "WC", "W+3", "W+3X" }, text => Assert.Equal(2, deck.Count(c => c == Card(text))));
         Assert.All(deck, c => Assert.Equal(c, Card(c.ToString())));
     }
 
@@ -617,49 +618,49 @@ public class FinalCardGameTests
     }
 
     [Fact]
-    public void A_taki_is_followed_by_cards_of_its_color_until_closed_and_then_its_last_card_acts()
+    public void A_star_is_followed_by_cards_of_its_color_until_closed_and_then_its_last_card_acts()
     {
-        var game = Deal(Israeli, "R5", "", "RT R1 R+2 R3 B1 B3 B4 B6", Greens);
-        Assert.True(game.TryPlay(0, Card("RT"), null, out var error), error);
-        Assert.Equal((FinalCardColor.Red, 0), (game.TakiColor, game.Turn));
-        AssertRefused(game.TryDraw(0, out error), error, "Close the TAKI first.");
-        AssertRefused(game.TryPlay(0, Card("B1"), null, out error), error, "Play a card of the TAKI's color, or close the TAKI.");
+        var game = Deal(Israeli, "R5", "", "R* R1 R+2 R3 B1 B3 B4 B6", Greens);
+        Assert.True(game.TryPlay(0, Card("R*"), null, out var error), error);
+        Assert.Equal((FinalCardColor.Red, 0), (game.StarColor, game.Turn));
+        AssertRefused(game.TryDraw(0, out error), error, "Close the Star first.");
+        AssertRefused(game.TryPlay(0, Card("B1"), null, out error), error, "Play a card of the Star's color, or close the Star.");
         Assert.True(game.TryPlay(0, Card("R+2"), null, out error), error);
         Assert.Equal((0, 0), (game.PendingDraw, game.Turn));
         Assert.True(game.TryPlay(0, Card("R1"), null, out error), error);
-        AssertRefused(game.TryCloseTaki(1, out error), error, "It is not your turn.");
+        AssertRefused(game.TryCloseStar(1, out error), error, "It is not your turn.");
 
-        Assert.True(game.TryCloseTaki(0, out error), error);
+        Assert.True(game.TryCloseStar(0, out error), error);
 
-        Assert.Equal(new FinalCardEvent(0, FinalCardEventKind.ClosedTaki), game.Events.Single());
-        Assert.Equal((null, 1, 0, 5), (game.TakiColor, game.Turn, game.PendingDraw, game.Hand(0).Count));
-        AssertRefused(game.TryCloseTaki(1, out error), error, "There is no TAKI to close.");
+        Assert.Equal(new FinalCardEvent(0, FinalCardEventKind.ClosedStar), game.Events.Single());
+        Assert.Equal((null, 1, 0, 5), (game.StarColor, game.Turn, game.PendingDraw, game.Hand(0).Count));
+        AssertRefused(game.TryCloseStar(1, out error), error, "There is no Star to close.");
 
-        var drawTwoLast = Deal(Israeli, "R5", "", "RT R+2 R3 B1 B3 B4 B6 B7", Greens);
-        Assert.True(drawTwoLast.TryPlay(0, Card("RT"), null, out error), error);
+        var drawTwoLast = Deal(Israeli, "R5", "", "R* R+2 R3 B1 B3 B4 B6 B7", Greens);
+        Assert.True(drawTwoLast.TryPlay(0, Card("R*"), null, out error), error);
         Assert.True(drawTwoLast.TryPlay(0, Card("R+2"), null, out error), error);
-        Assert.True(drawTwoLast.TryCloseTaki(0, out error), error);
+        Assert.True(drawTwoLast.TryCloseStar(0, out error), error);
         Assert.Equal((1, 2), (drawTwoLast.Turn, drawTwoLast.PendingDraw));
     }
 
     [Fact]
-    public void A_taki_closes_by_itself_when_its_player_has_no_more_cards_of_its_color()
+    public void A_star_closes_by_itself_when_its_player_has_no_more_cards_of_its_color()
     {
-        var game = Deal(Israeli, "R5", "", "WT R1 B1 B3 B4 B6 B7 B8", Greens);
+        var game = Deal(Israeli, "R5", "", "W* R1 B1 B3 B4 B6 B7 B8", Greens);
 
-        Assert.True(game.TryPlay(0, Card("WT"), null, out var error), error);
-        Assert.Equal((FinalCardColor.Red, FinalCardColor.Red, 0), (game.TakiColor, game.Color, game.Turn));
+        Assert.True(game.TryPlay(0, Card("W*"), null, out var error), error);
+        Assert.Equal((FinalCardColor.Red, FinalCardColor.Red, 0), (game.StarColor, game.Color, game.Turn));
         Assert.True(game.TryPlay(0, Card("R1"), null, out error), error);
 
-        Assert.Equal((null, 1), (game.TakiColor, game.Turn));
-        Assert.Equal(new FinalCardEvent(0, FinalCardEventKind.ClosedTaki), game.Events[^1]);
+        Assert.Equal((null, 1), (game.StarColor, game.Turn));
+        Assert.Equal(new FinalCardEvent(0, FinalCardEventKind.ClosedStar), game.Events[^1]);
     }
 
     [Fact]
-    public void A_plus_as_the_last_card_of_a_taki_makes_its_player_draw_instead_of_winning()
+    public void A_plus_as_the_last_card_of_a_star_makes_its_player_draw_instead_of_winning()
     {
-        var game = Deal(Israeli, "R5", "", "RT R1 R3 R4 R6 R7 R8 R+", Greens);
-        foreach (var card in new[] { "RT", "R1", "R3", "R4", "R6", "R7", "R8", "R+" })
+        var game = Deal(Israeli, "R5", "", "R* R1 R3 R4 R6 R7 R8 R+", Greens);
+        foreach (var card in new[] { "R*", "R1", "R3", "R4", "R6", "R7", "R8", "R+" })
         {
             Assert.True(game.TryPlay(0, Card(card), null, out var error), error);
         }
@@ -670,20 +671,20 @@ public class FinalCardGameTests
     }
 
     [Fact]
-    public void A_crown_cancels_a_stack_and_its_player_plays_any_card_a_rainbow_taki_then_takes_the_color_chosen()
+    public void A_crown_cancels_a_stack_and_its_player_plays_any_card_a_transparent_star_then_takes_the_color_chosen()
     {
-        var game = Deal(Israeli, "R5", "", "R+2 B1 B3 B4 B6 B7 B8 B9", "WC WT G1 G3 G4 G6 G7 G8");
+        var game = Deal(Israeli, "R5", "", "R+2 B1 B3 B4 B6 B7 B8 B9", "WC W* G1 G3 G4 G6 G7 G8");
         Assert.True(game.TryPlay(0, Card("R+2"), null, out var error), error);
         Assert.Equal(2, game.PendingDraw);
-        AssertRefused(game.TryPlay(1, Card("WT"), FinalCardColor.Green, out error), error, "Answer with a +2 or a Crown, or draw the cards.");
+        AssertRefused(game.TryPlay(1, Card("W*"), FinalCardColor.Green, out error), error, "Answer with a +2 or a Crown, or draw the cards.");
 
         Assert.True(game.TryPlay(1, Card("WC"), null, out error), error);
 
         Assert.Equal((0, 1, true), (game.PendingDraw, game.Turn, game.AnyCard));
         Assert.Contains(Card("G1"), game.Playable(1));
-        AssertRefused(game.TryPlay(1, Card("WT"), null, out error), error, "Choose the color to play.");
-        Assert.True(game.TryPlay(1, Card("WT"), FinalCardColor.Green, out error), error);
-        Assert.Equal((FinalCardColor.Green, FinalCardColor.Green, false), (game.TakiColor, game.Color, game.AnyCard));
+        AssertRefused(game.TryPlay(1, Card("W*"), null, out error), error, "Choose the color to play.");
+        Assert.True(game.TryPlay(1, Card("W*"), FinalCardColor.Green, out error), error);
+        Assert.Equal((FinalCardColor.Green, FinalCardColor.Green, false), (game.StarColor, game.Color, game.AnyCard));
     }
 
     [Fact]
@@ -730,8 +731,8 @@ public class FinalCardGameTests
     [Fact]
     public void In_israeli_style_a_player_caught_without_final_card_draws_4()
     {
-        var game = Deal(Israeli, "R5", "", "RT R1 R3 R4 R6 R7 R8 B1", Greens);
-        foreach (var card in new[] { "RT", "R1", "R3", "R4", "R6", "R7", "R8" })
+        var game = Deal(Israeli, "R5", "", "R* R1 R3 R4 R6 R7 R8 B1", Greens);
+        foreach (var card in new[] { "R*", "R1", "R3", "R4", "R6", "R7", "R8" })
         {
             Assert.True(game.TryPlay(0, Card(card), null, out var error), error);
         }

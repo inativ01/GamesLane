@@ -156,7 +156,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - To draw, tap the draw pile or **Draw a card** (**Draw N cards** for cards you must draw), orange whenever you can draw. If the card can be played, play it or tap **Keep the card**.
 - **Final Card!** is always under your cards: one tap protects you and catches the others, when either applies.
 - Beside the piles: the other players and the cards each one holds (🛡 when protected), the player to play outlined. Up to 5 are on the right; with more, they are split between the right and the left. When a name does not fit, only the icons show.
-- **Challenge!** appears when you can challenge a Change Color +4, and **Close TAKI** during your TAKI.
+- **Challenge!** appears when you can challenge a Change Color +4, and **Close Star** during a Star.
 - The status bar shows the color to play, with its suit, and the direction (↻ or ↺). Wherever a color or a card is named, it shows with its suit, in that color (e.g. Red ♥ 7).
 
 ### Yaniv
@@ -338,12 +338,12 @@ The rules of each game, with its options, for reference.
 
 <a id="israeli-style"></a>**Israeli Style**
 
-- **The cards:** 116. In each color, two of each number 1 and 3 to 9 (no 0 or 2), two Stop, two Change Direction, two +2, two Plus and two TAKI; and four Change Color, and two each of Rainbow TAKI, Crown, +3 and +3 Breaker. Each player gets 8 cards.
+- **The cards:** 116. In each color, two of each number 1 and 3 to 9 (no 0 or 2), two Stop, two Change Direction, two +2, two Plus and two Star; and four Change Color, and two each of Transparent Star, Crown, +3 and +3 Breaker. Each player gets 8 cards.
 - **Drawing:** a card you draw cannot be played until your next turn.
 - **Change Direction** with two players only changes the direction: the other player plays next.
 - **+2:** can always be answered with another +2; the player who cannot answer draws them all.
 - **Plus:** play another card; if you cannot, draw. A Plus cannot be your last card.
-- **TAKI:** play as many cards of its color as you like, one by one, then close the TAKI. Only the last action card in it does its action. **Rainbow TAKI:** a TAKI in the color to play.
+- **Star:** play as many cards of its color as you like, one by one, then close the Star. Only the last action card in it does its action. **Transparent Star:** a Star in the color to play.
 - **Crown:** can be played on any card, and cancels the +2 cards or the +3 waiting to be drawn; then play any card, or draw.
 - **+3:** every other player draws 3 cards, unless the next player cancels it with a Crown. **+3 Breaker:** any other player can answer a +3 with it, even out of turn; the player of the +3 then draws the 3 cards. Played on any other card, a +3 Breaker makes its own player draw 3.
 - **Options:** **Game end** only: **One game** (the default), or **Pyramid** (8 cards, then 7 … 1).

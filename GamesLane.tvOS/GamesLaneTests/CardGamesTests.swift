@@ -58,7 +58,7 @@ final class CardGamesTests: XCTestCase {
         var value: [String: Any] = [
             "style": "Israeli", "end": "OneGame", "target": 0, "stacking": "None", "drawUntilPlayable": false, "wildDrawFour": "Any",
             "handNumber": 1, "phase": "Playing", "turn": 1, "direction": 1, "topCard": "R7", "color": "Red", "drawPile": 40, "pendingDraw": 0,
-            "hasDrawn": false, "canChallenge": false, "waitingForPenalty": false, "takiColor": NSNull(), "threeBy": NSNull(), "anyCard": false,
+            "hasDrawn": false, "canChallenge": false, "waitingForPenalty": false, "starColor": NSNull(), "threeBy": NSNull(), "anyCard": false,
             "players": [player(0, 6), player(1, 7)], "events": [["seat": 0, "kind": "Played", "card": "R7", "count": 0, "color": NSNull(), "bySeat": NSNull()]],
             "actions": 3, "lastResult": NSNull(), "ranking": [], "winner": NSNull(), "shuffles": 1,
         ]
@@ -72,15 +72,17 @@ final class CardGamesTests: XCTestCase {
     func testFinalCardFacesAndNames() throws {
         XCTAssertEqual(FinalCardState.face("R7"), "7♥")
         XCTAssertEqual(FinalCardState.face("BS"), "S♠")
-        XCTAssertEqual(FinalCardState.face("GT"), "TAKI♣")
+        XCTAssertEqual(FinalCardState.face("G*"), "STAR♣")
         XCTAssertEqual(FinalCardState.face("Y+2"), "+2♦")
         XCTAssertEqual(FinalCardState.face("W"), "COLOR")
         XCTAssertEqual(FinalCardState.face("W+4"), "+4")
-        XCTAssertEqual(FinalCardState.face("WT"), "TAKI")
+        XCTAssertEqual(FinalCardState.face("W*"), "STAR")
         XCTAssertEqual(FinalCardState.face("WC"), "CROWN")
         XCTAssertEqual(FinalCardState.face("W+3X"), "+3X")
         let texts = try finalCard()
         XCTAssertEqual(texts.cardName("R7"), "Red ♥\u{FE0E} 7")
+        XCTAssertEqual(texts.cardName("R*"), "Red ♥\u{FE0E} Star")
+        XCTAssertEqual(texts.cardName("W*"), "Transparent Star")
         XCTAssertEqual(texts.cardName("BR"), "Blue ♠\u{FE0E} Change Direction")
         XCTAssertEqual(texts.cardName("W+3X"), "+3 Breaker")
     }

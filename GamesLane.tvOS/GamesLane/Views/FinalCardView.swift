@@ -82,6 +82,7 @@ struct FinalCardView: View {
             }
             VStack(spacing: 10) {
                 CardView(text: FinalCardState.face(game.topCard), size: 64)
+                    .accessibilityLabel(finalCard.cardName(game.topCard))
                     .overlay {
                         if wild, let ring = Self.colors[game.color]?.0 {
                             RoundedRectangle(cornerRadius: 0.3 * 64 + 12).strokeBorder(ring, lineWidth: 12).padding(-12)

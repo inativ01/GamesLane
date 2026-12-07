@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The shapes of the GamesLane cards, from common.js: the suits in a 100 × 100 box (`SUIT_SHAPES`), the ranks as
-/// script roads in a 60 × 80 box (`ROAD_RANKS`), the plus and digit ranks side by side (`WIDE_ROAD_RANKS`), and TAKI and
-/// the crown in their own boxes (`BOXED_ROADS`).
+/// script roads in a 60 × 80 box (`ROAD_RANKS`), the plus and digit ranks side by side (`WIDE_ROAD_RANKS`), and the crown
+/// in its own box (`BOXED_ROADS`).
 enum CardShapes {
     static let suitColors: [Character: Color] = [
         "♥": Color(hex: 0xD62828),
@@ -12,6 +12,20 @@ enum CardShapes {
     ]
 
     static let ink = Color(hex: 0x1D1A17)
+
+    static func star() -> Path {
+        let points: [(CGFloat, CGFloat)] = [
+            (50, 4), (61, 37), (96, 37), (68, 58), (79, 92),
+            (50, 71), (21, 92), (32, 58), (4, 37), (39, 37),
+        ]
+        var path = Path()
+        path.move(to: CGPoint(x: points[0].0, y: points[0].1))
+        for point in points.dropFirst() {
+            path.addLine(to: CGPoint(x: point.0, y: point.1))
+        }
+        path.closeSubpath()
+        return path
+    }
 
     static let roadRanks: [String: String] = [
         "A": "M4 74C19 50 33 22 42 6C41 28 43 52 46 74M17 48C28 44 40 46 49 42",
@@ -35,7 +49,7 @@ enum CardShapes {
     ]
 
     /// How a rank shows in a card's corners: Skip and Reverse as symbols.
-    static let rankLabels = ["S": "⊘", "R": "⇄"]
+    static let rankLabels = ["S": "⊘", "R": "⇄", "STAR": "★"]
 
     static let plusRoad = "M4 40H30M17 27V53"
     /// The slash across a crossed-out +3, in the +3's box.
@@ -52,9 +66,6 @@ enum CardShapes {
 
     static func road(_ rank: String) -> Road? {
         switch rank {
-        case "TAKI":
-            let parts = ["M0 0H42M21 0V52", "M58 52L79 0L100 52M65 34H93", "M4 68V120M40 68L4 96M14 88L40 120", "M66 68H92M79 68V120M66 120H92"]
-            return Road(parts: parts.map { ($0, 0) }, viewBox: CGRect(x: -8, y: -8, width: 116, height: 136), width: 1.6, height: 1.9)
         case "CROWN":
             let parts = [
                 "M14 66L6 24C16 34 24 40 30 40C36 32 44 20 50 8C56 20 64 32 70 40C76 40 84 34 94 24L86 66C66 71 34 71 14 66Z",
@@ -103,6 +114,13 @@ struct SuitShape: Shape {
         }
         let scale = min(rect.width, rect.height) / 100
         return path.applying(CGAffineTransform(translationX: rect.midX - 50 * scale, y: rect.midY - 50 * scale).scaledBy(x: scale, y: scale))
+    }
+}
+
+struct StarShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let scale = min(rect.width, rect.height) / 100
+        return CardShapes.star().applying(CGAffineTransform(translationX: rect.midX - 50 * scale, y: rect.midY - 50 * scale).scaledBy(x: scale, y: scale))
     }
 }
 

@@ -1734,7 +1734,7 @@ public class GameSessionTests
         Assert.Equal((FinalCardStyle.Israeli, FinalCardEndMode.Pyramid, FinalCardStacking.TwoOnTwo, false),
             (state.Style, state.End, state.Stacking, state.DrawUntilPlayable));
         Assert.All(state.Players, p => Assert.Equal((8, 8), (p.HandSize, p.CardCount)));
-        Assert.Equal((null, null, false), (state.TakiColor, state.ThreeBy, state.AnyCard));
+        Assert.Equal((null, null, false), (state.StarColor, state.ThreeBy, state.AnyCard));
     }
 
     private static FinalCardState FinalCard(FinalCardSession session) =>

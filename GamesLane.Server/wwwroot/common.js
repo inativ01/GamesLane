@@ -1803,14 +1803,8 @@ const PLUS_ROAD = "M4 40H30M17 27V53";
 const CROSS_OUT = "M4 78L96 2";
 
 // Middles drawn as roads in their own box, one road per part (classes part-1, part-2 …, so each can have its own rim
-// color): TAKI in block letters of straight lines, TA above KI, in a 100 × 120 box (one part per letter); and a crown
-// with three points topped with balls and a jewel in the middle, in a 100 × 80 box.
+// color): a crown with three points topped with balls and a jewel in the middle, in a 100 × 80 box.
 const BOXED_ROADS = {
-    TAKI: {
-        className: "card-road taki",
-        viewBox: "-8 -8 116 136",
-        parts: ["M0 0H42M21 0V52", "M58 52L79 0L100 52M65 34H93", "M4 68V120M40 68L4 96M14 88L40 120", "M66 68H92M79 68V120M66 120H92"],
-    },
     CROWN: {
         className: "card-road crown",
         viewBox: "-12 -14 124 100",
@@ -1823,9 +1817,9 @@ const BOXED_ROADS = {
 };
 
 // How a rank shows in a card's corners: Skip and Reverse as symbols.
-const RANK_LABELS = { S: "⊘", R: "⇄" };
+const RANK_LABELS = { S: "⊘", R: "⇄", STAR: "★" };
 
-// The rank drawn as a script road (TAKI and the crown as in BOXED_ROADS).
+// The rank drawn as a script road (the crown in BOXED_ROADS).
 function roadRank(rank) {
     const boxed = BOXED_ROADS[rank];
     const digit = WIDE_ROAD_RANKS[rank];
@@ -1863,7 +1857,8 @@ function cardFace(rank, suit) {
     if (SUIT_SHAPES[suit]) {
         face.append(suitShape(suit, "card-silhouette"));
     }
-    face.append(ROAD_RANKS[rank] || WIDE_ROAD_RANKS[rank] || BOXED_ROADS[rank] ? roadRank(rank) : el("span", "card-road-text", rank));
+    face.append(rank === "STAR" ? starShape() :
+        ROAD_RANKS[rank] || WIDE_ROAD_RANKS[rank] || BOXED_ROADS[rank] ? roadRank(rank) : el("span", "card-road-text", rank));
     return face;
 }
 
@@ -1888,6 +1883,12 @@ const PIP_LAYOUTS = (() => {
 
 // The figures on classic jacks, queens and kings (\uFE0E asks for the plain symbol rather than an emoji).
 const COURT_FIGURES = { J: "♞\uFE0E", Q: "♛\uFE0E", K: "♚\uFE0E" };
+const STAR_PATH = "M50 4L61 37L96 37L68 58L79 92L50 71L21 92L32 58L4 37L39 37Z";
+
+function starShape(transparent = false) {
+    return svgElement("svg", { class: "card-star-shape", viewBox: "0 0 100 100", "aria-hidden": "true" },
+        svgElement("path", { d: STAR_PATH, ...(transparent ? { class: "transparent" } : {}) }));
+}
 
 // The middle of a classic card: suit symbols for 2 to 10, one big symbol for an ace, a framed figure for J, Q and K.
 function classicFace(rank, suit) {
@@ -1919,11 +1920,11 @@ function octagonSilhouette() {
 }
 
 // A joker-like card: the colorful octagon with `centre` on it, both centred (e.g. the GamesLane logo), and `word`
-// written downwards in the top left and (upside down) bottom right corners, each letter in a suit color in turn.
+// written downwards in the top left and (upside down) bottom right corners, each character in a suit color in turn.
 function jokerCard(card, word, centre) {
     card.classList.add("joker");
-    const letters = (className) => el("span", className, ...[...word].map((letter) => el("span", null, letter)));
-    card.append(el("span", "card-face", octagonSilhouette(), centre), letters("joker-word"), letters("joker-word bottom"));
+    const characters = (className) => el("span", className, ...[...word].map((character) => el("span", null, character)));
+    card.append(el("span", "card-face", octagonSilhouette(), centre), characters("joker-word"), characters("joker-word bottom"));
     return card;
 }
 
@@ -1947,10 +1948,10 @@ function classicCard(card, text) {
 // A card such as "10♥", in `style` (by default the user's card style, see userSettings). GamesLane cards: rank and
 // suit in block letters in the top left and bottom right corners, and the suit's silhouette with the rank in the middle,
 // all in the suit's color. "JOKER" is a joker. In the GamesLane style only, also "0♥" to "9♥", "S♥" (Skip),
-// "R♥" (Reverse), "+2♥", "+♥" (a big plus sign) and "TAKI♥" (TA above KI in the middle, TAKI written downwards in the
-// corners); "COLOR" is drawn like the joker, and "+4" (Wild Draw Four) like it with a road "+4" in the middle and "+4"
+// "R♥" (Reverse), "+2♥", "+♥" (a big plus sign) and "STAR♥" (a star in the middle and in the corners); "COLOR" is drawn
+// like the joker, and "+4" (Wild Draw Four) like it with a road "+4" in the middle and "+4"
 // across the corners; "+3" like +4, and "+3X" like +3 crossed out (a red slash across the middle, a yellow and a green
-// slash through the corners); "TAKI" (no suit) like the joker with TA above KI in the middle, each letter's rim in a suit color in turn;
+// slash through the corners); "STAR" (no suit) like the joker with a transparent star over its multicolor octagon;
 // "CROWN" like the joker with a crown rimmed in gold in the middle and a gold ♛ in the corners. Without text, a
 // face-down card.
 function cardElement(text, style = userSettings().cards) {
@@ -1960,7 +1961,9 @@ function cardElement(text, style = userSettings().cards) {
         return card;
     }
     card.setAttribute("role", "img");
-    card.setAttribute("aria-label", text === "JOKER" ? t("Joker") : text);
+    card.setAttribute("aria-label", text === "JOKER" ? t("Joker")
+        : text === "STAR" ? t("Transparent Star")
+            : text.startsWith("STAR") ? t("Star") : text);
     if (style === "Classic") {
         return classicCard(card, text);
     }
@@ -1977,9 +1980,9 @@ function cardElement(text, style = userSettings().cards) {
         }
         return jokerCard(card, rank, road);
     }
-    if (text === "TAKI") {
-        card.classList.add("taki-joker");
-        return jokerCard(card, text, roadRank(text));
+    if (text === "STAR") {
+        card.classList.add("transparent-star");
+        return jokerCard(card, "★", starShape(true));
     }
     if (text === "CROWN") {
         card.classList.add("crown");
@@ -1990,7 +1993,7 @@ function cardElement(text, style = userSettings().cards) {
     if (SUIT_CLASSES[suit]) {
         card.classList.add(SUIT_CLASSES[suit]);
     }
-    card.classList.toggle("taki", rank === "TAKI");
+    card.classList.toggle("star", rank === "STAR");
     const corner = (className) => el("span", className, el("span", "card-rank", RANK_LABELS[rank] ?? rank), suitShape(suit, "card-suit"));
     card.append(cardFace(rank, suit), corner("card-corner"), corner("card-corner bottom"));
     return card;

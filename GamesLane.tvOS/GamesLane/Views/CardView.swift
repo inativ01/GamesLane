@@ -3,8 +3,8 @@ import SwiftUI
 /// A playing card such as "10♥" in the new GamesLane style (`cardElement` in common.js): rank and suit in block letters
 /// in the top left and bottom right corners, the suit's faint silhouette with the rank drawn as a road in the middle,
 /// all in the suit's color. "JOKER" is the joker; nil is a face-down card. Also Final Card's cards: "0♥" to "9♥", "S♥"
-/// (Skip), "R♥" (Reverse), "+2♥", "+♥", "TAKI♥" (TAKI written downwards in the corners), and like the joker "COLOR",
-/// "+4", "+3", "+3X" (crossed out), "TAKI" and "CROWN". Everything is sized from `size`, the card's font size (the card
+/// (Skip), "R♥" (Reverse), "+2♥", "+♥", "STAR♥" (a colored star), and like the joker "COLOR", "+4", "+3", "+3X"
+/// (crossed out), "STAR" (a transparent star) and "CROWN". Everything is sized from `size`, the card's font size (the card
 /// is 2.6 × 3.9 of it).
 struct CardView: View {
     let text: String?
@@ -25,9 +25,9 @@ struct CardView: View {
                     }
                 case "+4", "+3", "+3X":
                     plusDraw(text)
-                case "TAKI":
-                    jokerCard(word: text) {
-                        CardShapes.road("TAKI").map { RoadView(road: $0, color: CardShapes.ink, size: size, rims: Self.jokerColors) }
+                case "STAR":
+                    jokerCard(word: "★", transparentStar: true) {
+                        StarShape().stroke(CardShapes.ink, lineWidth: 5 * size / 30).frame(width: 2.45 * size, height: 2.45 * size)
                     }
                 case "CROWN":
                     crown
@@ -54,7 +54,11 @@ struct CardView: View {
             if CardShapes.suit(suit) != nil {
                 SuitShape(suit: suit).fill(color.opacity(0.2)).frame(width: 2.5 * size, height: 2.5 * size)
             }
-            if let road = CardShapes.road(rank) {
+            if rank == "STAR" {
+                StarShape().fill(color)
+                    .overlay(StarShape().stroke(CardShapes.ink, lineWidth: 2 * size / 30))
+                    .frame(width: 2.45 * size, height: 2.45 * size)
+            } else if let road = CardShapes.road(rank) {
                 RoadView(road: road, color: color, size: size)
             } else {
                 Text(rank).font(.system(size: 1.4 * size, weight: .black)).foregroundStyle(color)
@@ -72,17 +76,9 @@ struct CardView: View {
     private func corner(_ rank: String, _ suit: Character, _ color: Color) -> some View {
         let font = 0.6 * size
         return VStack(spacing: 0.06 * font) {
-            if rank == "TAKI" {
-                VStack(spacing: -0.05 * 0.58 * font) {
-                    ForEach(Array(rank.enumerated()), id: \.offset) { _, letter in
-                        Text(String(letter)).font(.system(size: 0.58 * font, weight: .black))
-                    }
-                }
-            } else {
-                Text(CardShapes.rankLabels[rank] ?? rank)
-                    .font(.system(size: font, weight: .black))
-                    .kerning(-0.06 * font)
-            }
+            Text(CardShapes.rankLabels[rank] ?? rank)
+                .font(.system(size: font, weight: .black))
+                .kerning(-0.06 * font)
             if CardShapes.suit(suit) != nil {
                 SuitShape(suit: suit).frame(width: 0.8 * font, height: 0.8 * font)
             } else {
@@ -94,10 +90,10 @@ struct CardView: View {
     }
 
     // A joker-like card: a faint octagon in the four suit colors with `centre` on it (e.g. the GamesLane logo), and `word`
-    // written downwards in the top left and (upside down) bottom right corners, each letter in a suit color in turn.
-    private func jokerCard<Centre: View>(word: String, @ViewBuilder centre: () -> Centre) -> some View {
+    // written downwards in the top left and (upside down) bottom right corners, each character in a suit color in turn.
+    private func jokerCard<Centre: View>(word: String, transparentStar: Bool = false, @ViewBuilder centre: () -> Centre) -> some View {
         ZStack {
-            Octagon().opacity(0.28).frame(width: 2.6 * size, height: 2.6 * size)
+            Octagon().opacity(transparentStar ? 0.55 : 0.28).frame(width: 2.6 * size, height: 2.6 * size)
             centre()
             corners(jokerWord(word), top: 0.22)
         }
@@ -105,8 +101,8 @@ struct CardView: View {
 
     private func jokerWord(_ word: String) -> some View {
         VStack(spacing: -0.05 * 0.34 * size) {
-            ForEach(Array(word.enumerated()), id: \.offset) { index, letter in
-                Text(String(letter))
+            ForEach(Array(word.enumerated()), id: \.offset) { index, character in
+                Text(String(character))
                     .font(.system(size: 0.34 * size, weight: .black))
                     .foregroundStyle(Self.jokerColors[index % 4])
             }

@@ -38,8 +38,8 @@ public interface IFinalCardGame
     /// <summary>The card the player to play has just drawn and may play, or null if they have not drawn.</summary>
     FinalCardCard? DrawnCard { get; }
 
-    /// <summary>Israeli Style: the color of the TAKI the player to play is running, or null.</summary>
-    FinalCardColor? TakiColor { get; }
+    /// <summary>Israeli Style: the color of the Star the player to play is running, or null.</summary>
+    FinalCardColor? StarColor { get; }
 
     /// <summary>Israeli Style: the player of the +3 nobody has answered yet, or null.</summary>
     int? ThreeBy { get; }
@@ -109,7 +109,7 @@ public interface IFinalCardGame
 
     /// <summary>
     /// <paramref name="player"/>, whose turn it is, plays <paramref name="card"/>, choosing <paramref name="color"/> for a
-    /// Change Color, a Change Color +4, or a Rainbow TAKI after a Crown. In Israeli Style, any other player can also play a +3
+    /// Change Color, a Change Color +4, or a Transparent Star after a Crown. In Israeli Style, any other player can also play a +3
     /// Breaker on a +3 nobody has answered yet: the player of the +3 then has 3 penalty cards to draw.
     /// </summary>
     bool TryPlay(int player, FinalCardCard card, FinalCardColor? color, out string? error);
@@ -119,16 +119,16 @@ public interface IFinalCardGame
     /// time during a hand; the turn does not change. Otherwise, on their turn: the cards to draw from a stack, or else one
     /// card (or, with the option, cards until one can be played). If the card drawn can be played they may play it,
     /// otherwise the turn passes. In Israeli Style, a card drawn cannot be played until the next turn, there is no drawing
-    /// during a TAKI, and drawing on a +3 nobody has answered gives the player 3 cards and every other player but the one
+    /// during a Star, and drawing on a +3 nobody has answered gives the player 3 cards and every other player but the one
     /// of the +3 3 penalty cards; the player then plays on.
     /// </summary>
     bool TryDraw(int player, out string? error);
 
     /// <summary>
-    /// <paramref name="player"/>, whose turn it is, closes their TAKI: the action of its last card is carried out, and
+    /// <paramref name="player"/>, whose turn it is, closes their Star: the action of its last card is carried out, and
     /// unless it gives them another turn (a Plus, or a Stop with two players), the turn passes.
     /// </summary>
-    bool TryCloseTaki(int player, out string? error);
+    bool TryCloseStar(int player, out string? error);
 
     /// <summary><paramref name="player"/> keeps the card they drew, which ends their turn.</summary>
     bool TryPass(int player, out string? error);
