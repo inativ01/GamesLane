@@ -1,16 +1,16 @@
 "use strict";
 
 // Final Card: players take turns playing a card that matches the pile's color, number or symbol, or a card without a
-// color; a player who cannot (or does not want to) play draws. Israeli Style adds Plus, TAKI, Rainbow TAKI, Crown, +3 and
+// color; a player who cannot (or does not want to) play draws. Israeli Style adds Plus, Star, Transparent Star, Crown, +3 and
 // +3 Breaker. Each player's own cards come in view.private. The table (the piles, what just happened and the
 // players) is on top, and the user's own hands below it.
 
 const COLORS = ["Red", "Yellow", "Green", "Blue"];
 const COLOR_LETTERS = { R: "Red", Y: "Yellow", G: "Green", B: "Blue" };
-const VALUE_NAMES = { S: "Stop", R: "Change Direction", "+": "Plus", T: "TAKI" };
+const VALUE_NAMES = { S: "Stop", R: "Change Direction", "+": "Plus", "*": "Star" };
 // The cards without a color, by their value after the "W": names and GamesLane card faces.
-const COLORLESS_NAMES = { W: "Change Color", "+4": "Change Color +4", T: "Rainbow TAKI", C: "Crown", "+3": "+3", "+3X": "+3 Breaker" };
-const COLORLESS_FACES = { W: "COLOR", "+4": "+4", T: "TAKI", C: "CROWN", "+3": "+3", "+3X": "+3X" };
+const COLORLESS_NAMES = { W: "Change Color", "+4": "Change Color +4", "*": "Transparent Star", C: "Crown", "+3": "+3", "+3X": "+3 Breaker" };
+const COLORLESS_FACES = { W: "COLOR", "+4": "+4", "*": "STAR", C: "CROWN", "+3": "+3", "+3X": "+3X" };
 
 // Each color is drawn as the suit of that color on the GamesLane cards.
 const COLOR_SUITS = { R: "♥", Y: "♦", G: "♣", B: "♠" };
@@ -25,8 +25,8 @@ const tableShown = () => {
     return saved === null ? !narrowScreen.matches : saved === "1";
 };
 
-// A card's color ("Wild" for the cards without a color) and value ("0" to "9", "S", "R", "+2", "+" or "T"; without a
-// color "W", "+4", "T", "C", "+3" or "+3X") from its short text.
+// A card's color ("Wild" for the cards without a color) and value ("0" to "9", "S", "R", "+2", "+" or "*"; without a
+// color "W", "+4", "*", "C", "+3" or "+3X") from its short text.
 function parseCard(text) {
     if (text[0] === "W") {
         return { color: "Wild", value: text === "W" ? "W" : text.slice(1) };
@@ -67,18 +67,18 @@ function showRichText(element, text) {
 // A color's name with its suit drawn as on the cards, for the color to play and the color choices.
 const colorLabel = (color) => [t(color), " ", suitShape(COLOR_SUITS[color[0]], "final-card-suit")];
 
-// Whether playing a card needs a color chosen: a Change Color, a Change Color +4, or a Rainbow TAKI after a Crown.
+// Whether playing a card needs a color chosen: a Change Color, a Change Color +4, or a Transparent Star after a Crown.
 function choosesColor(game, text) {
     const { color, value } = parseCard(text);
-    return color === "Wild" && (value === "W" || value === "+4" || (value === "T" && game.anyCard && !game.takiColor));
+    return color === "Wild" && (value === "W" || value === "+4" || (value === "*" && game.anyCard && !game.starColor));
 }
 
 // A card, always a GamesLane card (the classic cards have no Stop, Change Direction or cards without a color): "R7" is
-// drawn as 7♥, "RT" as TAKI♥, "W" as COLOR, "WT" as TAKI, "WC" as CROWN and "W+4" as +4. A card without a color on the
+// drawn as 7♥, "R*" as a red star, "W" as COLOR, "W*" as a transparent star, "WC" as CROWN and "W+4" as +4. A card without a color on the
 // pile (but a Crown) has a ring of the color to play.
 function finalCard(text, chosenColor = null) {
     const { color, value } = parseCard(text);
-    const card = cardElement(color === "Wild" ? COLORLESS_FACES[value] : (value === "T" ? "TAKI" : value) + COLOR_SUITS[text[0]], "New");
+    const card = cardElement(color === "Wild" ? COLORLESS_FACES[value] : (value === "*" ? "STAR" : value) + COLOR_SUITS[text[0]], "New");
     if (chosenColor && color === "Wild" && value !== "C") {
         card.classList.add(`chose-${chosenColor.toLowerCase()}`);
     }
@@ -123,7 +123,7 @@ function statusText(game, state, view) {
     }
     const action = game.canChallenge ? t("Challenge the Change Color +4, or draw {n} cards", { n: game.pendingDraw })
         : game.threeBy !== null ? t("Answer the +3 with a +3 Breaker or a Crown, or draw 3 cards")
-        : game.takiColor ? t("Play more {color} cards, or close the TAKI", { color: markedColor(game.takiColor) })
+        : game.starColor ? t("Play more {color} cards, or close the Star", { color: markedColor(game.starColor) })
         : game.pendingDraw > 0 && game.style === "Israeli" ? t("Stack a +2 or play a Crown, or draw {n} cards", { n: game.pendingDraw })
         : game.pendingDraw > 0 ? t("Stack a draw card, or draw {n} cards", { n: game.pendingDraw })
         : game.hasDrawn ? t("Play the card you drew, or keep it")
@@ -154,8 +154,8 @@ function eventText(game, state, view, e) {
             return say("You kept the card.", "{name} kept the card.");
         case "CalledFinalCard":
             return say("You called Final Card!", "{name} called Final Card!");
-        case "ClosedTaki":
-            return say("You closed the TAKI.", "{name} closed the TAKI.");
+        case "ClosedStar":
+            return say("You closed the Star.", "{name} closed the Star.");
         case "Caught": {
             const values = { by: playerName(state, e.bySeat), name: playerName(state, e.seat), n: e.count };
             return view.isMe(e.seat) && view.mySeats.length === 1 ? t("{by} caught you without Final Card: you must draw {n} cards.", values)
@@ -180,11 +180,11 @@ function eventText(game, state, view, e) {
 const send = (method, ...args) => call(method, page.sessionId, ...args).catch(() => {});
 
 // Whether a seat can draw now: its penalty cards at any time during a hand, otherwise on its turn before it has drawn
-// (and not during a TAKI).
+// (and not during a Star).
 function canDraw(game, seat) {
     const player = playerOf(game, seat);
     return game.phase === "Playing" && (player.penaltyCards > 0
-        || (game.turn === seat && !game.hasDrawn && !game.waitingForPenalty && !game.takiColor));
+        || (game.turn === seat && !game.hasDrawn && !game.waitingForPenalty && !game.starColor));
 }
 
 // Beside the piles, the other players (not the user's own seats): each one's icon and name, 🛡 while protected and the
@@ -329,7 +329,7 @@ let currentGame = null;
 
 // One of the user's hands, in a box that glows on its turn, with penalty cards to draw, or with a +3 Breaker to answer a
 // +3 out of turn: its cards (those that can be played are buttons), the colors to choose for a Change Color, and under
-// them Draw (always shown, enabled when it can draw, with the number of cards to draw), Keep the card and Close TAKI on
+// them Draw (always shown, enabled when it can draw, with the number of cards to draw), Keep the card and Close Star on
 // the left, and Final Card! on the right (always shown during a hand).
 function handPanel(game, state, view, hand) {
     const me = playerOf(game, hand.seat);
@@ -414,8 +414,8 @@ function handPanel(game, state, view, hand) {
     if (drawn) {
         button(t("Keep the card"), () => send("PassAfterDraw", hand.seat), "secondary");
     }
-    if (myTurn && game.takiColor) {
-        button(t("Close TAKI"), () => send("CloseTaki", hand.seat), "final-card-close-taki");
+    if (myTurn && game.starColor) {
+        button(t("Close Star"), () => send("CloseStar", hand.seat), "final-card-close-star");
     }
     if (myTurn && game.canChallenge) {
         const challenge = button(t("Challenge!"), () => send("Challenge", hand.seat), "final-card-challenge");

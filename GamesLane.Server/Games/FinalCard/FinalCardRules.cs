@@ -113,8 +113,8 @@ public enum FinalCardEventKind
     /// <summary>The player called Final Card.</summary>
     CalledFinalCard,
 
-    /// <summary>The player closed their TAKI.</summary>
-    ClosedTaki,
+    /// <summary>The player closed their Star.</summary>
+    ClosedStar,
 
     /// <summary>
     /// The player was caught by <see cref="FinalCardEvent.By"/> without calling Final Card and has <see cref="FinalCardEvent.Count"/>
@@ -249,7 +249,7 @@ public static class FinalCardOptions
             [
                 new GameOptionChoice(nameof(FinalCardStyle.US), "US Style", "7 cards each, with Change Color +4 and the options below."),
                 new GameOptionChoice(nameof(FinalCardStyle.Israeli), "Israeli Style",
-                    "8 cards each, with Plus, TAKI, Rainbow TAKI, Crown, +3 and +3 Breaker."),
+                    "8 cards each, with Plus, Star, Transparent Star, Crown, +3 and +3 Breaker."),
             ],
             nameof(FinalCardStyle.US)),
         new GameOption(

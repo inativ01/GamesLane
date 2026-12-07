@@ -29,9 +29,9 @@ public class FinalCardGame : IFinalCardGame
     // The card to follow: the top card of the discard pile, but the card under a +3 or +3 Breaker.
     private FinalCardCard _leading = null!;
 
-    // Israeli Style: the color of the TAKI the player to play is running (or null), and the player of the +3 nobody has
+    // Israeli Style: the color of the Star the player to play is running (or null), and the player of the +3 nobody has
     // answered yet (or null).
-    private FinalCardColor? _takiColor;
+    private FinalCardColor? _starColor;
     private int? _threeBy;
 
     /// <summary>
@@ -90,7 +90,7 @@ public class FinalCardGame : IFinalCardGame
     public FinalCardCard? DrawnCard { get; private set; }
 
     /// <inheritdoc />
-    public FinalCardColor? TakiColor => _takiColor;
+    public FinalCardColor? StarColor => _starColor;
 
     /// <inheritdoc />
     public int? ThreeBy => _threeBy;
@@ -143,7 +143,7 @@ public class FinalCardGame : IFinalCardGame
     /// <inheritdoc />
     public bool CanBeCaught(int player) =>
         Phase == FinalCardPhase.Playing && _hands[player].Count == 1 && !_calledFinalCard[player] && _penaltyCards[player] == 0
-        && !(player == Turn && _takiColor is not null);
+        && !(player == Turn && _starColor is not null);
 
     /// <inheritdoc />
     public IReadOnlyList<FinalCardCard> Playable(int player)
@@ -189,7 +189,7 @@ public class FinalCardGame : IFinalCardGame
 
         var answersStack = PendingDraw > 0;
         var heldTheColor = hand.Any(c => c.Color == Color);
-        var inTaki = _takiColor is { } run && (card.Color == run || card.Value == FinalCardValue.Taki);
+        var inStar = _starColor is { } run && (card.Color == run || card.Value == FinalCardValue.Star);
         BeginAction();
         hand.RemoveAt(index);
         _discard.Add(card);
@@ -212,19 +212,19 @@ public class FinalCardGame : IFinalCardGame
             _events.Add(new FinalCardEvent(_threeBy!.Value, FinalCardEventKind.Penalty, Count: Owe(_threeBy.Value, 3)));
             _threeBy = null;
         }
-        else if (inTaki || (Rules.IsIsraeli && card.IsTaki))
+        else if (inStar || (Rules.IsIsraeli && card.IsStar))
         {
-            // A TAKI (or Rainbow TAKI, in the color to play) starts a run of its color; the run goes on until the player
-            // closes it, or has no card left to play in it.
-            _takiColor = Color;
+            // A Star (or Transparent Star, in the color to play) starts a run of its color; the run goes on until the
+            // player closes it, or has no card left to play in it.
+            _starColor = Color;
             if (hand.Count == 0 || Playable(player).Count == 0)
             {
-                CloseTaki(player);
+                CloseStar(player);
             }
         }
         else
         {
-            _takiColor = null;
+            _starColor = null;
             Apply(player, card, answersStack, heldTheColor);
         }
 
@@ -238,21 +238,21 @@ public class FinalCardGame : IFinalCardGame
     }
 
     /// <inheritdoc />
-    public bool TryCloseTaki(int player, out string? error)
+    public bool TryCloseStar(int player, out string? error)
     {
         if (!TryCheckTurn(player, out error))
         {
             return false;
         }
 
-        if (_takiColor is null)
+        if (_starColor is null)
         {
-            error = "There is no TAKI to close.";
+            error = "There is no Star to close.";
             return false;
         }
 
         BeginAction();
-        CloseTaki(player);
+        CloseStar(player);
         PassTurn();
         return true;
     }
@@ -278,7 +278,7 @@ public class FinalCardGame : IFinalCardGame
         }
 
         error = DrawnCard is not null ? "You have already drawn. Play the card you drew, or keep it."
-            : _takiColor is not null ? "Close the TAKI first."
+            : _starColor is not null ? "Close the Star first."
             : null;
         if (error is not null)
         {
@@ -458,7 +458,7 @@ public class FinalCardGame : IFinalCardGame
         BeginAction();
         DrawnCard = null;
         PendingDraw = 0;
-        _takiColor = null;
+        _starColor = null;
         _threeBy = null;
         Direction = 1;
         Phase = FinalCardPhase.Playing;
@@ -519,8 +519,8 @@ public class FinalCardGame : IFinalCardGame
     /// only a draw card the stacking rule allows on the top card (in Israeli Style, a +2 or a Crown); with the rule, a
     /// Change Color +4 only without a card of the color to play; any other card without a color; otherwise a card of the
     /// color to play or of the leading card's number or symbol. In Israeli Style, a +3 nobody has answered yet can only be
-    /// answered with a +3 Breaker (by any other player) or a Crown (by the player to play); during a TAKI, only a card of
-    /// its color, a Rainbow TAKI, a Change Color, a Crown or a +3; and after a Crown, any card.
+    /// answered with a +3 Breaker (by any other player) or a Crown (by the player to play); during a Star, only a card of
+    /// its color, a Transparent Star, a Change Color, a Crown or a +3; and after a Crown, any card.
     /// </summary>
     private bool CanPlay(int player, FinalCardCard card, out string? error)
     {
@@ -531,9 +531,9 @@ public class FinalCardGame : IFinalCardGame
                 ? card.Value is FinalCardValue.DrawTwo or FinalCardValue.Crown ? null : "Answer with a +2 or a Crown, or draw the cards."
             : PendingDraw > 0
                 ? Rules.CanStack(card, TopCard) ? null : "Answer with a draw card you can stack, or draw the cards."
-            : _takiColor is { } run
+            : _starColor is { } run
                 ? card.Color == run || (card.IsWild && card.Value != FinalCardValue.BreakThree) ? null
-                    : "Play a card of the TAKI's color, or close the TAKI."
+                    : "Play a card of the Star's color, or close the Star."
             : card.Value == FinalCardValue.WildDrawFour && Rules.WildDrawFour == FinalCardWildDrawFour.NoColor
                 && _hands[player].Any(c => c.Color == Color)
                 ? "You can play a Change Color +4 only when you have no card of the color to play."
@@ -543,14 +543,14 @@ public class FinalCardGame : IFinalCardGame
     }
 
     /// <summary>
-    /// Whether <paramref name="card"/> needs a color chosen: a Change Color, a Change Color +4, or a Rainbow TAKI after a Crown
-    /// (otherwise a Rainbow TAKI takes the color to play).
+    /// Whether <paramref name="card"/> needs a color chosen: a Change Color, a Change Color +4, or a Transparent Star after
+    /// a Crown (otherwise a Transparent Star takes the color to play).
     /// </summary>
     private bool ChoosesColor(FinalCardCard card) =>
-        card.Value is FinalCardValue.Wild or FinalCardValue.WildDrawFour || (card.IsTaki && card.IsWild && AnyCard && _takiColor is null);
+        card.Value is FinalCardValue.Wild or FinalCardValue.WildDrawFour || (card.IsStar && card.IsWild && AnyCard && _starColor is null);
 
     /// <summary>
-    /// The action of <paramref name="card"/>, just played by <paramref name="player"/> (or that closed their TAKI), and who
+    /// The action of <paramref name="card"/>, just played by <paramref name="player"/> (or that closed their Star), and who
     /// plays next. A Stop skips the next player; a Change Direction reverses the direction of play (with two players, in US
     /// Style it works like a Stop, in Israeli Style it changes nothing else); a +2 or Change Color +4 makes the next player
     /// draw (or answer it), or with the challenge rule challenge it. In Israeli Style: after a Plus or a Crown the player
@@ -617,13 +617,13 @@ public class FinalCardGame : IFinalCardGame
     }
 
     /// <summary>
-    /// <paramref name="player"/>'s TAKI is closed: the action of its last card is carried out (a TAKI or Rainbow TAKI played on
-    /// its own has none).
+    /// <paramref name="player"/>'s Star is closed: the action of its last card is carried out (a Star or Transparent Star
+    /// played on its own has none).
     /// </summary>
-    private void CloseTaki(int player)
+    private void CloseStar(int player)
     {
-        _events.Add(new FinalCardEvent(player, FinalCardEventKind.ClosedTaki));
-        _takiColor = null;
+        _events.Add(new FinalCardEvent(player, FinalCardEventKind.ClosedStar));
+        _starColor = null;
         Apply(player, TopCard, answersStack: false, heldTheColor: false);
     }
 

@@ -1,8 +1,8 @@
 import Foundation
 
 /// Final Card's public state (`FinalCardState` in Sessions/FinalCardSession.cs). Seats are session seats. Cards are
-/// short text: a color letter (R, Y, G or B) and a value ("0" to "9", "S", "R", "+2", "+" or "T"), or "W" and a value
-/// for the cards without a color ("W", "W+4", "WT", "WC", "W+3" or "W+3X"). Colors are "Red", "Yellow", "Green" and
+/// short text: a color letter (R, Y, G or B) and a value ("0" to "9", "S", "R", "+2", "+" or "*"), or "W" and a value
+/// for the cards without a color ("W", "W+4", "W*", "WC", "W+3" or "W+3X"). Colors are "Red", "Yellow", "Green" and
 /// "Blue". `events` are what the last action did.
 struct FinalCardState: Decodable, Equatable {
     struct Player: Decodable, Equatable {
@@ -53,7 +53,7 @@ struct FinalCardState: Decodable, Equatable {
 
     static let suits: [Character: String] = ["R": "♥", "Y": "♦", "G": "♣", "B": "♠"]
     private static let colors: [Character: String] = ["R": "Red", "Y": "Yellow", "G": "Green", "B": "Blue"]
-    private static let colorlessFaces = ["W": "COLOR", "+4": "+4", "T": "TAKI", "C": "CROWN", "+3": "+3", "+3X": "+3X"]
+    private static let colorlessFaces = ["W": "COLOR", "+4": "+4", "*": "STAR", "C": "CROWN", "+3": "+3", "+3X": "+3X"]
 
     /// A card's color ("Wild" for the cards without one) and value.
     static func parse(_ card: String) -> (color: String, value: String) {
@@ -63,14 +63,14 @@ struct FinalCardState: Decodable, Equatable {
         return (colors[first] ?? "", String(card.dropFirst()))
     }
 
-    /// The GamesLane card a card is drawn as (`finalCard` in final-card.js): "R7" is 7♥, "RT" TAKI♥, "W" COLOR, "WT"
-    /// TAKI, "WC" CROWN and "W+4" +4.
+    /// The GamesLane card a card is drawn as (`finalCard` in final-card.js): "R7" is 7♥, "R*" is a red star, "W" COLOR,
+    /// "W*" a transparent star, "WC" CROWN and "W+4" +4.
     static func face(_ card: String) -> String {
         let (color, value) = parse(card)
         if color == "Wild" {
             return colorlessFaces[value] ?? value
         }
-        return (value == "T" ? "TAKI" : value) + (card.first.flatMap { suits[$0] } ?? "")
+        return (value == "*" ? "STAR" : value) + (card.first.flatMap { suits[$0] } ?? "")
     }
 }
 
@@ -78,8 +78,8 @@ struct FinalCardState: Decodable, Equatable {
 /// what the last action did, and the cards' and colors' names. Colors and cards named in a text are marked
 /// (`\u{1}Red\u{2}Red ♥ 7\u{3}`) to be shown as labels in their color (see `parts`).
 struct FinalCardTexts {
-    private static let valueNames = ["S": "Stop", "R": "Change Direction", "+": "Plus", "T": "TAKI"]
-    private static let colorlessNames = ["W": "Change Color", "+4": "Change Color +4", "T": "Rainbow TAKI", "C": "Crown", "+3": "+3", "+3X": "+3 Breaker"]
+    private static let valueNames = ["S": "Stop", "R": "Change Direction", "+": "Plus", "*": "Star"]
+    private static let colorlessNames = ["W": "Change Color", "+4": "Change Color +4", "*": "Transparent Star", "C": "Crown", "+3": "+3", "+3X": "+3 Breaker"]
 
     let game: FinalCardState
     let state: SessionState
@@ -162,7 +162,7 @@ struct FinalCardTexts {
         case "Skipped": return texts.t("{name} misses a turn.", values)
         case "Passed": return texts.t("{name} kept the card.", values)
         case "CalledFinalCard": return texts.t("{name} called Final Card!", values)
-        case "ClosedTaki": return texts.t("{name} closed the TAKI.", values)
+        case "ClosedStar": return texts.t("{name} closed the Star.", values)
         case "Caught": return texts.t("{by} caught {name} without Final Card: {name} must draw {n} cards.", values)
         case "ChallengeWon": return texts.t("{name} challenged the Change Color +4 and was right: {by} draws {n} cards.", values)
         case "ChallengeLost": return texts.t("{name} challenged the Change Color +4 and was wrong: {name} draws {n} cards.", values)

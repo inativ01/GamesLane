@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The shapes of the GamesLane cards, from common.js: the suits in a 100 × 100 box (`SUIT_SHAPES`), the ranks as
-/// script roads in a 60 × 80 box (`ROAD_RANKS`), the plus and digit ranks side by side (`WIDE_ROAD_RANKS`), and TAKI and
-/// the crown in their own boxes (`BOXED_ROADS`).
+/// script roads in a 60 × 80 box (`ROAD_RANKS`), the plus and digit ranks side by side (`WIDE_ROAD_RANKS`), and the Star
+/// and crown in their own boxes (`BOXED_ROADS`).
 enum CardShapes {
     static let suitColors: [Character: Color] = [
         "♥": Color(hex: 0xD62828),
@@ -13,6 +13,7 @@ enum CardShapes {
 
     static let ink = Color(hex: 0x1D1A17)
 
+    static let starRoad = "M50 4L61 37L96 37L68 58L79 92L50 71L21 92L32 58L4 37L39 37Z"
     static let roadRanks: [String: String] = [
         "A": "M4 74C19 50 33 22 42 6C41 28 43 52 46 74M17 48C28 44 40 46 49 42",
         "2": "M16 22C20 10 31 4 41 6C52 8 54 22 43 34C33 46 16 58 4 72C19 66 28 71 39 68",
@@ -35,7 +36,7 @@ enum CardShapes {
     ]
 
     /// How a rank shows in a card's corners: Skip and Reverse as symbols.
-    static let rankLabels = ["S": "⊘", "R": "⇄"]
+    static let rankLabels = ["S": "⊘", "R": "⇄", "STAR": "★"]
 
     static let plusRoad = "M4 40H30M17 27V53"
     /// The slash across a crossed-out +3, in the +3's box.
@@ -52,9 +53,8 @@ enum CardShapes {
 
     static func road(_ rank: String) -> Road? {
         switch rank {
-        case "TAKI":
-            let parts = ["M0 0H42M21 0V52", "M58 52L79 0L100 52M65 34H93", "M4 68V120M40 68L4 96M14 88L40 120", "M66 68H92M79 68V120M66 120H92"]
-            return Road(parts: parts.map { ($0, 0) }, viewBox: CGRect(x: -8, y: -8, width: 116, height: 136), width: 1.6, height: 1.9)
+        case "STAR":
+            return Road(parts: [(starRoad, 0)], viewBox: CGRect(x: -8, y: -8, width: 116, height: 116), width: 2.1, height: 2.1)
         case "CROWN":
             let parts = [
                 "M14 66L6 24C16 34 24 40 30 40C36 32 44 20 50 8C56 20 64 32 70 40C76 40 84 34 94 24L86 66C66 71 34 71 14 66Z",

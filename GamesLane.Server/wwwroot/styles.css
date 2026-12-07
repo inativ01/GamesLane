@@ -35,7 +35,7 @@ html.admin-only-page:not(.admin-authorized) body {
 .final-card-color-choice,
 .final-card-named,
 .final-card-challenge,
-.final-card-close-taki,
+.final-card-close-star,
 .yaniv-result-hand,
 button.yaniv-pass,
 .trick-player,
@@ -2462,24 +2462,24 @@ svg.card-suit {
     width: 2.1em;
 }
 
-/* TA above KI, narrow enough to leave the corners' TAKI clear. */
-.card-road.taki {
-    width: 1.6em;
-    height: 1.9em;
-}
-
 .card-road.crown {
     width: 2.1em;
     height: 1.7em;
 }
 
-/* TAKI written downwards in the corners, above the suit. */
-.card.taki .card-rank {
-    font-size: 0.58em;
-    line-height: 0.95;
+.card-road.star {
+    width: 2.1em;
+    height: 2.1em;
+}
+
+.card.transparent-star .card-silhouette.octagon {
+    opacity: 0.55;
+}
+
+.card.star .card-rank {
+    font-size: 0.85em;
+    line-height: 1;
     letter-spacing: 0;
-    writing-mode: vertical-rl;
-    text-orientation: upright;
 }
 
 .card-silhouette.octagon {
@@ -2570,12 +2570,6 @@ svg.card-suit {
 .card.crossed .joker-word.bottom::after {
     background: #23913a;
 }
-
-/* TAKI without a suit: each letter's rim in the color of the same letter in the corners. */
-.card.taki-joker .road-rim.part-1 { stroke: #d62828; }
-.card.taki-joker .road-rim.part-2 { stroke: #23913a; }
-.card.taki-joker .road-rim.part-3 { stroke: #e5a400; }
-.card.taki-joker .road-rim.part-4 { stroke: #1d5bd6; }
 
 /* The crown: rimmed in gold, with a gold ♛ in the corners. */
 .card.crown .road-rim { stroke: var(--gold); }
@@ -5624,7 +5618,7 @@ svg.final-card-suit {
     margin-top: 0.3rem;
 }
 
-.final-card-challenge, .final-card-close-taki {
+.final-card-challenge, .final-card-close-star {
     background: var(--gold);
     color: var(--ink);
     font-weight: 800;

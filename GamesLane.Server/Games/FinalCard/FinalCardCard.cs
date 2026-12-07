@@ -14,8 +14,8 @@ public enum FinalCardColor
 
 /// <summary>
 /// What a card shows: a number (0 to 9), an action (Stop, Change Direction, +2) or a card without a color (Change Color,
-/// Change Color +4). Israeli Style adds Plus and TAKI in each color, and Rainbow TAKI (a TAKI without a color), Crown, +3 and
-/// +3 Breaker.
+/// Change Color +4). Israeli Style adds Plus and Star in each color, and Transparent Star (a Star without a color), Crown,
+/// +3 and +3 Breaker.
 /// </summary>
 public enum FinalCardValue
 {
@@ -35,7 +35,7 @@ public enum FinalCardValue
     Wild,
     WildDrawFour,
     Plus,
-    Taki,
+    Star,
     Crown,
     DrawThree,
     BreakThree,
@@ -43,8 +43,8 @@ public enum FinalCardValue
 
 /// <summary>
 /// A card of Final Card. Its short text is its color's letter (R, Y, G, B) and its value (0 to 9, S for Stop, R for Change
-/// Direction, +2, + for Plus, T for TAKI), e.g. "R7", "GS", "B+2", "Y+", "RT"; or for a card without a color "W" (Change
-/// Color), "W+4" (Change Color +4), "WT" (Rainbow TAKI), "WC" (Crown), "W+3" (+3) and "W+3X" (+3 Breaker).
+/// Direction, +2, + for Plus, * for Star), e.g. "R7", "GS", "B+2", "Y+", "R*"; or for a card without a color "W" (Change
+/// Color), "W+4" (Change Color +4), "W*" (Transparent Star), "WC" (Crown), "W+3" (+3) and "W+3X" (+3 Breaker).
 /// </summary>
 public sealed record FinalCardCard(FinalCardColor Color, FinalCardValue Value)
 {
@@ -54,21 +54,21 @@ public sealed record FinalCardCard(FinalCardColor Color, FinalCardValue Value)
     [
         (FinalCardValue.Wild, "W"),
         (FinalCardValue.WildDrawFour, "W+4"),
-        (FinalCardValue.Taki, "WT"),
+        (FinalCardValue.Star, "W*"),
         (FinalCardValue.Crown, "WC"),
         (FinalCardValue.DrawThree, "W+3"),
         (FinalCardValue.BreakThree, "W+3X"),
     ];
 
     /// <summary>
-    /// Whether this card has no color (Change Color, Change Color +4, Rainbow TAKI, Crown, +3 or +3 Breaker).
+    /// Whether this card has no color (Change Color, Change Color +4, Transparent Star, Crown, +3 or +3 Breaker).
     /// </summary>
     public bool IsWild => Color == FinalCardColor.Wild;
 
     /// <summary>
-    /// Whether this card is a TAKI or a Rainbow TAKI.
+    /// Whether this card is a Star or a Transparent Star.
     /// </summary>
-    public bool IsTaki => Value == FinalCardValue.Taki;
+    public bool IsStar => Value == FinalCardValue.Star;
 
     /// <summary>
     /// What the card counts for the winner of a hand: a number its value, an action 20, a card without a color 50.
@@ -107,8 +107,8 @@ public sealed record FinalCardCard(FinalCardColor Color, FinalCardValue Value)
 
     /// <summary>
     /// The 116 cards of an Israeli Style deck: in each color two of each number 1 and 3 to 9 (no 0, and the
-    /// +2 cards instead of the 2s), and two each of Stop, Change Direction, +2, Plus and TAKI; then four Change Color, and
-    /// two each of Rainbow TAKI, Crown, +3 and +3 Breaker.
+    /// +2 cards instead of the 2s), and two each of Stop, Change Direction, +2, Plus and Star; then four Change Color, and
+    /// two each of Transparent Star, Crown, +3 and +3 Breaker.
     /// </summary>
     public static IReadOnlyList<FinalCardCard> IsraeliDeck() =>
     [
@@ -117,10 +117,10 @@ public sealed record FinalCardCard(FinalCardColor Color, FinalCardValue Value)
             {
                 FinalCardValue.One, FinalCardValue.Three, FinalCardValue.Four, FinalCardValue.Five, FinalCardValue.Six,
                 FinalCardValue.Seven, FinalCardValue.Eight, FinalCardValue.Nine, FinalCardValue.Skip, FinalCardValue.Reverse,
-                FinalCardValue.DrawTwo, FinalCardValue.Plus, FinalCardValue.Taki,
+                FinalCardValue.DrawTwo, FinalCardValue.Plus, FinalCardValue.Star,
             }.SelectMany(value => Enumerable.Repeat(new FinalCardCard(color, value), 2))),
         .. Enumerable.Repeat(new FinalCardCard(FinalCardColor.Wild, FinalCardValue.Wild), 4),
-        .. new[] { FinalCardValue.Taki, FinalCardValue.Crown, FinalCardValue.DrawThree, FinalCardValue.BreakThree }
+        .. new[] { FinalCardValue.Star, FinalCardValue.Crown, FinalCardValue.DrawThree, FinalCardValue.BreakThree }
             .SelectMany(value => Enumerable.Repeat(new FinalCardCard(FinalCardColor.Wild, value), 2)),
     ];
 
@@ -148,7 +148,7 @@ public sealed record FinalCardCard(FinalCardColor Color, FinalCardValue Value)
             "R" => FinalCardValue.Reverse,
             "+2" => FinalCardValue.DrawTwo,
             "+" => FinalCardValue.Plus,
-            "T" => FinalCardValue.Taki,
+            "*" => FinalCardValue.Star,
             [var digit and >= '0' and <= '9'] => (FinalCardValue)(digit - '0'),
             _ => null,
         };
@@ -172,7 +172,7 @@ public sealed record FinalCardCard(FinalCardColor Color, FinalCardValue Value)
             FinalCardValue.Reverse => "R",
             FinalCardValue.DrawTwo => "+2",
             FinalCardValue.Plus => "+",
-            FinalCardValue.Taki => "T",
+            FinalCardValue.Star => "*",
             _ => ((int)Value).ToString(),
         }}";
 }

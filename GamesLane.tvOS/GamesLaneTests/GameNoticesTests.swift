@@ -96,7 +96,7 @@ final class GameNoticesTests: XCTestCase {
     func testCardFacesAndRoadsForFinalCard() {
         XCTAssertNotNil(CardShapes.road("S"))
         XCTAssertEqual(CardShapes.road("+4")?.parts.count, 2)
-        XCTAssertEqual(CardShapes.road("TAKI")?.parts.count, 4)
+        XCTAssertEqual(CardShapes.road("STAR")?.parts.count, 1)
         XCTAssertEqual(CardShapes.road("CROWN")?.parts.count, 3)
         XCTAssertNil(CardShapes.road("JOKER"))
         // The crown's balls are arcs: each one's path spans its 8 units.

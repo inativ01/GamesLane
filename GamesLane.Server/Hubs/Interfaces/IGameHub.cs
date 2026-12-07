@@ -327,8 +327,8 @@ public interface IGameHub
 
     /// <summary>
     /// Final Card: <paramref name="seat"/>, which the caller must hold, plays <paramref name="card"/> (short text such as "R7",
-    /// "GS", "B+2", "W", "W+4", or in Israeli Style "R+", "RT", "WT", "WC", "W+3" or "W+3X"), choosing
-    /// <paramref name="color"/> for a Change Color, a Change Color +4, or a Rainbow TAKI after a Crown. In Israeli Style, any
+    /// "GS", "B+2", "W", "W+4", or in Israeli Style "R+", "R*", "W*", "WC", "W+3" or "W+3X"), choosing
+    /// <paramref name="color"/> for a Change Color, a Change Color +4, or a Transparent Star after a Crown. In Israeli Style, any
     /// seat can play a +3 Breaker on a +3 nobody has answered yet, in or out of turn.
     /// </summary>
     Task PlayCard(string sessionId, int seat, string? card, FinalCardColor? color);
@@ -342,10 +342,10 @@ public interface IGameHub
     Task DrawCard(string sessionId, int seat);
 
     /// <summary>
-    /// Final Card, Israeli Style: <paramref name="seat"/>, which the caller must hold and whose turn it is, closes its TAKI:
-    /// the action of the TAKI's last card is carried out.
+    /// Final Card, Israeli Style: <paramref name="seat"/>, which the caller must hold and whose turn it is, closes its Star:
+    /// the action of the Star's last card is carried out.
     /// </summary>
-    Task CloseTaki(string sessionId, int seat);
+    Task CloseStar(string sessionId, int seat);
 
     /// <summary>
     /// Final Card: <paramref name="seat"/>, which the caller must hold, keeps the card it drew, which ends its turn.

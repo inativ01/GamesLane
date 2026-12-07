@@ -6,14 +6,14 @@ namespace GamesLane.Server.Sessions;
 /// <summary>
 /// A Final Card game for 2 to 10 seats, who play in seat order (until a Change Direction). In a game to a score target, the
 /// next hand starts with <see cref="IRoundBasedSession.TryNextRound"/> (the round is the hand number). Cards are short text
-/// such as "R7", "GS", "B+2", "W" or "W+4", and in Israeli Style "R+", "RT", "WT", "WC", "W+3" or "W+3X" (see
+/// such as "R7", "GS", "B+2", "W" or "W+4", and in Israeli Style "R+", "R*", "W*", "WC", "W+3" or "W+3X" (see
 /// <see cref="FinalCardCard"/>).
 /// </summary>
 public interface IFinalCardSession : IRoundBasedSession
 {
     /// <summary>
     /// <paramref name="seat"/>, which <paramref name="userKey"/> must hold, plays <paramref name="card"/>, choosing
-    /// <paramref name="color"/> for a Change Color, a Change Color +4, or a Rainbow TAKI after a Crown. In Israeli Style, a +3
+    /// <paramref name="color"/> for a Change Color, a Change Color +4, or a Transparent Star after a Crown. In Israeli Style, a +3
     /// Breaker can answer a +3 out of turn.
     /// </summary>
     bool TryPlay(string userKey, int seat, string? card, FinalCardColor? color, [NotNullWhen(false)] out string? error);
@@ -25,9 +25,9 @@ public interface IFinalCardSession : IRoundBasedSession
     bool TryDraw(string userKey, int seat, [NotNullWhen(false)] out string? error);
 
     /// <summary>
-    /// Israeli Style: <paramref name="seat"/>, on its turn, closes its TAKI.
+    /// Israeli Style: <paramref name="seat"/>, on its turn, closes its Star.
     /// </summary>
-    bool TryCloseTaki(string userKey, int seat, [NotNullWhen(false)] out string? error);
+    bool TryCloseStar(string userKey, int seat, [NotNullWhen(false)] out string? error);
 
     /// <summary>
     /// <paramref name="seat"/> keeps the card it drew, which ends its turn.
