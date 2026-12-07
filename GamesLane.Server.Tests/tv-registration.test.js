@@ -8,6 +8,24 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "tv.js"), "utf8").replace(/\r\n/g, "\n");
 
+test("TV game headers space the key between the QR code and game code, including in RTL", () => {
+    const root = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
+    const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    const rule = styles.match(/html\.tv-display button\.code\s*\{([^}]+)\}/);
+    assert.ok(rule);
+    const gap = rule[1].match(/gap:\s*([\d.]+)rem\s*;/);
+    assert.ok(gap && Number(gap[1]) >= 0.6);
+    assert.match(rule[1], /direction:\s*ltr\s*;/);
+    assert.match(styles, /html\.tv-display \.code span\s*\{\s*display:\s*block\s*;/);
+    const pages = fs.readdirSync(root).filter((file) => file.endsWith(".html"));
+    const games = pages.filter((file) => fs.readFileSync(path.join(root, file), "utf8").includes('id="session-code"'));
+    assert.ok(games.length > 0);
+    for (const file of games) {
+        const html = fs.readFileSync(path.join(root, file), "utf8");
+        assert.match(html, /<span aria-hidden="true">🔑<\/span>\s*<strong id="session-code">/);
+    }
+});
+
 function loadStart(overrides = {}) {
     const stored = new Map([["tvToken", "old-token"]]);
     const requests = [];

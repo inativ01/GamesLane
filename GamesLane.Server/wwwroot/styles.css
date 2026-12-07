@@ -6708,11 +6708,17 @@ html.tv-display .session-name {
 }
 
 html.tv-display button.code {
+    gap: 0.8rem;
+    direction: ltr;
     padding: 0;
     border: 0;
     background: none;
     box-shadow: none;
     pointer-events: none;
+}
+
+html.tv-display .code span {
+    display: block;
 }
 
 html.tv-display .code span,

@@ -1,7 +1,25 @@
 import XCTest
+import SwiftUI
 @testable import GamesLane
 
 final class TableGamesTests: XCTestCase {
+    @MainActor
+    func testPrivateGameHeaderHasRoomForKeyBesideCode() throws {
+        let state = try TestSession.state("Dominoes", [:])
+        let server = URL(string: "https://example.com")!
+        let code = SessionCodeView(state: state, server: server)
+        let withoutKey = HStack(spacing: 18) {
+            QRCodeView(text: ServerAddress.joinURL(server, code: state.sessionId).absoluteString, margin: 6)
+                .frame(width: code.size, height: code.size)
+            Text(state.sessionId)
+                .font(.system(size: code.textSize, weight: .heavy, design: .monospaced))
+                .fixedSize()
+        }
+        let withKeyWidth = try XCTUnwrap(ImageRenderer(content: code).uiImage).size.width
+        let withoutKeyWidth = try XCTUnwrap(ImageRenderer(content: withoutKey).uiImage).size.width
+        XCTAssertGreaterThan(withKeyWidth, withoutKeyWidth + code.textSize / 2)
+    }
+
     private let four = ["Ada", "Ben", "Cleo", "Dan"]
 
     private func trick(_ cards: [(Int, String)], winner: Int? = nil) -> [String: Any] {
