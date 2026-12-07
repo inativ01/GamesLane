@@ -54,7 +54,7 @@ enum CardShapes {
     static func road(_ rank: String) -> Road? {
         switch rank {
         case "STAR":
-            return Road(parts: [(starRoad, 0)], viewBox: CGRect(x: -8, y: -8, width: 116, height: 116), width: 2.45, height: 2.45)
+            return Road(parts: [(starRoad, 0)], viewBox: CGRect(x: -8, y: -8, width: 116, height: 116), width: 2.1, height: 2.1)
         case "CROWN":
             let parts = [
                 "M14 66L6 24C16 34 24 40 30 40C36 32 44 20 50 8C56 20 64 32 70 40C76 40 84 34 94 24L86 66C66 71 34 71 14 66Z",
