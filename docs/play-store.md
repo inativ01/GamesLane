@@ -215,7 +215,7 @@ Expect a low rating (e.g. PEGI 3 or Everyone, with "Users interact").
 Play Console → App content → App access lets you add instructions; since everything works without signing in, only the notes below are needed. Paste them where Play Console asks for reviewer instructions, or keep them for an appeal:
 
 ```
-GamesLane is a free app for playing ten classic board and card games (Backgammon, Hearts, Spades, Dominoes, Yaniv and more) with family and friends in real time. No account is needed: the app starts as a guest. No ads, no purchases, no tracking.
+GamesLane is a free app for playing twelve classic board and card games (Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich man, poor man, Poker Heist, 5 Dice, Tic-tac-toe, Rummy and Speed) with family and friends in real time. No account is needed: the app starts as a guest. No ads, no purchases, no tracking.
 
 TRYING A GAME ON ONE DEVICE
 1. On the main screen, under Private games, tap Create a game and choose a game (for example Backgammon or Hearts). You are seated at once.

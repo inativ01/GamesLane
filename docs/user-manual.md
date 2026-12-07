@@ -40,7 +40,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   - **Chat in games:** turn it off to hide the chat.
   - **Sounds:** turn it off to silence GamesLane. Browsers play sounds only once you have tapped the page. On an iPhone, GamesLane's sounds play alongside your music or podcast without stopping it, and the silent switch mutes them.
   - <a id="card-style"></a>**Card style:** **GamesLane** (each suit in its own color) or **Classic cards**.
-- **TVs** (with an account): tap **TVs** to unfold it. Its title shows the TV your games are on, or how many TVs are paired. Pair a TV that has the Apple TV app, and watch your games on it; see [Watching on a TV](#watching-on-a-tv).
+- **TVs** (with an account): tap **TVs** to unfold it. Its title shows the TV your games are on, or how many TVs are paired. Pair a TV showing its GamesLane pairing code, and watch your games on it; see [Watching on a TV](#watching-on-a-tv).
 - **Log out** is next to your account type, under your name; **Delete account** is at the bottom. Logging in or out during a game keeps your seats.
 - You stay logged in for 30 days after your last visit. An account not used for 30 days is deleted.
 
