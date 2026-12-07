@@ -80,7 +80,7 @@ struct DominoesView: View {
             let board = game.board
             let width = max(1, size.width)
             let height = max(1, size.height)
-            let tileSize = min(28, min(width / CGFloat(board.width), height / CGFloat(board.height)))
+            let tileSize = min(DominoesLayout.maximumTileSize, min(width / CGFloat(board.width), height / CGFloat(board.height)))
             return (board, tileSize)
         }
     }

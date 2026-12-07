@@ -2642,13 +2642,15 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         observerCount.textContent = t("Observers: {count}", { count: state.observerCount });
     }
 
-    // The session bar is one line. The role is shown only when the game's name fits in full beside it: otherwise (e.g. on
-    // a phone) it is left out.
+    // Keep the game name in full when possible: leave out the role first, then the key on a non-TV page.
     function fitSessionInfo() {
         const info = $("session-info");
         const name = info.closest(".session-bar").querySelector(".session-name");
+        const key = $("session-code").closest(".code").querySelector("span");
         info.style.display = "";
-        info.style.display = name.scrollWidth > name.clientWidth ? "none" : "";
+        key.style.display = "";
+        if (name.scrollWidth > name.clientWidth) info.style.display = "none";
+        if (!tvDisplay && name.scrollWidth > name.clientWidth) key.style.display = "none";
     }
     addEventListener("resize", fitSessionInfo);
 

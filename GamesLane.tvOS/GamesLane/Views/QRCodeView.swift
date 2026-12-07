@@ -28,20 +28,23 @@ struct QRCodeView: View {
     }
 }
 
-/// A private game's code at the end of a game's top line: the QR code of its invite link beside the code. Nothing for a
-/// public game, which cannot be joined by its code.
+/// A private game's code at the end of a game's top line: the QR code of its invite link, a key, and the code.
+/// Nothing for a public game, which cannot be joined by its code.
 struct SessionCodeView: View {
     let state: SessionState
     let server: URL
-    var size: CGFloat = 192
+    var size: CGFloat = 160
     /// The code's text size, kept apart from the QR code's `size`.
-    var textSize: CGFloat = 110
+    var textSize: CGFloat = 92
 
     var body: some View {
         if !state.isPublic {
             HStack(spacing: 18) {
                 QRCodeView(text: ServerAddress.joinURL(server, code: state.sessionId).absoluteString, margin: 6)
                     .frame(width: size, height: size)
+                Text("🔑")
+                    .font(.system(size: textSize))
+                    .accessibilityHidden(true)
                 Text(state.sessionId)
                     .font(.system(size: textSize, weight: .heavy, design: .monospaced))
                     .foregroundStyle(Theme.primaryDark)

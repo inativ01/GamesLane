@@ -8,6 +8,62 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "tv.js"), "utf8").replace(/\r\n/g, "\n");
 
+test("TV game headers space the key between the QR code and game code, including in RTL", () => {
+    const root = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
+    const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    const rule = styles.match(/html\.tv-display button\.code\s*\{([^}]+)\}/);
+    assert.ok(rule);
+    const gap = rule[1].match(/gap:\s*([\d.]+)rem\s*;/);
+    assert.ok(gap && Number(gap[1]) >= 0.6);
+    assert.match(rule[1], /direction:\s*ltr\s*;/);
+    const pages = fs.readdirSync(root).filter((file) => file.endsWith(".html"));
+    const games = pages.filter((file) => fs.readFileSync(path.join(root, file), "utf8").includes('id="session-code"'));
+    assert.ok(games.length > 0);
+    for (const file of games) {
+        const html = fs.readFileSync(path.join(root, file), "utf8");
+        assert.match(html, /<span aria-hidden="true">🔑<\/span>\s*<strong id="session-code">/);
+    }
+});
+
+test("the session header hides the role then the key only when needed, and restores them", () => {
+    const root = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
+    const common = fs.readFileSync(path.join(root, "common.js"), "utf8");
+    const start = common.indexOf("    function fitSessionInfo() {");
+    const end = common.indexOf("\n    }\n", start);
+    assert.ok(start >= 0 && end >= 0);
+    let available = 200;
+    const key = { style: {} };
+    const info = { style: {} };
+    const name = {
+        scrollWidth: 100,
+        get clientWidth() { return available - (info.style.display === "none" ? 0 : 20) - (key.style.display === "none" ? 0 : 15); },
+    };
+    info.closest = () => ({ querySelector: () => name });
+    const code = { closest: () => ({ querySelector: () => key }) };
+    const context = { $: (id) => id === "session-info" ? info : code, tvDisplay: false };
+    vm.runInNewContext(`${common.slice(start, end + 6)}\nthis.fit = fitSessionInfo;`, context);
+
+    context.fit();
+    assert.equal(info.style.display, "");
+    assert.equal(key.style.display, "");
+    available = 130;
+    context.fit();
+    assert.equal(info.style.display, "none");
+    assert.equal(key.style.display, "");
+    available = 110;
+    context.fit();
+    assert.equal(info.style.display, "none");
+    assert.equal(key.style.display, "none");
+    context.tvDisplay = true;
+    context.fit();
+    assert.equal(key.style.display, "");
+    context.tvDisplay = false;
+    available = 200;
+    context.fit();
+    assert.equal(info.style.display, "");
+    assert.equal(key.style.display, "");
+});
+
 function loadStart(overrides = {}) {
     const stored = new Map([["tvToken", "old-token"]]);
     const requests = [];
