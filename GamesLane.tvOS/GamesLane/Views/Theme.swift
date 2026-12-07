@@ -91,10 +91,10 @@ struct GameHeader<Content: View>: View {
     var body: some View {
         HStack(spacing: 24) {
             if let picture = Games.pictures[state.gameType] {
-                Image("Games/\(picture)").resizable().scaledToFit().frame(width: 192, height: 192)
+                Image("Games/\(picture)").resizable().scaledToFit().frame(width: 160, height: 160)
             }
             Text(texts.t(Games.names[state.gameType] ?? state.gameType))
-                .font(.system(size: 130, weight: .heavy))
+                .font(.system(size: 108, weight: .heavy))
                 .lineLimit(1)
                 .minimumScaleFactor(0.3)
             content

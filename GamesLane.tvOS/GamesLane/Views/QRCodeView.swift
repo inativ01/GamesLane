@@ -33,9 +33,9 @@ struct QRCodeView: View {
 struct SessionCodeView: View {
     let state: SessionState
     let server: URL
-    var size: CGFloat = 192
+    var size: CGFloat = 160
     /// The code's text size, kept apart from the QR code's `size`.
-    var textSize: CGFloat = 110
+    var textSize: CGFloat = 92
 
     var body: some View {
         if !state.isPublic {

@@ -147,8 +147,20 @@ final class TableGamesTests: XCTestCase {
         XCTAssertGreaterThan(expanded.tileSize, compact.tileSize)
         XCTAssertLessThanOrEqual(CGFloat(expanded.board.width) * expanded.tileSize, 1700)
         XCTAssertLessThanOrEqual(CGFloat(expanded.board.height) * expanded.tileSize, 700)
-        XCTAssertEqual(expanded.tileSize,
-                       min(28, min(1700 / CGFloat(expanded.board.width), 700 / CGFloat(expanded.board.height))))
+        XCTAssertLessThanOrEqual(CGFloat(compact.board.width) * compact.tileSize, 1700)
+        XCTAssertLessThanOrEqual(CGFloat(compact.board.height) * compact.tileSize, 460)
+    }
+
+    func testDominoesShortBoardUsesLargerTilesAndFitsSmallSpace() throws {
+        let game = try dominoes(["line": ["4-6", "6-6"], "spinner": 6]).game
+        let roomy = try DominoesLayout.fit(game: game, width: 1700, height: 400)
+        XCTAssertGreaterThanOrEqual(roomy.tileSize, 40)
+        XCTAssertLessThanOrEqual(roomy.tileSize, 44)
+
+        let small = try DominoesLayout.fit(game: game, width: 100, height: 80)
+        XCTAssertLessThan(small.tileSize, roomy.tileSize)
+        XCTAssertLessThanOrEqual(CGFloat(small.board.width) * small.tileSize, 100)
+        XCTAssertLessThanOrEqual(CGFloat(small.board.height) * small.tileSize, 80)
     }
 
     private func spit(_ changes: [String: Any] = [:]) throws -> SpitTexts {
