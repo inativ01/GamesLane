@@ -391,8 +391,6 @@ FodyWeavers.xsd
 !.vscode/launch.json
 !.vscode/extensions.json
 *.code-workspace
-GamesLane-iOS.xcworkspace/xcuserdata/
-GamesLane-tvOS.xcworkspace/xcuserdata/
 
 # Local History for Visual Studio Code
 .history/
