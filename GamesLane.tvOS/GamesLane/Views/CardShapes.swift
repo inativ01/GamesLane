@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The shapes of the GamesLane cards, from common.js: the suits in a 100 × 100 box (`SUIT_SHAPES`), the ranks as
-/// script roads in a 60 × 80 box (`ROAD_RANKS`), the plus and digit ranks side by side (`WIDE_ROAD_RANKS`), and the crown
-/// in its own box (`BOXED_ROADS`).
+/// script roads in a 60 × 80 box (`ROAD_RANKS`), the plus and digit ranks side by side (`WIDE_ROAD_RANKS`), and the Star
+/// and crown in their own boxes (`BOXED_ROADS`).
 enum CardShapes {
     static let suitColors: [Character: Color] = [
         "♥": Color(hex: 0xD62828),
@@ -13,20 +13,7 @@ enum CardShapes {
 
     static let ink = Color(hex: 0x1D1A17)
 
-    static func star() -> Path {
-        let points: [(CGFloat, CGFloat)] = [
-            (50, 4), (61, 37), (96, 37), (68, 58), (79, 92),
-            (50, 71), (21, 92), (32, 58), (4, 37), (39, 37),
-        ]
-        var path = Path()
-        path.move(to: CGPoint(x: points[0].0, y: points[0].1))
-        for point in points.dropFirst() {
-            path.addLine(to: CGPoint(x: point.0, y: point.1))
-        }
-        path.closeSubpath()
-        return path
-    }
-
+    static let starRoad = "M50 4L61 37L96 37L68 58L79 92L50 71L21 92L32 58L4 37L39 37Z"
     static let roadRanks: [String: String] = [
         "A": "M4 74C19 50 33 22 42 6C41 28 43 52 46 74M17 48C28 44 40 46 49 42",
         "2": "M16 22C20 10 31 4 41 6C52 8 54 22 43 34C33 46 16 58 4 72C19 66 28 71 39 68",
@@ -66,6 +53,8 @@ enum CardShapes {
 
     static func road(_ rank: String) -> Road? {
         switch rank {
+        case "STAR":
+            return Road(parts: [(starRoad, 0)], viewBox: CGRect(x: -8, y: -8, width: 116, height: 116), width: 2.45, height: 2.45)
         case "CROWN":
             let parts = [
                 "M14 66L6 24C16 34 24 40 30 40C36 32 44 20 50 8C56 20 64 32 70 40C76 40 84 34 94 24L86 66C66 71 34 71 14 66Z",
@@ -114,13 +103,6 @@ struct SuitShape: Shape {
         }
         let scale = min(rect.width, rect.height) / 100
         return path.applying(CGAffineTransform(translationX: rect.midX - 50 * scale, y: rect.midY - 50 * scale).scaledBy(x: scale, y: scale))
-    }
-}
-
-struct StarShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let scale = min(rect.width, rect.height) / 100
-        return CardShapes.star().applying(CGAffineTransform(translationX: rect.midX - 50 * scale, y: rect.midY - 50 * scale).scaledBy(x: scale, y: scale))
     }
 }
 

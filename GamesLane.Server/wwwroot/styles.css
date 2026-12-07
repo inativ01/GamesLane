@@ -2467,22 +2467,9 @@ svg.card-suit {
     height: 1.7em;
 }
 
-.card-star-shape {
+.card-road.star {
     width: 2.45em;
     height: 2.45em;
-}
-
-.card-star-shape path {
-    fill: currentColor;
-    stroke: #1b1b1b;
-    stroke-width: 3;
-    stroke-linejoin: round;
-}
-
-.card-star-shape path.transparent {
-    fill: transparent;
-    stroke: #1b1b1b;
-    stroke-width: 6;
 }
 
 .card.transparent-star .card-silhouette.octagon {

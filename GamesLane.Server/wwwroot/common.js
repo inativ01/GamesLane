@@ -1803,8 +1803,13 @@ const PLUS_ROAD = "M4 40H30M17 27V53";
 const CROSS_OUT = "M4 78L96 2";
 
 // Middles drawn as roads in their own box, one road per part (classes part-1, part-2 …, so each can have its own rim
-// color): a crown with three points topped with balls and a jewel in the middle, in a 100 × 80 box.
+// color): a Star and a crown with three points topped with balls and a jewel in the middle, each in its own box.
 const BOXED_ROADS = {
+    STAR: {
+        className: "card-road star",
+        viewBox: "-8 -8 116 116",
+        parts: ["M50 4L61 37L96 37L68 58L79 92L50 71L21 92L32 58L4 37L39 37Z"],
+    },
     CROWN: {
         className: "card-road crown",
         viewBox: "-12 -14 124 100",
@@ -1819,7 +1824,7 @@ const BOXED_ROADS = {
 // How a rank shows in a card's corners: Skip and Reverse as symbols.
 const RANK_LABELS = { S: "⊘", R: "⇄", STAR: "★" };
 
-// The rank drawn as a script road (the crown in BOXED_ROADS).
+// The rank drawn as a script road (the Star or crown in BOXED_ROADS).
 function roadRank(rank) {
     const boxed = BOXED_ROADS[rank];
     const digit = WIDE_ROAD_RANKS[rank];
@@ -1857,8 +1862,7 @@ function cardFace(rank, suit) {
     if (SUIT_SHAPES[suit]) {
         face.append(suitShape(suit, "card-silhouette"));
     }
-    face.append(rank === "STAR" ? starShape() :
-        ROAD_RANKS[rank] || WIDE_ROAD_RANKS[rank] || BOXED_ROADS[rank] ? roadRank(rank) : el("span", "card-road-text", rank));
+    face.append(ROAD_RANKS[rank] || WIDE_ROAD_RANKS[rank] || BOXED_ROADS[rank] ? roadRank(rank) : el("span", "card-road-text", rank));
     return face;
 }
 
@@ -1883,13 +1887,6 @@ const PIP_LAYOUTS = (() => {
 
 // The figures on classic jacks, queens and kings (\uFE0E asks for the plain symbol rather than an emoji).
 const COURT_FIGURES = { J: "♞\uFE0E", Q: "♛\uFE0E", K: "♚\uFE0E" };
-const STAR_PATH = "M50 4L61 37L96 37L68 58L79 92L50 71L21 92L32 58L4 37L39 37Z";
-
-function starShape(transparent = false) {
-    return svgElement("svg", { class: "card-star-shape", viewBox: "0 0 100 100", "aria-hidden": "true" },
-        svgElement("path", { d: STAR_PATH, ...(transparent ? { class: "transparent" } : {}) }));
-}
-
 // The middle of a classic card: suit symbols for 2 to 10, one big symbol for an ace, a framed figure for J, Q and K.
 function classicFace(rank, suit) {
     if (COURT_FIGURES[rank]) {
@@ -1982,7 +1979,7 @@ function cardElement(text, style = userSettings().cards) {
     }
     if (text === "STAR") {
         card.classList.add("transparent-star");
-        return jokerCard(card, "★", starShape(true));
+        return jokerCard(card, "★", roadRank("STAR"));
     }
     if (text === "CROWN") {
         card.classList.add("crown");

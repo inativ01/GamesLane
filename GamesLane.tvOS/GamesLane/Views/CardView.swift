@@ -3,8 +3,8 @@ import SwiftUI
 /// A playing card such as "10♥" in the new GamesLane style (`cardElement` in common.js): rank and suit in block letters
 /// in the top left and bottom right corners, the suit's faint silhouette with the rank drawn as a road in the middle,
 /// all in the suit's color. "JOKER" is the joker; nil is a face-down card. Also Final Card's cards: "0♥" to "9♥", "S♥"
-/// (Skip), "R♥" (Reverse), "+2♥", "+♥", "STAR♥" (a colored star), and like the joker "COLOR", "+4", "+3", "+3X"
-/// (crossed out), "STAR" (a transparent star) and "CROWN". Everything is sized from `size`, the card's font size (the card
+/// (Skip), "R♥" (Reverse), "+2♥", "+♥", "STAR♥" (a star-shaped road), and like the joker "COLOR", "+4", "+3", "+3X"
+/// (crossed out), "STAR" (a transparent star-shaped road) and "CROWN". Everything is sized from `size`, the card's font size (the card
 /// is 2.6 × 3.9 of it).
 struct CardView: View {
     let text: String?
@@ -27,7 +27,7 @@ struct CardView: View {
                     plusDraw(text)
                 case "STAR":
                     jokerCard(word: "★", transparentStar: true) {
-                        StarShape().stroke(CardShapes.ink, lineWidth: 5 * size / 30).frame(width: 2.45 * size, height: 2.45 * size)
+                        CardShapes.road("STAR").map { RoadView(road: $0, color: CardShapes.ink, size: size) }
                     }
                 case "CROWN":
                     crown
@@ -54,11 +54,7 @@ struct CardView: View {
             if CardShapes.suit(suit) != nil {
                 SuitShape(suit: suit).fill(color.opacity(0.2)).frame(width: 2.5 * size, height: 2.5 * size)
             }
-            if rank == "STAR" {
-                StarShape().fill(color)
-                    .overlay(StarShape().stroke(CardShapes.ink, lineWidth: 2 * size / 30))
-                    .frame(width: 2.45 * size, height: 2.45 * size)
-            } else if let road = CardShapes.road(rank) {
+            if let road = CardShapes.road(rank) {
                 RoadView(road: road, color: color, size: size)
             } else {
                 Text(rank).font(.system(size: 1.4 * size, weight: .black)).foregroundStyle(color)
