@@ -343,7 +343,7 @@ The rules of each game, with its options, for reference.
 - **Change Direction** with two players only changes the direction: the other player plays next.
 - **+2:** can always be answered with another +2; the player who cannot answer draws them all.
 - **Plus:** play another card; if you cannot, draw. A Plus cannot be your last card.
-- **Star:** play as many cards of its color as you like, one by one, then close the Star. Only the last action card in it does its action. **Transparent Star:** a Star in the color to play.
+- **Star:** play as many cards of its color as you like, one by one, then close the Star. Only the last action card in it does its action. **Transparent Star:** can be played on any card, regardless of its color, then acts as a Star in the color to play. After a Crown, choose that color.
 - **Crown:** can be played on any card, and cancels the +2 cards or the +3 waiting to be drawn; then play any card, or draw.
 - **+3:** every other player draws 3 cards, unless the next player cancels it with a Crown. **+3 Breaker:** any other player can answer a +3 with it, even out of turn; the player of the +3 then draws the 3 cards. Played on any other card, a +3 Breaker makes its own player draw 3.
 - **Options:** **Game end** only: **One game** (the default), or **Pyramid** (8 cards, then 7 … 1).
