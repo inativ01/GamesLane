@@ -135,6 +135,8 @@ GamesLane.Server/              ASP.NET Core backend
     images/                    Logo (logo-32/180/256, and the app icons logo-192, logo-512 and logo-maskable-512, the logo inside the safe zone on the page background), the GamesLane name for the header, the main screen's backgrounds (menu-portrait.jpg, menu-landscape.jpg) and the card back (web-sized copies of the originals in docs/), the web TV app's background (tv-background.png, the Apple TV app icon's background layer), game pictures (SVG)
     images/poker-heist/        A picture (SVG) for each challenge and specialist card, named by the card's key, e.g. quick-access.svg
     images/flags/              Flags for the language picker
+GamesLane-iOS.xcworkspace      Xcode workspace for the iPhone app
+GamesLane-tvOS.xcworkspace     Xcode workspace for the Apple TV app
 GamesLane.Server.Tests/        Unit tests
 GamesLane.Mobile/              iPhone and Android apps (Capacitor, see iPhone app and Android app below)
   capacitor.config.ts          App ID, name, the server it shows (GAMESLANE_SERVER)
@@ -555,6 +557,8 @@ npm run ios          # writes the settings into the Xcode project and opens it i
 npm run simulator    # or: builds and runs it on a Simulator chosen in the terminal
 ```
 
+For a distinct name in Xcode's recent list, open `GamesLane-iOS.xcworkspace` from the repository root after running `npm run sync`; it references the same Capacitor project. `npm run ios` opens the project directly.
+
 The server is chosen when the app is built, by the `GAMESLANE_SERVER` environment variable (see `capacitor.config.ts`):
 
 | `GAMESLANE_SERVER` | Server |
@@ -632,7 +636,7 @@ For Dominoes, `DominoesLayout` uses the shared `dominoes-layout.js` with the boa
 - `GamesLane/Assets.xcassets`: the tvOS app icon (two layers: the logo, `GamesLane.Mobile/assets/logo.png`, on the splash picture) and top shelf images, made from the splash picture; and copies of the site's pictures: `Background` (`images/tv-background.png`, the App Store icon's background layer, `store-back.png`, without text), `Name` (`images/name.png`), `Logo` (`images/logo-512.png`, on the joker), `CardBack`, `Games/<page>` (`images/games/*.svg`) and `PokerHeist/<key>` (`images/poker-heist/*.svg`, kept as vectors). Copy them again when the site's pictures change.
 - `GamesLaneTests/`: unit tests of the protocol, the server address, the texts, the change tracker, the SVG paths, the sounds, every game's state and texts (`BoardGamesTests`, `CardGamesTests`, `TableGamesTests`, `PokerHeistTextsTests`, `RummyTests`; `TestSession` builds a session state with a game in it), and the sounds, confetti and banners for what changed (`GameNoticesTests`).
 
-**Building:** open the project in Xcode and run the GamesLane scheme on an Apple TV Simulator or an Apple TV, or from a terminal:
+**Building:** open `GamesLane-tvOS.xcworkspace` from the repository root (or the project directly) in Xcode and run the GamesLane scheme on an Apple TV Simulator or an Apple TV, or from a terminal:
 
 ```
 cd GamesLane.tvOS
