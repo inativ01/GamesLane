@@ -1782,10 +1782,9 @@ button.code:not(:disabled):hover {
     justify-content: center;
 }
 
-/* Narrow screens, such as a phone held upright: a smaller game code, without the key. */
+/* Narrow screens, such as a phone held upright: a smaller game code. */
 @media (max-width: 520px) {
     .session-bar .code { padding: 0.1rem 0.45rem; }
-    .session-bar .code span { display: none; }
     .session-bar .code strong { font-size: 0.95rem; letter-spacing: 0.06em; }
 }
 
@@ -6715,10 +6714,6 @@ html.tv-display button.code {
     background: none;
     box-shadow: none;
     pointer-events: none;
-}
-
-html.tv-display .code span {
-    display: block;
 }
 
 html.tv-display .code span,
