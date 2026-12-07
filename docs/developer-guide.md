@@ -527,8 +527,10 @@ The server needs a PostgreSQL connection string (the Neon `dev` branch), set onc
 cd GamesLane.Server
 dotnet user-secrets set 'ConnectionStrings:GamesLane' '<connection string>'
 cd ..
-dotnet run --project GamesLane.Server
+dotnet run --project GamesLane.Server --launch-profile http
 ```
+
+The HTTP profile listens on `http://localhost:5171`. To check it from another terminal, run `curl http://localhost:5171/health` (the response is `"Healthy"`). Stop the server with Ctrl-C in the terminal running it.
 
 - Web page: `/` (the address is shown in the console, e.g. `http://localhost:5xxx`)
 - Join link: `/join/{code}` opens the session's page
@@ -558,6 +560,8 @@ npm run simulator    # or: builds and runs it on a Simulator chosen in the termi
 ```
 
 For a distinct name in Xcode's recent list, open `ios/GamesLane-iOS.xcworkspace` after running `npm run sync`; it references the same Capacitor project. `npm run ios` opens the project directly.
+
+To change the simulator's server in Xcode, open `ios/App/App/capacitor.config.json`, set `server.url` to the full server address (for example `http://localhost:5171` or `https://gameslane-pr-42.onrender.com`), set `server.cleartext` to `true` for HTTP or `false` for HTTPS, save and press Run. To return to production, use `https://gameslane.onrender.com` and `false`. This file is generated and ignored by Git; the next Capacitor sync rewrites it according to `GAMESLANE_SERVER`.
 
 The server is chosen when the app is built, by the `GAMESLANE_SERVER` environment variable (see `capacitor.config.ts`):
 
@@ -643,7 +647,9 @@ cd GamesLane.tvOS
 xcodebuild -scheme GamesLane -destination 'platform=tvOS Simulator,name=Apple TV 4K (4th generation)' test
 ```
 
-The server is chosen when the app is built, as for the iPhone app, by `GAMESLANE_SERVER` (`GamesLaneServer` in `Info.plist`, read by `ServerAddress`): not set for production, a pull request's number for its preview, or a full address for a local server. The project does not define it, so it comes from the environment (`GAMESLANE_SERVER=104 xcodebuild …`, or an environment variable of the Xcode Cloud workflow), from the command line (`xcodebuild … GAMESLANE_SERVER=http://localhost:5171 build`), or from a user-defined build setting added in Xcode (not to be committed). On the Simulator, `http://localhost:5171` reaches the server started with `dotnet run`; on an Apple TV, run the server with `--urls http://0.0.0.0:5171` and use `http://<computer's IP address>:5171`. Plain `http` is allowed only for local addresses (`NSAllowsLocalNetworking`). `Info.plist` also lists the site's languages (`CFBundleLocalizations`) and declares no non-exempt encryption, as the iPhone app's does.
+The server is chosen when the app is built, as for the iPhone app, by `GAMESLANE_SERVER` (`GamesLaneServer` in `Info.plist`, read by `ServerAddress`): empty for production, a pull request's number for its preview, or a full address for a local server. The app target's Debug build setting defaults to `https://gameslane.onrender.com` and can be changed in Xcode for simulator runs; restore the production value before committing. A build setting on the `xcodebuild` command line takes precedence (`xcodebuild … GAMESLANE_SERVER=http://localhost:5171 build`). Release leaves the setting undefined, so it can also come from the environment (`GAMESLANE_SERVER=104 xcodebuild …`, or an environment variable of the Xcode Cloud workflow); without one it uses production. On the Simulator, `http://localhost:5171` reaches the server started with `dotnet run`; on an Apple TV, run the server with `--urls http://0.0.0.0:5171` and use `http://<computer's IP address>:5171`. Plain `http` is allowed only for local addresses (`NSAllowsLocalNetworking`). `Info.plist` also lists the site's languages (`CFBundleLocalizations`) and declares no non-exempt encryption, as the iPhone app's does.
+
+To change the simulator's server in Xcode, select the GamesLane project in the navigator, select the GamesLane target under Targets, and open Build Settings. Find `GAMESLANE_SERVER` and change its Debug value to the full address (for example `http://localhost:5171`) or a preview's pull request number, then press Run. Return the value to `https://gameslane.onrender.com` for production and before committing the project file.
 
 **Flow** (`TvModel`):
 1. **Registering** (first launch): `POST /api/tv/register` with `{ name }` (the TV's name, `UIDevice.current.name`; without Apple's user-assigned device name entitlement, tvOS gives the model's name, e.g. "Apple TV"), trying again every 5 seconds until it works; the `accessToken` is kept in the Keychain. It never expires; when the hub refuses it (401), the app forgets it and registers again, and must be paired again.
