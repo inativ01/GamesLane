@@ -264,6 +264,16 @@ public partial class TranslationsTests
         Assert.Contains("document.querySelector(\".brand\").addEventListener(\"click\"", home);
     }
 
+    [Fact]
+    public void Game_options_dialog_initially_focuses_its_heading()
+    {
+        var common = File.ReadAllText(Path.Combine(Wwwroot, "common.js"));
+        var dialog = Regex.Match(common, @"function openOptionsDialog\(\) \{.*?const form = dialog\.querySelector", RegexOptions.Singleline).Value;
+
+        Assert.NotEmpty(dialog);
+        Assert.Contains("<h2 tabindex=\"-1\" autofocus>${t(\"Game options\")}</h2>", dialog);
+    }
+
     // The web TV app opens each game's page (the server's PageFor) in its frame, as a TV (?display=tv): the page then
     // logs in with the TV's token, is in the user's language, and never becomes a guest.
     [Fact]

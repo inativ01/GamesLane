@@ -167,13 +167,13 @@ docs/                          This guide, the user manual, the App Store submis
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-07. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-08. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
-| C# | 36,539 | 24,171 |
+| C# | 36,549 | 24,179 |
 | CSS | 6,888 | 5,568 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 5,040 | 4,776 |
@@ -181,7 +181,7 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | JavaScript | 18,046 | 15,866 |
 | Swift | 8,102 | 6,927 |
 | TypeScript | 40 | 27 |
-| **Total** | **75,359** | **57,846** |
+| **Total** | **75,369** | **57,854** |
 
 ## Sessions and seats
 
@@ -433,6 +433,8 @@ To browse the database, use the Neon console's SQL Editor, pgAdmin, DBeaver, or 
 ## Game options
 
 Each option has a key, a label and a list of choices with a default; `Games/GameOptions.cs` lists them per game. A **choice** option's value is one of its choices. A **set** option's value lists the choices turned off, separated by commas, so choices added later (e.g. new cards) are on by default. An option can apply only when another option, listed before it, has one of some values and applies itself (`shownWhen`, a `GameOptionCondition` with the key and the values; e.g. Final Card's `target` needs `end` `"Score"`, which needs `style` `"US"`). Chosen values are checked against the game's options: unknown options or values are refused, and options left out get their default. Saved preferences that no longer match (e.g. after an option was removed) fall back to the defaults. On the pages, `optionsList(state)` in `common.js` shows the chosen options as "Game options:" and a bulleted list (`optionLines(state)`, one text per option that applies), aligned to the start: in the session lobby's options button, and during a game in `#game-options`, which `startSessionPage` fills on every game page (each page with options has the element at the bottom of the part of the table players can hide, so it hides with it: Poker Heist's `#table-body`, and `#rp-table-body`, `#final-card-table-body`, `#yaniv-table-body`, `#spades-table-body` and `#dominoes-table-body`; in games without such a table (e.g. Spit / Speed), at the bottom of `#game-screen`; it stays hidden for a game without options, and Hearts, which has none, has no such element).
+
+The options dialog initially focuses its heading; its choices remain available to keyboard navigation.
 
 ## HTTP endpoints
 
