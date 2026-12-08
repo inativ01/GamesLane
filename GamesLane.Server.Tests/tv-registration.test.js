@@ -64,6 +64,34 @@ test("the session header hides the role then the key only when needed, and resto
     assert.equal(key.style.display, "");
 });
 
+test("the GamesLane link exits the lobby or finished game directly, but prompts during play", () => {
+    const root = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
+    const common = fs.readFileSync(path.join(root, "common.js"), "utf8");
+    const handler = common.match(/    document\.querySelectorAll\("\[data-leave\]"\)\.forEach\(\(link\) => \{[\s\S]*?\n    \}\);/);
+    assert.ok(handler);
+    for (const [phase, expected] of [["Lobby", "leave"], ["Over", "leave"], ["Playing", "dialog"], [null, "dialog"]]) {
+        const calls = [];
+        let click;
+        const link = { addEventListener: (event, listener) => { assert.equal(event, "click"); click = listener; } };
+        const context = {
+            document: { querySelectorAll: () => [link] },
+            lastState: phase === null ? null : { phase },
+            leaving: false,
+            leaveToMain: (target) => { calls.push(["leave", target]); context.leaving = true; },
+            openLeaveDialog: (target) => calls.push(["dialog", target]),
+        };
+        vm.runInNewContext(handler[0], context);
+        let prevented = false;
+        click({ preventDefault: () => { prevented = true; } });
+        assert.equal(prevented, true);
+        assert.deepEqual(calls, [[expected, link]], `phase: ${phase}`);
+        if (expected === "leave") {
+            click({ preventDefault() {} });
+            assert.equal(calls.length, 1);
+        }
+    }
+});
+
 function loadStart(overrides = {}) {
     const stored = new Map([["tvToken", "old-token"]]);
     const requests = [];

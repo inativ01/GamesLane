@@ -94,7 +94,7 @@ Play with other people on GamesLane.
 - **Watching:** anyone without a seat watches. Watchers never see the players' hidden cards.
 - **The table:** in most card and tile games, **Hide table** hides the players' table (for example when a shared screen shows it), and **Show table** shows it again.
 - **After a game:** **Play again**, or **Back to the lobby**.
-- **Leaving:** the GamesLane name in the top bar takes you back to the main screen and gives up your seats.
+- **Leaving:** the GamesLane name in the top bar takes you back to the main screen and gives up your seats. During a game, you may be asked to confirm or save before leaving. From the lobby or after a game, you leave directly; to save it, use the menu first.
 
 ### If you lose the connection
 

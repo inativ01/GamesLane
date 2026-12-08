@@ -3189,7 +3189,11 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         link.addEventListener("click", (event) => {
             event.preventDefault();
             if (leaving) return;
-            openLeaveDialog(link);
+            if (lastState?.phase === "Lobby" || lastState?.phase === "Over") {
+                leaveToMain(link);
+            } else {
+                openLeaveDialog(link);
+            }
         });
     });
 
