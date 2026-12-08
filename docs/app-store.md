@@ -178,20 +178,21 @@ An optional app preview video (15–30 seconds) can be recorded in the Simulator
 
 **Data used to track you:** none. **Tracking:** No (no advertising, no third-party analytics, no data brokers).
 
-Data collected (the same as the apps' `PrivacyInfo.xcprivacy`; one set of answers covers the iPhone and Apple TV apps):
+App Store Connect answers cover both Apple platforms. Use the data types below for the questionnaire, and keep each platform's privacy manifest aligned separately. The iOS manifest still needs to reflect linked Product Interaction, Customer Support and Other Data Types; the Apple TV app's manifest has not yet been added.
 
 | Apple's data type | What it is in GamesLane | Linked to the user | Purpose |
 | --- | --- | --- | --- |
 | Contact Info → Name | The display name; with Apple, Google, Microsoft or Discord, the name given by the service as the first display name | Yes | App Functionality |
-| Identifiers → User ID | The account ID, and the account ID at Apple, Google, Microsoft or Discord | Yes | App Functionality |
+| Identifiers → User ID | The GamesLane account ID or username, and the account ID at Apple, Google, Microsoft or Discord | Yes | App Functionality |
 | Identifiers → Device ID | The device token for turn notifications, if allowed; on Apple TV, the TV's ID, saved with the accounts paired with it | Yes | App Functionality |
 | User Content → Photos or Videos | An uploaded profile picture (optional) | Yes | App Functionality |
 | User Content → Gameplay Content | The games created or joined and the moves made | Yes | App Functionality |
 | User Content → Other User Content | Chat messages in a game | Yes | App Functionality |
-| Usage Data → Product Interaction | Anonymous daily counts (visits, games opened, created, joined, finished) | No | Analytics |
-| Other Data → Other Data Types | Apple TV: the TV's name (e.g. "Living Room"), saved with the accounts paired with it and shown to them | Yes | App Functionality |
+| User Content → Customer Support | Feedback sent through the form, posted as a public GitHub issue; the display name is optional | Yes, when the name is included | App Functionality |
+| Usage Data → Product Interaction | Account-linked game counts and last-played times used to order the game list; anonymous daily counts of visits and game activity | Yes | Product Personalization; Analytics |
+| Other Data Types | Apple TV's name (e.g. "Living Room"), salted password hashes for username/password accounts, and Apple's encrypted account-revocation token | Yes | App Functionality |
 
-Not collected: email address, phone number, location, contacts, payment information, browsing history, diagnostics. Passwords are kept only as a salted hash.
+Not collected: email address, phone number, location, contacts, payment information, browsing history, diagnostics. Passwords are never stored in readable form; username/password accounts store only a salted hash.
 
 ## Age rating
 
