@@ -178,7 +178,7 @@ An optional app preview video (15–30 seconds) can be recorded in the Simulator
 
 **Data used to track you:** none. **Tracking:** No (no advertising, no third-party analytics, no data brokers).
 
-App Store Connect answers cover both Apple platforms. Use the data types below for the questionnaire, and keep each platform's privacy manifest aligned separately. The iOS manifest still needs to reflect linked Product Interaction, Customer Support and Other Data Types; the Apple TV app's manifest has not yet been added.
+App Store Connect answers cover both Apple platforms. Use the data types below for the questionnaire, and keep each platform's privacy manifest aligned separately. The iOS manifest declares its collected data; the Apple TV app's manifest still needs to be added with its TV ID and name.
 
 | Apple's data type | What it is in GamesLane | Linked to the user | Purpose |
 | --- | --- | --- | --- |
