@@ -33,7 +33,7 @@ Checklist:
 Apple TV (see [Apple TV](#apple-tv)):
 
 - [ ] Checked with the website and on an Apple TV: pairing from a phone's browser (QR code and typed code), Watch on TV across several games, a second user seeing the TV as in use, the link ending 60 seconds after the TV or the user's pages close, the layout and the sounds' volume.
-- [ ] The Apple TV app's privacy manifest added (it has none yet).
+- [x] The Apple TV app's privacy manifest declares its TV ID and name, with no tracking.
 - [ ] The tvOS platform added to the app, and a TestFlight build from the Apple TV's Xcode Cloud workflow (already created) tested on an Apple TV.
 - [ ] The App Privacy answers updated with the TV's data, before the first tvOS review (they apply to both platforms).
 - [ ] A review account created and filled in under App Review Information (pairing a TV needs an account).
@@ -118,7 +118,7 @@ The Apple TV app shows the games its paired user opens, as someone watching (the
 
 **In the build already:** the layered app icon (400 × 240 and the App Store's 1280 × 768) and the top shelf images (1920 × 720 and wide 2320 × 720), in `GamesLane/Assets.xcassets/App Icon & Top Shelf Image.brandassets`. App Store Connect takes the App Store icon from the build.
 
-**Privacy manifest:** the Apple TV app needs its own `PrivacyInfo.xcprivacy` in the GamesLane target: no tracking, no required-reason APIs (it uses the Keychain, which needs none; if `UserDefaults` is added, declare `NSPrivacyAccessedAPICategoryUserDefaults` with reason `CA92.1`), and the data it collects: **Device ID** (the TV's ID) and **Other Data Types** (the TV's name), linked to the user, for App Functionality.
+**Privacy manifest:** `GamesLane/PrivacyInfo.xcprivacy` in the tvOS target declares no tracking or required-reason APIs (the app uses the Keychain, which needs none; if `UserDefaults` is added, declare `NSPrivacyAccessedAPICategoryUserDefaults` with reason `CA92.1`). It declares **Device ID** (the TV's ID) and **Other Data Types** (the TV's name), linked to the user, for App Functionality.
 
 **Version page (tvOS)**, its own texts:
 
@@ -178,7 +178,7 @@ An optional app preview video (15–30 seconds) can be recorded in the Simulator
 
 **Data used to track you:** none. **Tracking:** No (no advertising, no third-party analytics, no data brokers).
 
-App Store Connect answers cover both Apple platforms. Use the data types below for the questionnaire, and keep each platform's privacy manifest aligned separately. The iOS manifest declares its collected data; the Apple TV app's manifest still needs to be added with its TV ID and name.
+App Store Connect answers cover both Apple platforms. Use the data types below for the questionnaire, and keep each platform's privacy manifest aligned separately: [iOS manifest](../GamesLane.Mobile/ios/App/App/PrivacyInfo.xcprivacy) and [Apple TV manifest](../GamesLane.tvOS/GamesLane/PrivacyInfo.xcprivacy).
 
 | Apple's data type | What it is in GamesLane | Linked to the user | Purpose |
 | --- | --- | --- | --- |
