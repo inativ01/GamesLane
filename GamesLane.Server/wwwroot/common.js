@@ -2745,7 +2745,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         const canSave = canChange && account?.signedIn && account.kind !== "Guest";
         const dialog = createDialog(`
             <form>
-                <h2>${t("Game options")}</h2>
+                <h2 tabindex="-1" autofocus>${t("Game options")}</h2>
                 <fieldset class="option-list"></fieldset>
                 <div class="actions option-prefs" ${canSave ? "" : "hidden"}>
                     <button type="button" class="secondary small" data-save>${t("Save as my preferences")}</button>
@@ -3189,7 +3189,11 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         link.addEventListener("click", (event) => {
             event.preventDefault();
             if (leaving) return;
-            openLeaveDialog(link);
+            if (lastState?.phase === "Lobby" || lastState?.phase === "Over") {
+                leaveToMain(link);
+            } else {
+                openLeaveDialog(link);
+            }
         });
     });
 
