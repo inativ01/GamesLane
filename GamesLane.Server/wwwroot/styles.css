@@ -462,6 +462,9 @@ button:not(.cell):disabled {
    (with Log out), the folded preferences and TVs, and at the bottom Delete account (with the admin links for admins). */
 .profile-dialog {
     width: min(94vw, 420px);
+    box-sizing: border-box;
+    max-height: min(90vh, calc(100dvh - 2rem - env(safe-area-inset-top)));
+    margin: calc(1rem + env(safe-area-inset-top)) auto auto;
 }
 
 .profile-header {
@@ -1094,7 +1097,7 @@ input {
 }
 
 /* Main screen: a panel with two tabs, private games and public games; choosing to create or join a game shows the list
-   of games instead. The page fills the screen's height: the menu is in the middle of the space under the top bar, and
+   of games instead. The page fills the screen's height: the menu is below the top bar, and
    the privacy policy and feedback links are at the bottom. Both are on a picture filling the screen below the top bar
    (--top-bar-height, set by home.js): the portrait picture on a portrait screen, otherwise the landscape one; what does
    not fit is cut off evenly at its edges. */
@@ -1148,10 +1151,6 @@ main.home {
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
-}
-
-#home:has(> #picker[hidden]) {
-    justify-content: center;
 }
 
 /* The privacy policy and feedback links, on a panel so they show on the picture. */
@@ -1305,7 +1304,7 @@ main.home > footer {
     font-weight: 700;
 }
 
-/* The Saved games panel, first on the main screen: its title with how many of the limit are used, a row per game
+/* The Saved games panel below the menu: its title with how many of the limit are used, a row per game
    (code, state, players and, near its deletion, the days left, with Open game and Remove), and the premium note. */
 .saved-games {
     margin: 0.75rem 0;

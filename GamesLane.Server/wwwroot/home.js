@@ -1,8 +1,8 @@
 "use strict";
 
-// Main screen: a saved user's Saved games (when they have any), then a tab of private games (create one, or join one by
-// its code) and a tab of public games (create one, or join a random one waiting for players), then go to that game's
-// page. Choosing to create or join a game shows the list of games.
+// Main screen: a tab of private games (create one, or join one by its code) and a tab of public games (create one, or
+// join a random one waiting for players), then a saved user's Saved games when they have any. Choosing to create or join
+// a game shows the list of games.
 
 function goToSession(gameType, sessionId) {
     location.href = `${GAME_PAGES[gameType]}?session=${sessionId}`;
@@ -242,7 +242,7 @@ document.querySelectorAll("[data-create]").forEach((button) => {
 
 const SAVED_PHASES = { Lobby: "In the lobby", Playing: "Game in progress", Over: "Game over" };
 
-// The Saved games panel, first on the main screen when the user has saved games: how many of their limit (from the
+// The Saved games panel, below the menu when the user has saved games: how many of their limit (from the
 // server, the user's own) they use, then each game with its code, state ("Waiting for you" when it waits for them, see
 // WaitingGames), players and, in its last 30 days, when it will be deleted; with Open, and Remove. A game that can no
 // longer be opened has only Remove.
