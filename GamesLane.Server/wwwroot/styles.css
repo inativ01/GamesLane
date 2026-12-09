@@ -508,6 +508,10 @@ button.profile-close:not(:disabled):hover {
     padding-top: 0.25rem;
 }
 
+.profile-dialog input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+    font-size: max(1em, 16px);
+}
+
 /* No room is kept for an error until there is one, and a field's hint sits right under it. */
 .profile-dialog p {
     margin: 0;

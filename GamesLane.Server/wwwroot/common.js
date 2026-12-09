@@ -102,6 +102,7 @@ if ("serviceWorker" in navigator) {
 const TOKEN_KEY = "loginToken";
 // The login token this tab had before logging in or out. The next page load gives that user's seats to the new user.
 const PREVIOUS_TOKEN_KEY = "previousToken";
+const PROFILE_AFTER_RELOAD_KEY = "profileAfterReload";
 // What the app's sign-in brings back to the reloaded page (see completeExternalSignIn). Declared before
 // accountReady, which reads them as soon as the page loads.
 const APP_SIGNIN_CODE_KEY = "appSignInCode";
@@ -262,8 +263,12 @@ const accountReady = (async () => {
     renderAccount();
     dispatchEvent(new Event(SETTINGS_EVENT));
     setUpFeedbackLink();
-    if (account.signedIn && (isNewExternalUser || sessionStorage.getItem(PENDING_TV_KEY))) {
-        openProfileDialog();
+    if (account.signedIn) {
+        const reopenProfile = sessionStorage.getItem(PROFILE_AFTER_RELOAD_KEY);
+        sessionStorage.removeItem(PROFILE_AFTER_RELOAD_KEY);
+        if (reopenProfile || isNewExternalUser || sessionStorage.getItem(PENDING_TV_KEY)) {
+            openProfileDialog();
+        }
     }
     return account;
 })();
@@ -543,6 +548,7 @@ async function completeExternalSignIn() {
         const result = await response.json();
         saveToken(result.accessToken);
         isNewExternalUser = result.isNew;
+        sessionStorage.setItem(PROFILE_AFTER_RELOAD_KEY, "1");
     } else {
         showError(t("Sign-in did not complete. Please try again."));
     }
@@ -677,10 +683,15 @@ function iconPicker(container, icons, selected, onChange = () => {}) {
     return { get value() { return value; } };
 }
 
+function reloadWithProfile() {
+    sessionStorage.setItem(PROFILE_AFTER_RELOAD_KEY, "1");
+    location.reload();
+}
+
 // Sends an account request; on success saves the new login token and reloads, otherwise shows the error in the dialog.
 // If the request logs in another user (`changesUser`), the reloaded page gives them the previous user's seats.
 // Returns true if the page is reloading.
-async function submitAccount(url, body, errorElement, changesUser = false) {
+async function submitAccount(url, body, errorElement, { changesUser = false, reopenProfile = false } = {}) {
     errorElement.textContent = "";
     const response = await postJson(url, body).catch(() => null);
     if (response?.ok) {
@@ -688,7 +699,8 @@ async function submitAccount(url, body, errorElement, changesUser = false) {
             sessionStorage.setItem(PREVIOUS_TOKEN_KEY, token);
         }
         saveToken((await response.json()).accessToken);
-        location.reload();
+        if (reopenProfile) reloadWithProfile();
+        else location.reload();
         return true;
     }
     if (response?.status === 401) {
@@ -706,7 +718,8 @@ async function submitAccount(url, body, errorElement, changesUser = false) {
 // Submits a dialog form's account request, showing `busyText` on its submit button meanwhile.
 function submitAccountForm(form, busyText, url, body, changesUser = false) {
     const button = form.querySelector('[type="submit"]');
-    return withBusyButton(button, busyText, () => submitAccount(url, body, form.querySelector(".error"), changesUser));
+    return withBusyButton(button, busyText,
+        () => submitAccount(url, body, form.querySelector(".error"), { changesUser, reopenProfile: true }));
 }
 
 function createDialog(html) {
@@ -723,6 +736,21 @@ function accountKindText(kind) {
     if (kind === "Guest") return t("Guest");
     if (kind === "Registered") return t("GamesLane account");
     return t("{provider} account", { provider: kind });
+}
+
+function setUpProfileDismissal(dialog) {
+    let pressedOutside = false;
+    const outside = (event) => {
+        const bounds = dialog.getBoundingClientRect();
+        return event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom);
+    };
+    dialog.addEventListener("pointerdown", (event) => { pressedOutside = outside(event); });
+    dialog.addEventListener("pointercancel", () => { pressedOutside = false; });
+    dialog.addEventListener("click", (event) => {
+        if (pressedOutside && outside(event)) dialog.close();
+        pressedOutside = false;
+    });
 }
 
 // The profile: the user's icon and display name, and the folded Preferences: the chat and sound switches, and the card
@@ -847,7 +875,7 @@ function openProfileDialog() {
     const showIcon = (icon) => avatar.replaceChildren(iconElement(icon));
     const picker = iconPicker(form.querySelector(".icon-picker"), icons, account.icon, (icon) => {
         showIcon(icon);
-        submitAccount("/auth/profile", { name: account.name, icon }, error);
+        submitAccount("/auth/profile", { name: account.name, icon }, error, { reopenProfile: true });
     });
     showIcon(picker.value);
 
@@ -886,7 +914,7 @@ function openProfileDialog() {
             return;
         }
         withBusyButton(form.querySelector('[type="submit"]'), t("Saving…"),
-            () => submitAccount("/auth/profile", { name: form.elements.name.value, icon: account.icon }, error));
+            () => submitAccount("/auth/profile", { name: form.elements.name.value, icon: account.icon }, error, { reopenProfile: true }));
     });
 
     form.elements.picture.addEventListener("change", async () => {
@@ -932,7 +960,7 @@ function openProfileDialog() {
         dialog.querySelector("[data-logout]").addEventListener("click", () => {
             sessionStorage.setItem(PREVIOUS_TOKEN_KEY, token);
             saveToken("");
-            location.reload();
+            reloadWithProfile();
         });
         // The server gives the user's seats to the new guest it logs in, so the page only reloads.
         const deleteAccount = dialog.querySelector("[data-delete-account]");
@@ -944,6 +972,7 @@ function openProfileDialog() {
         });
     }
     dialog.addEventListener("close", () => dialog.remove());
+    setUpProfileDismissal(dialog);
     dialog.showModal();
 }
 
@@ -1219,7 +1248,7 @@ async function uploadIcon(file, errorElement) {
     const response = await authFetch("/auth/icon", { method: "POST", headers: { "Content-Type": blob.type }, body: blob }).catch(() => null);
     if (response?.ok) {
         saveToken((await response.json()).accessToken);
-        location.reload();
+        reloadWithProfile();
         return true;
     }
     const result = await response?.json().catch(() => null);

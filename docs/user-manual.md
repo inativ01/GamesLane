@@ -32,7 +32,7 @@ GamesLane follows your device's light or dark mode setting. In dark mode, the ga
 
 ## Your profile
 
-Tap your icon and name in the top bar. Every change is saved as soon as you make it; ✕ closes the profile.
+Tap your icon and name in the top bar. Every change is saved as soon as you make it; after logging in, logging out, or changing your name or icon, your profile stays open. Tap ✕ or outside the profile to close it.
 
 - **Guest or account:** you start as a guest, with a random name and icon kept in this browser only. To keep your profile, liked games and game options on any device, tap **Log in or create account**: create a GamesLane account, or sign in with Apple, Google, Microsoft or Discord. GamesLane collects no email, so a forgotten password cannot be reset.
 - **Name and icon:** ✎ changes your name: type it and tap ✓ (or press Enter); ✕ (or Esc) keeps the old one. Tap your icon to choose another. With an account, you can also upload a picture.
