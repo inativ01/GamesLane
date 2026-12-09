@@ -174,14 +174,14 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 36,549 | 24,179 |
-| CSS | 6,903 | 5,581 |
+| CSS | 6,907 | 5,584 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 5,040 | 4,776 |
 | Java | 446 | 341 |
-| JavaScript | 18,105 | 15,923 |
+| JavaScript | 18,264 | 16,075 |
 | Swift | 8,102 | 6,927 |
 | TypeScript | 40 | 27 |
-| **Total** | **75,443** | **57,924** |
+| **Total** | **75,606** | **58,079** |
 
 ## Sessions and seats
 
@@ -398,7 +398,9 @@ Tokens are encrypted and signed with keys stored in the `DataProtectionKeys` tab
 
 User IDs are a GUID for saved users and `guest:<random>` for guests.
 
-External sign-in: the page sends the browser to `/auth/signin/{provider}` with a `returnUrl` containing `signin=external`. After sign-in, the provider's result is kept in a short-lived cookie; the returning page calls `POST /auth/external`, which finds or creates the user, exchanges the cookie for a login token and clears it. On the first sign-in, the profile dialog opens so the user can confirm their name and icon.
+The profile dialog reopens after a successful login, logout, name change or icon change. A one-use `profileAfterReload` flag in `sessionStorage` carries this across the reload; a successful external sign-in sets it on the returning page. First-time external users also see a welcome in the profile.
+
+External sign-in: the page sends the browser to `/auth/signin/{provider}` with a `returnUrl` containing `signin=external`. After sign-in, the provider's result is kept in a short-lived cookie; the returning page calls `POST /auth/external`, which finds or creates the user, exchanges the cookie for a login token and clears it.
 
 In the iPhone app, the page instead calls the app's `signIn` (see [iPhone app](#iphone-app)) with `/auth/signin/{provider}?app=true&challenge=...`, which Apple's sign-in window opens. As in PKCE, the challenge is the SHA-256 hash (base64url) of a random verifier that only the page knows (`AuthSetup.AppSignInChallenge`); the server keeps it with the sign-in. The window's cookies are not the web view's, so after sign-in `GET /auth/app-signin` reads the cookie there and redirects to `/auth/app-return?code=...` (or `?error=failed`, also when the provider reports a failure), which ends the window: the app starts it with that https address as its callback, which iOS lets only an app associated with the site receive (`webcredentials` in the site's `apple-app-site-association` and in the app's entitlements). Opened anywhere else, `/auth/app-return` goes to the main screen. The code holds the external account and the challenge, encrypted and valid for 5 minutes (`AuthSetup.CreateAppSignInCode`). The page keeps the code and the verifier in `sessionStorage` (`appSignInCode`, `appSignInVerifier`) and reloads with `signin=app`, then calls `POST /auth/app-signin` with both, which finds or creates the user like `/auth/external`. The server accepts a code only with the verifier of its challenge, and only once (`UsedAppSignInCodes` remembers used codes until they expire). `crypto.subtle` needs a secure page, and the callback must be on a domain in the app's entitlements, so the app's sign-in window works only with the production site.
 

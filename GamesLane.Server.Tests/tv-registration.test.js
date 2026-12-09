@@ -7,6 +7,152 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "tv.js"), "utf8").replace(/\r\n/g, "\n");
+const common = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "common.js"), "utf8").replace(/\r\n/g, "\n");
+
+function commonFunction(name, context) {
+    const asyncStart = common.indexOf(`async function ${name}(`);
+    const start = asyncStart >= 0 ? asyncStart : common.indexOf(`function ${name}(`);
+    const end = common.indexOf("\n}\n", start);
+    assert.ok(start >= 0 && end > start);
+    vm.runInNewContext(`${common.slice(start, end + 2)}\nthis.fn = ${name};`, context);
+    return context.fn;
+}
+
+test("profile text fields meet the iOS focus-zoom threshold", () => {
+    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+    const rule = styles.match(/\.profile-dialog input[^{]*\{([^}]+)\}/);
+    const minimum = rule?.[1].match(/font-size:\s*max\(1em,\s*(\d+)px\)/);
+    assert.ok(minimum && Number(minimum[1]) >= 16);
+});
+
+test("successful account changes reopen the profile, while failures and deletion do not", async () => {
+    const stored = new Map();
+    const reloads = [];
+    const context = {
+        token: "old",
+        PREVIOUS_TOKEN_KEY: "previous",
+        PROFILE_AFTER_RELOAD_KEY: "profile",
+        sessionStorage: { setItem: (key, value) => stored.set(key, value) },
+        location: { reload: () => reloads.push(true) },
+        saveToken: (value) => { context.token = value; },
+        postJson: async () => ({ ok: true, json: async () => ({ accessToken: "new" }) }),
+        t: (text) => text,
+        translateServerText: (text) => text,
+    };
+    context.reloadWithProfile = commonFunction("reloadWithProfile", context);
+    const submit = commonFunction("submitAccount", context);
+    const error = { textContent: "" };
+    assert.equal(await submit("/auth/login", {}, error, { changesUser: true, reopenProfile: true }), true);
+    assert.equal(stored.get("previous"), "old");
+    assert.equal(stored.get("profile"), "1");
+    assert.equal(context.token, "new");
+    stored.delete("profile");
+    await submit("/auth/delete", {}, error);
+    assert.equal(stored.has("profile"), false);
+    context.postJson = async () => ({ ok: false, status: 400, json: async () => ({ error: "Invalid" }) });
+    assert.equal(await submit("/auth/login", {}, error, { reopenProfile: true }), false);
+    assert.equal(stored.has("profile"), false);
+    assert.equal(error.textContent, "Invalid");
+    assert.equal(reloads.length, 2);
+});
+
+test("external sign-in reopens the profile only after a successful exchange", async () => {
+    for (const kind of ["external", "app", "apple"]) {
+        for (const ok of [true, false]) {
+            const stored = new Map();
+            const context = {
+                params: new URLSearchParams(`signin=${kind}`),
+                location: { href: "https://example.test/?signin=" + kind },
+                history: { replaceState() {} },
+                sessionStorage: {
+                    getItem: (key) => stored.get(key) ?? null,
+                    setItem: (key, value) => stored.set(key, value),
+                    removeItem: (key) => stored.delete(key),
+                },
+                APP_SIGNIN_CODE_KEY: "code",
+                APP_SIGNIN_VERIFIER_KEY: "verifier",
+                APP_SIGNIN_NAME_KEY: "name",
+                APP_SIGNIN_AUTHORIZATION_KEY: "authorization",
+                PROFILE_AFTER_RELOAD_KEY: "profile",
+                isNewExternalUser: false,
+                showBusy() {},
+                hideBusy() {},
+                showError() {},
+                saveToken() {},
+                t: (text) => text,
+                postJson: async () => ({ ok, json: async () => ({ accessToken: "new", isNew: false }) }),
+                fetch: async () => ({ ok, json: async () => ({ accessToken: "new", isNew: false }) }),
+                URL,
+            };
+            await commonFunction("completeExternalSignIn", context)();
+            assert.equal(stored.has("profile"), ok, `${kind}, successful: ${ok}`);
+        }
+    }
+});
+
+test("uploading a profile picture reopens the profile only on success", async () => {
+    for (const ok of [true, false]) {
+        let reopened = 0;
+        const context = {
+            createImageBitmap: async () => ({ width: 128, height: 128 }),
+            document: {
+                createElement: () => ({
+                    getContext: () => ({ drawImage() {} }),
+                    toBlob: (callback) => callback({ type: "image/webp" }),
+                }),
+            },
+            authFetch: async () => ({ ok, json: async () => ok ? { accessToken: "new" } : { error: "Upload failed" } }),
+            saveToken() {},
+            reloadWithProfile: () => { reopened++; },
+            translateServerText: (text) => text,
+            t: (text) => text,
+        };
+        const error = { textContent: "" };
+        assert.equal(await commonFunction("uploadIcon", context)({}, error), ok);
+        assert.equal(reopened, ok ? 1 : 0);
+        if (!ok) assert.equal(error.textContent, "Upload failed");
+    }
+});
+
+test("profile reopening is consumed once after the account is ready", async () => {
+    const stored = new Map([["profile", "1"]]);
+    let opened = 0;
+    const start = common.indexOf("const accountReady = (async () => {");
+    const end = common.indexOf("\n})();", start);
+    assert.ok(start >= 0 && end > start);
+    const run = async (signedIn) => {
+        const context = {
+            account: null,
+            tvDisplay: false,
+            isNewExternalUser: false,
+            PROFILE_AFTER_RELOAD_KEY: "profile",
+            PENDING_TV_KEY: "tv",
+            SETTINGS_EVENT: "settings",
+            sessionStorage: {
+                getItem: (key) => stored.get(key) ?? null,
+                removeItem: (key) => stored.delete(key),
+            },
+            completeExternalSignIn: async () => {},
+            fetchAccount: async () => ({ signedIn }),
+            becomeGuest: async () => false,
+            saveToken() {},
+            renderAccount() {},
+            dispatchEvent() {},
+            setUpFeedbackLink() {},
+            openProfileDialog: () => { opened++; },
+            Event: class {},
+        };
+        vm.runInNewContext(`${common.slice(start, end + 6)}\nthis.ready = accountReady;`, context);
+        await context.ready;
+    };
+    await run(false);
+    assert.equal(stored.get("profile"), "1");
+    await run(true);
+    assert.equal(opened, 1);
+    assert.equal(stored.has("profile"), false);
+    await run(true);
+    assert.equal(opened, 1);
+});
 
 test("TV game headers space the key between the QR code and game code, including in RTL", () => {
     const root = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
