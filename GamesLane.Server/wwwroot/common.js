@@ -738,6 +738,21 @@ function accountKindText(kind) {
     return t("{provider} account", { provider: kind });
 }
 
+function setUpProfileDismissal(dialog) {
+    let pressedOutside = false;
+    const outside = (event) => {
+        const bounds = dialog.getBoundingClientRect();
+        return event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom);
+    };
+    dialog.addEventListener("pointerdown", (event) => { pressedOutside = outside(event); });
+    dialog.addEventListener("pointercancel", () => { pressedOutside = false; });
+    dialog.addEventListener("click", (event) => {
+        if (pressedOutside && outside(event)) dialog.close();
+        pressedOutside = false;
+    });
+}
+
 // The profile: the user's icon and display name, and the folded Preferences: the chat and sound switches, and the card
 // style (see userSettings). Every change is saved at once: choosing an icon, the name with ✓ (Enter; ✕ or Esc keeps the old one), and each
 // preference (put back if it could not be saved). Saved users can also upload a picture as their icon, log out (to
@@ -957,6 +972,7 @@ function openProfileDialog() {
         });
     }
     dialog.addEventListener("close", () => dialog.remove());
+    setUpProfileDismissal(dialog);
     dialog.showModal();
 }
 

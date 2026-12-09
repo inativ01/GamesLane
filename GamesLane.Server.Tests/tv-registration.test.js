@@ -18,6 +18,32 @@ function commonFunction(name, context) {
     return context.fn;
 }
 
+test("the profile closes only when a pointer press and release are outside", () => {
+    const listeners = {};
+    let closed = 0;
+    const dialog = {
+        addEventListener: (type, listener) => { listeners[type] = listener; },
+        getBoundingClientRect: () => ({ left: 10, right: 110, top: 20, bottom: 120 }),
+        close: () => { closed++; },
+    };
+    commonFunction("setUpProfileDismissal", {})(dialog);
+    const inside = { target: dialog, clientX: 50, clientY: 50 };
+    const child = { target: {}, clientX: 50, clientY: 50 };
+    const outside = { target: dialog, clientX: 5, clientY: 50 };
+    for (const [down, up] of [[inside, inside], [child, child], [inside, outside], [outside, inside]]) {
+        listeners.pointerdown(down);
+        listeners.click(up);
+        assert.equal(closed, 0);
+    }
+    listeners.pointerdown(outside);
+    listeners.pointercancel();
+    listeners.click(outside);
+    assert.equal(closed, 0);
+    listeners.pointerdown(outside);
+    listeners.click(outside);
+    assert.equal(closed, 1);
+});
+
 test("profile text fields meet the iOS focus-zoom threshold", () => {
     const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
     const rule = styles.match(/\.profile-dialog input[^{]*\{([^}]+)\}/);
