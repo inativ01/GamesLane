@@ -88,6 +88,7 @@ function showView(name) {
     $("menu").hidden = Boolean(pick);
     $("saved-games").hidden = Boolean(pick) || !hasSavedGames;
     $("picker").hidden = !pick;
+    document.querySelector("main.home").scrollTo(0, 0);
     if (pick) {
         $("picker-title").textContent = t(pick.title);
     }
@@ -147,7 +148,7 @@ showTab(menuTabs.some((tab) => tab.dataset.tab === localStorage.getItem(MENU_TAB
 document.querySelector(".brand").addEventListener("click", (event) => {
     event.preventDefault();
     backToMenu();
-    scrollTo(0, 0);
+    document.querySelector("main.home").scrollTo(0, 0);
 });
 
 // The background picture starts under the top bar (see styles.css), whose height changes with the screen.

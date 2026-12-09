@@ -1095,11 +1095,22 @@ input {
    (--top-bar-height, set by home.js): the portrait picture on a portrait screen, otherwise the landscape one; what does
    not fit is cut off evenly at its edges. */
 
+html:has(> body > main.home) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
 body:has(> main.home) {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
-    min-height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+body:has(> main.home) > .top {
+    flex: none;
 }
 
 body:has(> main.home)::before {
@@ -1118,11 +1129,15 @@ body:has(> main.home)::before {
 
 main.home {
     display: flex;
-    flex: 1 0 auto;
+    flex: 1 1 0;
     flex-direction: column;
     width: 100%;
     max-width: 960px;
+    min-height: 0;
     padding-bottom: 0.75rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: none;
 }
 
 #home {

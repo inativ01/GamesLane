@@ -25,6 +25,32 @@ function loadTvDeviceName() {
 
 const tvDeviceName = loadTvDeviceName();
 
+test("switching between the menu and game list starts at the top of the content area", () => {
+    const elements = {
+        menu: { hidden: false },
+        "saved-games": { hidden: false },
+        picker: { hidden: true },
+        "picker-title": { textContent: "" },
+    };
+    const scrolls = [];
+    const context = {
+        PICKS: { "private-create": { title: "Create a private game" } },
+        pick: null,
+        hasSavedGames: true,
+        $: (id) => elements[id],
+        t: (text) => text,
+        document: { querySelector: () => ({ scrollTo: (x, y) => scrolls.push([x, y]) }) },
+    };
+    const start = source.indexOf("function showView(");
+    const end = source.indexOf("\n}\n", start);
+    assert.ok(start >= 0 && end > start);
+    vm.runInNewContext(`${source.slice(start, end + 2)}\nshowView("private-create"); showView(null);`, context);
+    assert.deepEqual(scrolls, [[0, 0], [0, 0]]);
+    assert.equal(elements.menu.hidden, false);
+    assert.equal(elements["saved-games"].hidden, false);
+    assert.equal(elements.picker.hidden, true);
+});
+
 test("the TV name includes a device type and model when available", () => {
     assert.equal(tvDeviceName({
         userAgent: "Mozilla/5.0 (Linux; Android 15; Pixel 8) Mobile",
