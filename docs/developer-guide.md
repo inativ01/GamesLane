@@ -108,7 +108,7 @@ GamesLane.Server/              ASP.NET Core backend
   Games/Spit/                  Speed rules: the styles (Spit: five stock piles in rows and spit cards, deal after deal; Speed: a hand of five, a draw pile and side piles), playing a card one rank above or below (SpitCards.Fits), calling Spit or Flip and the countdown, moving stock cards, the end of a deal and the pile taken, one centre pile, options
   Games/Rummy/                 Rummy rules with playing cards: the cards with their copies, runs (the ace low or high, not wrapping) and groups with jokers (RummyCards.TryArrange), the card values, the styles (Tile style: two decks, rearranging the table, drawing or passing; Classic: one deck, drawing from the deck or the discard pile, laying off, discarding), the turn's draft with undo and reset, the first play, the turn timer, rounds and scores, options that follow the style (RummyOptions)
   wwwroot/                     Web pages
-    index.html, home.js        Main screen, game selection and ranking, public and private games, and saved games
+    index.html, home.js        Main screen, game selection and ranking, public and private games, and saved games; the header stays outside the scrollable content area, which resets when changing views
     common.js                  Shared: automatic guest, account bar and profile dialog (with login, and the TVs: pairing and Watch on TV), help button and panel, hub connection, session lobby and page framework, playing cards (new and classic styles)
     tricks.js                  Shared trick-taking table, hand and result rendering, seat texts, and animations; Dominoes reuses seat texts and result lines
     i18n.js                    Shared: languages. The English texts in the code are the keys: t("Log in") gives the chosen language's text. Also matches the server's English messages to their translations, and the language picker
@@ -167,21 +167,21 @@ docs/                          This guide, the user manual, the App Store submis
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-08. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-09. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 36,549 | 24,179 |
-| CSS | 6,888 | 5,568 |
+| CSS | 6,903 | 5,581 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 5,040 | 4,776 |
 | Java | 446 | 341 |
-| JavaScript | 18,078 | 15,897 |
+| JavaScript | 18,105 | 15,923 |
 | Swift | 8,102 | 6,927 |
 | TypeScript | 40 | 27 |
-| **Total** | **75,401** | **57,885** |
+| **Total** | **75,443** | **57,924** |
 
 ## Sessions and seats
 
