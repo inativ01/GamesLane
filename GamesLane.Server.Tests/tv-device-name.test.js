@@ -25,6 +25,14 @@ function loadTvDeviceName() {
 
 const tvDeviceName = loadTvDeviceName();
 
+test("the menu precedes saved games and the optional offers", () => {
+    const html = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "index.html"), "utf8");
+    const ids = ["menu", "saved-games", "waiting-games", "run-as-tv", "install-app"];
+    const positions = ids.map((id) => html.indexOf(`id="${id}"`));
+    assert.ok(positions.every((position) => position >= 0));
+    assert.ok(positions.every((position, index) => index === 0 || position > positions[index - 1]));
+});
+
 test("switching between the menu and game list starts at the top of the content area", () => {
     const elements = {
         menu: { hidden: false },

@@ -51,6 +51,13 @@ test("profile text fields meet the iOS focus-zoom threshold", () => {
     assert.ok(minimum && Number(minimum[1]) >= 16);
 });
 
+test("the profile is top-aligned and fits within the viewport", () => {
+    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+    const rule = styles.match(/\.profile-dialog\s*\{([^}]+)\}/)?.[1];
+    assert.match(rule, /margin:\s*calc\(1rem \+ env\(safe-area-inset-top\)\)\s+auto\s+auto/);
+    assert.match(rule, /max-height:\s*min\(90vh,\s*calc\(100dvh - 2rem - env\(safe-area-inset-top\)\)\)/);
+});
+
 test("successful account changes reopen the profile, while failures and deletion do not", async () => {
     const stored = new Map();
     const reloads = [];

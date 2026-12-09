@@ -27,14 +27,6 @@
 </header>
 <main class="home">
     <section id="home">
-        <div id="saved-games" class="panel saved-games" hidden>
-            <div class="menu-head saved-games-head">
-                <h2 data-i18n>Saved games</h2>
-                <span id="saved-count" class="saved-count"></span>
-            </div>
-            <ul id="saved-list" class="saved-list"></ul>
-        </div>
-        <div id="waiting-games" class="waiting-games" hidden></div>
         <div id="menu" class="panel menu-tabs">
             <div class="tab-bar" role="tablist">
                 <button type="button" id="tab-private" class="tab" role="tab" aria-controls="menu-private" data-tab="private" data-i18n>Private games</button>
@@ -57,6 +49,14 @@
                 <button type="button" class="big" data-pick="public-join" data-i18n>Join a game</button>
             </div>
         </div>
+        <div id="saved-games" class="panel saved-games" hidden>
+            <div class="menu-head saved-games-head">
+                <h2 data-i18n>Saved games</h2>
+                <span id="saved-count" class="saved-count"></span>
+            </div>
+            <ul id="saved-list" class="saved-list"></ul>
+        </div>
+        <div id="waiting-games" class="waiting-games" hidden></div>
         <div id="run-as-tv" class="run-as-tv" hidden>
             <span data-i18n>Use this screen as a TV, to show the games of the people who pair it.</span>
             <a id="run-as-tv-link" class="button" href="/tv.html" data-i18n>Run as a TV</a>
