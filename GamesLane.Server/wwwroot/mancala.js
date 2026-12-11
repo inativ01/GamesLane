@@ -13,24 +13,48 @@ const beadColors = [
     ["#fff3b1", "#e7c125", "#725511"],
 ];
 
+const beadDiameter = 0.36; // of the width inside the bowl's rim: about 30% of the bowl's own width
+const beadCandidates = 24;
+
+// Each bead goes to the best of a few random spots: the one farthest from the beads already placed,
+// so beads stay apart (and countable) until the bowl is too full.
 function renderBeads(container, count, bowl) {
     let randomState = (bowl + 1) * 104729;
     const random = () => {
         randomState = randomState * 48271 % 2147483647;
         return randomState / 2147483647;
     };
+    const height = container.offsetWidth > 0 && container.offsetHeight > 0 ? container.offsetHeight / container.offsetWidth : 1 / 1.15;
+    const radiusX = 0.5 - beadDiameter / 2 - 0.04;
+    const radiusY = height / 2 - beadDiameter / 2 - 0.04;
+    const placed = [];
     const beads = Array.from({ length: count }, () => {
+        let best = null;
+        let bestDistance = -1;
+        for (let attempt = 0; attempt < beadCandidates; attempt++) {
+            const angle = random() * 2 * Math.PI;
+            const distance = Math.sqrt(random());
+            const x = Math.cos(angle) * distance * radiusX;
+            const y = Math.sin(angle) * distance * radiusY;
+            const nearest = placed.reduce((least, other) => Math.min(least, Math.hypot(other.x - x, other.y - y)), Infinity);
+            if (nearest > bestDistance) {
+                best = { x, y };
+                bestDistance = nearest;
+            }
+        }
+        placed.push(best);
         const bead = document.createElement("i");
         bead.className = "mancala-bead";
         const color = beadColors[Math.floor(random() * beadColors.length)];
         bead.style.setProperty("--bead-light", color[0]);
         bead.style.setProperty("--bead-color", color[1]);
         bead.style.setProperty("--bead-dark", color[2]);
-        bead.style.setProperty("--bead-x", `${20 + random() * 60}%`);
-        bead.style.setProperty("--bead-y", `${20 + random() * 60}%`);
+        bead.style.setProperty("--bead-x", `${(0.5 + best.x) * 100}%`);
+        bead.style.setProperty("--bead-y", `${(height / 2 + best.y) / height * 100}%`);
         bead.style.setProperty("--bead-rotation", `${Math.round(random() * 360)}deg`);
         return bead;
     });
+    container.style.setProperty("--bead-size", `${beadDiameter * 100}cqw`);
     container.replaceChildren(...beads);
 }
 

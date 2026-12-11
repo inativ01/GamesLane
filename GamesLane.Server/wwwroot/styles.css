@@ -2433,6 +2433,7 @@ button.wolf-square:disabled {
 .mancala-beads {
     position: absolute;
     inset: 0.25rem;
+    container-type: size;
 }
 
 .mancala-pit .mancala-beads {
@@ -2443,7 +2444,7 @@ button.wolf-square:disabled {
     position: absolute;
     left: var(--bead-x);
     top: var(--bead-y);
-    width: clamp(0.5rem, 2.6vw, 1rem);
+    width: var(--bead-size);
     aspect-ratio: 1;
     border-radius: 50%;
     transform: translate(-50%, -50%) rotate(var(--bead-rotation));
