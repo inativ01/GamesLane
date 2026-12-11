@@ -2,10 +2,6 @@
 
 const SIZE = 8;
 const squares = [];
-const wolfImage = document.createElement("img");
-wolfImage.src = "images/wolf-piece.svg";
-wolfImage.alt = "";
-wolfImage.className = "wolf-piece";
 let selected = -1;
 let selectedTurn = null;
 let activeTargets = new Set();
@@ -83,12 +79,7 @@ function renderBoard(game, state, view) {
         square.className = `wolf-square ${playable ? "dark" : "light"}`;
         square.classList.toggle("selected", index === selected && !wolfSource);
         square.classList.toggle("target", activeTargets.has(index));
-        if (piece === "Wolf") {
-            if (square.firstElementChild !== wolfImage) square.replaceChildren(wolfImage);
-        } else {
-            const symbol = piece === "Sheep" ? "🐑" : "";
-            if (square.firstElementChild || square.textContent !== symbol) square.textContent = symbol;
-        }
+        square.textContent = piece === "Wolf" ? "🐺" : piece === "Sheep" ? "🐑" : "";
         square.dataset.piece = piece;
         const pieceName = piece === "None" ? null : t(piece);
         square.setAttribute("aria-label", pieceName

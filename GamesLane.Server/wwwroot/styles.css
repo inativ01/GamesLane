@@ -2347,12 +2347,6 @@ main .score-chip .seat-label {
     background: #815a36;
 }
 
-.wolf-piece {
-    width: 80%;
-    height: 80%;
-    object-fit: contain;
-}
-
 .wolf-square.selected,
 .wolf-square.target {
     box-shadow: inset 0 0 0 4px var(--gold);
