@@ -2535,8 +2535,8 @@ main.mancala {
     outline: 3px solid var(--gold);
 }
 
-.mancala-pit:disabled,
-.mancala-store:disabled {
+button.mancala-pit:disabled,
+button.mancala-store:disabled {
     opacity: 1;
 }
 
