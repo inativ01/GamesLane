@@ -18,7 +18,7 @@ const beadCandidates = 40;
 
 // Each bead goes to the best of a few random spots: the one farthest from the beads already placed,
 // so beads use the whole bowl and stay apart (and countable) until it is too full.
-function renderBeads(container, count, bowl) {
+function renderBeads(container, count, bowl, dropLast = false) {
     container.dataset.count = count;
     container.dataset.bowl = bowl;
     let randomState = (bowl + 1) * 104729;
@@ -58,6 +58,96 @@ function renderBeads(container, count, bowl) {
     });
     container.style.setProperty("--bead-size", `${beadDiameter * 100}cqw`);
     container.replaceChildren(...beads);
+    if (dropLast && beads.length > 0) beads[beads.length - 1].classList.add("dropped");
+}
+
+const dropInterval = 500;
+let shownBowls = null;
+let shownTurn = null;
+let animation = null;
+
+function showBowl(bowl, number, dropped = false) {
+    const store = bowl === 6 ? $("south-store") : bowl === 13 ? $("north-store") : null;
+    const seat = bowl < 7 ? 0 : 1;
+    const pit = bowl - (seat === 0 ? 0 : 7);
+    const beads = store ? store.querySelector(".mancala-beads") : pitButtons[seat][pit].querySelector(".mancala-beads");
+    const count = store ? store.parentElement.querySelector(".mancala-count") : pitCounts[seat][pit];
+    count.textContent = number;
+    renderBeads(beads, number, bowl, dropped);
+}
+
+function showAllBowls(bowls) {
+    bowls.forEach((number, bowl) => showBowl(bowl, number));
+}
+
+const sameBowls = (first, second) => first.every((number, bowl) => number === second[bowl]);
+
+// The pit the player must have sown to turn the bowls `before` into `after` (the server sends only the result), with
+// the bowls the seeds fall into in order.
+function inferSow(before, seat, after) {
+    for (let pit = 0; pit < 6; pit++) {
+        const start = seat === 0 ? pit : 7 + pit;
+        if (before[start] === 0) continue;
+        const bowls = [...before];
+        const path = [];
+        let seeds = bowls[start];
+        bowls[start] = 0;
+        let index = start;
+        while (seeds > 0) {
+            index = (index + 1) % 14;
+            if (index === (seat === 0 ? 13 : 6)) continue;
+            bowls[index]++;
+            path.push(index);
+            seeds--;
+        }
+        const ownStore = seat === 0 ? 6 : 13;
+        const ownPit = seat === 0 ? index < 6 : index > 6 && index < 13;
+        if (ownPit && bowls[index] === 1 && bowls[12 - index] > 0) {
+            bowls[ownStore] += bowls[12 - index] + 1;
+            bowls[12 - index] = 0;
+            bowls[index] = 0;
+        }
+        const sideEmpty = first => bowls.slice(first, first + 6).every(number => number === 0);
+        if (sideEmpty(0) || sideEmpty(7)) {
+            for (const [first, store] of [[0, 6], [7, 13]]) {
+                for (let bowl = first; bowl < first + 6; bowl++) {
+                    bowls[store] += bowls[bowl];
+                    bowls[bowl] = 0;
+                }
+            }
+        }
+        if (sameBowls(bowls, after)) return { start, path };
+    }
+    return null;
+}
+
+function stopAnimation() {
+    if (!animation) return;
+    clearTimeout(animation.timer);
+    animation = null;
+    showAllBowls(shownBowls);
+}
+
+// Takes the seeds from the pit and drops them one by one, then shows the result (captures and the final sweep).
+function startAnimation(move, target) {
+    const display = [...shownBowls];
+    display[move.start] = 0;
+    showBowl(move.start, 0);
+    let step = 0;
+    animation = { target };
+    const tick = () => {
+        if (step < move.path.length) {
+            const bowl = move.path[step++];
+            display[bowl]++;
+            showBowl(bowl, display[bowl], true);
+            animation.timer = setTimeout(tick, dropInterval);
+            return;
+        }
+        animation = null;
+        showAllBowls(target);
+        mancala.refresh();
+    };
+    tick();
 }
 
 let boardRotated = innerHeight > innerWidth;
@@ -135,15 +225,23 @@ function sow(seat, pit) {
 function renderMancala(game, state, view) {
     const myTurn = view.isMe(game.currentTurn) && !game.isDraw && game.winner === null;
     const playerLabels = [playerLabel(0), playerLabel(1)];
+    const bowls = [...game.bowls];
+    if (animation && !sameBowls(bowls, animation.target)) stopAnimation();
+    const move = !animation && shownBowls && shownTurn !== null && !sameBowls(shownBowls, bowls) ? inferSow(shownBowls, shownTurn, bowls) : null;
+    if (move) {
+        startAnimation(move, bowls);
+    } else if (!animation) {
+        showAllBowls(bowls);
+    }
+    shownBowls = bowls;
+    shownTurn = game.currentTurn;
     for (let seat = 0; seat < 2; seat++) {
         for (let pit = 0; pit < 6; pit++) {
             const button = pitButtons[seat][pit];
             const bowl = seat === 0 ? pit : 7 + pit;
             const number = game.bowls[bowl];
-            pitCounts[seat][pit].textContent = number;
-            renderBeads(button.querySelector(".mancala-beads"), number, bowl);
             button.setAttribute("aria-label", t("Pit {n}, {seeds} seeds", { n: pit + 1, seeds: number }));
-            button.disabled = !myTurn || seat !== game.currentTurn;
+            button.disabled = animation !== null || !myTurn || seat !== game.currentTurn;
             button.classList.toggle("acting", myTurn && seat === game.currentTurn);
         }
     }
@@ -156,8 +254,6 @@ function renderMancala(game, state, view) {
         const info = state.seats[seat];
         const nameLabel = storeWrap.querySelector(".mancala-store-name");
         nameLabel.replaceChildren(...(info ? [iconElement(info.icon)] : []), el("span", "mancala-store-name-text", name));
-        storeWrap.querySelector(".mancala-count").textContent = number;
-        renderBeads(store.querySelector(".mancala-beads"), number, bowl);
         store.setAttribute("aria-label", t("{name}'s store: {seeds} seeds", { name, seeds: number }));
         store.classList.toggle("acting", !game.isDraw && game.winner === null && game.currentTurn === seat);
     }
