@@ -26,13 +26,50 @@ function renderBeads(container, count, bowl) {
         bead.style.setProperty("--bead-light", color[0]);
         bead.style.setProperty("--bead-color", color[1]);
         bead.style.setProperty("--bead-dark", color[2]);
-        bead.style.setProperty("--bead-shift-x", `${(random() - 0.5) * 60}%`);
-        bead.style.setProperty("--bead-shift-y", `${(random() - 0.5) * 60}%`);
+        bead.style.setProperty("--bead-x", `${20 + random() * 60}%`);
+        bead.style.setProperty("--bead-y", `${20 + random() * 60}%`);
         bead.style.setProperty("--bead-rotation", `${Math.round(random() * 360)}deg`);
         return bead;
     });
-    container.dataset.dense = count > 8 ? "true" : "false";
     container.replaceChildren(...beads);
+}
+
+function fitBoardOrientation() {
+    const main = document.querySelector("main.mancala");
+    const area = document.querySelector(".mancala-board-area");
+    const board = document.querySelector(".mancala-board");
+    const mainStyle = getComputedStyle(main);
+    const pixels = value => parseFloat(value) || 0;
+    const availableWidth = main.clientWidth - pixels(mainStyle.paddingLeft) - pixels(mainStyle.paddingRight);
+    const actions = main.querySelector(".game-actions");
+    const options = main.querySelector(".game-options");
+    const reservedHeight = [actions, options].reduce((total, element) => {
+        const style = getComputedStyle(element);
+        return total + (style.display === "none" ? 0 : element.getBoundingClientRect().height + pixels(style.marginTop) + pixels(style.marginBottom));
+    }, 0);
+    const availableHeight = screenBottom() - main.getBoundingClientRect().top - pixels(mainStyle.paddingTop) - pixels(mainStyle.paddingBottom) - reservedHeight;
+
+    area.style.height = "";
+    board.style.width = "";
+    board.style.maxWidth = "";
+    board.style.margin = "";
+    board.style.position = "";
+    board.style.left = "";
+    board.style.top = "";
+    board.style.transform = "";
+    if (availableHeight <= availableWidth) return;
+
+    board.style.width = `${Math.min(availableHeight, 760)}px`;
+    board.style.maxWidth = "none";
+    board.style.margin = "0";
+    const width = board.offsetWidth;
+    const height = board.offsetHeight;
+    const scale = Math.min(1, availableWidth / height, availableHeight / width);
+    area.style.height = `${width * scale}px`;
+    board.style.position = "absolute";
+    board.style.left = "50%";
+    board.style.top = "50%";
+    board.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${scale})`;
 }
 
 function sow(seat, pit) {
@@ -106,6 +143,8 @@ for (let seat = 0; seat < 2; seat++) {
     }
     row.append(...(seat === 0 ? pitCells[seat] : [...pitCells[seat]].reverse()));
 }
+
+addFitter(fitBoardOrientation);
 
 const mancala = startSessionPage("Mancala", (game, state, view) => {
     renderMancala(game, state, view);
