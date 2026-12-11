@@ -2568,10 +2568,24 @@ button.mancala-store:disabled {
 
 .morris-board {
     position: relative;
-    width: min(92vw, 68vh, 600px);
+    isolation: isolate;
+    width: min(78vw, 62vh, 540px);
     aspect-ratio: 1;
-    margin: 0.75rem auto;
+    margin: 2rem auto;
     direction: ltr;
+}
+
+.morris-board::before {
+    content: "";
+    position: absolute;
+    inset: -11%;
+    z-index: -1;
+    border-radius: 8px;
+    border: 3px solid #5a3414;
+    background:
+        repeating-linear-gradient(92deg, rgba(90, 52, 20, 0.16) 0 2px, transparent 2px 9px, rgba(255, 220, 160, 0.1) 9px 11px, transparent 11px 19px),
+        linear-gradient(135deg, #d9a566, #c48a4d 50%, #b07a40);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 4px rgba(255, 220, 160, 0.25);
 }
 
 .morris-lines,
@@ -2589,7 +2603,7 @@ button.mancala-store:disabled {
 .morris-lines rect,
 .morris-lines line {
     fill: none;
-    stroke: var(--ink);
+    stroke: #4a2a10;
     stroke-width: 3;
 }
 
@@ -2605,7 +2619,7 @@ button.morris-point:not([hidden]) {
     padding: 0;
     border: 2px solid transparent;
     border-radius: 50%;
-    background: radial-gradient(circle, var(--ink) 0 22%, var(--surface) 25%);
+    background: radial-gradient(circle, #3b210e 0 22%, transparent 25%);
     transform: translate(-50%, -50%);
     transition: none;
 }
