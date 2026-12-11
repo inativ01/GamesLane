@@ -119,7 +119,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Wolf and Sheep
 
-- The sheep player moves one of the four sheep diagonally forward; the wolf player moves the wolf diagonally forward or backward. Tap a piece, then an empty diagonal square.
+- The sheep player moves one of the four sheep diagonally forward; the wolf player moves the wolf diagonally forward or backward. The wolf is selected automatically: tap an empty diagonal square to move it. To move a sheep, tap it, then an empty diagonal square.
 - The wolf wins by reaching the sheep's starting edge. The sheep win by blocking the wolf so it cannot move.
 
 ### Mancala

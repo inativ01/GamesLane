@@ -2321,6 +2321,7 @@ main .score-chip .seat-label {
 .wolf-board {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, minmax(0, 1fr));
     width: min(94vw, 68vh, 560px);
     aspect-ratio: 1;
     margin: 0.75rem auto;
@@ -2344,6 +2345,10 @@ main .score-chip .seat-label {
 
 .wolf-square.dark {
     background: #815a36;
+}
+
+.wolf-square[data-piece="Wolf"] {
+    background-image: radial-gradient(circle, #f7eedc 0 42%, #28324f 45% 51%, transparent 54%);
 }
 
 .wolf-square.selected,

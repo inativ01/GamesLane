@@ -41,6 +41,7 @@ function move(index) {
         return;
     }
     if (selected === index) {
+        if (activeSeat === 0) return;
         selected = -1;
         activeTargets.clear();
         return;
@@ -63,6 +64,10 @@ function renderBoard(game, state, view) {
         selected = -1;
         activeTargets.clear();
         selectedTurn = side;
+    }
+    if (side === "Wolf" && view.isMe(activeSeat) && !game.winner) {
+        selected = game.board.indexOf("Wolf");
+        activeTargets = targetsFor(game, selected);
     }
     const canMove = view.isMe(activeSeat) && !game.winner;
     game.board.forEach((piece, index) => {
