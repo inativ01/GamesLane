@@ -463,6 +463,36 @@ public interface IGameHub
     Task EndRummyTurn(string sessionId, int seat);
 
     /// <summary>
+    /// Canasta: <paramref name="seat"/> draws from the stock.
+    /// </summary>
+    Task DrawCanastaCard(string sessionId, int seat);
+
+    /// <summary>
+    /// Canasta: <paramref name="seat"/> takes the discard pile and melds its top card.
+    /// </summary>
+    Task TakeCanastaDiscard(string sessionId, int seat);
+
+    /// <summary>
+    /// Canasta: <paramref name="seat"/> melds <paramref name="cards"/> as the chosen rank.
+    /// </summary>
+    Task MeldCanastaCards(string sessionId, int seat, int rank, string[]? cards);
+
+    /// <summary>
+    /// Canasta: <paramref name="seat"/> discards <paramref name="card"/> to end its turn.
+    /// </summary>
+    Task DiscardCanastaCard(string sessionId, int seat, string? card);
+
+    /// <summary>
+    /// Four-player Canasta: <paramref name="seat"/> asks its partner for permission to go out.
+    /// </summary>
+    Task AskCanastaPartnerToGoOut(string sessionId, int seat);
+
+    /// <summary>
+    /// Four-player Canasta: <paramref name="seat"/> approves or declines its partner's request to go out.
+    /// </summary>
+    Task AnswerCanastaGoOut(string sessionId, int seat, bool approve);
+
+    /// <summary>
     /// Spit / Speed: <paramref name="seat"/>, which the caller must hold, calls Spit (Flip in Speed): to start the deal,
     /// or once neither player can play (refused while a card can still be played). Once both seats have called, the cards
     /// turn up after a countdown of 5 seconds.

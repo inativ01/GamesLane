@@ -6904,3 +6904,173 @@ span.tv-icon {
     color: #fff;
     font-weight: 700;
 }
+
+main.canasta {
+    display: grid;
+    gap: 1rem;
+    width: min(100% - 1.5rem, 1100px);
+    margin: 1rem auto 3rem;
+}
+
+.canasta-piles,
+.canasta-hand-area {
+    padding: 1rem;
+}
+
+.canasta-info {
+    margin: 0 0 0.8rem;
+    text-align: center;
+    font-weight: 700;
+}
+
+.canasta-stock,
+.canasta-meld-controls,
+.canasta-go-out-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+.canasta-go-out-controls {
+    margin-top: 0.8rem;
+}
+
+.canasta-discard {
+    display: grid;
+    min-width: 3.6rem;
+    min-height: 4.8rem;
+    place-items: center;
+    padding: 0.25rem;
+    border: 1px solid var(--blue);
+    border-radius: var(--radius);
+    background: var(--felt, #175d46);
+    color: #fff;
+}
+
+.canasta-discard-count {
+    font-size: 0.85em;
+}
+
+.canasta-teams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.canasta-team {
+    min-width: 0;
+    padding: 0.8rem;
+}
+
+.canasta-team h3,
+.canasta-team-score {
+    margin: 0 0 0.45rem;
+    text-align: center;
+}
+
+.canasta-melds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: center;
+}
+
+.canasta-meld {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.35rem;
+    border: 1px solid var(--line, #888);
+    border-radius: 0.5rem;
+}
+
+.canasta-meld .card {
+    width: 2rem;
+    height: 2.8rem;
+}
+
+.canasta-badge {
+    margin-inline: 0.25rem;
+    font-size: 0.8em;
+    font-weight: 700;
+}
+
+.canasta-hand {
+    margin: 0.75rem 0;
+    padding: 0.7rem;
+    border: 1px solid var(--line, #888);
+    border-radius: var(--radius);
+}
+
+.canasta-hand.my-turn {
+    border-color: var(--gold);
+    box-shadow: 0 0 0.5rem var(--gold);
+}
+
+.canasta-hand h4 {
+    margin: 0 0 0.45rem;
+}
+
+.canasta-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.canasta-card {
+    position: relative;
+    padding: 0.15rem;
+    border: 2px solid transparent;
+    border-radius: 0.45rem;
+    background: transparent;
+}
+
+.canasta-card[aria-pressed="true"] {
+    border-color: var(--gold);
+    transform: translateY(-0.3rem);
+}
+
+.canasta-card .card {
+    width: 2.8rem;
+    height: 3.9rem;
+}
+
+.canasta-card small {
+    position: absolute;
+    right: 0.25rem;
+    bottom: 0.18rem;
+    padding: 0 0.15rem;
+    border-radius: 0.2rem;
+    background: #fff;
+    color: #111;
+    font-size: 0.65em;
+}
+
+.canasta-results {
+    padding: 0.8rem;
+}
+
+.canasta-results h3,
+.canasta-results p,
+.canasta-empty {
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .canasta-teams {
+        grid-template-columns: 1fr;
+    }
+
+    .canasta-card .card {
+        width: 2.25rem;
+        height: 3.15rem;
+    }
+
+    .canasta-meld .card {
+        width: 1.8rem;
+        height: 2.5rem;
+    }
+}

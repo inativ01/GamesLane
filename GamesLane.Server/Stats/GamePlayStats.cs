@@ -32,6 +32,7 @@ public static class GamePlayStats
     [
         GameType.PokerHeist, GameType.Backgammon, GameType.RichManPoorMan, GameType.FinalCard, GameType.Yaniv, GameType.Hearts,
         GameType.Spades, GameType.Dominoes, GameType.Rummy, GameType.Spit, GameType.FiveDice, GameType.TicTacToe,
+        GameType.Canasta,
     ];
 
     /// <summary>

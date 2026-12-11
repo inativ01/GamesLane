@@ -1,0 +1,123 @@
+using GamesLane.Server.Games.Canasta;
+using GamesLane.Server.Games.PlayingCards;
+using GamesLane.Server.Sessions;
+
+namespace GamesLane.Server.Tests;
+
+public class CanastaSessionTests
+{
+    private const string Alice = "user:alice";
+    private const string Bob = "user:bob";
+    private const string Carol = "user:carol";
+    private const string Dave = "user:dave";
+    private const string Watcher = "user:watcher";
+    private static readonly PlayerProfile AliceProfile = new("Alice", "🦊");
+    private static readonly PlayerProfile BobProfile = new("Bob", "🐼");
+    private static readonly PlayerProfile CarolProfile = new("Carol", "🐨");
+    private static readonly PlayerProfile DaveProfile = new("Dave", "🐸");
+
+    [Fact]
+    public void The_player_option_sets_the_seat_requirement_and_private_hands_are_saved()
+    {
+        var session = new CanastaSession("ABC123");
+        session.TryTakeSeat(Alice, AliceProfile, "conn-a", 0, out _);
+        session.TryTakeSeat(Bob, BobProfile, "conn-b", 1, out _);
+
+        var lobby = session.GetPublicState();
+        Assert.Equal((4, 4), (lobby.MinSeats, lobby.MaxSeats));
+        Assert.False(session.TryNewGame(Alice, 0, out var error));
+        Assert.Equal("At least 4 players must be seated.", error);
+
+        var options = new Dictionary<string, string>
+        {
+            [CanastaOptions.Players] = "2",
+            [CanastaOptions.Target] = "3000",
+        };
+        Assert.True(session.TrySetOptions(Alice, options, out error), error);
+        Assert.True(session.TryNewGame(Alice, 0, out error), error);
+
+        var state = session.GetPublicState();
+        Assert.Equal((2, 2), (state.MinSeats, state.MaxSeats));
+        var game = Assert.IsType<CanastaState>(state.Game);
+        Assert.Equal((2, 3000), (game.Players, game.Target));
+        Assert.Equal(15, game.PlayersState[0].CardCount);
+
+        var aliceHand = Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.Equal(15, aliceHand.Cards.Count);
+        Assert.Null(session.GetPrivateState(Watcher));
+
+        var restored = new CanastaSession("ABC123");
+        restored.Restore(session.Save(), DateTimeOffset.UtcNow);
+        restored.Enter(Alice, AliceProfile, "conn-a2");
+        restored.Enter(Bob, BobProfile, "conn-b2");
+        Assert.Equal(aliceHand.Cards, Assert.IsType<CanastaPrivateState>(restored.GetPrivateState(Alice)).Hands.Single().Cards);
+    }
+
+    [Fact]
+    public void A_partner_receives_the_go_out_request_and_can_answer_after_session_restore()
+    {
+        var session = new CanastaSession("ABC123", PrepareGoOutShuffle());
+        session.TryTakeSeat(Alice, AliceProfile, "conn-a", 0, out _);
+        session.TryTakeSeat(Bob, BobProfile, "conn-b", 1, out _);
+        session.TryTakeSeat(Carol, CarolProfile, "conn-c", 2, out _);
+        session.TryTakeSeat(Dave, DaveProfile, "conn-d", 3, out _);
+        Assert.True(session.TryNewGame(Alice, 0, out var error), error);
+        Assert.True(session.TryDraw(Alice, 0, out error), error);
+        Assert.True(session.TryMeld(Alice, 0, Card.Ace,
+            ["A♣#1", "A♦#1", "A♥#1", "A♠#1", "A♣#2", "A♦#2", "A♥#2"], out error), error);
+        Assert.True(session.TryMeld(Alice, 0, 13,
+            ["K♣#1", "K♦#1", "K♥#1", "K♠#1"], out error), error);
+        Assert.True(session.TryAskToGoOut(Alice, 0, out error), error);
+
+        Assert.Equal(Carol, session.GetAwaitedPlayers().Single().UserKey);
+        Assert.True(Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Alice)).Hands.Single().WaitingForPartner);
+        Assert.True(Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Carol)).Hands.Single().CanAnswerGoOut);
+
+        var restored = new CanastaSession("ABC123", PrepareGoOutShuffle());
+        restored.Restore(session.Save(), DateTimeOffset.UtcNow);
+        restored.Enter(Alice, AliceProfile, "conn-a2");
+        restored.Enter(Bob, BobProfile, "conn-b2");
+        restored.Enter(Carol, CarolProfile, "conn-c2");
+        restored.Enter(Dave, DaveProfile, "conn-d2");
+
+        Assert.Equal(Carol, restored.GetAwaitedPlayers().Single().UserKey);
+        Assert.True(restored.TryAnswerGoOut(Carol, 2, approve: true, out error), error);
+        Assert.True(restored.TryDiscard(Alice, 0, "Q♣#1", out error), error);
+        Assert.Equal(CanastaPhase.RoundOver, Assert.IsType<CanastaState>(restored.GetPublicState().Game).Phase);
+    }
+
+    private static Action<CanastaCard[]> PrepareGoOutShuffle()
+    {
+        var deck = CanastaCard.Deck().ToList();
+        var hands = Enumerable.Range(0, 4).Select(_ => new List<CanastaCard>()).ToArray();
+        hands[0].AddRange(new[] { "A♣#1", "A♦#1", "A♥#1", "A♠#1", "A♣#2", "A♦#2",
+            "K♣#1", "K♦#1", "K♥#1", "K♠#1", "Q♣#1" }.Select(CanastaCard.Parse));
+        foreach (var card in hands.SelectMany(hand => hand))
+        {
+            deck.Remove(card);
+        }
+
+        var draw = CanastaCard.Parse("A♥#2");
+        deck.Remove(draw);
+        foreach (var hand in hands)
+        {
+            while (hand.Count < 11)
+            {
+                var card = deck.First(candidate => !candidate.IsRedThree);
+                hand.Add(card);
+                deck.Remove(card);
+            }
+        }
+
+        var openingDiscard = deck.First(card => !card.IsRedThree && !card.IsJoker
+            && card.Card.Rank is not (Card.Two or Card.Ace or 13 or 12 or 11 or 10));
+        deck.Remove(openingDiscard);
+        deck.Add(draw);
+        deck.Add(openingDiscard);
+        var dealOrder = Enumerable.Range(0, 11)
+            .SelectMany(index => Enumerable.Range(0, 4).Select(player => hands[player][index]))
+            .ToArray();
+        var arrangedDeck = deck.Concat(dealOrder.Reverse()).ToArray();
+        return cards => Array.Copy(arrangedDeck, cards, cards.Length);
+    }
+}
