@@ -1,7 +1,7 @@
 "use strict";
 
-const cardFace = (card) => card.split("#")[0];
-const cardCopy = (card) => card.split("#")[1];
+const canastaCardFace = (card) => card.split("#")[0];
+const canastaCardCopy = (card) => card.split("#")[1];
 const rankName = (rank) => t(({ 11: "Jack", 12: "Queen", 13: "King", 14: "Ace" })[rank] ?? String(rank));
 let selectedSeat = null;
 let selectedCards = new Set();
@@ -33,12 +33,12 @@ function renderCard(card, selected, onClick) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "canasta-card";
-    button.setAttribute("aria-label", t("Card {card}", { card: cardFace(card) }));
+    button.setAttribute("aria-label", t("Card {card}", { card: canastaCardFace(card) }));
     button.setAttribute("aria-pressed", selected ? "true" : "false");
-    button.append(cardElement(cardFace(card)));
-    if (cardCopy(card) !== "1") {
+    button.append(cardElement(canastaCardFace(card)));
+    if (canastaCardCopy(card) !== "1") {
         const copy = document.createElement("small");
-        copy.textContent = `#${cardCopy(card)}`;
+        copy.textContent = `#${canastaCardCopy(card)}`;
         button.append(copy);
     }
     button.addEventListener("click", onClick);
@@ -62,7 +62,7 @@ function renderTeams(game, state) {
             const row = el("div", "canasta-meld");
             row.append(el("strong", "", meld.rank === 3 ? t("Black threes") : rankName(meld.rank)));
             if (meld.isCanasta) row.append(el("span", "canasta-badge", meld.isNatural ? t("Natural canasta") : t("Mixed canasta")));
-            for (const card of meld.cards) row.append(cardElement(cardFace(card)));
+            for (const card of meld.cards) row.append(cardElement(canastaCardFace(card)));
             melds.append(row);
         }
         if (!team.melds.length) melds.append(el("p", "canasta-empty", t("No melds yet.")));
@@ -153,7 +153,7 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
 
     const discard = $("canasta-discard-top");
     discard.replaceChildren();
-    if (game.discard) discard.append(cardElement(cardFace(game.discard)));
+    if (game.discard) discard.append(cardElement(canastaCardFace(game.discard)));
     $("canasta-discard-count").textContent = t("{n} cards", { n: game.discardCount });
     $("canasta-frozen").hidden = !game.discardFrozen;
 
