@@ -59,7 +59,6 @@ function renderMorris(game, state, view) {
         button.className = "morris-point";
         button.classList.toggle("selected", selected === point);
         button.classList.toggle("target", target);
-        button.textContent = piece === "None" ? "" : piece === "PlayerOne" ? "●" : "●";
         const label = piece === "None" ? t("Empty") : t(piece === "PlayerOne" ? "White piece" : "Black piece");
         button.setAttribute("aria-label", t("Point {n}: {piece}", { n: point + 1, piece: label }));
         button.disabled = !me || (game.mustRemove ? !opponentPiece
