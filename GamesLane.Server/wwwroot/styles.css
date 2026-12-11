@@ -7016,37 +7016,39 @@ main.canasta {
 
 .canasta-cards {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.4rem 0.25rem 0.5rem;
 }
 
 .canasta-card {
     position: relative;
+    flex: 0 0 auto;
+    margin-inline-start: -2.7rem;
     padding: 0.15rem;
     border: 2px solid transparent;
     border-radius: 0.45rem;
     background: transparent;
 }
 
+.canasta-card:first-child {
+    margin-inline-start: 0;
+}
+
+.canasta-card:hover,
+.canasta-card:focus-visible {
+    z-index: 1;
+}
+
 .canasta-card[aria-pressed="true"] {
     border-color: var(--gold);
     transform: translateY(-0.3rem);
+    z-index: 2;
 }
 
 .canasta-card .card {
-    width: 2.8rem;
-    height: 3.9rem;
-}
-
-.canasta-card small {
-    position: absolute;
-    right: 0.25rem;
-    bottom: 0.18rem;
-    padding: 0 0.15rem;
-    border-radius: 0.2rem;
-    background: #fff;
-    color: #111;
-    font-size: 0.65em;
+    width: 3.6rem;
+    height: 5rem;
 }
 
 .canasta-results {
@@ -7064,13 +7066,33 @@ main.canasta {
         grid-template-columns: 1fr;
     }
 
+    .canasta-card {
+        margin-inline-start: -2.35rem;
+    }
+
     .canasta-card .card {
-        width: 2.25rem;
-        height: 3.15rem;
+        width: 3.2rem;
+        height: 4.45rem;
     }
 
     .canasta-meld .card {
         width: 1.8rem;
         height: 2.5rem;
+    }
+}
+
+@media (orientation: landscape) {
+    main.canasta {
+        width: calc(100% - 1.5rem);
+        max-width: none;
+    }
+
+    .canasta-card {
+        margin-inline-start: -3rem;
+    }
+
+    .canasta-card .card {
+        width: 4rem;
+        height: 5.6rem;
     }
 }
