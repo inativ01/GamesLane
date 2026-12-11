@@ -2374,12 +2374,15 @@ main.mancala {
     gap: 0.5rem;
     align-items: stretch;
     width: min(96vw, 76vh, 760px);
-    margin: 1rem auto;
+    margin: 0 auto;
     direction: ltr;
 }
 
 .mancala-board-area {
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
 }
 
@@ -2483,17 +2486,25 @@ main.mancala {
 }
 
 .mancala-store-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
     max-width: 100%;
     height: var(--mancala-label);
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--ink);
     font-size: clamp(0.55rem, 1.7vw, 0.8rem);
     line-height: var(--mancala-label);
 }
 
-.mancala-board.rotated .mancala-count {
+.mancala-board.compact .mancala-store-name-text {
+    display: none;
+}
+
+.mancala-board.rotated .mancala-count,
+.mancala-board.rotated .mancala-store-name {
     transform: rotate(-90deg);
 }
 
@@ -2516,7 +2527,7 @@ main.mancala {
     .mancala-board {
         width: 100%;
         max-width: none;
-        margin: 0.25rem auto;
+        margin: 0 auto;
         gap: 0.35rem;
     }
 

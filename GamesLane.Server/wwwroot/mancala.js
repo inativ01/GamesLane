@@ -60,10 +60,28 @@ function renderBeads(container, count, bowl) {
     container.replaceChildren(...beads);
 }
 
+let boardRotated = innerHeight > innerWidth;
+
+// A player's name by the side of the board their store is on: East and West on the board as it is, North and South
+// when it is turned.
+function playerLabel(seat) {
+    return t(seat === 0 ? (boardRotated ? "South" : "East") : (boardRotated ? "North" : "West"));
+}
+
+function setBoardRotated(rotated) {
+    if (rotated === boardRotated) return;
+    boardRotated = rotated;
+    mancala.refresh();
+}
+
 function fitBoardOrientation() {
     const main = document.querySelector("main.mancala");
     const area = document.querySelector(".mancala-board-area");
     const board = document.querySelector(".mancala-board");
+    if ($("game-screen").hidden) {
+        setBoardRotated(innerHeight > innerWidth);
+        return;
+    }
     const mainStyle = getComputedStyle(main);
     const pixels = value => parseFloat(value) || 0;
     const availableWidth = main.clientWidth - pixels(mainStyle.paddingLeft) - pixels(mainStyle.paddingRight);
@@ -77,8 +95,6 @@ function fitBoardOrientation() {
 
     area.style.height = "";
     board.style.width = "";
-    board.style.maxWidth = "";
-    board.style.margin = "";
     board.style.position = "";
     board.style.left = "";
     board.style.top = "";
@@ -88,24 +104,28 @@ function fitBoardOrientation() {
     board.classList.toggle("rotated", rotated);
     const maxHeight = rotated ? availableWidth : availableHeight;
     let width = Math.min(rotated ? availableHeight : availableWidth, 1400);
-    board.style.maxWidth = "none";
     for (let attempt = 0; attempt < 3; attempt++) {
         board.style.width = `${width}px`;
         const height = board.offsetHeight;
         if (height <= maxHeight) break;
         width = Math.floor(width * maxHeight / height);
     }
+    area.style.height = `${Math.max(availableHeight, rotated ? width : board.offsetHeight)}px`;
     if (rotated) {
-        area.style.height = `${width}px`;
-        board.style.margin = "0";
         board.style.position = "absolute";
         board.style.left = "50%";
         board.style.top = "50%";
         board.style.transform = "translate(-50%, -50%) rotate(90deg)";
     }
+    // Without room for both names, the icons stand for the players.
+    board.classList.toggle("compact", rotated);
+    if (!rotated) {
+        board.classList.toggle("compact", [...board.querySelectorAll(".mancala-store-name")].some(name => name.scrollWidth > name.clientWidth));
+    }
     for (const container of board.querySelectorAll(".mancala-beads[data-count]")) {
         renderBeads(container, Number(container.dataset.count), Number(container.dataset.bowl));
     }
+    setBoardRotated(rotated);
 }
 
 function sow(seat, pit) {
@@ -114,7 +134,7 @@ function sow(seat, pit) {
 
 function renderMancala(game, state, view) {
     const myTurn = view.isMe(game.currentTurn) && !game.isDraw && game.winner === null;
-    const playerLabels = [t("South"), t("North")];
+    const playerLabels = [playerLabel(0), playerLabel(1)];
     for (let seat = 0; seat < 2; seat++) {
         for (let pit = 0; pit < 6; pit++) {
             const button = pitButtons[seat][pit];
@@ -133,7 +153,9 @@ function renderMancala(game, state, view) {
         const name = state.seats[seat]?.name ?? playerLabels[seat];
         const number = game.bowls[bowl];
         const storeWrap = store.parentElement;
-        storeWrap.querySelector(".mancala-store-name").textContent = name;
+        const info = state.seats[seat];
+        const nameLabel = storeWrap.querySelector(".mancala-store-name");
+        nameLabel.replaceChildren(...(info ? [iconElement(info.icon)] : []), el("span", "mancala-store-name-text", name));
         storeWrap.querySelector(".mancala-count").textContent = number;
         renderBeads(store.querySelector(".mancala-beads"), number, bowl);
         store.setAttribute("aria-label", t("{name}'s store: {seeds} seeds", { name, seeds: number }));
@@ -184,4 +206,4 @@ addFitter(fitBoardOrientation);
 
 const mancala = startSessionPage("Mancala", (game, state, view) => {
     renderMancala(game, state, view);
-}, seat => t(seat === 0 ? "South" : "North"));
+}, seat => playerLabel(seat));
