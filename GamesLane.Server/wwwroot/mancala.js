@@ -2,6 +2,15 @@
 
 const pitButtons = [[], []];
 
+function renderBeads(container, count) {
+    const beads = Array.from({ length: count }, () => {
+        const bead = document.createElement("i");
+        bead.className = "mancala-bead";
+        return bead;
+    });
+    container.replaceChildren(...beads);
+}
+
 function sow(seat, pit) {
     call("SowMancala", mancala.sessionId, seat, pit).catch(() => {});
 }
@@ -15,6 +24,7 @@ function renderMancala(game, state, view) {
             const bowl = seat === 0 ? pit : 7 + pit;
             const number = game.bowls[bowl];
             button.querySelector("strong").textContent = number;
+            renderBeads(button.querySelector(".mancala-beads"), number);
             button.setAttribute("aria-label", t("Pit {n}, {seeds} seeds", { n: pit + 1, seeds: number }));
             button.disabled = !myTurn || seat !== game.currentTurn;
             button.classList.toggle("acting", myTurn && seat === game.currentTurn);
@@ -24,8 +34,12 @@ function renderMancala(game, state, view) {
     for (const [seat, id, bowl] of [[0, "south-store", 6], [1, "north-store", 13]]) {
         const store = $(id);
         const name = state.seats[seat]?.name ?? playerLabels[seat];
-        store.replaceChildren(el("span", null, name), el("strong", null, String(game.bowls[bowl])), el("span", null, t("Store")));
-        store.setAttribute("aria-label", t("{name}'s store: {seeds} seeds", { name, seeds: game.bowls[bowl] }));
+        const number = game.bowls[bowl];
+        const beads = el("div", "mancala-beads");
+        beads.setAttribute("aria-hidden", "true");
+        renderBeads(beads, number);
+        store.replaceChildren(el("span", null, name), beads, el("strong", null, String(number)), el("span", null, t("Store")));
+        store.setAttribute("aria-label", t("{name}'s store: {seeds} seeds", { name, seeds: number }));
         store.classList.toggle("acting", !game.isDraw && game.winner === null && game.currentTurn === seat);
     }
 
@@ -55,7 +69,7 @@ for (let seat = 0; seat < 2; seat++) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "mancala-pit";
-        button.innerHTML = `<span>${pit + 1}</span><strong></strong>`;
+        button.innerHTML = `<span>${pit + 1}</span><div class="mancala-beads" aria-hidden="true"></div><strong></strong>`;
         button.addEventListener("click", () => sow(seat, pit));
         pitButtons[seat][pit] = button;
     }
