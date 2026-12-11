@@ -12,6 +12,8 @@ public interface ICanastaSession : IRoundBasedSession
 
     bool TryDiscard(string userKey, int seat, string? card, [NotNullWhen(false)] out string? error);
 
+    bool TryPlayRedThree(string userKey, int seat, string? card, [NotNullWhen(false)] out string? error);
+
     bool TryAskToGoOut(string userKey, int seat, [NotNullWhen(false)] out string? error);
 
     bool TryAnswerGoOut(string userKey, int seat, bool approve, [NotNullWhen(false)] out string? error);

@@ -54,6 +54,26 @@ public class CanastaSessionTests
     }
 
     [Fact]
+    public void The_private_hand_requires_the_current_player_to_play_red_threes_before_other_actions()
+    {
+        var session = new CanastaSession("ABC123", PrepareRedThreeShuffle());
+        session.TryTakeSeat(Alice, AliceProfile, "conn-a", 0, out _);
+        session.TryTakeSeat(Bob, BobProfile, "conn-b", 1, out _);
+        session.TryTakeSeat(Carol, CarolProfile, "conn-c", 2, out _);
+        session.TryTakeSeat(Dave, DaveProfile, "conn-d", 3, out _);
+        Assert.True(session.TryNewGame(Alice, 0, out var error), error);
+
+        var hand = Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+
+        Assert.Contains(hand.Cards, card => CanastaCard.Parse(card).IsRedThree);
+        Assert.True(hand.CanPlayRedThree);
+        Assert.False(hand.CanDraw);
+        Assert.False(hand.CanTakeDiscard);
+        Assert.False(hand.CanMeld);
+        Assert.False(hand.CanDiscard);
+    }
+
+    [Fact]
     public void A_partner_receives_the_go_out_request_and_can_answer_after_session_restore()
     {
         var session = new CanastaSession("ABC123", PrepareGoOutShuffle());
@@ -114,6 +134,39 @@ public class CanastaSessionTests
         deck.Remove(openingDiscard);
         deck.Add(draw);
         deck.Add(openingDiscard);
+        var dealOrder = Enumerable.Range(0, 11)
+            .SelectMany(index => Enumerable.Range(0, 4).Select(player => hands[player][index]))
+            .ToArray();
+        var arrangedDeck = deck.Concat(dealOrder.Reverse()).ToArray();
+        return cards => Array.Copy(arrangedDeck, cards, cards.Length);
+    }
+
+    private static Action<CanastaCard[]> PrepareRedThreeShuffle()
+    {
+        var deck = CanastaCard.Deck().ToList();
+        var hands = Enumerable.Range(0, 4).Select(_ => new List<CanastaCard>()).ToArray();
+        hands[0].Add(CanastaCard.Parse("3♦#1"));
+        deck.Remove(hands[0][0]);
+
+        foreach (var hand in hands)
+        {
+            while (hand.Count < 11)
+            {
+                var card = deck.First(candidate => !candidate.IsRedThree);
+                hand.Add(card);
+                deck.Remove(card);
+            }
+        }
+
+        var draw = deck.First(candidate => !candidate.IsRedThree && !candidate.IsJoker
+            && candidate.Card.Rank is not (Card.Two or Card.Ace or 13 or 12 or 11 or 10));
+        deck.Remove(draw);
+        var openingDiscard = deck.First(candidate => !candidate.IsRedThree && !candidate.IsJoker
+            && candidate.Card.Rank is not (Card.Two or Card.Ace or 13 or 12 or 11 or 10));
+        deck.Remove(openingDiscard);
+        deck.Add(draw);
+        deck.Add(openingDiscard);
+
         var dealOrder = Enumerable.Range(0, 11)
             .SelectMany(index => Enumerable.Range(0, 4).Select(player => hands[player][index]))
             .ToArray();

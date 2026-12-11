@@ -18,6 +18,7 @@ public enum CanastaActionKind
     AskedToGoOut,
     ApprovedGoOut,
     DeclinedGoOut,
+    PlayedRedThree,
 }
 
 public record CanastaMeld(int Rank, List<CanastaCard> Cards);
@@ -107,7 +108,10 @@ public class CanastaGame
 
     public bool CanAskToGoOut(int player) =>
         Players == 4 && Phase == CanastaPhase.Playing && player == Turn && _hasDrawn
-        && !_goOutAskedThisTurn && GoOutRequest is null && HasCanasta(TeamOf(player));
+        && !_goOutAskedThisTurn && GoOutRequest is null && !HasRedThree(player) && HasCanasta(TeamOf(player));
+
+    public bool CanPlayRedThree(int player) =>
+        Phase == CanastaPhase.Playing && player == Turn && GoOutRequest?.Player != player && HasRedThree(player);
 
     public bool CanAnswerGoOut(int player) => GoOutRequest?.Partner == player;
 
@@ -117,7 +121,7 @@ public class CanastaGame
 
     public bool CanTakeDiscard(int player)
     {
-        if (Phase != CanastaPhase.Playing || player != Turn || _hasDrawn || Discard is not { } top
+        if (Phase != CanastaPhase.Playing || player != Turn || _hasDrawn || Discard is not { } top || HasRedThree(player)
             || top.IsJoker || top.Card.Rank is < 4 or > Card.Ace || top.IsBlackThree)
         {
             return false;
@@ -168,6 +172,12 @@ public class CanastaGame
             return false;
         }
 
+        error = RedThreeError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
         if (_stock.Count == 0)
         {
             EndRound(null, concealed: false);
@@ -181,7 +191,6 @@ public class CanastaGame
             _stock.RemoveAt(_stock.Count - 1);
         }
 
-        ReplaceRedThrees(player);
         _hasDrawn = true;
         ResetTurnMeldState(player);
         LastAction = new CanastaAction(player, CanastaActionKind.Drew, count);
@@ -189,9 +198,41 @@ public class CanastaGame
         return true;
     }
 
+    public bool TryPlayRedThree(int player, CanastaCard card, out string? error)
+    {
+        error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        if (!card.IsRedThree || !_hands[player].Remove(card))
+        {
+            error = "Choose a red three from your hand.";
+            return false;
+        }
+
+        _redThrees[TeamOf(player)]++;
+        if (_stock.Count > 0)
+        {
+            _hands[player].Add(_stock[^1]);
+            _stock.RemoveAt(_stock.Count - 1);
+        }
+
+        LastAction = new CanastaAction(player, CanastaActionKind.PlayedRedThree, 1, card);
+        Actions++;
+        return true;
+    }
+
     public bool TryTakeDiscard(int player, out string? error)
     {
         error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        error = RedThreeError(player);
         if (error is not null)
         {
             return false;
@@ -247,22 +288,9 @@ public class CanastaGame
         _discardFrozen = false;
         foreach (var card in taken)
         {
-            if (card.IsRedThree)
-            {
-                _redThrees[team]++;
-                if (_stock.Count > 0)
-                {
-                    _hands[player].Add(_stock[^1]);
-                    _stock.RemoveAt(_stock.Count - 1);
-                }
-            }
-            else
-            {
-                _hands[player].Add(card);
-            }
+            _hands[player].Add(card);
         }
 
-        ReplaceRedThrees(player);
         _hasDrawn = true;
         LastAction = new CanastaAction(player, CanastaActionKind.TookDiscard, taken.Length + 1);
         Actions++;
@@ -272,6 +300,12 @@ public class CanastaGame
     public bool TryAskToGoOut(int player, out string? error)
     {
         error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        error = RedThreeError(player);
         if (error is not null)
         {
             return false;
@@ -318,6 +352,12 @@ public class CanastaGame
     public bool TryMeld(int player, int rank, IReadOnlyList<CanastaCard> cards, out string? error)
     {
         error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        error = RedThreeError(player);
         if (error is not null)
         {
             return false;
@@ -432,6 +472,12 @@ public class CanastaGame
             return false;
         }
 
+        error = RedThreeError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
         if (!_hasDrawn)
         {
             error = "Draw before discarding.";
@@ -505,6 +551,11 @@ public class CanastaGame
 
     private static bool IsWild(CanastaCard card) => card.IsJoker || card.Card.Rank == 2;
 
+    private bool HasRedThree(int player) => _hands[player].Any(card => card.IsRedThree);
+
+    private string? RedThreeError(int player) =>
+        HasRedThree(player) ? "Play your red threes before continuing." : null;
+
     private bool HasCanasta(int team) => _melds[team].Any(m => m.Cards.Count >= 7);
 
     private bool HasGoOutPermission(int player, out string? error)
@@ -552,10 +603,6 @@ public class CanastaGame
         }
 
         _stock.AddRange(deck);
-        for (var player = 0; player < Players; player++)
-        {
-            ReplaceRedThrees(player);
-        }
 
         while (_stock.Count > 0)
         {
@@ -573,21 +620,6 @@ public class CanastaGame
 
         Turn = first;
         _hadMeldedAtTurnStart[Turn] = _hasMelded[Turn];
-    }
-
-    private void ReplaceRedThrees(int player)
-    {
-        var team = TeamOf(player);
-        while (_hands[player].FirstOrDefault(c => c.IsRedThree) is { } card)
-        {
-            _hands[player].Remove(card);
-            _redThrees[team]++;
-            if (_stock.Count > 0)
-            {
-                _hands[player].Add(_stock[^1]);
-                _stock.RemoveAt(_stock.Count - 1);
-            }
-        }
     }
 
     private void ResetTurnMeldState(int player)

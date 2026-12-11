@@ -29,9 +29,57 @@ public class CanastaGameTests
         Assert.Equal(108, game.DeckCount + game.DiscardCount
             + Enumerable.Range(0, players).Sum(player => game.Hand(player).Count)
             + game.RedThrees(0) + game.RedThrees(1));
+        while (game.CanPlayRedThree(game.Turn))
+        {
+            var redThree = game.Hand(game.Turn).First(card => card.IsRedThree);
+            Assert.True(game.TryPlayRedThree(game.Turn, redThree, out var playError), playError);
+        }
+
         Assert.True(game.TryDraw(game.Turn, out var error), error);
 
         Assert.Equal(handSize + (players == 2 ? 2 : 1), game.Hand(game.Turn).Count);
+    }
+
+    [Fact]
+    public void A_red_three_in_the_initial_hand_must_be_played_before_drawing()
+    {
+        var game = PreparedGame(
+            ["3♦#1", "A♣#1", "A♦#1", "A♥#1", "K♣#1", "K♦#1", "K♥#1", "Q♣#1", "Q♦#1", "J♣#1", "J♦#1"],
+            "A♥#2");
+        var redThree = game.Hand(0).Single(card => card.IsRedThree);
+
+        Assert.Equal(0, game.RedThrees(0));
+        Assert.True(game.CanPlayRedThree(0));
+        Assert.False(game.TryDraw(0, out var error));
+        Assert.Equal("Play your red threes before continuing.", error);
+        Assert.True(game.TryPlayRedThree(0, redThree, out error), error);
+
+        Assert.Equal(1, game.RedThrees(0));
+        Assert.DoesNotContain(redThree, game.Hand(0));
+        Assert.Equal(11, game.Hand(0).Count);
+        Assert.True(game.TryDraw(0, out error), error);
+    }
+
+    [Fact]
+    public void A_red_three_drawn_from_the_stock_must_be_played_before_other_actions()
+    {
+        var game = PreparedGame(
+            ["A♣#1", "A♦#1", "A♥#1", "K♣#1", "K♦#1", "K♥#1", "Q♣#1", "Q♦#1", "Q♥#1", "J♣#1", "J♦#1"],
+            "3♦#1");
+        Assert.True(game.TryDraw(0, out var error), error);
+        var redThree = game.Hand(0).Single(card => card.IsRedThree);
+        var stockAfterDraw = game.DeckCount;
+
+        Assert.Equal(0, game.RedThrees(0));
+        Assert.True(game.CanPlayRedThree(0));
+        Assert.False(game.TryDiscard(0, redThree, out error));
+        Assert.Equal("Play your red threes before continuing.", error);
+        Assert.True(game.TryPlayRedThree(0, redThree, out error), error);
+
+        Assert.Equal(1, game.RedThrees(0));
+        Assert.Equal(stockAfterDraw - 1, game.DeckCount);
+        Assert.DoesNotContain(redThree, game.Hand(0));
+        Assert.Equal(12, game.Hand(0).Count);
     }
 
     [Fact]

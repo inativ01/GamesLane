@@ -21,7 +21,7 @@ public record CanastaState(int Players, int Target, int RoundNumber, CanastaPhas
     CanastaResultState? LastResult, IReadOnlyList<int> Winners);
 
 public record CanastaHand(int Seat, IReadOnlyList<string> Cards, bool CanDraw, bool CanTakeDiscard, bool CanMeld,
-    bool CanDiscard, bool CanAskToGoOut, bool CanAnswerGoOut, bool WaitingForPartner);
+    bool CanDiscard, bool CanAskToGoOut, bool CanAnswerGoOut, bool WaitingForPartner, bool CanPlayRedThree);
 
 public record CanastaPrivateState(IReadOnlyList<CanastaHand> Hands);
 
@@ -61,6 +61,11 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
     public bool TryDiscard(string userKey, int seat, string? card, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(card, out var parsed)
             ? (game.TryDiscard(player, parsed!, out var e), e)
+            : (false, "Unknown card."), out error);
+
+    public bool TryPlayRedThree(string userKey, int seat, string? card, [NotNullWhen(false)] out string? error) =>
+        WithPlayer(userKey, seat, (game, player) => TryParse(card, out var parsed)
+            ? (game.TryPlayRedThree(player, parsed!, out var e), e)
             : (false, "Unknown card."), out error);
 
     public bool TryNextRound(string userKey, int round, [NotNullWhen(false)] out string? error)
@@ -136,16 +141,18 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
         return new CanastaPrivateState([.. seats.Select(PlayerOf).Select(player =>
         {
             var turn = game.Phase == CanastaPhase.Playing && game.Turn == player;
+            var canPlayRedThree = turn && game.CanPlayRedThree(player);
             return new CanastaHand(
                 SeatOf(player),
                 [.. game.Hand(player).Select(c => c.ToString())],
-                turn && !game.HasDrawn && game.DeckCount > 0,
-                turn && !game.HasDrawn && game.CanTakeDiscard(player),
-                turn && game.HasDrawn,
-                turn && game.HasDrawn,
+                turn && !canPlayRedThree && !game.HasDrawn && game.DeckCount > 0,
+                turn && !canPlayRedThree && !game.HasDrawn && game.CanTakeDiscard(player),
+                turn && !canPlayRedThree && game.HasDrawn,
+                turn && !canPlayRedThree && game.HasDrawn,
                 game.CanAskToGoOut(player),
                 game.CanAnswerGoOut(player),
-                game.IsWaitingForGoOutAnswer(player));
+                game.IsWaitingForGoOutAnswer(player),
+                canPlayRedThree);
         })]);
     }
 

@@ -3,6 +3,28 @@
 const canastaCardFace = (card) => card.split("#")[0];
 const canastaCardCopy = (card) => card.split("#")[1];
 const rankName = (rank) => t(({ 11: "Jack", 12: "Queen", 13: "King", 14: "Ace" })[rank] ?? String(rank));
+const canastaCardSuitOrder = { "♣": 0, "♦": 1, "♥": 2, "♠": 3 };
+const canastaCardRank = (card) => {
+    const face = canastaCardFace(card);
+    if (face === "JOKER") return 0;
+    const rank = face.slice(0, -1);
+    return ({ J: 11, Q: 12, K: 13, A: 14 })[rank] ?? Number(rank);
+};
+const canastaCardIsWild = (card) => {
+    const rank = canastaCardRank(card);
+    return rank === 0 || rank === 2;
+};
+const canastaCardIsRedThree = (card) => {
+    const face = canastaCardFace(card);
+    return face === "3♦" || face === "3♥";
+};
+const canastaCardSort = (cards) => [...cards].sort((a, b) => {
+    const rankDifference = canastaCardRank(a) - canastaCardRank(b);
+    if (rankDifference) return rankDifference;
+    const suitDifference = (canastaCardSuitOrder[canastaCardFace(a).slice(-1)] ?? -1)
+        - (canastaCardSuitOrder[canastaCardFace(b).slice(-1)] ?? -1);
+    return suitDifference || Number(canastaCardCopy(a)) - Number(canastaCardCopy(b));
+});
 let selectedSeat = null;
 let selectedCards = new Set();
 let currentGame = null;
@@ -45,6 +67,24 @@ function renderCard(card, selected, onClick) {
     return button;
 }
 
+function toggleCanastaCardSelection(hand, card) {
+    if (selectedSeat !== hand.seat) {
+        selectedSeat = hand.seat;
+        clearSelection();
+    }
+    if (selectedCards.has(card)) {
+        selectedCards.delete(card);
+    } else if (canastaCardIsWild(card)) {
+        selectedCards.add(card);
+    } else {
+        for (const candidate of hand.cards) {
+            if (!canastaCardIsWild(candidate) && canastaCardRank(candidate) === canastaCardRank(card)) {
+                selectedCards.add(candidate);
+            }
+        }
+    }
+}
+
 function renderTeams(game, state) {
     const root = $("canasta-teams");
     root.replaceChildren();
@@ -84,15 +124,10 @@ function renderHands(game, view) {
         const section = el("section", `canasta-hand${game.turn === hand.seat ? " my-turn" : ""}`);
         section.append(el("h4", "", t("Seat {n}", { n: hand.seat + 1 })));
         const cards = el("div", "canasta-cards");
-        for (const card of hand.cards) {
+        for (const card of canastaCardSort(hand.cards)) {
             const selected = selectedSeat === hand.seat && selectedCards.has(card);
             cards.append(renderCard(card, selected, () => {
-                if (selectedSeat !== hand.seat) {
-                    selectedSeat = hand.seat;
-                    clearSelection();
-                }
-                if (selectedCards.has(card)) selectedCards.delete(card);
-                else selectedCards.add(card);
+                toggleCanastaCardSelection(hand, card);
                 canasta.refresh();
             }));
         }
@@ -130,6 +165,8 @@ function renderStatus(game, state, view) {
         $("status").textContent = `👉 ${t("Your partner asks for permission to go out.")}`;
     } else if (waitingForPartner) {
         $("status").textContent = `⏳ ${t("Waiting for your partner's answer.")}`;
+    } else if (handToAct(game, view)?.canPlayRedThree) {
+        $("status").textContent = `👉 ${t("Play your red threes before continuing.")}`;
     } else if (view.isMe(game.turn)) {
         const hand = handToAct(game, view);
         $("status").textContent = hand?.canDraw || hand?.canTakeDiscard
@@ -166,6 +203,9 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     $("canasta-take").disabled = !hand?.canTakeDiscard;
     $("canasta-meld").disabled = !hand?.canMeld || !selectedCards.size || selectedSeat !== hand.seat;
     $("canasta-discard-card").disabled = !hand?.canDiscard || selectedCards.size !== 1 || selectedSeat !== hand.seat;
+    $("canasta-play-red-three").hidden = !hand?.canPlayRedThree;
+    $("canasta-play-red-three").disabled = !hand?.canPlayRedThree || selectedSeat !== hand.seat
+        || ![...selectedCards].some(canastaCardIsRedThree);
     const responseHand = view.private?.hands?.find((playerHand) => playerHand.canAnswerGoOut);
     $("canasta-ask-go-out").hidden = !hand?.canAskToGoOut;
     $("canasta-approve-go-out").hidden = !responseHand;
@@ -191,6 +231,13 @@ $("canasta-discard-card").addEventListener("click", () => {
     const hand = handToAct(currentGame, currentView);
     const card = [...selectedCards][0];
     if (hand && selectedSeat === hand.seat && card) sendCanasta("DiscardCanastaCard", hand.seat, card);
+});
+$("canasta-play-red-three").addEventListener("click", () => {
+    const hand = handToAct(currentGame, currentView);
+    const card = [...selectedCards].find(canastaCardIsRedThree);
+    if (hand?.canPlayRedThree && selectedSeat === hand.seat && card) {
+        sendCanasta("PlayCanastaRedThree", hand.seat, card);
+    }
 });
 $("canasta-ask-go-out").addEventListener("click", () => {
     const hand = handToAct(currentGame, currentView);

@@ -198,7 +198,8 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 ### Canasta
 
 - Play with 2 players or 4 players in partnerships. Choose the player mode and a target of 3,000, 5,000 or 7,000 points in the game options.
-- At the start of your turn, draw from the stock or take the discard pile. Select cards to meld, then discard one card to end your turn.
+- Your hand is grouped and sorted by rank: jokers, twos, then 3s through aces. Selecting a non-wild card selects all cards of that rank; wild cards are selected one at a time.
+- Select and play each red three before continuing; each one is replaced from the stock. Then draw from the stock or take the discard pile, select cards to meld and discard one card to end your turn.
 - Your hand is private. Everyone sees the teams' melds, scores and discard pile; the TV sees the shared game only.
 
 ### Speed
