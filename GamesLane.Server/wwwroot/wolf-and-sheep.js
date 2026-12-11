@@ -2,6 +2,10 @@
 
 const SIZE = 8;
 const squares = [];
+const wolfImage = document.createElement("img");
+wolfImage.src = "images/wolf-piece.svg";
+wolfImage.alt = "";
+wolfImage.className = "wolf-piece";
 let selected = -1;
 let selectedTurn = null;
 let activeTargets = new Set();
@@ -75,16 +79,23 @@ function renderBoard(game, state, view) {
         const column = index % SIZE;
         const square = squares[index];
         const playable = (row + column) % 2 === 1;
+        const wolfSource = activeSeat === 0 && index === selected && piece === "Wolf";
         square.className = `wolf-square ${playable ? "dark" : "light"}`;
-        square.classList.toggle("selected", index === selected);
+        square.classList.toggle("selected", index === selected && !wolfSource);
         square.classList.toggle("target", activeTargets.has(index));
-        square.textContent = piece === "Wolf" ? "🐺" : piece === "Sheep" ? "🐑" : "";
+        if (piece === "Wolf") {
+            if (square.firstElementChild !== wolfImage) square.replaceChildren(wolfImage);
+        } else {
+            const symbol = piece === "Sheep" ? "🐑" : "";
+            if (square.firstElementChild || square.textContent !== symbol) square.textContent = symbol;
+        }
         square.dataset.piece = piece;
         const pieceName = piece === "None" ? null : t(piece);
         square.setAttribute("aria-label", pieceName
             ? t("{piece} on square {n}", { piece: pieceName, n: index + 1 })
             : t("Empty square {n}", { n: index + 1 }));
         square.disabled = !playable || !canMove
+            || wolfSource
             || (selected >= 0 && !activeTargets.has(index) && index !== selected && piece !== (activeSeat === 0 ? "Wolf" : "Sheep"))
             || (selected < 0 && piece !== (activeSeat === 0 ? "Wolf" : "Sheep"));
     });
