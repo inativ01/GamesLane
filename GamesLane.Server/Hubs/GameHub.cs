@@ -398,6 +398,27 @@ public class GameHub(
         Act(sessionId, (IRoundBasedSession s, out string? error) => s.TryNextRound(UserKey, round, out error));
 
     /// <inheritdoc />
+    public Task MoveWolfAndSheep(string sessionId, int seat, int fromRow, int fromColumn, int toRow, int toColumn) =>
+        Act(sessionId, (IWolfAndSheepSession s, out string? error) =>
+            s.TryMove(UserKey, seat, fromRow, fromColumn, toRow, toColumn, out error));
+
+    /// <inheritdoc />
+    public Task SowMancala(string sessionId, int seat, int pit) =>
+        Act(sessionId, (IMancalaSession s, out string? error) => s.TrySow(UserKey, seat, pit, out error));
+
+    /// <inheritdoc />
+    public Task PlaceNineMensMorris(string sessionId, int seat, int point) =>
+        Act(sessionId, (INineMensMorrisSession s, out string? error) => s.TryPlace(UserKey, seat, point, out error));
+
+    /// <inheritdoc />
+    public Task MoveNineMensMorris(string sessionId, int seat, int from, int to) =>
+        Act(sessionId, (INineMensMorrisSession s, out string? error) => s.TryMove(UserKey, seat, from, to, out error));
+
+    /// <inheritdoc />
+    public Task RemoveNineMensMorris(string sessionId, int seat, int point) =>
+        Act(sessionId, (INineMensMorrisSession s, out string? error) => s.TryRemove(UserKey, seat, point, out error));
+
+    /// <inheritdoc />
     public Task TakeChip(string sessionId, int seat, int chip) =>
         Act(sessionId, (IPokerHeistSession s, out string? error) => s.TryTakeChip(UserKey, seat, chip, out error));
 

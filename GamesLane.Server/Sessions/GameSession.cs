@@ -20,6 +20,9 @@ public enum GameType
     Dominoes,
     Rummy,
     Spit,
+    WolfAndSheep,
+    Mancala,
+    NineMensMorris,
 }
 
 /// <summary>

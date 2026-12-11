@@ -155,6 +155,9 @@ public class GameSessionTests
         Assert.Equal(["White", "Black"], new BackgammonSession("ABC123").GetPublicState().SeatNames);
         Assert.Equal(["North", "East", "South", "West"], new HeartsSession("ABC123").GetPublicState().SeatNames);
         Assert.Equal(["North", "East", "South", "West"], new SpadesSession("ABC123").GetPublicState().SeatNames);
+        Assert.Equal(["Wolf", "Sheep"], new WolfAndSheepSession("ABC123").GetPublicState().SeatNames);
+        Assert.Equal(["South", "North"], new MancalaSession("ABC123").GetPublicState().SeatNames);
+        Assert.Equal(["White", "Black"], new NineMensMorrisSession("ABC123").GetPublicState().SeatNames);
         Assert.Empty(new RichManPoorManSession("ABC123").GetPublicState().SeatNames);
         Assert.Empty(new PokerHeistSession("ABC123").GetPublicState().SeatNames);
 
