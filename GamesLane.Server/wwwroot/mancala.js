@@ -1,13 +1,37 @@
 "use strict";
 
 const pitButtons = [[], []];
+const pitCounts = [[], []];
+const pitCells = [[], []];
 
-function renderBeads(container, count) {
+const beadColors = [
+    ["#fff1c1", "#ed9e18", "#713b0b"],
+    ["#c4fff3", "#12a88e", "#07564e"],
+    ["#e0d1ff", "#7548d5", "#30195f"],
+    ["#ffc8e0", "#df367a", "#73183f"],
+    ["#c5eaff", "#2187d1", "#124269"],
+    ["#fff3b1", "#e7c125", "#725511"],
+];
+
+function renderBeads(container, count, bowl) {
+    let randomState = (bowl + 1) * 104729;
+    const random = () => {
+        randomState = randomState * 48271 % 2147483647;
+        return randomState / 2147483647;
+    };
     const beads = Array.from({ length: count }, () => {
         const bead = document.createElement("i");
         bead.className = "mancala-bead";
+        const color = beadColors[Math.floor(random() * beadColors.length)];
+        bead.style.setProperty("--bead-light", color[0]);
+        bead.style.setProperty("--bead-color", color[1]);
+        bead.style.setProperty("--bead-dark", color[2]);
+        bead.style.setProperty("--bead-shift-x", `${(random() - 0.5) * 60}%`);
+        bead.style.setProperty("--bead-shift-y", `${(random() - 0.5) * 60}%`);
+        bead.style.setProperty("--bead-rotation", `${Math.round(random() * 360)}deg`);
         return bead;
     });
+    container.dataset.dense = count > 8 ? "true" : "false";
     container.replaceChildren(...beads);
 }
 
@@ -23,8 +47,8 @@ function renderMancala(game, state, view) {
             const button = pitButtons[seat][pit];
             const bowl = seat === 0 ? pit : 7 + pit;
             const number = game.bowls[bowl];
-            button.querySelector("strong").textContent = number;
-            renderBeads(button.querySelector(".mancala-beads"), number);
+            pitCounts[seat][pit].textContent = number;
+            renderBeads(button.querySelector(".mancala-beads"), number, bowl);
             button.setAttribute("aria-label", t("Pit {n}, {seeds} seeds", { n: pit + 1, seeds: number }));
             button.disabled = !myTurn || seat !== game.currentTurn;
             button.classList.toggle("acting", myTurn && seat === game.currentTurn);
@@ -35,10 +59,10 @@ function renderMancala(game, state, view) {
         const store = $(id);
         const name = state.seats[seat]?.name ?? playerLabels[seat];
         const number = game.bowls[bowl];
-        const beads = el("div", "mancala-beads");
-        beads.setAttribute("aria-hidden", "true");
-        renderBeads(beads, number);
-        store.replaceChildren(el("span", null, name), beads, el("strong", null, String(number)), el("span", null, t("Store")));
+        const storeWrap = store.parentElement;
+        storeWrap.querySelector(".mancala-store-name").textContent = name;
+        storeWrap.querySelector(".mancala-count").textContent = number;
+        renderBeads(store.querySelector(".mancala-beads"), number, bowl);
         store.setAttribute("aria-label", t("{name}'s store: {seeds} seeds", { name, seeds: number }));
         store.classList.toggle("acting", !game.isDraw && game.winner === null && game.currentTurn === seat);
     }
@@ -66,14 +90,21 @@ function renderMancala(game, state, view) {
 for (let seat = 0; seat < 2; seat++) {
     const row = seat === 0 ? $("south-pits") : $("north-pits");
     for (let pit = 0; pit < 6; pit++) {
+        const cell = document.createElement("div");
+        cell.className = "mancala-pit-cell";
         const button = document.createElement("button");
         button.type = "button";
         button.className = "mancala-pit";
-        button.innerHTML = `<span>${pit + 1}</span><div class="mancala-beads" aria-hidden="true"></div><strong></strong>`;
+        button.innerHTML = `<div class="mancala-beads" aria-hidden="true"></div>`;
+        const count = document.createElement("strong");
+        count.className = "mancala-count";
+        cell.append(button, count);
         button.addEventListener("click", () => sow(seat, pit));
         pitButtons[seat][pit] = button;
+        pitCounts[seat][pit] = count;
+        pitCells[seat][pit] = cell;
     }
-    row.append(...(seat === 0 ? pitButtons[seat] : [...pitButtons[seat]].reverse()));
+    row.append(...(seat === 0 ? pitCells[seat] : [...pitCells[seat]].reverse()));
 }
 
 const mancala = startSessionPage("Mancala", (game, state, view) => {

@@ -52,12 +52,20 @@
         </div>
         <div id="game-screen" hidden>
             <div class="mancala-board">
-                <button id="north-store" type="button" class="mancala-store" disabled></button>
+                <div class="mancala-store-cell">
+                    <span class="mancala-store-name"></span>
+                    <button id="north-store" type="button" class="mancala-store" disabled><div class="mancala-beads" aria-hidden="true"></div></button>
+                    <strong class="mancala-count"></strong>
+                </div>
                 <div class="mancala-rows">
                     <div id="north-pits" class="mancala-pits"></div>
                     <div id="south-pits" class="mancala-pits"></div>
                 </div>
-                <button id="south-store" type="button" class="mancala-store" disabled></button>
+                <div class="mancala-store-cell">
+                    <span class="mancala-store-name"></span>
+                    <button id="south-store" type="button" class="mancala-store" disabled><div class="mancala-beads" aria-hidden="true"></div></button>
+                    <strong class="mancala-count"></strong>
+                </div>
             </div>
             <div class="game-actions">
                 <button id="play-again" type="button" hidden data-i18n>Play again</button>

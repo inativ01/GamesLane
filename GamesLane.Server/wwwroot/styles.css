@@ -2385,6 +2385,23 @@ button.wolf-square:disabled {
     gap: 0.35rem;
 }
 
+.mancala-pit-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.mancala-store-cell {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 0.2rem;
+    min-width: 0;
+    text-align: center;
+}
+
 .mancala-pit,
 .mancala-store {
     display: flex;
@@ -2395,13 +2412,14 @@ button.wolf-square:disabled {
     padding: 0.25rem;
     border: 2px solid #84552d;
     border-radius: 45%;
-    background: #c99153;
+    background: radial-gradient(ellipse at 50% 35%, #8c572e 0%, #a96d3c 68%, #c99153 100%);
     color: #27170e;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25), var(--shadow);
+    box-shadow: inset 0 5px 10px rgba(39, 20, 8, 0.55), inset 0 1px 2px rgba(255, 231, 195, 0.65), var(--shadow);
 }
 
 .mancala-pit {
-    aspect-ratio: 0.78;
+    aspect-ratio: 1.15;
+    width: 100%;
 }
 
 .mancala-beads {
@@ -2410,40 +2428,60 @@ button.wolf-square:disabled {
     flex-wrap: wrap;
     align-content: center;
     justify-content: center;
-    gap: 2px;
+    gap: 0.15rem;
     width: 100%;
     min-height: 0;
     overflow: hidden;
 }
 
-.mancala-bead {
-    flex: 0 0 clamp(0.25rem, 1.15vw, 0.5rem);
-    width: clamp(0.25rem, 1.15vw, 0.5rem);
-    aspect-ratio: 1;
-    border: 1px solid rgba(39, 23, 14, 0.65);
-    border-radius: 50%;
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.75), 0 1px 1px rgba(0, 0, 0, 0.3);
+.mancala-pit .mancala-beads {
+    max-width: 3rem;
+    margin-inline: auto;
+    overflow: visible;
 }
 
-.mancala-bead:nth-child(6n + 1) { background: #e84b3c; }
-.mancala-bead:nth-child(6n + 2) { background: #ffd43b; }
-.mancala-bead:nth-child(6n + 3) { background: #3188d4; }
-.mancala-bead:nth-child(6n + 4) { background: #36a852; }
-.mancala-bead:nth-child(6n + 5) { background: #ab59c5; }
-.mancala-bead:nth-child(6n) { background: #20a8a8; }
+.mancala-bead {
+    position: relative;
+    flex: 0 0 clamp(0.5rem, 2.6vw, 1rem);
+    width: clamp(0.5rem, 2.6vw, 1rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(var(--bead-shift-x), var(--bead-shift-y)) rotate(var(--bead-rotation));
+    background:
+        radial-gradient(ellipse at 30% 22%, rgba(255, 255, 255, 0.95) 0 7%, rgba(255, 255, 255, 0.55) 10%, transparent 28%),
+        radial-gradient(ellipse at 70% 78%, var(--bead-dark) 0 5%, transparent 45%),
+        radial-gradient(circle at 35% 30%, var(--bead-light), var(--bead-color) 48%, var(--bead-dark));
+    box-shadow: inset -2px -3px 4px rgba(0, 0, 0, 0.48), inset 1px 1px 2px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.mancala-beads[data-dense="true"] .mancala-bead {
+    flex-basis: clamp(0.4rem, 1.8vw, 0.7rem);
+    width: clamp(0.4rem, 1.8vw, 0.7rem);
+}
 
 .mancala-store {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
     border-radius: 45% / 18%;
 }
 
-.mancala-pit strong,
-.mancala-store strong {
-    font-size: clamp(1.1rem, 4vw, 2rem);
+.mancala-count {
+    color: #fff;
+    font-size: clamp(0.75rem, 2.2vw, 1rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
-.mancala-pit span,
-.mancala-store span {
-    font-size: clamp(0.55rem, 2vw, 0.85rem);
+.mancala-store-name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: #fff;
+    font-size: clamp(0.55rem, 1.7vw, 0.8rem);
+    line-height: 1.1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
 .mancala-pit.acting,
@@ -2478,7 +2516,7 @@ button.wolf-square:disabled {
     }
 
     .mancala-pit {
-        aspect-ratio: 0.9;
+        aspect-ratio: 1.25;
     }
 }
 
