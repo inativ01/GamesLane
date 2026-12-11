@@ -13,6 +13,7 @@ const TV_GAME_PAGES = {
     TicTacToe: "/tictactoe.html", PokerHeist: "/poker-heist.html", Backgammon: "/backgammon.html",
     RichManPoorMan: "/rich-man-poor-man.html", FiveDice: "/five-dice.html", FinalCard: "/final-card.html", Yaniv: "/yaniv.html",
     Hearts: "/hearts.html", Spades: "/spades.html", Dominoes: "/dominoes.html", Rummy: "/rummy.html", Spit: "/spit.html",
+    WolfAndSheep: "/wolf-and-sheep.html", Mancala: "/mancala.html", NineMensMorris: "/nine-mens-morris.html",
 };
 const RETRY_DELAYS = [0, 2000, 5000];
 const panel = document.getElementById("tv-panel");

@@ -2318,6 +2318,170 @@ main .score-chip .seat-label {
     color: var(--ink);
 }
 
+.wolf-board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    width: min(94vw, 68vh, 560px);
+    aspect-ratio: 1;
+    margin: 0.75rem auto;
+    border: 3px solid #6f4a27;
+    box-shadow: var(--shadow);
+}
+
+.wolf-square {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    font-size: clamp(1.1rem, 7vw, 3rem);
+}
+
+.wolf-square.light {
+    background: #e8d7b8;
+}
+
+.wolf-square.dark {
+    background: #815a36;
+}
+
+.wolf-square.selected,
+.wolf-square.target {
+    box-shadow: inset 0 0 0 4px var(--gold);
+}
+
+.wolf-square:disabled {
+    opacity: 1;
+}
+
+.mancala-board {
+    display: grid;
+    grid-template-columns: minmax(3.5rem, 0.7fr) minmax(0, 5fr) minmax(3.5rem, 0.7fr);
+    gap: 0.5rem;
+    align-items: stretch;
+    width: min(96vw, 76vh, 760px);
+    margin: 1rem auto;
+    direction: ltr;
+}
+
+.mancala-rows {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.mancala-pits {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.35rem;
+}
+
+.mancala-pit,
+.mancala-store {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    padding: 0.25rem;
+    border: 2px solid #84552d;
+    border-radius: 45%;
+    background: #c99153;
+    color: #27170e;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25), var(--shadow);
+}
+
+.mancala-pit {
+    aspect-ratio: 0.78;
+}
+
+.mancala-store {
+    border-radius: 45% / 18%;
+}
+
+.mancala-pit strong,
+.mancala-store strong {
+    font-size: clamp(1.1rem, 4vw, 2rem);
+}
+
+.mancala-pit span,
+.mancala-store span {
+    font-size: clamp(0.55rem, 2vw, 0.85rem);
+}
+
+.mancala-pit.acting,
+.mancala-store.acting {
+    outline: 3px solid var(--gold);
+}
+
+.mancala-pit:disabled,
+.mancala-store:disabled {
+    opacity: 1;
+}
+
+.morris-board {
+    position: relative;
+    width: min(92vw, 68vh, 600px);
+    aspect-ratio: 1;
+    margin: 0.75rem auto;
+    direction: ltr;
+}
+
+.morris-lines,
+.morris-points {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.morris-lines {
+    overflow: visible;
+}
+
+.morris-lines rect,
+.morris-lines line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+.morris-point {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 9%;
+    height: 9%;
+    min-width: 1.8rem;
+    min-height: 1.8rem;
+    padding: 0;
+    border: 2px solid var(--primary-dark);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    transform: translate(-50%, -50%);
+}
+
+.morris-point[data-piece="PlayerOne"] {
+    background: #f4f0e9;
+}
+
+.morris-point[data-piece="PlayerTwo"] {
+    background: #292522;
+    color: #fff;
+}
+
+.morris-point.selected,
+.morris-point.target {
+    box-shadow: 0 0 0 4px var(--gold);
+}
+
+.morris-point:disabled {
+    opacity: 1;
+}
+
 /* Poker Heist. Players see the top of the table (the shared cards and the heist's cards), their own hand, then the rest
    of the table; everything is on green felt. */
 
