@@ -2363,7 +2363,12 @@ button.wolf-square:disabled {
     opacity: 1;
 }
 
+main.mancala {
+    max-width: none;
+}
+
 .mancala-board {
+    --mancala-label: 1.3rem;
     display: grid;
     grid-template-columns: minmax(3.5rem, 0.7fr) minmax(0, 5fr) minmax(3.5rem, 0.7fr);
     gap: 0.5rem;
@@ -2398,9 +2403,13 @@ button.wolf-square:disabled {
     min-width: 0;
 }
 
+#north-pits .mancala-pit-cell {
+    flex-direction: column-reverse;
+}
+
 .mancala-store-cell {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: var(--mancala-label) minmax(0, 1fr) var(--mancala-label);
     justify-items: center;
     gap: 0.2rem;
     min-width: 0;
@@ -2465,21 +2474,27 @@ button.wolf-square:disabled {
 }
 
 .mancala-count {
-    color: #fff;
+    height: var(--mancala-label);
+    color: var(--ink);
     font-size: clamp(0.75rem, 2.2vw, 1rem);
     font-weight: 700;
-    line-height: 1.1;
+    line-height: var(--mancala-label);
     text-align: center;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
 .mancala-store-name {
     max-width: 100%;
-    overflow-wrap: anywhere;
-    color: #fff;
+    height: var(--mancala-label);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink);
     font-size: clamp(0.55rem, 1.7vw, 0.8rem);
-    line-height: 1.1;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    line-height: var(--mancala-label);
+}
+
+.mancala-board.rotated .mancala-count {
+    transform: rotate(-90deg);
 }
 
 .mancala-pit.acting,

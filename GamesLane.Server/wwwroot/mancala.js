@@ -14,19 +14,21 @@ const beadColors = [
 ];
 
 const beadDiameter = 0.36; // of the width inside the bowl's rim: about 30% of the bowl's own width
-const beadCandidates = 24;
+const beadCandidates = 40;
 
 // Each bead goes to the best of a few random spots: the one farthest from the beads already placed,
-// so beads stay apart (and countable) until the bowl is too full.
+// so beads use the whole bowl and stay apart (and countable) until it is too full.
 function renderBeads(container, count, bowl) {
+    container.dataset.count = count;
+    container.dataset.bowl = bowl;
     let randomState = (bowl + 1) * 104729;
     const random = () => {
         randomState = randomState * 48271 % 2147483647;
         return randomState / 2147483647;
     };
     const height = container.offsetWidth > 0 && container.offsetHeight > 0 ? container.offsetHeight / container.offsetWidth : 1 / 1.15;
-    const radiusX = 0.5 - beadDiameter / 2 - 0.04;
-    const radiusY = height / 2 - beadDiameter / 2 - 0.04;
+    const radiusX = 0.5 - beadDiameter * 0.4;
+    const radiusY = height / 2 - beadDiameter * 0.4;
     const placed = [];
     const beads = Array.from({ length: count }, () => {
         let best = null;
@@ -81,19 +83,29 @@ function fitBoardOrientation() {
     board.style.left = "";
     board.style.top = "";
     board.style.transform = "";
-    if (availableHeight <= availableWidth) return;
 
-    board.style.width = `${Math.min(availableHeight, 760)}px`;
+    const rotated = availableHeight > availableWidth;
+    board.classList.toggle("rotated", rotated);
+    const maxHeight = rotated ? availableWidth : availableHeight;
+    let width = Math.min(rotated ? availableHeight : availableWidth, 1400);
     board.style.maxWidth = "none";
-    board.style.margin = "0";
-    const width = board.offsetWidth;
-    const height = board.offsetHeight;
-    const scale = Math.min(1, availableWidth / height, availableHeight / width);
-    area.style.height = `${width * scale}px`;
-    board.style.position = "absolute";
-    board.style.left = "50%";
-    board.style.top = "50%";
-    board.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${scale})`;
+    for (let attempt = 0; attempt < 3; attempt++) {
+        board.style.width = `${width}px`;
+        const height = board.offsetHeight;
+        if (height <= maxHeight) break;
+        width = Math.floor(width * maxHeight / height);
+    }
+    if (rotated) {
+        area.style.height = `${width}px`;
+        board.style.margin = "0";
+        board.style.position = "absolute";
+        board.style.left = "50%";
+        board.style.top = "50%";
+        board.style.transform = "translate(-50%, -50%) rotate(90deg)";
+    }
+    for (const container of board.querySelectorAll(".mancala-beads[data-count]")) {
+        renderBeads(container, Number(container.dataset.count), Number(container.dataset.bowl));
+    }
 }
 
 function sow(seat, pit) {
