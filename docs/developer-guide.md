@@ -170,7 +170,7 @@ docs/                          This guide, the user manual, the App Store submis
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-10. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-12. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
@@ -182,9 +182,9 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | HTML | 5,716 | 5,434 |
 | Java | 446 | 341 |
 | JavaScript | 19,029 | 16,779 |
-| Swift | 8,102 | 6,927 |
+| Swift | 8,371 | 7,175 |
 | TypeScript | 40 | 27 |
-| **Total** | **83,840** | **64,643** |
+| **Total** | **84,109** | **64,891** |
 
 ## Sessions and seats
 
@@ -640,6 +640,8 @@ Or without Android Studio: `npm run sync:android`, then in `android/`, `gradlew 
 ## Apple TV app
 
 Watch on TV: a TV running the Apple TV app shows the games its linked user opens, as an observer (public information only, with sounds, without chat). See also the [user manual](user-manual.md#watching-on-a-tv).
+
+Wolf and Sheep, Mancala and Nine Men's Morris decode their public boards in `BoardGameState` and render them in `BoardGameViews`; their game names and lobby pictures use the shared game catalog.
 
 **Parts:** the server (`Tv/`, the hub's `TvConnect`, `WatchOnTv` and `StopWatchOnTv`, `/api/tv/*`), the website (the profile's TVs, `/pair/CODE` and `/?tv=CODE`, every page linking the TV) and the tvOS app (`GamesLane.tvOS/`: registering, pairing, following the user's games, the session lobby and every game).
 

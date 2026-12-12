@@ -22,6 +22,37 @@ enum TestSession {
 }
 
 final class BoardGamesTests: XCTestCase {
+    func testNewBoardGameStatesAndObserverStatuses() throws {
+        let wolf: [String: Any] = ["board": ["Wolf", "Sheep"], "currentTurn": "Sheep", "winner": NSNull()]
+        guard case .wolfAndSheep(let wolfGame) = try TestSession.game("WolfAndSheep", wolf) else {
+            return XCTFail("Expected Wolf and Sheep")
+        }
+        let wolfLabels = BoardGameTexts(state: try TestSession.state("WolfAndSheep", wolf), texts: .english, roles: ["Wolf", "Sheep"])
+        XCTAssertEqual(wolfGame.turnSeat, 1)
+        XCTAssertEqual(wolfLabels.status(turn: wolfGame.turnSeat, winner: wolfGame.winnerSeat), "⏳ Waiting for Ben")
+        let wonWolf: [String: Any] = ["board": [], "currentTurn": "Wolf", "winner": "Wolf"]
+        guard case .wolfAndSheep(let winner) = try TestSession.game("WolfAndSheep", wonWolf) else {
+            return XCTFail("Expected Wolf and Sheep")
+        }
+        XCTAssertEqual(wolfLabels.status(turn: winner.turnSeat, winner: winner.winnerSeat), "🏆 Ada wins!")
+
+        let mancala: [String: Any] = ["bowls": Array(repeating: 4, count: 14), "currentTurn": 0, "winner": NSNull(), "isDraw": true]
+        guard case .mancala(let mancalaGame) = try TestSession.game("Mancala", mancala) else {
+            return XCTFail("Expected Mancala")
+        }
+        XCTAssertEqual(mancalaGame.bowls.count, 14)
+        XCTAssertEqual(wolfLabels.status(turn: mancalaGame.currentTurn, winner: mancalaGame.winner, draw: mancalaGame.isDraw), "🤝 Game drawn")
+
+        let morris: [String: Any] = ["board": Array(repeating: "None", count: 24), "phase": "Placing",
+                                     "piecesToPlace": [9, 8], "currentTurn": 1, "winner": 0, "isDraw": false,
+                                     "mustRemove": false, "quietMoves": 0]
+        guard case .nineMensMorris(let morrisGame) = try TestSession.game("NineMensMorris", morris) else {
+            return XCTFail("Expected Nine Men's Morris")
+        }
+        XCTAssertEqual(morrisGame.piecesToPlace, [9, 8])
+        XCTAssertEqual(wolfLabels.status(turn: morrisGame.currentTurn, winner: morrisGame.winner), "🏆 Ada wins!")
+    }
+
     private func ticTacToe(_ changes: [String: Any] = [:]) throws -> TicTacToeTexts {
         var value: [String: Any] = [
             "round": 2, "board": ["X", "None", "O", "None", "X", "None", "None", "None", "None"], "currentTurn": "O",
