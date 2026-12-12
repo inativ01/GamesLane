@@ -171,7 +171,7 @@ The Canasta card faces come from Byron Knoll's [public-domain playing-card set o
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-11. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-12. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
@@ -183,9 +183,9 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | HTML | 5,368 | 5,091 |
 | Java | 446 | 341 |
 | JavaScript | 19,121 | 16,881 |
-| Swift | 8,102 | 6,927 |
+| Swift | 8,331 | 7,141 |
 | TypeScript | 40 | 27 |
-| **Total** | **83,937** | **64,678** |
+| **Total** | **84,166** | **64,892** |
 
 ## Sessions and seats
 
@@ -651,6 +651,8 @@ Watch on TV: a TV running the Apple TV app shows the games its linked user opens
 **Why a native app:** tvOS has no web view (WebKit is not available to apps), so the iPhone app's approach (Capacitor showing the site) cannot work there. The TV app is a native SwiftUI app that talks to the same server (HTTP to register, the SignalR hub for everything else) and draws each game itself from the session's public state ([Session state](#session-state)). It draws every game's lobby, and every game during the game, as observers see the game's page on a TV (`?display=tv`).
 
 For Dominoes, `DominoesLayout` runs the shared `dominoes-layout.js` through JavaScriptCore to calculate a board for the available space.
+
+Canasta's `CanastaState` and `CanastaView` use the public teams, melds, discard, player card counts and results; player hands remain private.
 
 **Project:** `GamesLane.tvOS/GamesLane.xcodeproj` (tvOS 18 or later, SwiftUI; requires Xcode 26+), a separate project, not a target in `GamesLane.Mobile/ios/App/App.xcodeproj`, which Capacitor's `cap sync` rewrites. Its folders are synchronized groups, so a file added to `GamesLane/` or `GamesLaneTests/` is in the app or the tests without editing the project.
 - Bundle ID `com.gameslane.app`, the iPhone app's, so the App Store offers both as one app (universal purchase, one listing); team `7Z69JFQYCV`. No third-party packages.

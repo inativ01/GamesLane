@@ -79,6 +79,7 @@ enum Games {
         "Dominoes": "Dominoes",
         "Rummy": "Rummy",
         "Spit": "Speed",
+        "Canasta": "Canasta",
     ]
 
     static let pictures: [String: String] = [
@@ -94,5 +95,6 @@ enum Games {
         "Dominoes": "dominoes",
         "Rummy": "rummy",
         "Spit": "spit",
+        "Canasta": "canasta",
     ]
 }

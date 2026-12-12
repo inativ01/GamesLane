@@ -2,6 +2,45 @@ import XCTest
 @testable import GamesLane
 
 final class CardGamesTests: XCTestCase {
+    func testCanastaPublicStateAndObserverStatus() throws {
+        let value: [String: Any] = [
+            "players": 4, "target": 5000, "roundNumber": 2, "phase": "Playing", "dealer": 0, "turn": 1,
+            "deck": 57, "discard": "JOKER#1", "discardCount": 4, "discardFrozen": true,
+            "playersState": [["seat": 0, "team": 0, "cardCount": 8], ["seat": 1, "team": 1, "cardCount": 10]],
+            "teams": [["team": 0, "seats": [0, 2], "score": 200, "hasMelded": true, "redThrees": 1,
+                       "melds": [["rank": 7, "cards": ["7♥#1", "7♥#2", "JOKER#1"], "isCanasta": false, "isNatural": false]]],
+                      ["team": 1, "seats": [1, 3], "score": 0, "hasMelded": false, "redThrees": 0, "melds": []]],
+            "actions": 2, "lastResult": NSNull(), "winners": [],
+        ]
+        guard case .canasta(let game) = try TestSession.game("Canasta", value, names: ["Ada", "Ben", "Cleo", "Dan"]) else {
+            return XCTFail("Expected Canasta")
+        }
+        let labels = CanastaTexts(game: game, state: try TestSession.state("Canasta", value, names: ["Ada", "Ben", "Cleo", "Dan"]),
+                                  texts: .english)
+        XCTAssertEqual(labels.status, "⏳ Waiting for Ben")
+        XCTAssertEqual(labels.info, "Round 2 · Stock: 57 · Discard pile: 4")
+        XCTAssertTrue(game.discardFrozen)
+        XCTAssertEqual(game.teams[0].melds[0].cards.map(RummyState.face), ["7♥", "7♥", "JOKER"])
+        XCTAssertEqual(game.playersState[0].cardCount, 8)
+
+        var over = value
+        over["phase"] = "RoundOver"
+        over["lastResult"] = ["round": 2, "outSeat": 0, "concealed": true, "points": [300, -20],
+                              "scores": [500, -20], "cardsLeft": [0, 10]]
+        guard case .canasta(let round) = try TestSession.game("Canasta", over) else {
+            return XCTFail("Expected Canasta")
+        }
+        XCTAssertEqual(round.lastResult?.points, [300, -20])
+        XCTAssertEqual(CanastaTexts(game: round, state: labels.state, texts: .english).status, "🏁 Round 2 is over.")
+        over["phase"] = "GameOver"
+        over["winners"] = [0, 2]
+        guard case .canasta(let finished) = try TestSession.game("Canasta", over) else {
+            return XCTFail("Expected Canasta")
+        }
+        XCTAssertEqual(CanastaTexts(game: finished, state: labels.state, texts: .english).status, "🏆 Ada wins! Cleo wins!")
+        XCTAssertEqual(labels.rank(12), "Q")
+    }
+
     private let four = ["Ada", "Ben", "Cleo", "Dan"]
 
     private func rich(_ changes: [String: Any] = [:]) throws -> RichManPoorManTexts {

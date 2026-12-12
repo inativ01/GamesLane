@@ -214,6 +214,11 @@ struct GameNotices {
                 countdownDone = true
             }
             success(game.phase == "Over" && game.winner != nil ? "win" : nil)
+        case .canasta(let game):
+            if changed("action", "\(state.gameNumber):\(game.roundNumber):\(game.actions)") && game.actions > 0 {
+                effects.append(.sound(.card))
+            }
+            success(game.phase == "GameOver" && !game.winners.isEmpty ? "won" : nil)
         }
         return effects
     }

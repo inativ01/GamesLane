@@ -77,6 +77,7 @@ struct GameView: View {
         case .dominoes(let game): DominoesView(game: game, state: state, texts: texts, server: server)
         case .rummy(let game): RummyView(game: game, state: state, texts: texts, server: server)
         case .spit(let game): SpitView(game: game, state: state, texts: texts, server: server)
+        case .canasta(let game): CanastaView(game: game, state: state, texts: texts, server: server)
         }
     }
 }
