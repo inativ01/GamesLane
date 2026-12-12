@@ -57,6 +57,7 @@ public class GameSessionStoreTests
             [GameType.Dominoes] = "/dominoes.html",
             [GameType.Rummy] = "/rummy.html",
             [GameType.Spit] = "/spit.html",
+            [GameType.Canasta] = "/canasta.html",
         };
 
         Assert.Equal(Enum.GetValues<GameType>().Order(), pages.Keys.Order());
@@ -338,7 +339,7 @@ public class GameSessionStoreTests
         var order = GameRanking.Order(priorities, new HashSet<GameType> { GameType.Rummy, GameType.Backgammon }, scores);
 
         Assert.Equal([GameType.Rummy, GameType.Backgammon, GameType.Hearts, GameType.Yaniv], order.Take(4));
-        Assert.Equal(GameType.TicTacToe, order[4]);
+        Assert.Equal(GameType.Canasta, order[4]);
         Assert.Equal(GameType.Spit, order[^1]);
         Assert.Equal(GamePlayStats.UsualOrder.Order(), order.Order());
         Assert.Equal([.. priorities.OrderBy(p => p.Value).Select(p => p.Key), GameType.Spit],

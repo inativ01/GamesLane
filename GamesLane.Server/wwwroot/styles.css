@@ -6904,3 +6904,249 @@ span.tv-icon {
     color: #fff;
     font-weight: 700;
 }
+
+main.canasta {
+    display: grid;
+    gap: 1rem;
+    width: min(100% - 1.5rem, 1100px);
+    margin: 1rem auto 3rem;
+}
+
+.canasta-piles,
+.canasta-hand-area {
+    padding: 1rem;
+}
+
+.canasta-info {
+    margin: 0 0 0.8rem;
+    text-align: center;
+    font-weight: 700;
+}
+
+.canasta-stock,
+.canasta-meld-controls,
+.canasta-go-out-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+.canasta-go-out-controls {
+    margin-top: 0.8rem;
+}
+
+.canasta-discard {
+    display: grid;
+    min-width: 3.6rem;
+    min-height: 4.8rem;
+    place-items: center;
+    padding: 0.25rem;
+    border: 1px solid var(--blue);
+    border-radius: var(--radius);
+    background: var(--felt, #175d46);
+    color: #fff;
+}
+
+.canasta-discard-count {
+    font-size: 0.85em;
+}
+
+.canasta-teams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.canasta-team {
+    min-width: 0;
+    padding: 0.8rem;
+}
+
+.canasta-team h3,
+.canasta-team-score {
+    margin: 0 0 0.45rem;
+    text-align: center;
+}
+
+.canasta-melds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: center;
+}
+
+.canasta-meld {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.35rem;
+    border: 1px solid var(--line, #888);
+    border-radius: 0.5rem;
+}
+
+.canasta-meld .card {
+    width: 2rem;
+    height: 2.9rem;
+}
+
+.canasta-badge {
+    margin-inline: 0.25rem;
+    font-size: 0.8em;
+    font-weight: 700;
+}
+
+.canasta-hand {
+    margin: 0.75rem 0;
+    padding: 0.7rem;
+    border: 1px solid var(--line, #888);
+    border-radius: var(--radius);
+}
+
+.canasta-hand.my-turn {
+    border-color: var(--gold);
+    box-shadow: 0 0 0.5rem var(--gold);
+}
+
+.canasta-hand h4 {
+    margin: 0 0 0.45rem;
+}
+
+.canasta-cards {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    direction: ltr;
+    justify-content: safe center;
+    padding: 0.75rem 0.25rem 0.8rem;
+}
+
+.canasta-card {
+    position: relative;
+    flex: 0 0 auto;
+    margin-inline-start: -2.7rem;
+    padding: 0.15rem;
+    border: 2px solid transparent;
+    border-radius: 0.45rem;
+    background: transparent;
+}
+
+.canasta-card:first-child {
+    margin-inline-start: 0;
+}
+
+.canasta-card:hover,
+.canasta-card:focus-visible {
+    z-index: 1;
+}
+
+.canasta-card[aria-pressed="true"] {
+    border-color: var(--gold);
+    transform: translateY(-0.3rem);
+    z-index: 2;
+}
+
+.canasta-card.just-drawn {
+    box-shadow: 0 0 0.8rem var(--blue);
+    outline: 0.15rem solid var(--blue);
+    outline-offset: 0.1rem;
+    transform: translateY(-0.35rem);
+    z-index: 2;
+}
+
+.canasta-card .card {
+    width: 4.4rem;
+    height: 6.38rem;
+}
+
+.canasta .card.classic:not(.joker) {
+    padding: 0;
+    background: transparent;
+}
+
+.canasta-card-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+}
+
+.canasta .card.classic.joker .canasta-jester {
+    flex: none;
+    width: 82%;
+    height: 78%;
+}
+
+.canasta .card.classic.joker .canasta-joker-word {
+    position: absolute;
+    top: 0.16em;
+    left: 0.16em;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-size: 0.42em;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+.canasta-discard .card.classic.joker .canasta-joker-word {
+    font-size: 0.35em;
+}
+
+.canasta-meld .card.classic.joker .canasta-jester {
+    width: 75%;
+    height: 72%;
+}
+
+.canasta-meld .card.classic.joker .canasta-joker-word {
+    top: 0.06em;
+    left: 0.06em;
+    font-size: 0.22em;
+}
+
+.canasta-results {
+    padding: 0.8rem;
+}
+
+.canasta-results h3,
+.canasta-results p,
+.canasta-empty {
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .canasta-teams {
+        grid-template-columns: 1fr;
+    }
+
+    .canasta-card {
+        margin-inline-start: -2.95rem;
+    }
+
+    .canasta-card .card {
+        width: 3.8rem;
+        height: 5.51rem;
+    }
+
+    .canasta-meld .card {
+        width: 1.8rem;
+        height: 2.61rem;
+    }
+}
+
+@media (orientation: landscape) {
+    main.canasta {
+        width: calc(100% - 1.5rem);
+        max-width: none;
+    }
+
+    .canasta-card {
+        margin-inline-start: -3.7rem;
+    }
+
+    .canasta-card .card {
+        width: 4.8rem;
+        height: 6.96rem;
+    }
+}

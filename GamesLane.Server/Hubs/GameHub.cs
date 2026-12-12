@@ -603,6 +603,34 @@ public class GameHub(
         Act(sessionId, (IRummySession s, out string? error) => s.TryEndTurn(UserKey, seat, out error));
 
     /// <inheritdoc />
+    public Task DrawCanastaCard(string sessionId, int seat) =>
+        Act(sessionId, (ICanastaSession s, out string? error) => s.TryDraw(UserKey, seat, out error));
+
+    /// <inheritdoc />
+    public Task TakeCanastaDiscard(string sessionId, int seat) =>
+        Act(sessionId, (ICanastaSession s, out string? error) => s.TryTakeDiscard(UserKey, seat, out error));
+
+    /// <inheritdoc />
+    public Task MeldCanastaCards(string sessionId, int seat, int rank, string[]? cards) =>
+        Act(sessionId, (ICanastaSession s, out string? error) => s.TryMeld(UserKey, seat, rank, cards, out error));
+
+    /// <inheritdoc />
+    public Task DiscardCanastaCard(string sessionId, int seat, string? card) =>
+        Act(sessionId, (ICanastaSession s, out string? error) => s.TryDiscard(UserKey, seat, card, out error));
+
+    /// <inheritdoc />
+    public Task PlayCanastaRedThree(string sessionId, int seat, string? card) =>
+        Act(sessionId, (ICanastaSession s, out string? error) => s.TryPlayRedThree(UserKey, seat, card, out error));
+
+    /// <inheritdoc />
+    public Task AskCanastaPartnerToGoOut(string sessionId, int seat) =>
+        Act(sessionId, (ICanastaSession s, out string? error) => s.TryAskToGoOut(UserKey, seat, out error));
+
+    /// <inheritdoc />
+    public Task AnswerCanastaGoOut(string sessionId, int seat, bool approve) =>
+        Act(sessionId, (ICanastaSession s, out string? error) => s.TryAnswerGoOut(UserKey, seat, approve, out error));
+
+    /// <inheritdoc />
     public async Task CallSpit(string sessionId, int seat)
     {
         await Act(sessionId, (ISpitSession s, out string? error) => s.TryCall(UserKey, seat, timeProvider.GetUtcNow(), out error));

@@ -1,4 +1,5 @@
 using GamesLane.Server.Games;
+using GamesLane.Server.Games.Canasta;
 using GamesLane.Server.Games.PokerHeist;
 using GamesLane.Server.Sessions;
 
@@ -25,6 +26,17 @@ public class GameOptionsTests
         Assert.DoesNotContain("showCardTexts", defaults.Keys);
         Assert.Empty(GameOptions.For(GameType.TicTacToe));
         Assert.Empty(GameOptions.Defaults(GameType.FiveDice));
+    }
+
+    [Fact]
+    public void Canasta_defaults_to_four_players_and_5000_points()
+    {
+        var defaults = GameOptions.Defaults(GameType.Canasta);
+
+        Assert.Equal("4", defaults[CanastaOptions.Players]);
+        Assert.Equal("5000", defaults[CanastaOptions.Target]);
+        Assert.Equal(["4", "2"], CanastaOptions.All[0].Choices.Select(choice => choice.Value));
+        Assert.Equal(["3000", "5000", "7000"], CanastaOptions.All[1].Choices.Select(choice => choice.Value));
     }
 
     [Theory]

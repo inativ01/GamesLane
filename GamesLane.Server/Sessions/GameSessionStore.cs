@@ -274,6 +274,7 @@ public class GameSessionStore(
         GameType.Dominoes => new DominoesSession(id),
         GameType.Rummy => new RummySession(id),
         GameType.Spit => new SpitSession(id),
+        GameType.Canasta => new CanastaSession(id),
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown game type."),
     };
 
@@ -294,6 +295,7 @@ public class GameSessionStore(
         GameType.Dominoes => "/dominoes.html",
         GameType.Rummy => "/rummy.html",
         GameType.Spit => "/spit.html",
+        GameType.Canasta => "/canasta.html",
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown game type."),
     };
 }

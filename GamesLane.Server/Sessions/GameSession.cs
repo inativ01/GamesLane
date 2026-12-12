@@ -20,6 +20,7 @@ public enum GameType
     Dominoes,
     Rummy,
     Spit,
+    Canasta,
 }
 
 /// <summary>
@@ -233,6 +234,12 @@ public abstract class GameSession : IGameSession
     /// whose number of players depends on its options (e.g. a style for fewer players). All of them by default.
     /// </summary>
     protected virtual int SeatLimitFor(IReadOnlyDictionary<string, string> options) => MaxSeats;
+
+    /// <summary>
+    /// The number of seated players needed to start with <paramref name="options"/>, for games whose minimum depends on
+    /// their chosen player mode.
+    /// </summary>
+    protected virtual int MinSeatsFor(IReadOnlyDictionary<string, string> options) => MinSeats;
 
     /// <summary>
     /// The English names of the seats with <paramref name="options"/>, for a game whose seats have their own roles
@@ -970,9 +977,10 @@ public abstract class GameSession : IGameSession
         }
 
         var seats = OccupiedSeats().ToArray();
-        if (seats.Length < MinSeats)
+        var minSeats = MinSeatsFor(_options);
+        if (seats.Length < minSeats)
         {
-            error = $"At least {MinSeats} players must be seated.";
+            error = $"At least {minSeats} players must be seated.";
             return false;
         }
 
@@ -1101,7 +1109,7 @@ public abstract class GameSession : IGameSession
                 Id,
                 Type,
                 Phase,
-                MinSeats,
+                MinSeatsFor(_options),
                 SeatLimit,
                 _seats.Select(s => s is null
                     ? null
@@ -1493,7 +1501,7 @@ public abstract class GameSession : IGameSession
     /// </summary>
     private void AfterSeatsChanged()
     {
-        if (Phase == SessionPhase.Over && OccupiedSeats().Count() < MinSeats)
+        if (Phase == SessionPhase.Over && OccupiedSeats().Count() < MinSeatsFor(_options))
         {
             EndGameInLobby();
         }

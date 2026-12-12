@@ -8,7 +8,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 - [Public games](#public-games)
 - [During a game](#during-a-game)
 - [Game options](#game-options)
-- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Speed](#speed)
+- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Canasta](#canasta), [Speed](#speed)
 - [Installing the app](#installing-the-app)
 - [Watching on a TV](#watching-on-a-tv)
 - [Languages](#languages)
@@ -64,6 +64,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   | Hearts, Spades | 4 |
   | Dominoes | 2–4 with double-six; 2–8 with double-nine (up to 6 in Draw) |
   | Rummy | 2–4 (2–6 in Classic) |
+  | Canasta | 2, or 4 in partnerships |
 
 - **Coming back:** a game that has started is saved, and you can come back to it up to 6 hours after everyone has left. The main screen offers your games in progress, with **Return** and **Leave**.
 - <a id="saved-games"></a>**Saved games** (with an account): to keep a private game longer, tap **Save game** in its ☰ menu, in the lobby, during a game or after it, whether you have a seat or watch. It then appears on the main screen, under **Saved games**, with its game, code, state (**In the lobby**, **Game in progress**, **Game over**, or **Waiting for you** when it is in progress and you still have a seat in it), players, **Open game** and **Remove**. A saved game in progress that waits for you appears only there, not among the games in progress.
@@ -193,6 +194,13 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - **End turn** checks the table and ends your turn (in Tile style, once you have played a card from your hand; in Classic, when you play your last card). **Undo** takes back your last change, and **Reset** all of them. In Tile style with no changes, **Draw a card**, or **Pass** once the deck is empty.
 - **Sort by suit** and **Sort by rank** order your hand, on this device.
 - In the last 10 seconds of your turn, the timer ticks each second, a little higher each time (unless your sound is off).
+
+### Canasta
+
+- Play with 2 players or 4 players in partnerships. Choose the player mode and a target of 3,000, 5,000 or 7,000 points in the game options.
+- Your hand is grouped and sorted by rank: jokers, twos, then 3s through aces. Selecting a non-wild card selects all cards of that rank; wild cards are selected one at a time.
+- Select and play each red three before continuing; each one is replaced from the stock. Then draw from the stock or take the discard pile, select cards to meld and discard one card to end your turn.
+- Your hand is private. Everyone sees the teams' melds, scores and discard pile; the TV sees the shared game only.
 
 ### Speed
 
@@ -415,6 +423,15 @@ Round after round (or one round), with GamesLane playing cards. The first seat s
 - **A missing player** cannot be skipped in Rummy: the others wait for them (the timer is paused) or end the game.
 - **The end of a round:** the first to play all their cards (**Rummy!**) gains what the cards left in the other hands count for; in Tile style, each of the others loses what their own cards count for. When a round ends without anyone going out, each player (in Tile style) loses what their cards count for above the lowest, and the player with the lowest (if only one) gains it all.
 - **The game** ends after the round in which a player reaches the target (or after the one round); the highest score wins (on a tie, all the highest win).
+
+### Canasta rules
+
+2 players, or 4 players in two partnerships. The game uses two standard decks and four jokers: 15 cards each for 2 players and 11 each for 4. In a four-player game, partners sit opposite each other.
+
+- **Melds:** make groups of at least three cards of the same rank, using at least two natural cards. Twos and jokers are wild; a meld can contain no more than three wild cards. A canasta is a meld of seven or more cards. Natural canastas score 500 bonus points and mixed canastas 300.
+- **A turn:** draw one card from the stock (two in the two-player game), or take the discard pile when its top card can be melded. Before your team has opened, the first meld must reach 50, 90 or 120 card points according to its score; a team below zero needs 15. A frozen pile, or a pile taken before your team has opened, requires two natural matching cards from your hand.
+- **Going out:** a four-player partnership needs one canasta; a two-player game needs two. In a partnership game, ask your partner and wait for approval before going out. Going out adds 100 points, or 200 for a concealed hand. Red threes score 100 each when the team has opened, otherwise they subtract 100 each; all four add a further 400 points or penalty.
+- **Scoring:** jokers are worth 50, aces and twos 20, eights through kings 10, and fours through sevens 5. Add the values of melded cards and bonuses, then subtract cards left in hand. The first team to reach its chosen 3,000, 5,000 or 7,000 point target wins.
 
 ### Speed rules
 

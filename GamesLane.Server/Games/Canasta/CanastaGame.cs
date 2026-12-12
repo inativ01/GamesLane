@@ -1,0 +1,695 @@
+using GamesLane.Server.Games.PlayingCards;
+
+namespace GamesLane.Server.Games.Canasta;
+
+public enum CanastaPhase
+{
+    Playing,
+    RoundOver,
+    GameOver,
+}
+
+public enum CanastaActionKind
+{
+    Drew,
+    TookDiscard,
+    Melded,
+    Discarded,
+    AskedToGoOut,
+    ApprovedGoOut,
+    DeclinedGoOut,
+    PlayedRedThree,
+}
+
+public record CanastaMeld(int Rank, List<CanastaCard> Cards);
+
+public record CanastaAction(int Player, CanastaActionKind Kind, int Cards = 0, CanastaCard? Card = null);
+
+public record CanastaGoOutRequest(int Player, int Partner);
+
+public record CanastaRoundResult(
+    int Round,
+    int? OutPlayer,
+    bool Concealed,
+    int[] Points,
+    int[] Scores,
+    int[] CardsLeft);
+
+/// <summary>
+/// Classic Canasta for two players or four players in partnerships. The four-player teams are seats 0 and 2, and seats
+/// 1 and 3. Every round uses two decks and four jokers.
+/// </summary>
+public class CanastaGame
+{
+    private readonly List<CanastaCard>[] _hands;
+    private readonly List<CanastaCard> _stock = [];
+    private readonly List<CanastaCard> _discardPile = [];
+    private readonly List<CanastaMeld>[] _melds = [[], []];
+    private readonly int[] _scores = new int[2];
+    private readonly int[] _redThrees = new int[2];
+    private readonly bool[] _opened;
+    private readonly bool[] _hasMelded;
+    private readonly bool[] _meldedThisTurn;
+    private readonly bool[] _hadMeldedAtTurnStart;
+    private readonly List<int> _winners = [];
+    private Action<CanastaCard[]> _shuffle;
+    private bool _hasDrawn;
+    private bool _discardFrozen;
+    private bool _goOutAskedThisTurn;
+    private bool _goOutApprovedThisTurn;
+
+    public CanastaGame(int players, CanastaRules? rules = null, Action<CanastaCard[]>? shuffle = null)
+    {
+        if (players is not (2 or 4))
+        {
+            throw new ArgumentOutOfRangeException(nameof(players), "Canasta needs 2 or 4 players.");
+        }
+
+        Rules = rules ?? new CanastaRules();
+        if (Rules.Target is not (3000 or 5000 or 7000))
+        {
+            throw new ArgumentOutOfRangeException(nameof(rules), "The game target must be 3,000, 5,000 or 7,000.");
+        }
+
+        Players = players;
+        _hands = [.. Enumerable.Range(0, players).Select(_ => new List<CanastaCard>())];
+        _opened = new bool[2];
+        _hasMelded = new bool[players];
+        _meldedThisTurn = new bool[players];
+        _hadMeldedAtTurnStart = new bool[players];
+        _shuffle = shuffle ?? Random.Shared.Shuffle;
+        Dealer = players - 1;
+        StartRound();
+    }
+
+    public CanastaRules Rules { get; }
+    public int Players { get; }
+    public int RoundNumber { get; private set; }
+    public CanastaPhase Phase { get; private set; }
+    public int Dealer { get; private set; }
+    public int Turn { get; private set; }
+    public int DeckCount => _stock.Count;
+    public int DiscardCount => _discardPile.Count;
+    public CanastaCard? Discard => _discardPile.Count == 0 ? null : _discardPile[^1];
+    public bool DiscardFrozen => _discardFrozen;
+    public bool HasDrawn => _hasDrawn;
+    public CanastaAction? LastAction { get; private set; }
+    public CanastaRoundResult? LastResult { get; private set; }
+    public CanastaGoOutRequest? GoOutRequest { get; private set; }
+    public int Actions { get; private set; }
+    public IReadOnlyList<int> Winners => _winners;
+    public IReadOnlyList<int> Scores => _scores;
+    public IReadOnlyList<CanastaMeld> TeamMelds(int team) => _melds[team];
+    public int RedThrees(int team) => _redThrees[team];
+    public bool HasMelded(int team) => _opened[team];
+    public IReadOnlyList<CanastaCard> Hand(int player) => _hands[player];
+    public bool IsOver => Phase == CanastaPhase.GameOver;
+    public int TeamOf(int player) => Players == 2 ? player : player % 2;
+
+    public bool CanAskToGoOut(int player) =>
+        Players == 4 && Phase == CanastaPhase.Playing && player == Turn && _hasDrawn
+        && !_goOutAskedThisTurn && GoOutRequest is null && !HasRedThree(player) && HasCanasta(TeamOf(player));
+
+    public bool CanPlayRedThree(int player) =>
+        Phase == CanastaPhase.Playing && player == Turn && GoOutRequest?.Player != player && HasRedThree(player);
+
+    public bool CanAnswerGoOut(int player) => GoOutRequest?.Partner == player;
+
+    public bool IsWaitingForGoOutAnswer(int player) => GoOutRequest?.Player == player;
+
+    public void Reattach(Action<CanastaCard[]>? shuffle) => _shuffle = shuffle ?? Random.Shared.Shuffle;
+
+    public bool CanTakeDiscard(int player)
+    {
+        if (Phase != CanastaPhase.Playing || player != Turn || _hasDrawn || Discard is not { } top || HasRedThree(player)
+            || top.IsJoker || top.Card.Rank is < 4 or > Card.Ace || top.IsBlackThree)
+        {
+            return false;
+        }
+
+        var team = TeamOf(player);
+        var meld = _melds[team].FirstOrDefault(m => m.Rank == top.Card.Rank);
+        if (meld is not null && !_discardFrozen)
+        {
+            return meld.Cards.Count(c => c.IsJoker || c.Card.Rank == 2) < 3;
+        }
+
+        var naturalMatches = _hands[player].Count(c => !c.IsJoker && c.Card.Rank == top.Card.Rank);
+        var wilds = _hands[player].Count(IsWild);
+        var frozenOrUnopened = _discardFrozen || !_opened[team];
+        var enoughToMeld = frozenOrUnopened
+            ? naturalMatches >= 2
+            : naturalMatches >= 2 || naturalMatches >= 1 && wilds >= 1;
+        if (!enoughToMeld)
+        {
+            return false;
+        }
+
+        var required = InitialMeldRequirement(_scores[team]);
+        var points = CardValue(top);
+        if (naturalMatches >= 2)
+        {
+            points += 2 * CardValue(_hands[player].First(c => !c.IsJoker && c.Card.Rank == top.Card.Rank));
+        }
+        else
+        {
+            points += CardValue(_hands[player].First(c => !c.IsJoker && c.Card.Rank == top.Card.Rank));
+            points += CardValue(_hands[player].First(IsWild));
+        }
+        if (!_opened[team] && points < required)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    public bool TryDraw(int player, out string? error)
+    {
+        error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        error = RedThreeError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        if (_stock.Count == 0)
+        {
+            EndRound(null, concealed: false);
+            return true;
+        }
+
+        var count = Players == 2 ? 2 : 1;
+        for (var i = 0; i < count && _stock.Count > 0; i++)
+        {
+            _hands[player].Add(_stock[^1]);
+            _stock.RemoveAt(_stock.Count - 1);
+        }
+
+        _hasDrawn = true;
+        ResetTurnMeldState(player);
+        LastAction = new CanastaAction(player, CanastaActionKind.Drew, count);
+        Actions++;
+        return true;
+    }
+
+    public bool TryPlayRedThree(int player, CanastaCard card, out string? error)
+    {
+        error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        if (!card.IsRedThree || !_hands[player].Remove(card))
+        {
+            error = "Choose a red three from your hand.";
+            return false;
+        }
+
+        _redThrees[TeamOf(player)]++;
+        if (_stock.Count > 0)
+        {
+            _hands[player].Add(_stock[^1]);
+            _stock.RemoveAt(_stock.Count - 1);
+        }
+
+        LastAction = new CanastaAction(player, CanastaActionKind.PlayedRedThree, 1, card);
+        Actions++;
+        return true;
+    }
+
+    public bool TryTakeDiscard(int player, out string? error)
+    {
+        error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        error = RedThreeError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        if (!CanTakeDiscard(player))
+        {
+            error = "You cannot take the discard pile now.";
+            return false;
+        }
+
+        var top = _discardPile[^1];
+        var team = TeamOf(player);
+        var meld = _melds[team].FirstOrDefault(m => m.Rank == top.Card.Rank);
+        var used = new List<CanastaCard> { top };
+        if (meld is null || _discardFrozen)
+        {
+            var naturals = _hands[player].Where(c => !c.IsJoker && c.Card.Rank == top.Card.Rank).Take(2).ToList();
+            used.AddRange(naturals);
+            if (naturals.Count < 2)
+            {
+                used.Add(_hands[player].First(c => IsWild(c) && c != used[0]));
+            }
+        }
+
+        var points = used.Sum(CardValue);
+        if (!_opened[team] && points < InitialMeldRequirement(_scores[team]))
+        {
+            error = "Your first meld does not meet the minimum points.";
+            return false;
+        }
+
+        _discardPile.RemoveAt(_discardPile.Count - 1);
+        foreach (var card in used.Skip(1))
+        {
+            _hands[player].Remove(card);
+        }
+
+        if (meld is null)
+        {
+            _melds[team].Add(new CanastaMeld(top.Card.Rank, used));
+        }
+        else
+        {
+            meld.Cards.AddRange(used);
+        }
+
+        _opened[team] = true;
+        _hasMelded[player] = true;
+        _meldedThisTurn[player] = true;
+        var taken = _discardPile.ToArray();
+        _discardPile.Clear();
+        _discardFrozen = false;
+        foreach (var card in taken)
+        {
+            _hands[player].Add(card);
+        }
+
+        _hasDrawn = true;
+        LastAction = new CanastaAction(player, CanastaActionKind.TookDiscard, taken.Length + 1);
+        Actions++;
+        return true;
+    }
+
+    public bool TryAskToGoOut(int player, out string? error)
+    {
+        error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        error = RedThreeError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        if (Players != 4 || !_hasDrawn || !HasCanasta(TeamOf(player)))
+        {
+            error = "You need a canasta before going out.";
+            return false;
+        }
+
+        if (_goOutAskedThisTurn)
+        {
+            error = "You already asked your partner this turn.";
+            return false;
+        }
+
+        _goOutAskedThisTurn = true;
+        GoOutRequest = new CanastaGoOutRequest(player, (player + 2) % Players);
+        LastAction = new CanastaAction(player, CanastaActionKind.AskedToGoOut);
+        Actions++;
+        return true;
+    }
+
+    public bool TryAnswerGoOut(int player, bool approve, out string? error)
+    {
+        error = Phase == CanastaPhase.GameOver ? "The game is over."
+            : Phase != CanastaPhase.Playing ? "The round is over."
+            : GoOutRequest?.Partner != player ? "No partner request is waiting for your answer."
+            : null;
+        if (error is not null)
+        {
+            return false;
+        }
+
+        GoOutRequest = null;
+        _goOutApprovedThisTurn = approve;
+        LastAction = new CanastaAction(player,
+            approve ? CanastaActionKind.ApprovedGoOut : CanastaActionKind.DeclinedGoOut);
+        Actions++;
+        return true;
+    }
+
+    public bool TryMeld(int player, int rank, IReadOnlyList<CanastaCard> cards, out string? error)
+    {
+        error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        error = RedThreeError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        if (!_hasDrawn)
+        {
+            error = "Draw a card before melding.";
+            return false;
+        }
+
+        if (rank is < 3 or > Card.Ace || cards.Count == 0 || cards.Distinct().Count() != cards.Count
+            || !cards.All(_hands[player].Contains))
+        {
+            error = "Choose cards from your hand for a valid meld.";
+            return false;
+        }
+
+        var team = TeamOf(player);
+        if (rank == 3)
+        {
+            if (cards.Count is < 3 or > 4 || cards.Any(c => !c.IsBlackThree)
+                || _hands[player].Except(cards).Any())
+            {
+                error = "Black threes can only be melded when going out.";
+                return false;
+            }
+
+            if (_melds[team].Count(m => m.Cards.Count >= 7) < CanastasNeeded)
+            {
+                error = "You need a canasta before going out.";
+                return false;
+            }
+
+            if (!HasGoOutPermission(player, out error))
+            {
+                return false;
+            }
+
+            _melds[team].Add(new CanastaMeld(rank, [.. cards]));
+        }
+        else
+        {
+            var meld = _melds[team].FirstOrDefault(m => m.Rank == rank);
+            var naturalCards = cards.Where(c => !IsWild(c)).ToList();
+            var wildCards = cards.Where(IsWild).ToList();
+            if (naturalCards.Any(c => c.Card.Rank != rank) || wildCards.Count > 3
+                || naturalCards.Count + (meld?.Cards.Count ?? 0) < 2
+                || meld is null && cards.Count < 3
+                || (meld?.Cards.Count(c => IsWild(c)) ?? 0) + wildCards.Count > 3)
+            {
+                error = "A meld needs at least two matching cards and no more than three wild cards.";
+                return false;
+            }
+
+            var initialPoints = cards.Sum(CardValue);
+            var completesHand = cards.Count == _hands[player].Count;
+            var canGoOutAfterMeld = completesHand
+                && _melds[team].Count(m => m.Cards.Count >= 7) + (meld is null
+                    ? (cards.Count >= 7 ? 1 : 0)
+                    : (meld.Cards.Count + cards.Count >= 7 && meld.Cards.Count < 7 ? 1 : 0)) >= CanastasNeeded;
+            if (completesHand && !canGoOutAfterMeld)
+            {
+                error = "You need a canasta before going out.";
+                return false;
+            }
+
+            if (completesHand && !HasGoOutPermission(player, out error))
+            {
+                return false;
+            }
+
+            if (!_opened[team] && initialPoints < InitialMeldRequirement(_scores[team]) && !canGoOutAfterMeld)
+            {
+                error = "Your first meld does not meet the minimum points.";
+                return false;
+            }
+
+            if (meld is null)
+            {
+                _melds[team].Add(new CanastaMeld(rank, [.. cards]));
+            }
+            else
+            {
+                meld.Cards.AddRange(cards);
+            }
+        }
+
+        foreach (var card in cards)
+        {
+            _hands[player].Remove(card);
+        }
+
+        _opened[team] = true;
+        _hasMelded[player] = true;
+        _meldedThisTurn[player] = true;
+        LastAction = new CanastaAction(player, CanastaActionKind.Melded, cards.Count);
+        Actions++;
+        if (_hands[player].Count == 0 && _melds[team].Count(m => m.Cards.Count >= 7) >= CanastasNeeded)
+        {
+            EndRound(player, !_hadMeldedAtTurnStart[player] && _meldedThisTurn[player]);
+        }
+
+        return true;
+    }
+
+    public bool TryDiscard(int player, CanastaCard card, out string? error)
+    {
+        error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        error = RedThreeError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        if (!_hasDrawn)
+        {
+            error = "Draw before discarding.";
+            return false;
+        }
+
+        if (_hands[player].Count == 1
+            && _melds[TeamOf(player)].Count(m => m.Cards.Count >= 7) < CanastasNeeded)
+        {
+            error = "You need a canasta before going out.";
+            return false;
+        }
+
+        if (_hands[player].Count == 1 && !HasGoOutPermission(player, out error))
+        {
+            return false;
+        }
+
+        if (!_hands[player].Remove(card))
+        {
+            error = "You do not have that card.";
+            return false;
+        }
+
+        _discardPile.Add(card);
+        _discardFrozen |= IsWild(card);
+        LastAction = new CanastaAction(player, CanastaActionKind.Discarded, 1, card);
+        Actions++;
+        if (_hands[player].Count == 0 && _melds[TeamOf(player)].Count(m => m.Cards.Count >= 7) >= CanastasNeeded)
+        {
+            EndRound(player, concealed: false);
+            return true;
+        }
+
+        NextTurn();
+        return true;
+    }
+
+    public bool TryNextRound(int round, out string? error)
+    {
+        error = Phase == CanastaPhase.GameOver ? "The game is over."
+            : Phase != CanastaPhase.RoundOver ? "The round is still in progress."
+            : round != RoundNumber ? "The next round cannot start yet."
+            : null;
+        if (error is not null)
+        {
+            return false;
+        }
+
+        Dealer = (Dealer + 1) % Players;
+        StartRound();
+        return true;
+    }
+
+    public static int InitialMeldRequirement(int score) =>
+        score < 0 ? 15 : score < 1500 ? 50 : score < 3000 ? 90 : 120;
+
+    public static int CardValue(CanastaCard card) => card.IsJoker ? 50
+        : card.Card.Rank is 2 or Card.Ace ? 20
+        : card.Card.Rank is >= 8 and <= 13 ? 10
+        : 5;
+
+    private int CanastasNeeded => Players == 2 ? 2 : 1;
+
+    private string? TurnError(int player) => Phase == CanastaPhase.GameOver ? "The game is over."
+        : Phase != CanastaPhase.Playing ? "The round is over."
+        : player < 0 || player >= Players ? "Unknown player."
+        : player != Turn ? "It is not your turn."
+        : GoOutRequest?.Player == player ? "Wait for your partner's answer."
+        : null;
+
+    private static bool IsWild(CanastaCard card) => card.IsJoker || card.Card.Rank == 2;
+
+    private bool HasRedThree(int player) => _hands[player].Any(card => card.IsRedThree);
+
+    private string? RedThreeError(int player) =>
+        HasRedThree(player) ? "Play your red threes before continuing." : null;
+
+    private bool HasCanasta(int team) => _melds[team].Any(m => m.Cards.Count >= 7);
+
+    private bool HasGoOutPermission(int player, out string? error)
+    {
+        error = Players == 2 || _goOutApprovedThisTurn ? null
+            : _goOutAskedThisTurn ? "Your partner did not approve going out."
+            : "Ask your partner before going out.";
+        return error is null;
+    }
+
+    private void StartRound()
+    {
+        RoundNumber++;
+        Phase = CanastaPhase.Playing;
+        Array.Clear(_opened);
+        Array.Clear(_redThrees);
+        Array.Clear(_hasMelded);
+        Array.Clear(_meldedThisTurn);
+        Array.Clear(_hadMeldedAtTurnStart);
+        Array.ForEach(_hands, hand => hand.Clear());
+        Array.ForEach(_melds, melds => melds.Clear());
+        _discardPile.Clear();
+        _stock.Clear();
+        _winners.Clear();
+        _hasDrawn = false;
+        _discardFrozen = false;
+        _goOutAskedThisTurn = false;
+        _goOutApprovedThisTurn = false;
+        GoOutRequest = null;
+        LastAction = null;
+        LastResult = null;
+
+        var deck = CanastaCard.Deck().ToArray();
+        _shuffle(deck);
+        var handSize = Players == 2 ? 15 : 11;
+        var first = (Dealer + 1) % Players;
+        for (var card = 0; card < handSize; card++)
+        {
+            for (var offset = 0; offset < Players; offset++)
+            {
+                var player = (first + offset) % Players;
+                _hands[player].Add(deck[^1]);
+                Array.Resize(ref deck, deck.Length - 1);
+            }
+        }
+
+        _stock.AddRange(deck);
+
+        while (_stock.Count > 0)
+        {
+            var card = _stock[^1];
+            _stock.RemoveAt(_stock.Count - 1);
+            _discardPile.Add(card);
+            if (IsWild(card) || card.IsRedThree)
+            {
+                _discardFrozen = true;
+                continue;
+            }
+
+            break;
+        }
+
+        Turn = first;
+        _hadMeldedAtTurnStart[Turn] = _hasMelded[Turn];
+    }
+
+    private void ResetTurnMeldState(int player)
+    {
+        _meldedThisTurn[player] = false;
+        _hadMeldedAtTurnStart[player] = _hasMelded[player];
+        _goOutAskedThisTurn = false;
+        _goOutApprovedThisTurn = false;
+        GoOutRequest = null;
+    }
+
+    private void NextTurn()
+    {
+        Turn = (Turn + 1) % Players;
+        _hasDrawn = false;
+        ResetTurnMeldState(Turn);
+    }
+
+    private void EndRound(int? outPlayer, bool concealed)
+    {
+        var points = new int[2];
+        for (var team = 0; team < 2; team++)
+        {
+            points[team] += _melds[team].SelectMany(m => m.Cards).Sum(CardValue);
+            points[team] += _melds[team].Sum(m => m.Cards.Count >= 7
+                ? m.Cards.Any(IsWild) ? 300 : 500
+                : 0);
+            points[team] += _redThrees[team] * (_opened[team] ? 100 : -100);
+            if (_redThrees[team] == 4)
+            {
+                points[team] += _opened[team] ? 400 : -400;
+            }
+        }
+
+        foreach (var player in Enumerable.Range(0, Players))
+        {
+            var team = TeamOf(player);
+            points[team] -= _hands[player].Sum(CardValue);
+        }
+
+        if (outPlayer is { } winner)
+        {
+            points[TeamOf(winner)] += concealed ? 200 : 100;
+        }
+
+        for (var team = 0; team < 2; team++)
+        {
+            _scores[team] += points[team];
+        }
+
+        LastResult = new CanastaRoundResult(
+            RoundNumber,
+            outPlayer,
+            concealed,
+            points,
+            [.. _scores],
+            [.. Enumerable.Range(0, Players).Select(player => _hands[player].Count)]);
+        Actions++;
+        if (_scores.Max() >= Rules.Target)
+        {
+            var top = _scores.Max();
+            if (_scores[0] != _scores[1])
+            {
+                var team = _scores[0] == top ? 0 : 1;
+                _winners.AddRange(Enumerable.Range(0, Players).Where(p => TeamOf(p) == team));
+                Phase = CanastaPhase.GameOver;
+                return;
+            }
+        }
+
+        Phase = CanastaPhase.RoundOver;
+    }
+}
