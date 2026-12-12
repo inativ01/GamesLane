@@ -34,8 +34,10 @@ function loadDrawState() {
     return context;
 }
 
-test("the Canasta Joker uses a clown face and a vertical word label", () => {
+test("the Canasta Joker uses a jester illustration and a vertical word label", () => {
     const element = { children: [], replaceChildren(...children) { this.children = children; } };
+    const svgElement = (tag, attributes, ...children) => ({ tag, attributes, children });
+    const canastaJesterElement = loadFunction("canastaJesterElement", { svgElement });
     const canastaCardElement = loadFunction("canastaCardElement", {
         canastaCardFace: (card) => card.split("#")[0],
         cardElement: (face, style) => {
@@ -43,15 +45,20 @@ test("the Canasta Joker uses a clown face and a vertical word label", () => {
             assert.equal(style, "Classic");
             return element;
         },
+        canastaJesterElement,
         el: (tag, className, text) => ({ tag, className, text }),
     });
 
     canastaCardElement("JOKER#2");
 
-    assert.deepEqual(element.children.map(({ className, text }) => [className, text]), [
-        ["canasta-joker-face", "🤡"],
-        ["canasta-joker-word", "JOKER"],
-    ]);
+    const [jester, label] = element.children;
+    assert.equal(jester.tag, "svg");
+    assert.equal(jester.attributes.class, "canasta-jester");
+    assert.equal(jester.attributes.viewBox, "0 0 100 120");
+    assert.ok(jester.children.some(({ tag }) => tag === "ellipse"));
+    assert.ok(jester.children.every(({ tag }) => tag !== "rect"));
+    assert.equal(label.className, "canasta-joker-word");
+    assert.equal(label.text, "JOKER");
 });
 
 test("a stock draw highlights each card added to the hand", () => {

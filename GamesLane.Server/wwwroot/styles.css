@@ -7061,8 +7061,10 @@ main.canasta {
     height: 6.16rem;
 }
 
-.canasta .card.classic.joker .canasta-joker-face {
-    line-height: 1;
+.canasta .card.classic.joker .canasta-jester {
+    flex: none;
+    width: 82%;
+    height: 78%;
 }
 
 .canasta .card.classic.joker .canasta-joker-word {
@@ -7076,20 +7078,13 @@ main.canasta {
     letter-spacing: 0.02em;
 }
 
-.canasta-card .card.classic.joker .canasta-joker-face {
-    font-size: clamp(2.8em, 12vw, 3.8em);
-}
-
-.canasta-discard .card.classic.joker .canasta-joker-face {
-    font-size: 2.1em;
-}
-
 .canasta-discard .card.classic.joker .canasta-joker-word {
     font-size: 0.35em;
 }
 
-.canasta-meld .card.classic.joker .canasta-joker-face {
-    font-size: 1.2em;
+.canasta-meld .card.classic.joker .canasta-jester {
+    width: 75%;
+    height: 72%;
 }
 
 .canasta-meld .card.classic.joker .canasta-joker-word {
