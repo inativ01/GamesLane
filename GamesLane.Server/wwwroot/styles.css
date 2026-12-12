@@ -7018,7 +7018,8 @@ main.canasta {
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding: 0.4rem 0.25rem 0.5rem;
+    justify-content: safe center;
+    padding: 0.75rem 0.25rem 0.8rem;
 }
 
 .canasta-card {
@@ -7046,9 +7047,46 @@ main.canasta {
     z-index: 2;
 }
 
+.canasta-card.just-drawn {
+    border-color: var(--gold);
+    box-shadow: 0 0 0.8rem var(--gold);
+    outline: 0.15rem solid var(--gold);
+    outline-offset: 0.1rem;
+    transform: translateY(-0.35rem);
+    z-index: 2;
+}
+
 .canasta-card .card {
-    width: 3.6rem;
-    height: 5rem;
+    width: 4.4rem;
+    height: 6.16rem;
+}
+
+.canasta-card .card.classic.joker .classic-joker-face {
+    font-size: 2.8em;
+}
+
+.canasta-card .card.classic.joker .classic-joker-word {
+    position: absolute;
+    top: 50%;
+    right: 0.1em;
+    writing-mode: vertical-rl;
+    font-size: 0.42em;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+
+.canasta-discard .card.classic.joker .classic-joker-face {
+    font-size: 2.1em;
+}
+
+.canasta-discard .card.classic.joker .classic-joker-word {
+    position: absolute;
+    top: 50%;
+    right: 0.1em;
+    writing-mode: vertical-rl;
+    font-size: 0.35em;
+    line-height: 1;
+    transform: translateY(-50%);
 }
 
 .canasta-results {
@@ -7067,12 +7105,12 @@ main.canasta {
     }
 
     .canasta-card {
-        margin-inline-start: -2.35rem;
+        margin-inline-start: -2.95rem;
     }
 
     .canasta-card .card {
-        width: 3.2rem;
-        height: 4.45rem;
+        width: 3.8rem;
+        height: 5.32rem;
     }
 
     .canasta-meld .card {
@@ -7088,11 +7126,11 @@ main.canasta {
     }
 
     .canasta-card {
-        margin-inline-start: -3rem;
+        margin-inline-start: -3.7rem;
     }
 
     .canasta-card .card {
-        width: 4rem;
-        height: 5.6rem;
+        width: 4.8rem;
+        height: 6.72rem;
     }
 }

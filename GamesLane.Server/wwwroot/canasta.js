@@ -30,6 +30,9 @@ let selectedSeat = null;
 let selectedCards = new Set();
 let currentGame = null;
 let currentView = null;
+let canastaActionKey = null;
+let handCardSnapshots = new Map();
+let drawnCards = new Set();
 
 function handToAct(game, view) {
     return view.private?.hands?.find((hand) => hand.seat === game.turn) ?? null;
@@ -52,10 +55,36 @@ function takeDiscard(hand) {
     if (hand?.canTakeDiscard) sendCanasta("TakeCanastaDiscard", hand.seat);
 }
 
-function renderCard(card, selected, onClick) {
+function newlyDrawnCards(action, previousCards, cards) {
+    if (action?.kind !== "Drew" && action?.kind !== "PlayedRedThree") return [];
+    return cards.filter((card) => !previousCards.has(card));
+}
+
+function updateDrawnCards(game, state, view) {
+    const actionKey = `${state.gameNumber}:${game.roundNumber}:${game.actions}`;
+    if (actionKey !== canastaActionKey) {
+        canastaActionKey = actionKey;
+        drawnCards = new Set();
+    }
+
+    const action = game.lastAction;
+    const hand = view.private?.hands?.find((candidate) => candidate.seat === action?.seat);
+    const previousCards = handCardSnapshots.get(action?.seat);
+    if (hand && previousCards) {
+        for (const card of newlyDrawnCards(action, previousCards, hand.cards)) {
+            drawnCards.add(card);
+        }
+    }
+
+    for (const privateHand of view.private?.hands ?? []) {
+        handCardSnapshots.set(privateHand.seat, new Set(privateHand.cards));
+    }
+}
+
+function renderCard(card, selected, drawn, onClick) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "canasta-card";
+    button.className = `canasta-card${drawn ? " just-drawn" : ""}`;
     button.setAttribute("aria-label", t("Card {card}", { card: canastaCardFace(card) }));
     button.setAttribute("aria-pressed", selected ? "true" : "false");
     button.append(canastaCardElement(card));
@@ -122,7 +151,7 @@ function renderHands(game, view) {
         const cards = el("div", "canasta-cards");
         for (const card of canastaCardSort(hand.cards)) {
             const selected = selectedSeat === hand.seat && selectedCards.has(card);
-            cards.append(renderCard(card, selected, () => {
+            cards.append(renderCard(card, selected, drawnCards.has(card), () => {
                 toggleCanastaCardSelection(hand, card);
                 canasta.refresh();
             }));
@@ -191,6 +220,7 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     $("canasta-frozen").hidden = !game.discardFrozen;
 
     renderTeams(game, state);
+    updateDrawnCards(game, state, view);
     renderHands(game, view);
     renderResult(game);
 
