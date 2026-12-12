@@ -68,7 +68,7 @@ GameHub ──► GameSessionStore ──► SessionRepository ──► Session
 
   The admin page is English only. It shows an SVG graph of games started per day over the last N days (1–365, 30 by default; a checkbox per game shows or hides its line, remembered in `localStorage`), each game's total, and the **Activity** report over the same days: visits per day, activity per game (opened, created, joined, started, finished, finished of started, invites opened, invited joins), and visits by return, source and language.
 - **Pages:** `common.js` provides authentication, the SignalR connection, the session lobby and the shared game-page framework. `startSessionPage(gameType, render, seatRole)` enters and reconnects to a session, passes public and private state to the game page, and supplies `view` with the user's seats and change tracking. It also manages the session menu, chat, invite dialog, status, waiting and seat-offer dialogs, game options and screen-awake state. Games mark the status with 👉 or ⏳, and place turn and between-round actions in `.game-actions`; the framework uses these to highlight the status and play the turn chime. `view.changed` suppresses change events on the first update except after the lobby. `fitSessionInfo` adapts the session header to available space; game-specific fitters register with `addFitter` and run after updates and on resize. `fitHandPanel`, `fitScores` and `placeScores` handle shared responsive layouts, while Rummy uses `fitRummy` and `fitRummyButtons`. Each game page supplies its own rendering and hub actions.
-  User preferences come from `userSettings()` and `saveSettings()`; pages refresh on `SETTINGS_EVENT`. `cardElement` renders the chosen card style. `GAME_SOUNDS`, `playSound` and `playGameSound` provide shared audio, respecting the sound preference; `SOUND_FILES` supplies recorded alternatives from Kenney's Casino Audio (CC0) with synthesized fallbacks. On iPhones, `navigator.audioSession.type` is ambient so other audio can continue. `showShuffle`, `showBanner`, `flyFrom`, `flyCard`, `animateSince` and `celebrate` provide shared animations and notifications; reduced-motion settings are respected. `startHelp` loads the localized help page and opens the relevant sections.
+  User preferences come from `userSettings()` and `saveSettings()`; pages refresh on `SETTINGS_EVENT`. `cardElement` renders the chosen card style and colors; Canasta forces black and red, while Final Card uses four-color GamesLane cards. The Apple TV app uses its own GamesLane cards, with black and red in Canasta. `GAME_SOUNDS`, `playSound` and `playGameSound` provide shared audio, respecting the sound preference; `SOUND_FILES` supplies recorded alternatives from Kenney's Casino Audio (CC0) with synthesized fallbacks. On iPhones, `navigator.audioSession.type` is ambient so other audio can continue. `showShuffle`, `showBanner`, `flyFrom`, `flyCard`, `animateSince` and `celebrate` provide shared animations and notifications; reduced-motion settings are respected. `startHelp` loads the localized help page and opens the relevant sections.
 
 ## Project structure
 
@@ -135,7 +135,7 @@ GamesLane.Server/              ASP.NET Core backend
     manifest.webmanifest       Makes the site installable as an app (name, colors, start page, icons); linked from every page. The main screen (home.js) offers Install app: the browser's own dialog where it sends beforeinstallprompt (Chrome, Edge), otherwise on iPhone and iPad a dialog with the Share steps; not in the installed app (display-mode standalone), in the iPhone and Android apps (window.Capacitor.isNativePlatform()) or after Not now (installDismissed in localStorage)
     sw.js                      Service worker, registered by common.js: caches nothing (games are live); only when a page cannot be reached does it show a short offline page in the device's language, with Try again
     images/                    Logo (logo-32/180/256, and the app icons logo-192, logo-512 and logo-maskable-512, the logo inside the safe zone on the page background), the GamesLane name for the header, the main screen's backgrounds (menu-portrait.jpg, menu-landscape.jpg) and the card back (web-sized copies of the originals in docs/), the web TV app's background (tv-background.png, the Apple TV app icon's background layer), game pictures (SVG)
-    images/cards/canasta/     Byron Knoll's 52 public-domain card faces (Wikimedia Commons)
+    images/cards/bk/           Byron Knoll's public-domain card faces and color variants
     images/poker-heist/        A picture (SVG) for each challenge and specialist card, named by the card's key, e.g. quick-access.svg
     images/flags/              Flags for the language picker
 GamesLane.Server.Tests/        Unit tests
@@ -167,25 +167,25 @@ GamesLane.tvOS/                Apple TV app (native SwiftUI, see Apple TV app be
 docs/                          This guide, the user manual, the App Store submission (app-store.md: the iPhone, iPad and Apple TV apps) and the Google Play submission (play-store.md): listings, privacy answers and review notes; original logo, name, splash and background pictures (kept out of git)
 ```
 
-The Canasta card faces come from Byron Knoll's [public-domain playing-card set on Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Playing_cards_set_by_Byron_Knoll).
+The Byron Knoll Classic card faces, including the joker, come from Byron Knoll's [public-domain playing-card set on Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Playing_cards_set_by_Byron_Knoll). Four-color versions use the GamesLane suit colors.
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-12. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS, build scripts and migration operations, as of 2026-12-12. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files (including EF migration designers and model snapshots), build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
-| C# | 43,450 | 29,451 |
-| CSS | 7,152 | 5,790 |
+| C# | 38,166 | 25,499 |
+| CSS | 7,007 | 5,673 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 5,368 | 5,091 |
 | Java | 446 | 341 |
-| JavaScript | 19,121 | 16,881 |
-| Swift | 8,331 | 7,141 |
+| JavaScript | 19,109 | 16,881 |
+| Swift | 8,346 | 7,153 |
 | TypeScript | 40 | 27 |
-| **Total** | **84,166** | **64,892** |
+| **Total** | **78,740** | **60,835** |
 
 ## Sessions and seats
 
@@ -459,7 +459,7 @@ The options dialog initially focuses its heading; its choices remain available t
 | --- | --- |
 | `GET /api/sessions/{code}` | `{ sessionId, gameType, page }` for an existing private session, or 404 (also for public sessions) |
 | `GET /join/{code}` | Shareable join link; redirects to the private session's page (`<page>?session=CODE`), counting `OpenInvite`, or if there is no such private session, to the main screen with the code filled in and a message |
-| `GET /auth/me` | `{ signedIn, kind, name, icon, uploadedIcon, likedGames, gameOrder, settings, accessToken, providers, icons, feedback, userLevel, isAdmin, premiumGames }`. `premiumGames` lists the games only Premium and Admin users can find and start (see **User levels** above). `likedGames` is the games a saved user likes (empty for guests); `gameOrder` is every game in the order of the list of games (see **Order of the list of games** above); `settings` is a saved user's `{ chat, sound, cards }`, or `null` for guests (whose settings stay in their browser); `accessToken` is a renewed login token; `providers` lists the external sign-in options that are configured; `icons` lists the built-in icons; `feedback` tells whether comments can be sent (see [Feedback setup](#feedback-setup)); `isAdmin` tells an admin (see **Admins** above) |
+| `GET /auth/me` | `{ signedIn, kind, name, icon, uploadedIcon, likedGames, gameOrder, settings, accessToken, providers, icons, feedback, userLevel, isAdmin, premiumGames }`. `premiumGames` lists the games only Premium and Admin users can find and start (see **User levels** above). `likedGames` is the games a saved user likes (empty for guests); `gameOrder` is every game in the order of the list of games (see **Order of the list of games** above); `settings` is a saved user's `{ chat, sound, cards, cardColors }`, or `null` for guests (whose settings stay in their browser); `accessToken` is a renewed login token; `providers` lists the external sign-in options that are configured; `icons` lists the built-in icons; `feedback` tells whether comments can be sent (see [Feedback setup](#feedback-setup)); `isAdmin` tells an admin (see **Admins** above) |
 | `POST /auth/guest` | Logs in as a new guest named `Guest-` and a random 3-digit number (e.g. `Guest-042`), with a random built-in icon. The token does not expire |
 | `POST /auth/transfer` | Body `{ previousToken }`, logged-in users only. Gives the seats of the user in `previousToken` to the current user in every session in memory (204), or `{ error }` (400) if the token is not valid or has expired |
 | `POST /auth/delete` | Saved users only (others: 401). Deletes the user (see **Deleting an account** above) and logs in a new guest with their seats |
@@ -490,7 +490,7 @@ The options dialog initially focuses its heading; its choices remain available t
 | `GET /api/tv` | Saved users only (others: 401). `[{ tvId, name, status }]`: the TVs paired with the user, by name, each `"Offline"` (not open), `"Available"`, `"InUse"` (showing another user's games) or `"Watching"` (showing theirs) |
 | `DELETE /api/tv/{tvId}` | Saved users only (others: 401). Unpairs the TV from the user, ending Watch on TV on it (204) |
 | `PUT /api/liked-games` | Saved users only (others: 401). Body: the games the user likes, e.g. `["Backgammon", "PokerHeist"]`, each existing and listed once. Saves them and returns `{ gameOrder }`, every game in the new order of the list of games, or `{ error }` (400) |
-| `PUT /api/settings` | Saved users only. Body `{ chat, sound, cards }`: the profile's **Chat in games** and **Sounds** settings (both `true` for new users) and **Card style** (`"New"`, the default when left out, or `"Classic"`). Saves them (204), or `{ error }` (400), e.g. for an unknown card style |
+| `PUT /api/settings` | Saved users only. Body `{ chat, sound, cards, cardColors }`: **Chat in games** and **Sounds** (both `true` for new users), **Card style** (`"New"` by default, or `"Classic"`) and **Card colors** (`"Four"` by default, or `"BlackRed"`). Saves them (204), or `{ error }` (400) for an unknown style or color scheme |
 | `POST /api/feedback` | Body `{ type, text, includeName, page, language }`, logged-in users only (guests too). `type` is `"Problem"`, `"Idea"` or `"Other"`; `text` has 1 to 2000 characters. Posts the comment as a GitHub issue and returns `{ url }`, its address. `{ error }` (400) for an invalid comment, 404 when feedback is not configured, 429 after 5 comments in an hour from the same user, `{ error }` (502) if GitHub refused or could not be reached |
 | `GET /health` | Health check |
 

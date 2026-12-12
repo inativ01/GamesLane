@@ -115,6 +115,9 @@ public static partial class UserRules
     /// </summary>
     public static bool IsCardStyle([NotNullWhen(true)] string? style) => style is not null && UserSettings.CardStyles.Contains(style);
 
+    /// <summary>Whether <paramref name="colors"/> is a supported card color scheme.</summary>
+    public static bool IsCardColors([NotNullWhen(true)] string? colors) => colors is not null && UserSettings.ColorSchemes.Contains(colors);
+
     /// <summary>
     /// Checks the games a user likes: game names (e.g. <c>PokerHeist</c>), each an existing game, listed once. On
     /// success, <paramref name="stored"/> is the list as saved: the names separated by commas.

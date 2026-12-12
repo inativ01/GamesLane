@@ -7,14 +7,16 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "canasta.js"), "utf8").replace(/\r\n/g, "\n");
+const commonSource = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "common.js"), "utf8").replace(/\r\n/g, "\n");
+const finalCardSource = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "final-card.js"), "utf8").replace(/\r\n/g, "\n");
 
-function loadFunction(name, globals = {}) {
-    const start = source.indexOf(`function ${name}(`);
+function loadFunction(name, globals = {}, code = source) {
+    const start = code.indexOf(`function ${name}(`);
     assert.notEqual(start, -1, `${name} is defined in canasta.js`);
-    const end = source.indexOf("\n}\n", start);
+    const end = code.indexOf("\n}\n", start);
     assert.notEqual(end, -1, `${name} has a function body`);
     const context = { ...globals };
-    vm.runInNewContext(`${source.slice(start, end + 2)}\nthis.testFunction = ${name};`, context);
+    vm.runInNewContext(`${code.slice(start, end + 2)}\nthis.testFunction = ${name};`, context);
     return context.testFunction;
 }
 
@@ -34,69 +36,95 @@ function loadDrawState() {
     return context;
 }
 
-test("the Canasta Joker uses a jester illustration and a vertical word label", () => {
-    const element = { children: [], replaceChildren(...children) { this.children = children; } };
-    const svgElement = (tag, attributes, ...children) => ({ tag, attributes, children });
-    const canastaJesterElement = loadFunction("canastaJesterElement", { svgElement });
-    const canastaCardElement = loadFunction("canastaCardElement", {
-        canastaCardFace: (card) => card.split("#")[0],
-        cardElement: (face, style) => {
-            assert.equal(face, "JOKER");
-            assert.equal(style, "Classic");
-            return element;
-        },
-        canastaJesterElement,
-        el: (tag, className, text) => ({ tag, className, text }),
-    });
-
-    canastaCardElement("JOKER#2");
-
-    const [jester, label] = element.children;
-    assert.equal(jester.tag, "svg");
-    assert.equal(jester.attributes.class, "canasta-jester");
-    assert.equal(jester.attributes.viewBox, "0 0 100 120");
-    assert.ok(jester.children.some(({ tag }) => tag === "ellipse"));
-    assert.ok(jester.children.every(({ tag }) => tag !== "rect"));
-    assert.equal(label.className, "canasta-joker-word");
-    assert.equal(label.text, "JOKER");
-});
-
-test("Canasta standard cards use the bundled artwork", () => {
-    const canastaCardImagePath = loadFunction("canastaCardImagePath");
+test("Byron Knoll cards and jokers have assets for both color schemes", () => {
+    const bkCardImagePath = loadFunction("bkCardImagePath", {}, commonSource);
     const suits = ["♣", "♦", "♥", "♠"];
     const ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 
-    for (const suit of suits) {
-        for (const rank of ranks) {
-            const assetPath = canastaCardImagePath(`${rank}${suit}`);
+    for (const colors of ["Four", "BlackRed"]) {
+        for (const face of [...suits.flatMap((suit) => ranks.map((rank) => `${rank}${suit}`)), "JOKER"]) {
+            const assetPath = bkCardImagePath(face, colors);
             assert.ok(fs.existsSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", ...assetPath.split("/").slice(1))),
                 `${assetPath} exists`);
         }
     }
+    assert.notEqual(bkCardImagePath("JOKER", "Four"), bkCardImagePath("JOKER", "BlackRed"));
+    assert.throws(() => bkCardImagePath("1♠", "Four"), /Unknown card face/);
+});
 
-    assert.throws(() => canastaCardImagePath("JOKER"), /Unknown Canasta card face/);
+test("shared cards render the selected style and color scheme", () => {
+    const makeElement = (tag, className, ...children) => {
+        const classes = new Set(className ? className.split(" ") : []);
+        return {
+            tag, children, classes,
+            classList: {
+                add: (name) => classes.add(name),
+                toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name),
+            },
+            append(...items) { this.children.push(...items); },
+            setAttribute() {},
+        };
+    };
+    const render = loadFunction("cardElement", {
+        el: makeElement,
+        t: (text) => text,
+        bkCardImagePath: loadFunction("bkCardImagePath", {}, commonSource),
+        SUIT_CLASSES: { "♣": "clubs" },
+        RANK_LABELS: {},
+        cardFace: () => ({}),
+        suitShape: () => ({}),
+    }, commonSource);
 
-    const element = { children: [], replaceChildren(...children) { this.children = children; } };
-    const canastaCardElement = loadFunction("canastaCardElement", {
-        canastaCardFace: (card) => card.split("#")[0],
-        cardElement: (face, style) => {
-            assert.equal(face, "Q♦");
-            assert.equal(style, "Classic");
-            return element;
-        },
-        canastaCardImagePath,
-        el: (tag, className) => ({ tag, className }),
-    });
+    const classic = render("Q♣", "Classic", "Four");
+    assert.ok(classic.classes.has("bk-card"));
+    assert.equal(classic.children[0].src, "/images/cards/bk/queen_of_clubs_four.png");
+    assert.equal(classic.children[0].alt, "");
+    const joker = render("JOKER", "Classic", "BlackRed");
+    assert.equal(joker.children[0].src, "/images/cards/bk/black_joker.svg");
+    const gamesLane = render("7♣", "New", "BlackRed");
+    assert.ok(gamesLane.classes.has("two-color"));
+    assert.ok(gamesLane.classes.has("clubs"));
+    assert.equal(render("7♣", "New", "Four").classes.has("two-color"), false);
+});
 
-    canastaCardElement("Q♦#2");
+test("guest settings preserve a selected color scheme and default to four colors", () => {
+    let stored = null;
+    const settings = loadFunction("userSettings", {
+        tvDisplay: false,
+        account: null,
+        SETTINGS_KEY: "settings",
+        localStorage: { getItem: () => stored },
+    }, commonSource);
+    assert.equal(settings().cardColors, "Four");
+    stored = JSON.stringify({ cards: "Classic", cardColors: "BlackRed" });
+    assert.equal(settings().cardColors, "BlackRed");
+    assert.equal(settings().cards, "Classic");
+});
 
-    assert.deepEqual(element.children, [{
-        tag: "img",
-        className: "canasta-card-art",
-        src: "/images/cards/canasta/queen_of_diamonds.png",
-        alt: "",
-        draggable: false,
-    }]);
+test("Canasta respects the selected style but forces black and red", () => {
+    for (const style of ["New", "Classic"]) {
+        const calls = [];
+        const render = loadFunction("canastaCardElement", {
+            canastaCardFace: (card) => card.split("#")[0],
+            userSettings: () => ({ cards: style, cardColors: "Four" }),
+            cardElement: (...args) => { calls.push(args); return {}; },
+        });
+        render("JOKER#2");
+        render("Q♦#1");
+        assert.deepEqual(calls, [["JOKER", style, "BlackRed"], ["Q♦", style, "BlackRed"]]);
+    }
+});
+
+test("Final Card forces GamesLane cards and four colors", () => {
+    const calls = [];
+    const render = loadFunction("finalCard", {
+        parseCard: () => ({ color: "Red", value: "7" }),
+        COLOR_SUITS: { R: "♥" },
+        cardName: () => "Red 7",
+        cardElement: (...args) => { calls.push(args); return { setAttribute() {} }; },
+    }, finalCardSource);
+    render("R7");
+    assert.deepEqual(calls, [["7♥", "New", "Four"]]);
 });
 
 test("a stock draw highlights each card added to the hand", () => {

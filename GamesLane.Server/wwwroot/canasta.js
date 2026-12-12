@@ -3,49 +3,8 @@
 const canastaCardFace = (card) => card.split("#")[0];
 const canastaCardCopy = (card) => card.split("#")[1];
 
-function canastaJesterElement() {
-    return svgElement("svg", { class: "canasta-jester", viewBox: "0 0 100 120", "aria-hidden": "true" },
-        svgElement("path", { fill: "#c0281b", d: "M17 50C9 35 14 18 24 7C31 23 39 28 49 30L43 52Z" }),
-        svgElement("path", { fill: "#5b2a86", d: "M43 52L49 30C44 16 49 8 57 2C65 16 68 27 62 34L64 52Z" }),
-        svgElement("path", { fill: "#d99b12", d: "M64 52L62 34C74 34 82 25 88 12C96 28 91 45 82 54Z" }),
-        svgElement("circle", { fill: "#f5c518", stroke: "#241c1a", "stroke-width": "3", cx: "24", cy: "8", r: "6" }),
-        svgElement("circle", { fill: "#f5c518", stroke: "#241c1a", "stroke-width": "3", cx: "57", cy: "4", r: "6" }),
-        svgElement("circle", { fill: "#f5c518", stroke: "#241c1a", "stroke-width": "3", cx: "88", cy: "13", r: "6" }),
-        svgElement("path", { fill: "#f5c518", stroke: "#241c1a", "stroke-width": "3", "stroke-linejoin": "round",
-            d: "M19 48Q50 59 81 48L77 59Q50 69 23 59Z" }),
-        svgElement("ellipse", { fill: "#f1c49b", stroke: "#241c1a", "stroke-width": "3", cx: "50", cy: "69", rx: "26", ry: "30" }),
-        svgElement("circle", { fill: "#241c1a", cx: "41", cy: "63", r: "3" }),
-        svgElement("circle", { fill: "#241c1a", cx: "59", cy: "63", r: "3" }),
-        svgElement("path", { fill: "none", stroke: "#241c1a", "stroke-width": "3", "stroke-linecap": "round",
-            d: "M42 79Q50 86 58 79" }),
-        svgElement("path", { fill: "#5b2a86", stroke: "#241c1a", "stroke-width": "3", "stroke-linejoin": "round",
-            d: "M27 88L37 91L34 103L45 96L50 109L56 96L67 103L64 91L75 87L68 82L33 82Z" }));
-}
-
-function canastaCardImagePath(face) {
-    const rank = face.slice(0, -1);
-    const assetRank = ({ J: "jack", Q: "queen", K: "king", A: "ace" })[rank] ?? rank;
-    const suit = ({ "♣": "clubs", "♦": "diamonds", "♥": "hearts", "♠": "spades" })[face.slice(-1)];
-    if (!suit || !/^(?:[2-9]|10|jack|queen|king|ace)$/.test(assetRank)) {
-        throw new Error(`Unknown Canasta card face: ${face}`);
-    }
-    const extension = ["jack", "queen", "king"].includes(assetRank) ? "png" : "svg";
-    return `/images/cards/canasta/${assetRank}_of_${suit}.${extension}`;
-}
-
 function canastaCardElement(card) {
-    const face = canastaCardFace(card);
-    const element = cardElement(face, "Classic");
-    if (face === "JOKER") {
-        element.replaceChildren(canastaJesterElement(), el("span", "canasta-joker-word", "JOKER"));
-    } else {
-        const image = el("img", "canasta-card-art");
-        image.src = canastaCardImagePath(face);
-        image.alt = "";
-        image.draggable = false;
-        element.replaceChildren(image);
-    }
-    return element;
+    return cardElement(canastaCardFace(card), userSettings().cards, "BlackRed");
 }
 const rankName = (rank) => t(({ 11: "Jack", 12: "Queen", 13: "King", 14: "Ace" })[rank] ?? String(rank));
 const canastaCardSuitOrder = { "♣": 0, "♦": 1, "♥": 2, "♠": 3 };

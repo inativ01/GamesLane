@@ -2,6 +2,12 @@ import XCTest
 @testable import GamesLane
 
 final class CardGamesTests: XCTestCase {
+    func testCanastaUsesRedAndBlackSuitColors() {
+        XCTAssertEqual(CardView.twoColorSuit("♥"), CardView.twoColorSuit("♦"))
+        XCTAssertEqual(CardView.twoColorSuit("♣"), CardView.twoColorSuit("♠"))
+        XCTAssertNotEqual(CardView.twoColorSuit("♥"), CardView.twoColorSuit("♠"))
+    }
+
     func testCanastaPublicStateAndObserverStatus() throws {
         let value: [String: Any] = [
             "players": 4, "target": 5000, "roundNumber": 2, "phase": "Playing", "dealer": 0, "turn": 1,

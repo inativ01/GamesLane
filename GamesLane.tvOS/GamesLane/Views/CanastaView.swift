@@ -19,7 +19,7 @@ struct CanastaView: View {
                         Text(texts.t("{n} cards", ["n": game.deck]))
                     }
                     VStack(spacing: 12) {
-                        CardView(text: game.discard.map(RummyState.face), size: 30)
+                        CardView(text: game.discard.map(RummyState.face), size: 30, twoColors: true)
                             .opacity(game.discard == nil ? 0.3 : 1)
                         Text(game.discardFrozen ? texts.t("Frozen") : texts.t("{n} cards", ["n": game.discardCount]))
                     }
@@ -78,7 +78,7 @@ struct CanastaView: View {
                             if meld.isCanasta {
                                 Text(texts.t(meld.isNatural ? "Natural canasta" : "Mixed canasta"))
                             }
-                            RummyCardRow(cards: meld.cards, size: 18, marked: [])
+                            RummyCardRow(cards: meld.cards, size: 18, marked: [], twoColors: true)
                         }
                         .font(.system(size: 20))
                         .padding(10)
