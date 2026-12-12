@@ -22,11 +22,28 @@ function canastaJesterElement() {
             d: "M27 88L37 91L34 103L45 96L50 109L56 96L67 103L64 91L75 87L68 82L33 82Z" }));
 }
 
+function canastaCardImagePath(face) {
+    const rank = face.slice(0, -1);
+    const assetRank = ({ J: "jack", Q: "queen", K: "king", A: "ace" })[rank] ?? rank;
+    const suit = ({ "♣": "clubs", "♦": "diamonds", "♥": "hearts", "♠": "spades" })[face.slice(-1)];
+    if (!suit || !/^(?:[2-9]|10|jack|queen|king|ace)$/.test(assetRank)) {
+        throw new Error(`Unknown Canasta card face: ${face}`);
+    }
+    const extension = ["jack", "queen", "king"].includes(assetRank) ? "png" : "svg";
+    return `/images/cards/canasta/${assetRank}_of_${suit}.${extension}`;
+}
+
 function canastaCardElement(card) {
     const face = canastaCardFace(card);
     const element = cardElement(face, "Classic");
     if (face === "JOKER") {
         element.replaceChildren(canastaJesterElement(), el("span", "canasta-joker-word", "JOKER"));
+    } else {
+        const image = el("img", "canasta-card-art");
+        image.src = canastaCardImagePath(face);
+        image.alt = "";
+        image.draggable = false;
+        element.replaceChildren(image);
     }
     return element;
 }

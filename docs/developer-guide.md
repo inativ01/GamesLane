@@ -135,6 +135,7 @@ GamesLane.Server/              ASP.NET Core backend
     manifest.webmanifest       Makes the site installable as an app (name, colors, start page, icons); linked from every page. The main screen (home.js) offers Install app: the browser's own dialog where it sends beforeinstallprompt (Chrome, Edge), otherwise on iPhone and iPad a dialog with the Share steps; not in the installed app (display-mode standalone), in the iPhone and Android apps (window.Capacitor.isNativePlatform()) or after Not now (installDismissed in localStorage)
     sw.js                      Service worker, registered by common.js: caches nothing (games are live); only when a page cannot be reached does it show a short offline page in the device's language, with Try again
     images/                    Logo (logo-32/180/256, and the app icons logo-192, logo-512 and logo-maskable-512, the logo inside the safe zone on the page background), the GamesLane name for the header, the main screen's backgrounds (menu-portrait.jpg, menu-landscape.jpg) and the card back (web-sized copies of the originals in docs/), the web TV app's background (tv-background.png, the Apple TV app icon's background layer), game pictures (SVG)
+    images/cards/canasta/     Byron Knoll's 52 public-domain card faces (Wikimedia Commons)
     images/poker-heist/        A picture (SVG) for each challenge and specialist card, named by the card's key, e.g. quick-access.svg
     images/flags/              Flags for the language picker
 GamesLane.Server.Tests/        Unit tests
@@ -166,6 +167,8 @@ GamesLane.tvOS/                Apple TV app (native SwiftUI, see Apple TV app be
 docs/                          This guide, the user manual, the App Store submission (app-store.md: the iPhone, iPad and Apple TV apps) and the Google Play submission (play-store.md): listings, privacy answers and review notes; original logo, name, splash and background pictures (kept out of git)
 ```
 
+The Canasta card faces come from Byron Knoll's [public-domain playing-card set on Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Playing_cards_set_by_Byron_Knoll).
+
 ### Source size
 
 Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-11. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
@@ -175,14 +178,14 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 43,450 | 29,451 |
-| CSS | 7,140 | 5,780 |
+| CSS | 7,152 | 5,790 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 5,368 | 5,091 |
 | Java | 446 | 341 |
-| JavaScript | 19,066 | 16,833 |
+| JavaScript | 19,121 | 16,881 |
 | Swift | 8,102 | 6,927 |
 | TypeScript | 40 | 27 |
-| **Total** | **83,870** | **64,620** |
+| **Total** | **83,937** | **64,678** |
 
 ## Sessions and seats
 

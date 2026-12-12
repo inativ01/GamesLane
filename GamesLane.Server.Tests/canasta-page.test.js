@@ -61,6 +61,44 @@ test("the Canasta Joker uses a jester illustration and a vertical word label", (
     assert.equal(label.text, "JOKER");
 });
 
+test("Canasta standard cards use the bundled artwork", () => {
+    const canastaCardImagePath = loadFunction("canastaCardImagePath");
+    const suits = ["♣", "♦", "♥", "♠"];
+    const ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+
+    for (const suit of suits) {
+        for (const rank of ranks) {
+            const assetPath = canastaCardImagePath(`${rank}${suit}`);
+            assert.ok(fs.existsSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", ...assetPath.split("/").slice(1))),
+                `${assetPath} exists`);
+        }
+    }
+
+    assert.throws(() => canastaCardImagePath("JOKER"), /Unknown Canasta card face/);
+
+    const element = { children: [], replaceChildren(...children) { this.children = children; } };
+    const canastaCardElement = loadFunction("canastaCardElement", {
+        canastaCardFace: (card) => card.split("#")[0],
+        cardElement: (face, style) => {
+            assert.equal(face, "Q♦");
+            assert.equal(style, "Classic");
+            return element;
+        },
+        canastaCardImagePath,
+        el: (tag, className) => ({ tag, className }),
+    });
+
+    canastaCardElement("Q♦#2");
+
+    assert.deepEqual(element.children, [{
+        tag: "img",
+        className: "canasta-card-art",
+        src: "/images/cards/canasta/queen_of_diamonds.png",
+        alt: "",
+        draggable: false,
+    }]);
+});
+
 test("a stock draw highlights each card added to the hand", () => {
     const newlyDrawnCards = loadFunction("newlyDrawnCards");
     const added = Array.from(newlyDrawnCards(

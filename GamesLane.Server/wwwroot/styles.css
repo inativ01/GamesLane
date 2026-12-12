@@ -6989,7 +6989,7 @@ main.canasta {
 
 .canasta-meld .card {
     width: 2rem;
-    height: 2.8rem;
+    height: 2.9rem;
 }
 
 .canasta-badge {
@@ -7058,7 +7058,19 @@ main.canasta {
 
 .canasta-card .card {
     width: 4.4rem;
-    height: 6.16rem;
+    height: 6.38rem;
+}
+
+.canasta .card.classic:not(.joker) {
+    padding: 0;
+    background: transparent;
+}
+
+.canasta-card-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
 }
 
 .canasta .card.classic.joker .canasta-jester {
@@ -7114,12 +7126,12 @@ main.canasta {
 
     .canasta-card .card {
         width: 3.8rem;
-        height: 5.32rem;
+        height: 5.51rem;
     }
 
     .canasta-meld .card {
         width: 1.8rem;
-        height: 2.5rem;
+        height: 2.61rem;
     }
 }
 
@@ -7135,6 +7147,6 @@ main.canasta {
 
     .canasta-card .card {
         width: 4.8rem;
-        height: 6.72rem;
+        height: 6.96rem;
     }
 }
