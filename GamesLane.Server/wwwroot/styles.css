@@ -7018,6 +7018,7 @@ main.canasta {
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
+    direction: ltr;
     justify-content: safe center;
     padding: 0.75rem 0.25rem 0.8rem;
 }
@@ -7048,9 +7049,8 @@ main.canasta {
 }
 
 .canasta-card.just-drawn {
-    border-color: var(--gold);
-    box-shadow: 0 0 0.8rem var(--gold);
-    outline: 0.15rem solid var(--gold);
+    box-shadow: 0 0 0.8rem var(--blue);
+    outline: 0.15rem solid var(--blue);
     outline-offset: 0.1rem;
     transform: translateY(-0.35rem);
     z-index: 2;
@@ -7061,32 +7061,41 @@ main.canasta {
     height: 6.16rem;
 }
 
-.canasta-card .card.classic.joker .classic-joker-face {
-    font-size: 2.8em;
+.canasta .card.classic.joker .canasta-joker-face {
+    line-height: 1;
 }
 
-.canasta-card .card.classic.joker .classic-joker-word {
+.canasta .card.classic.joker .canasta-joker-word {
     position: absolute;
-    top: 50%;
-    right: 0.1em;
+    top: 0.16em;
+    left: 0.16em;
     writing-mode: vertical-rl;
+    text-orientation: upright;
     font-size: 0.42em;
     line-height: 1;
-    transform: translateY(-50%);
+    letter-spacing: 0.02em;
 }
 
-.canasta-discard .card.classic.joker .classic-joker-face {
+.canasta-card .card.classic.joker .canasta-joker-face {
+    font-size: clamp(2.8em, 12vw, 3.8em);
+}
+
+.canasta-discard .card.classic.joker .canasta-joker-face {
     font-size: 2.1em;
 }
 
-.canasta-discard .card.classic.joker .classic-joker-word {
-    position: absolute;
-    top: 50%;
-    right: 0.1em;
-    writing-mode: vertical-rl;
+.canasta-discard .card.classic.joker .canasta-joker-word {
     font-size: 0.35em;
-    line-height: 1;
-    transform: translateY(-50%);
+}
+
+.canasta-meld .card.classic.joker .canasta-joker-face {
+    font-size: 1.2em;
+}
+
+.canasta-meld .card.classic.joker .canasta-joker-word {
+    top: 0.06em;
+    left: 0.06em;
+    font-size: 0.22em;
 }
 
 .canasta-results {

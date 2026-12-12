@@ -2,7 +2,14 @@
 
 const canastaCardFace = (card) => card.split("#")[0];
 const canastaCardCopy = (card) => card.split("#")[1];
-const canastaCardElement = (card) => cardElement(canastaCardFace(card), "Classic");
+function canastaCardElement(card) {
+    const face = canastaCardFace(card);
+    const element = cardElement(face, "Classic");
+    if (face === "JOKER") {
+        element.replaceChildren(el("span", "canasta-joker-face", "🤡"), el("span", "canasta-joker-word", "JOKER"));
+    }
+    return element;
+}
 const rankName = (rank) => t(({ 11: "Jack", 12: "Queen", 13: "King", 14: "Ace" })[rank] ?? String(rank));
 const canastaCardSuitOrder = { "♣": 0, "♦": 1, "♥": 2, "♠": 3 };
 const canastaCardRank = (card) => {

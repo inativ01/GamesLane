@@ -8,12 +8,12 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "canasta.js"), "utf8").replace(/\r\n/g, "\n");
 
-function loadFunction(name) {
+function loadFunction(name, globals = {}) {
     const start = source.indexOf(`function ${name}(`);
     assert.notEqual(start, -1, `${name} is defined in canasta.js`);
     const end = source.indexOf("\n}\n", start);
     assert.notEqual(end, -1, `${name} has a function body`);
-    const context = {};
+    const context = { ...globals };
     vm.runInNewContext(`${source.slice(start, end + 2)}\nthis.testFunction = ${name};`, context);
     return context.testFunction;
 }
@@ -33,6 +33,26 @@ function loadDrawState() {
     vm.runInContext(`${definitions}\nthis.updateDrawnCards = updateDrawnCards;`, context);
     return context;
 }
+
+test("the Canasta Joker uses a clown face and a vertical word label", () => {
+    const element = { children: [], replaceChildren(...children) { this.children = children; } };
+    const canastaCardElement = loadFunction("canastaCardElement", {
+        canastaCardFace: (card) => card.split("#")[0],
+        cardElement: (face, style) => {
+            assert.equal(face, "JOKER");
+            assert.equal(style, "Classic");
+            return element;
+        },
+        el: (tag, className, text) => ({ tag, className, text }),
+    });
+
+    canastaCardElement("JOKER#2");
+
+    assert.deepEqual(element.children.map(({ className, text }) => [className, text]), [
+        ["canasta-joker-face", "🤡"],
+        ["canasta-joker-word", "JOKER"],
+    ]);
+});
 
 test("a stock draw highlights each card added to the hand", () => {
     const newlyDrawnCards = loadFunction("newlyDrawnCards");
