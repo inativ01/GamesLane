@@ -133,6 +133,9 @@ GamesLane.Server/              ASP.NET Core backend
     dominoes.html/.js          Dominoes page, using dominoes-layout.js and shared trick-taking components
     rummy.html/.js             Rummy page, using shared trick-taking components
     spit.html/.js              Speed page
+    wolf-and-sheep.html/.js    Wolf and Sheep page, with a board of squares
+    mancala.html/.js           Mancala page
+    nine-mens-morris.html/.js  Nine Men's Morris page, with an SVG board
     tv.html/.js                The web TV app (Google TV, LG, Samsung): registering, the pairing code and QR code, waiting, and the game's own page in a frame as a TV (see Web TV app below)
     manifest.webmanifest       Makes the site installable as an app (name, colors, start page, icons); linked from every page. The main screen (home.js) offers Install app: the browser's own dialog where it sends beforeinstallprompt (Chrome, Edge), otherwise on iPhone and iPad a dialog with the Share steps; not in the installed app (display-mode standalone), in the iPhone and Android apps (window.Capacitor.isNativePlatform()) or after Not now (installDismissed in localStorage)
     sw.js                      Service worker, registered by common.js: caches nothing (games are live); only when a page cannot be reached does it show a short offline page in the device's language, with Try again
@@ -170,21 +173,21 @@ docs/                          This guide, the user manual, the App Store submis
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-12. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-13. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
-| C# | 43,092 | 29,175 |
-| CSS | 7,232 | 5,863 |
+| C# | 37,745 | 25,177 |
+| CSS | 7,232 | 5,864 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 5,716 | 5,434 |
 | Java | 446 | 341 |
-| JavaScript | 19,107 | 16,857 |
+| JavaScript | 19,107 | 16,862 |
 | Swift | 8,371 | 7,175 |
 | TypeScript | 40 | 27 |
-| **Total** | **84,266** | **65,041** |
+| **Total** | **78,915** | **61,050** |
 
 ## Sessions and seats
 

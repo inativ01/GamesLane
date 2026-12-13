@@ -1,4 +1,4 @@
-﻿html.admin-only-page:not(.admin-authorized) body {
+html.admin-only-page:not(.admin-authorized) body {
     visibility: hidden;
 }
 

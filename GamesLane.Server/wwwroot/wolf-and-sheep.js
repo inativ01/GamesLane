@@ -44,9 +44,7 @@ function move(index) {
         if (activeSeat === 0) return;
         selected = -1;
         activeTargets.clear();
-        return;
-    }
-    if (squares[index].dataset.piece === (activeSeat === 0 ? "Wolf" : "Sheep")) {
+    } else if (squares[index].dataset.piece === (activeSeat === 0 ? "Wolf" : "Sheep")) {
         selected = index;
         activeTargets = targetsFor(lastGame, index);
     }

@@ -8,7 +8,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 - [Public games](#public-games)
 - [During a game](#during-a-game)
 - [Game options](#game-options)
-- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Speed](#speed)
+- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Speed](#speed), [Wolf and Sheep](#wolf-and-sheep), [Mancala](#mancala), [Nine Men's Morris](#nine-mens-morris)
 - [Installing the app](#installing-the-app)
 - [Watching on a TV](#watching-on-a-tv)
 - [Languages](#languages)
@@ -55,7 +55,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
   | Game | Players |
   | --- | --- |
-  | Tic-tac-toe, Backgammon, Speed | 2 |
+  | Tic-tac-toe, Backgammon, Speed, Wolf and Sheep, Mancala, Nine Men's Morris | 2 |
   | Poker Heist | 3–8 |
   | Rich man, poor man | 4–12 |
   | 5 Dice | 1–8 |
@@ -120,7 +120,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 ### Wolf and Sheep
 
 - The sheep player moves one of the four sheep diagonally forward; the wolf player moves the wolf diagonally forward or backward. The wolf is selected automatically: tap an empty diagonal square to move it. To move a sheep, tap it, then an empty diagonal square.
-- The wolf wins by reaching the sheep's starting edge. The sheep win by blocking the wolf so it cannot move.
+- The wolf wins by reaching the sheep's starting edge. The sheep win by blocking the wolf so it cannot move. The wolf also wins if the sheep have no legal move.
 
 ### Mancala
 

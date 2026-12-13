@@ -241,7 +241,7 @@ function renderMancala(game, state, view) {
             const bowl = seat === 0 ? pit : 7 + pit;
             const number = game.bowls[bowl];
             button.setAttribute("aria-label", t("Pit {n}, {seeds} seeds", { n: pit + 1, seeds: number }));
-            button.disabled = animation !== null || !myTurn || seat !== game.currentTurn;
+            button.disabled = animation !== null || !myTurn || seat !== game.currentTurn || number === 0;
             button.classList.toggle("acting", myTurn && seat === game.currentTurn);
         }
     }
