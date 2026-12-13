@@ -141,6 +141,8 @@ function renderTeams(game, state) {
 
 function renderHands(game, view) {
     const root = $("canasta-hands");
+    const scrollPositions = new Map([...root.querySelectorAll(".canasta-hand")].map((hand) =>
+        [hand.dataset.seat, hand.querySelector(".canasta-cards").scrollLeft]));
     root.replaceChildren();
     const hands = view.private?.hands ?? [];
     if (!hands.length) {
@@ -150,17 +152,20 @@ function renderHands(game, view) {
 
     for (const hand of hands) {
         const section = el("section", `canasta-hand${game.turn === hand.seat ? " my-turn" : ""}`);
+        section.dataset.seat = String(hand.seat);
         section.append(el("h4", "", t("Seat {n}", { n: hand.seat + 1 })));
-        const cards = el("div", "canasta-cards");
+        const cards = el("div", "canasta-cards rp-cards");
         for (const card of canastaCardSort(hand.cards)) {
             const selected = selectedSeat === hand.seat && selectedCards.has(card);
-            cards.append(renderCard(card, selected, drawnCards.has(card), () => {
+            const button = renderCard(card, selected, drawnCards.has(card), () => {
                 toggleCanastaCardSelection(hand, card);
                 canasta.refresh();
-            }));
+            });
+            cards.append(el("span", "rp-slot", button));
         }
         section.append(cards);
         root.append(section);
+        cards.scrollLeft = scrollPositions.get(String(hand.seat)) ?? 0;
     }
 }
 

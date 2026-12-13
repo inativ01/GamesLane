@@ -115,6 +115,43 @@ test("Canasta respects the selected style but forces black and red", () => {
     }
 });
 
+test("Canasta hands use the shared overlapping card layout", () => {
+    const element = (tag, className, ...children) => ({
+        tag, className, children, dataset: {}, scrollLeft: 0,
+        append(...items) { this.children.push(...items); },
+        replaceChildren(...items) { this.children = items; },
+        querySelectorAll(selector) {
+            return this.children.filter((child) => child.className.split(" ").includes(selector.slice(1)));
+        },
+        querySelector(selector) { return this.querySelectorAll(selector)[0]; },
+    });
+    const root = element("div", "");
+    const renderHands = loadFunction("renderHands", {
+        $: () => root,
+        el: element,
+        t: (text) => text,
+        canastaCardSort: (cards) => cards,
+        selectedSeat: 0,
+        selectedCards: new Set(["7♣#1"]),
+        drawnCards: new Set(["A♥#1"]),
+        renderCard: (card, selected, drawn) => ({ card, selected, drawn }),
+    });
+
+    renderHands({ turn: 0 }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "A♥#1"] }] } });
+
+    const hand = root.children[0];
+    const cards = hand.children[1];
+    assert.ok(cards.className.split(" ").includes("rp-cards"));
+    assert.deepEqual(cards.children.map((slot) => slot.className), ["rp-slot", "rp-slot"]);
+    assert.deepEqual(cards.children.map((slot) => slot.children[0]), [
+        { card: "7♣#1", selected: true, drawn: false },
+        { card: "A♥#1", selected: false, drawn: true },
+    ]);
+    cards.scrollLeft = 150;
+    renderHands({ turn: 0 }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "A♥#1"] }] } });
+    assert.equal(root.children[0].children[1].scrollLeft, 150);
+});
+
 test("Final Card forces GamesLane cards and four colors", () => {
     const calls = [];
     const render = loadFunction("finalCard", {

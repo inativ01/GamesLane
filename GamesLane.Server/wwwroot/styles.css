@@ -4766,7 +4766,8 @@ main.tricks .my-hand.my-turn {
 /* The hand, from low to high left to right in every language. The cards overlap, each showing its top-left corner,
    and their slots narrow further when the hand is wider than the panel; the last card keeps its full width. A long
    hand on a phone takes two rows. */
-.rp-hand .rp-cards {
+.rp-hand .rp-cards,
+.canasta-hand .rp-cards {
     --rp-card: calc(clamp(1.8rem, min(8vw, 5.2vh), 3rem) * var(--card-fit, 1));
     display: flex;
     flex-wrap: nowrap;
@@ -6913,38 +6914,27 @@ main.canasta {
     margin: 0 0 0.45rem;
 }
 
-.canasta-cards {
-    display: flex;
-    flex-wrap: nowrap;
+.canasta-hand .canasta-cards {
     overflow-x: auto;
-    direction: ltr;
     justify-content: safe center;
     padding: 0.75rem 0.25rem 0.8rem;
 }
 
+.canasta-cards .rp-slot:not(:last-child) {
+    min-width: calc(1.1 * var(--rp-card));
+}
+
 .canasta-card {
     position: relative;
-    flex: 0 0 auto;
-    margin-inline-start: -2.7rem;
     padding: 0.15rem;
     border: 2px solid transparent;
     border-radius: 0.45rem;
     background: transparent;
 }
 
-.canasta-card:first-child {
-    margin-inline-start: 0;
-}
-
-.canasta-card:hover,
-.canasta-card:focus-visible {
-    z-index: 1;
-}
-
 .canasta-card[aria-pressed="true"] {
     border-color: var(--gold);
     transform: translateY(-0.3rem);
-    z-index: 2;
 }
 
 .canasta-card.just-drawn {
@@ -6952,12 +6942,6 @@ main.canasta {
     outline: 0.15rem solid var(--blue);
     outline-offset: 0.1rem;
     transform: translateY(-0.35rem);
-    z-index: 2;
-}
-
-.canasta-card .card {
-    width: 4.4rem;
-    height: 6.38rem;
 }
 
 .canasta-results {
@@ -6975,15 +6959,6 @@ main.canasta {
         grid-template-columns: 1fr;
     }
 
-    .canasta-card {
-        margin-inline-start: -2.95rem;
-    }
-
-    .canasta-card .card {
-        width: 3.8rem;
-        height: 5.51rem;
-    }
-
     .canasta-meld .card {
         width: 1.8rem;
         height: 2.61rem;
@@ -6994,14 +6969,5 @@ main.canasta {
     main.canasta {
         width: calc(100% - 1.5rem);
         max-width: none;
-    }
-
-    .canasta-card {
-        margin-inline-start: -3.7rem;
-    }
-
-    .canasta-card .card {
-        width: 4.8rem;
-        height: 6.96rem;
     }
 }

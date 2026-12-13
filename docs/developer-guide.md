@@ -68,7 +68,7 @@ GameHub ──► GameSessionStore ──► SessionRepository ──► Session
 
   The admin page is English only. It shows an SVG graph of games started per day over the last N days (1–365, 30 by default; a checkbox per game shows or hides its line, remembered in `localStorage`), each game's total, and the **Activity** report over the same days: visits per day, activity per game (opened, created, joined, started, finished, finished of started, invites opened, invited joins), and visits by return, source and language.
 - **Pages:** `common.js` provides authentication, the SignalR connection, the session lobby and the shared game-page framework. `startSessionPage(gameType, render, seatRole)` enters and reconnects to a session, passes public and private state to the game page, and supplies `view` with the user's seats and change tracking. It also manages the session menu, chat, invite dialog, status, waiting and seat-offer dialogs, game options and screen-awake state. Games mark the status with 👉 or ⏳, and place turn and between-round actions in `.game-actions`; the framework uses these to highlight the status and play the turn chime. `view.changed` suppresses change events on the first update except after the lobby. `fitSessionInfo` adapts the session header to available space; game-specific fitters register with `addFitter` and run after updates and on resize. `fitHandPanel`, `fitScores` and `placeScores` handle shared responsive layouts, while Rummy uses `fitRummy` and `fitRummyButtons`. Each game page supplies its own rendering and hub actions.
-  User preferences come from `userSettings()` and `saveSettings()`; pages refresh on `SETTINGS_EVENT`. `cardElement` renders the chosen card style and colors; Canasta forces black and red, while Final Card uses four-color GamesLane cards. The Apple TV app uses its own GamesLane cards, with black and red in Canasta. `GAME_SOUNDS`, `playSound` and `playGameSound` provide shared audio, respecting the sound preference; `SOUND_FILES` supplies recorded alternatives from Kenney's Casino Audio (CC0) with synthesized fallbacks. On iPhones, `navigator.audioSession.type` is ambient so other audio can continue. `showShuffle`, `showBanner`, `flyFrom`, `flyCard`, `animateSince` and `celebrate` provide shared animations and notifications; reduced-motion settings are respected. `startHelp` loads the localized help page and opens the relevant sections.
+  User preferences come from `userSettings()` and `saveSettings()`; pages refresh on `SETTINGS_EVENT`. `cardElement` renders the chosen card style and colors; Canasta forces black and red, while Final Card uses four-color GamesLane cards. Canasta's hands use the shared responsive card sizing and overlapping slots, preserving each hand's horizontal scroll position across updates. The Apple TV app uses its own GamesLane cards, with black and red in Canasta. `GAME_SOUNDS`, `playSound` and `playGameSound` provide shared audio, respecting the sound preference; `SOUND_FILES` supplies recorded alternatives from Kenney's Casino Audio (CC0) with synthesized fallbacks. On iPhones, `navigator.audioSession.type` is ambient so other audio can continue. `showShuffle`, `showBanner`, `flyFrom`, `flyCard`, `animateSince` and `celebrate` provide shared animations and notifications; reduced-motion settings are respected. `startHelp` loads the localized help page and opens the relevant sections.
 
 ## Project structure
 
@@ -178,14 +178,14 @@ Tracked implementation and test files, including HTML, CSS, build scripts and mi
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 38,166 | 25,499 |
-| CSS | 7,007 | 5,673 |
+| CSS | 6,973 | 5,645 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 5,368 | 5,091 |
 | Java | 446 | 341 |
-| JavaScript | 19,109 | 16,881 |
+| JavaScript | 19,151 | 16,920 |
 | Swift | 8,346 | 7,153 |
 | TypeScript | 40 | 27 |
-| **Total** | **78,740** | **60,835** |
+| **Total** | **78,748** | **60,846** |
 
 ## Sessions and seats
 
