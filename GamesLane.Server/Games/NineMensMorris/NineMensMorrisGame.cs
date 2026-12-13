@@ -53,6 +53,12 @@ public sealed class NineMensMorrisGame : INineMensMorrisGame
             return false;
         }
 
+        if (_mustRemove)
+        {
+            error = "You must remove an opponent's piece first.";
+            return false;
+        }
+
         if (Phase != MorrisPhase.Placing || _piecesToPlace[seat] == 0)
         {
             error = "You cannot place a piece now.";
@@ -84,6 +90,12 @@ public sealed class NineMensMorrisGame : INineMensMorrisGame
     {
         if (!CanAct(seat, out error))
         {
+            return false;
+        }
+
+        if (_mustRemove)
+        {
+            error = "You must remove an opponent's piece first.";
             return false;
         }
 

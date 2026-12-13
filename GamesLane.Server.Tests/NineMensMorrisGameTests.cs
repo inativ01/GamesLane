@@ -29,6 +29,49 @@ public class NineMensMorrisGameTests
     }
 
     [Fact]
+    public void A_mill_must_be_resolved_before_another_placement()
+    {
+        var game = new NineMensMorrisGame();
+        foreach (var (seat, point) in new[] { (0, 0), (1, 8), (0, 1), (1, 9), (0, 2) })
+        {
+            Place(game, seat, point);
+        }
+
+        Assert.False(game.TryPlace(0, 3, out var error));
+        Assert.Equal("You must remove an opponent's piece first.", error);
+        Assert.Equal(MorrisPiece.None, game.Board[3]);
+        Assert.Equal(0, game.CurrentTurn);
+        Assert.True(game.MustRemove);
+        Assert.True(game.TryRemove(0, 8, out error), error);
+        Assert.Equal(1, game.CurrentTurn);
+    }
+
+    [Fact]
+    public void A_mill_must_be_resolved_before_another_move()
+    {
+        var game = new NineMensMorrisGame();
+        var places = new[]
+        {
+            (0, 0), (1, 3), (0, 2), (1, 5), (0, 4), (1, 7), (0, 8), (1, 10), (0, 12),
+            (1, 14), (0, 17), (1, 18), (0, 20), (1, 22), (0, 6), (1, 11), (0, 9), (1, 15),
+        };
+        foreach (var (seat, point) in places)
+        {
+            Place(game, seat, point);
+        }
+
+        Assert.True(game.TryMove(0, 0, 1, out var error), error);
+        Assert.True(game.MustRemove);
+        Assert.False(game.TryMove(0, 17, 16, out error));
+        Assert.Equal("You must remove an opponent's piece first.", error);
+        Assert.Equal(MorrisPiece.PlayerOne, game.Board[17]);
+        Assert.Equal(MorrisPiece.None, game.Board[16]);
+        Assert.Equal(0, game.CurrentTurn);
+        Assert.True(game.TryRemove(0, 3, out error), error);
+        Assert.Equal(1, game.CurrentTurn);
+    }
+
+    [Fact]
     public void A_piece_in_a_mill_cannot_be_removed_while_the_opponent_has_a_piece_outside_one()
     {
         var game = new NineMensMorrisGame();

@@ -49,7 +49,7 @@ function canMoveTo(game, from, to) {
 function renderMorris(game, state, view) {
     if (lastTurn !== game.currentTurn || game.mustRemove) selected = -1;
     lastTurn = game.currentTurn;
-    const me = view.isMe(game.currentTurn) && !game.winner && !game.isDraw;
+    const me = view.isMe(game.currentTurn) && game.winner === null && !game.isDraw;
     points.forEach((button, point) => {
         const piece = game.board[point];
         const ownPiece = piece === pieceFor(game.currentTurn);
@@ -85,7 +85,7 @@ function renderMorris(game, state, view) {
         before: el("span", "score-mark", t(seat === 0 ? "White" : "Black")),
         score: game.board.filter(piece => piece === pieceFor(seat)).length,
         extra: game.phase === "Placing" ? t("{n} to place", { n: game.piecesToPlace[seat] }) : "",
-        acting: !game.winner && !game.isDraw && game.currentTurn === seat,
+        acting: game.winner === null && !game.isDraw && game.currentTurn === seat,
     })));
 }
 
