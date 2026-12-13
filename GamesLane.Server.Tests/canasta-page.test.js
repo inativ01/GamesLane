@@ -36,6 +36,147 @@ function loadDrawState() {
     return context;
 }
 
+function loadCanastaInteraction(call = () => Promise.resolve()) {
+    const nodes = new Map();
+    const element = (tag, className, ...children) => ({
+        tag, className, children, hidden: false, disabled: false, _value: "", selected: false,
+        get value() { return this._value; },
+        set value(value) { this._value = value; },
+        append(child) {
+            this.children.push(child);
+            if (this.tag === "select" && !this.selected) {
+                this._value = child.value;
+                this.selected = true;
+            }
+        },
+        replaceChildren(...items) {
+            this.children = [];
+            this._value = "";
+            this.selected = false;
+            for (const item of items) this.append(item);
+        },
+    });
+    const $ = (id) => {
+        if (!nodes.has(id)) nodes.set(id, element(id === "canasta-rank" ? "select" : "div", ""));
+        return nodes.get(id);
+    };
+    const context = vm.createContext({ $, el: element, t: (text) => text, call, canasta: { sessionId: "test", refresh() {} } });
+    const end = source.indexOf('const canasta = startSessionPage(');
+    assert.notEqual(end, -1);
+    vm.runInContext(`${source.slice(0, end)}
+        this.interaction = {
+            toggle: toggleCanastaCardSelection,
+            sync: syncCanastaSelection,
+            render: renderCanastaActions,
+            send: sendCanasta,
+            select(seat, cards) { selectedSeat = seat; selectedCards = new Set(cards); selectionVersion++; },
+            state(game, view) { currentGame = game; currentView = view; },
+            selected() { return [...selectedCards]; },
+        };`, context);
+    return { ...context.interaction, $ };
+}
+
+test("selecting a different natural rank clears the old selection, but wild cards are individual", () => {
+    const ui = loadCanastaInteraction();
+    const hand = { seat: 0, cards: ["A♦#1", "A♥#1", "K♣#1", "K♠#1", "2♣#1", "JOKER#1"] };
+    const game = { turn: 0 };
+    const view = { private: { hands: [hand] } };
+    ui.state(game, view);
+
+    ui.toggle(hand, "A♦#1");
+    ui.toggle(hand, "2♣#1");
+    assert.deepEqual(Array.from(ui.selected()), ["A♦#1", "A♥#1", "2♣#1"]);
+    ui.toggle(hand, "K♣#1");
+    assert.deepEqual(Array.from(ui.selected()), ["K♣#1", "K♠#1"]);
+    ui.toggle(hand, "JOKER#1");
+    assert.deepEqual(Array.from(ui.selected()), ["K♣#1", "K♠#1", "JOKER#1"]);
+});
+
+test("red threes are selected and locked on the active turn", () => {
+    const ui = loadCanastaInteraction();
+    const hand = { seat: 0, cards: ["3♦#1", "3♥#1", "A♣#1"], canPlayRedThree: true };
+    const game = { turn: 0 };
+    const view = { private: { hands: [hand] } };
+    ui.state(game, view);
+    ui.select(0, ["A♣#1"]);
+    ui.sync(game, view);
+    assert.deepEqual(Array.from(ui.selected()), ["3♦#1", "3♥#1"]);
+    ui.toggle(hand, "3♦#1");
+    ui.toggle(hand, "A♣#1");
+    assert.deepEqual(Array.from(ui.selected()), ["3♦#1", "3♥#1"]);
+    hand.cards = ["A♣#1", "K♣#1"];
+    hand.canPlayRedThree = false;
+    ui.sync(game, view);
+    assert.deepEqual(Array.from(ui.selected()), []);
+});
+
+test("meld and discard actions reflect cards and the team's existing melds", () => {
+    const ui = loadCanastaInteraction();
+    const hand = { seat: 0, canMeld: true, canDiscard: true };
+    const view = { private: { hands: [hand] } };
+    const game = { turn: 0, teams: [{ seats: [0, 2], melds: [] }, { seats: [1, 3], melds: [{ rank: 7, cards: ["7♣#1", "7♥#1", "7♠#1"] }] }] };
+
+    ui.select(0, ["A♦#1", "A♥#1", "A♠#1"]);
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-meld").hidden, false);
+    assert.equal(ui.$("canasta-rank").hidden, true);
+    assert.equal(ui.$("canasta-discard-card").hidden, true);
+
+    ui.select(0, ["JOKER#1"]);
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-meld").hidden, true);
+    assert.equal(ui.$("canasta-rank").hidden, true);
+    assert.equal(ui.$("canasta-no-meld").hidden, false);
+    assert.equal(ui.$("canasta-discard-card").hidden, false);
+
+    game.teams[0].melds = [
+        { rank: 14, cards: ["A♣#1", "A♦#1", "A♥#1"] },
+        { rank: 13, cards: ["K♣#1", "K♦#1", "K♥#1"] },
+    ];
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-rank").hidden, false);
+    assert.deepEqual(ui.$("canasta-rank").children.map((option) => option.value), ["", "14", "13"]);
+    assert.equal(ui.$("canasta-meld").disabled, true);
+    ui.$("canasta-rank").value = "14";
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-meld").hidden, false);
+    assert.equal(ui.$("canasta-meld").disabled, false);
+
+    game.teams[0].melds[0].cards.push("2♣#1", "2♦#1", "JOKER#2");
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-meld").hidden, true);
+    ui.$("canasta-rank").value = "13";
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-meld").hidden, false);
+
+    ui.select(0, ["A♦#1", "2♣#2"]);
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-rank").hidden, true);
+    assert.equal(ui.$("canasta-meld").hidden, true);
+});
+
+test("failed actions preserve selection and successful actions do not erase newer choices", async () => {
+    const requests = [];
+    const ui = loadCanastaInteraction(() => new Promise((resolve, reject) => requests.push({ resolve, reject })));
+    const hand = { seat: 0, cards: ["A♣#1", "A♥#1", "K♣#1"] };
+    ui.state({ turn: 0 }, { private: { hands: [hand] } });
+    ui.select(0, ["A♣#1", "A♥#1"]);
+    ui.send("MeldCanastaCards", 0);
+    requests.shift().reject(new Error("rejected"));
+    await new Promise(setImmediate);
+    assert.deepEqual(Array.from(ui.selected()), ["A♣#1", "A♥#1"]);
+
+    ui.send("MeldCanastaCards", 0);
+    ui.toggle(hand, "K♣#1");
+    requests.shift().resolve();
+    await new Promise(setImmediate);
+    assert.deepEqual(Array.from(ui.selected()), ["K♣#1"]);
+    ui.send("DiscardCanastaCard", 0);
+    requests.shift().resolve();
+    await new Promise(setImmediate);
+    assert.deepEqual(Array.from(ui.selected()), []);
+});
+
 test("Byron Knoll cards and jokers have assets for both color schemes", () => {
     const bkCardImagePath = loadFunction("bkCardImagePath", {}, commonSource);
     const suits = ["♣", "♦", "♥", "♠"];
@@ -202,6 +343,10 @@ test("a red three replacement is highlighted, but unrelated hand additions are n
     assert.deepEqual(
         Array.from(newlyDrawnCards({ kind: "PlayedRedThree" }, previous, ["9♠#1", "Q♦#1"])),
         ["Q♦#1"],
+    );
+    assert.deepEqual(
+        Array.from(newlyDrawnCards({ kind: "PlayedRedThree" }, previous, ["9♠#1", "Q♦#1", "K♣#1"])),
+        ["Q♦#1", "K♣#1"],
     );
     assert.deepEqual(
         Array.from(newlyDrawnCards({ kind: "TookDiscard" }, previous, ["9♠#1", "Q♦#1"])),

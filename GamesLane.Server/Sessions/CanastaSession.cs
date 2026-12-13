@@ -68,6 +68,9 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
             ? (game.TryPlayRedThree(player, parsed!, out var e), e)
             : (false, "Unknown card."), out error);
 
+    public bool TryPlayRedThrees(string userKey, int seat, [NotNullWhen(false)] out string? error) =>
+        WithPlayer(userKey, seat, (game, player) => (game.TryPlayRedThrees(player, out var e), e), out error);
+
     public bool TryNextRound(string userKey, int round, [NotNullWhen(false)] out string? error)
     {
         lock (Sync)

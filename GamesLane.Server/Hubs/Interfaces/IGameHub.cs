@@ -488,6 +488,11 @@ public interface IGameHub
     Task PlayCanastaRedThree(string sessionId, int seat, string? card);
 
     /// <summary>
+    /// Canasta: <paramref name="seat"/> plays all red threes, including replacements.
+    /// </summary>
+    Task PlayCanastaRedThrees(string sessionId, int seat);
+
+    /// <summary>
     /// Four-player Canasta: <paramref name="seat"/> asks its partner for permission to go out.
     /// </summary>
     Task AskCanastaPartnerToGoOut(string sessionId, int seat);

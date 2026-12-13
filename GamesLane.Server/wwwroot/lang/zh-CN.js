@@ -1162,6 +1162,8 @@ TRANSLATIONS["zh-CN"] = {
     "Meld selected cards": "组合所选牌",
     "Discard selected card": "弃掉所选牌",
     "Play selected red three": "打出选中的红色 3",
+    "Replace red threes": "替换红色 3",
+    "Select natural cards to start a meld.": "请选择自然牌以开始组合。",
     "Ask partner for permission to go out": "询问搭档是否同意出完牌",
     "Approve going out": "同意出完牌",
     "Decline": "拒绝",

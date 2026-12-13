@@ -76,24 +76,12 @@
                 <h3 data-i18n>Your hand</h3>
                 <div id="canasta-hands"></div>
                 <div class="canasta-meld-controls">
-                    <label for="canasta-rank" data-i18n>Meld rank</label>
-                    <select id="canasta-rank">
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                        <option value="9">9</option>
-                        <option value="10">10</option>
-                        <option value="11" data-i18n>Jack</option>
-                        <option value="12" data-i18n>Queen</option>
-                        <option value="13" data-i18n>King</option>
-                        <option value="14" data-i18n>Ace</option>
-                        <option value="3" data-i18n>Black threes (go out)</option>
-                    </select>
-                    <button id="canasta-meld" type="button" data-i18n>Meld selected cards</button>
-                    <button id="canasta-discard-card" type="button" class="secondary" data-i18n>Discard selected card</button>
-                    <button id="canasta-play-red-three" type="button" class="secondary" data-i18n hidden>Play selected red three</button>
+                    <label id="canasta-rank-label" for="canasta-rank" data-i18n hidden>Meld rank</label>
+                    <select id="canasta-rank" hidden></select>
+                    <span id="canasta-no-meld" data-i18n hidden>Select natural cards to start a meld.</span>
+                    <button id="canasta-meld" type="button" data-i18n hidden>Meld selected cards</button>
+                    <button id="canasta-discard-card" type="button" class="secondary" data-i18n hidden>Discard selected card</button>
+                    <button id="canasta-play-red-three" type="button" class="secondary" data-i18n hidden>Replace red threes</button>
                 </div>
                 <div class="canasta-go-out-controls">
                     <button id="canasta-ask-go-out" type="button" hidden data-i18n>Ask partner for permission to go out</button>

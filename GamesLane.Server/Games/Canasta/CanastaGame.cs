@@ -206,12 +206,41 @@ public class CanastaGame
             return false;
         }
 
-        if (!card.IsRedThree || !_hands[player].Remove(card))
+        if (!card.IsRedThree || !_hands[player].Contains(card))
         {
             error = "Choose a red three from your hand.";
             return false;
         }
 
+        PlayRedThree(player, card);
+        return true;
+    }
+
+    public bool TryPlayRedThrees(int player, out string? error)
+    {
+        error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        if (!HasRedThree(player))
+        {
+            error = "Choose a red three from your hand.";
+            return false;
+        }
+
+        while (_hands[player].FirstOrDefault(card => card.IsRedThree) is { } card)
+        {
+            PlayRedThree(player, card);
+        }
+
+        return true;
+    }
+
+    private void PlayRedThree(int player, CanastaCard card)
+    {
+        _hands[player].Remove(card);
         _redThrees[TeamOf(player)]++;
         if (_stock.Count > 0)
         {
@@ -221,7 +250,6 @@ public class CanastaGame
 
         LastAction = new CanastaAction(player, CanastaActionKind.PlayedRedThree, 1, card);
         Actions++;
-        return true;
     }
 
     public bool TryTakeDiscard(int player, out string? error)

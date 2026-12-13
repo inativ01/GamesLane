@@ -83,6 +83,27 @@ public class CanastaGameTests
     }
 
     [Fact]
+    public void Replacing_red_threes_plays_the_entire_chain_and_keeps_replacements()
+    {
+        var game = PreparedGame(
+            ["3♦#1", "3♥#1", "A♣#1", "A♦#1", "A♥#1", "K♣#1", "K♦#1", "K♥#1", "Q♣#1", "Q♦#1", "J♣#1"],
+            "3♦#2", "7♥#1", "8♥#1", "9♥#1");
+        var stock = game.DeckCount;
+
+        Assert.False(game.TryPlayRedThrees(1, out var error));
+        Assert.Equal("It is not your turn.", error);
+        Assert.True(game.TryPlayRedThrees(0, out error), error);
+
+        Assert.Equal(3, game.RedThrees(0));
+        Assert.Equal(stock - 3, game.DeckCount);
+        Assert.DoesNotContain(game.Hand(0), card => card.IsRedThree);
+        Assert.Contains(CanastaCard.Parse("7♥#1"), game.Hand(0));
+        Assert.Contains(CanastaCard.Parse("8♥#1"), game.Hand(0));
+        Assert.False(game.TryPlayRedThrees(0, out error));
+        Assert.Equal("Choose a red three from your hand.", error);
+    }
+
+    [Fact]
     public void A_frozen_discard_pile_requires_two_natural_matches_even_when_the_team_has_that_meld()
     {
         var game = PreparedAceMeldGame(acesInFirstHand: 3);
@@ -212,13 +233,16 @@ public class CanastaGameTests
         return new CanastaGame(4, shuffle: cards => Array.Copy(arrangedDeck, cards, cards.Length));
     }
 
-    private static CanastaGame PreparedGame(string[] firstHand, string firstDraw)
+    private static CanastaGame PreparedGame(string[] firstHand, params string[] firstDraws)
     {
         var deck = CanastaCard.Deck().ToList();
         var hands = Enumerable.Range(0, 4).Select(_ => new List<CanastaCard>()).ToArray();
         hands[0].AddRange(firstHand.Select(CanastaCard.Parse));
-        var draw = CanastaCard.Parse(firstDraw);
-        deck.Remove(draw);
+        var draws = firstDraws.Select(CanastaCard.Parse).ToArray();
+        foreach (var draw in draws)
+        {
+            deck.Remove(draw);
+        }
         foreach (var card in hands[0])
         {
             deck.Remove(card);
@@ -236,7 +260,7 @@ public class CanastaGameTests
 
         var openingDiscard = deck.First(card => !card.IsRedThree && !card.IsJoker && card.Card.Rank != Card.Two);
         deck.Remove(openingDiscard);
-        deck.Add(draw);
+        deck.AddRange(draws.Reverse());
         deck.Add(openingDiscard);
         var dealOrder = Enumerable.Range(0, 11)
             .SelectMany(index => Enumerable.Range(0, 4).Select(player => hands[player][index]))

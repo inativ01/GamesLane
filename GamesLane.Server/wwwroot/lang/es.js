@@ -1162,6 +1162,8 @@ TRANSLATIONS.es = {
     "Meld selected cards": "Bajar las cartas seleccionadas",
     "Discard selected card": "Descartar la carta seleccionada",
     "Play selected red three": "Jugar el tres rojo seleccionado",
+    "Replace red threes": "Reemplazar los tres rojos",
+    "Select natural cards to start a meld.": "Selecciona cartas naturales para empezar una combinación.",
     "Ask partner for permission to go out": "Pedir permiso a tu pareja para salir",
     "Approve going out": "Aprobar la salida",
     "Decline": "Rechazar",

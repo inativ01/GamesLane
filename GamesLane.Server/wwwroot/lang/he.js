@@ -1162,6 +1162,8 @@ TRANSLATIONS.he = {
     "Meld selected cards": "הניחו את הקלפים שנבחרו",
     "Discard selected card": "השליכו את הקלף שנבחר",
     "Play selected red three": "שחקו את השלשה האדומה שנבחרה",
+    "Replace red threes": "החליפו שלשות אדומות",
+    "Select natural cards to start a meld.": "בחרו קלפים רגילים כדי להתחיל קבוצה.",
     "Ask partner for permission to go out": "בקשו אישור מהשותף לסיים",
     "Approve going out": "אישור סיום",
     "Decline": "דחייה",

@@ -171,21 +171,21 @@ The Byron Knoll Classic card faces, including the joker, come from Byron Knoll's
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS, build scripts and migration operations, as of 2026-12-12. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files (including EF migration designers and model snapshots), build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS, build scripts and migration operations, as of 2026-12-13. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files (including EF migration designers and model snapshots), build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
-| C# | 38,166 | 25,499 |
+| C# | 38,237 | 25,554 |
 | CSS | 6,973 | 5,645 |
 | Groovy (Gradle) | 154 | 123 |
-| HTML | 5,368 | 5,091 |
+| HTML | 5,356 | 5,079 |
 | Java | 446 | 341 |
-| JavaScript | 19,151 | 16,920 |
+| JavaScript | 19,408 | 17,160 |
 | Swift | 8,346 | 7,153 |
 | TypeScript | 40 | 27 |
-| **Total** | **78,748** | **60,846** |
+| **Total** | **79,064** | **61,129** |
 
 ## Sessions and seats
 
@@ -344,6 +344,7 @@ Clients connect to the SignalR hub at `/hubs/game` and call these methods:
 | `MeldCanastaCards(sessionId, seat, rank, cards)` | — | Canasta: `seat` melds its private `cards` (card text with a copy suffix, e.g. `"A♠#1"`) as `rank`; the rules validate the meld and the opening minimum. |
 | `DiscardCanastaCard(sessionId, seat, card)` | — | Canasta: `seat` discards one of its private cards to end its turn. |
 | `PlayCanastaRedThree(sessionId, seat, card)` | — | Canasta: `seat` plays a red three from its hand, adds it to the team's red-three bonus and draws a replacement when the stock has cards. |
+| `PlayCanastaRedThrees(sessionId, seat)` | — | Canasta: `seat` plays all red threes in its hand, including any drawn as replacements, and draws replacements while the stock has cards. |
 | `AskCanastaPartnerToGoOut(sessionId, seat)` | — | Four-player Canasta: `seat` asks its opposite partner for permission to go out. |
 | `AnswerCanastaGoOut(sessionId, seat, approve)` | — | Four-player Canasta: `seat` approves or declines its partner's request. |
 

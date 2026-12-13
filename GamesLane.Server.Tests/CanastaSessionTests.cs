@@ -71,6 +71,11 @@ public class CanastaSessionTests
         Assert.False(hand.CanTakeDiscard);
         Assert.False(hand.CanMeld);
         Assert.False(hand.CanDiscard);
+        Assert.False(session.TryPlayRedThrees(Bob, 0, out error));
+        Assert.True(session.TryPlayRedThrees(Alice, 0, out error), error);
+        hand = Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.DoesNotContain(hand.Cards, card => CanastaCard.Parse(card).IsRedThree);
+        Assert.True(hand.CanDraw);
     }
 
     [Fact]

@@ -36,6 +36,8 @@ let currentView = null;
 let canastaActionKey = null;
 let handCardSnapshots = new Map();
 let drawnCards = new Set();
+let selectionVersion = 0;
+let canastaActionPending = false;
 
 function handToAct(game, view) {
     return view.private?.hands?.find((hand) => hand.seat === game.turn) ?? null;
@@ -43,11 +45,20 @@ function handToAct(game, view) {
 
 function clearSelection() {
     selectedCards = new Set();
+    selectionVersion++;
 }
 
 function sendCanasta(method, seat, ...args) {
-    clearSelection();
-    call(method, canasta.sessionId, seat, ...args).catch(() => {});
+    if (canastaActionPending) return;
+    const version = selectionVersion;
+    canastaActionPending = true;
+    canasta.refresh();
+    call(method, canasta.sessionId, seat, ...args).then(() => {
+        if (selectionVersion === version) clearSelection();
+    }).catch(() => {}).finally(() => {
+        canastaActionPending = false;
+        canasta.refresh();
+    });
 }
 
 function drawCard(hand) {
@@ -96,6 +107,7 @@ function renderCard(card, selected, drawn, onClick) {
 }
 
 function toggleCanastaCardSelection(hand, card) {
+    if (handToAct(currentGame, currentView)?.canPlayRedThree) return;
     if (selectedSeat !== hand.seat) {
         selectedSeat = hand.seat;
         clearSelection();
@@ -105,12 +117,97 @@ function toggleCanastaCardSelection(hand, card) {
     } else if (canastaCardIsWild(card)) {
         selectedCards.add(card);
     } else {
+        const rank = canastaCardRank(card);
+        if ([...selectedCards].some((selected) => !canastaCardIsWild(selected) && canastaCardRank(selected) !== rank)) {
+            clearSelection();
+        }
         for (const candidate of hand.cards) {
-            if (!canastaCardIsWild(candidate) && canastaCardRank(candidate) === canastaCardRank(card)) {
+            if (!canastaCardIsWild(candidate) && canastaCardRank(candidate) === rank) {
                 selectedCards.add(candidate);
             }
         }
     }
+    selectionVersion++;
+}
+
+function syncCanastaSelection(game, view) {
+    const active = handToAct(game, view);
+    if (active?.canPlayRedThree) {
+        const redThrees = active.cards.filter(canastaCardIsRedThree);
+        if (selectedSeat !== active.seat || selectedCards.size !== redThrees.length
+            || redThrees.some((card) => !selectedCards.has(card))) {
+            selectedSeat = active.seat;
+            selectedCards = new Set(redThrees);
+            selectionVersion++;
+        }
+        return;
+    }
+
+    const hand = view.private?.hands?.find((candidate) => candidate.seat === selectedSeat);
+    const cards = new Set(hand?.cards ?? []);
+    for (const card of selectedCards) {
+        if (!cards.has(card)) {
+            selectedCards.delete(card);
+            selectionVersion++;
+        }
+    }
+}
+
+function canastaMeldComposition(rank, cards, meld) {
+    const natural = cards.filter((card) => !canastaCardIsWild(card));
+    const wilds = cards.length - natural.length;
+    if (rank === 3) {
+        return cards.length >= 3 && cards.length <= 4 && wilds === 0
+            && cards.every((card) => canastaCardRank(card) === 3 && !canastaCardIsRedThree(card));
+    }
+    return rank >= 4 && rank <= 14 && cards.length > 0
+        && natural.every((card) => canastaCardRank(card) === rank)
+        && natural.length + (meld?.cards.length ?? 0) >= 2
+        && (meld || cards.length >= 3)
+        && wilds + (meld?.cards.filter(canastaCardIsWild).length ?? 0) <= 3;
+}
+
+function renderCanastaActions(game, view) {
+    const hand = handToAct(game, view);
+    const cards = hand && selectedSeat === hand.seat ? [...selectedCards] : [];
+    const team = game.teams.find((candidate) => candidate.seats.includes(hand?.seat));
+    const melds = team?.melds ?? [];
+    const natural = cards.filter((card) => !canastaCardIsWild(card));
+    const wildOnly = cards.length > 0 && natural.length === 0;
+    const showRank = !!hand?.canMeld && wildOnly && melds.length > 0;
+    const rankSelect = $("canasta-rank");
+    const previousRank = rankSelect.value;
+    $("canasta-rank-label").hidden = !showRank;
+    rankSelect.hidden = !showRank;
+    if (showRank) {
+        rankSelect.replaceChildren();
+        if (melds.length > 1) {
+            const placeholder = el("option", "", t("Choose…"));
+            placeholder.value = "";
+            rankSelect.append(placeholder);
+        }
+        for (const meld of melds) {
+            const option = el("option", "", meld.rank === 3 ? t("Black threes") : rankName(meld.rank));
+            option.value = String(meld.rank);
+            rankSelect.append(option);
+        }
+        if (melds.some((meld) => String(meld.rank) === previousRank)) rankSelect.value = previousRank;
+    } else {
+        rankSelect.replaceChildren();
+    }
+
+    const rank = natural.length ? canastaCardRank(natural[0]) : Number(rankSelect.value);
+    const meld = melds.find((candidate) => candidate.rank === rank);
+    const possible = wildOnly && showRank && !rankSelect.value
+        ? melds.some((candidate) => canastaMeldComposition(candidate.rank, cards, candidate))
+        : canastaMeldComposition(rank, cards, meld);
+    $("canasta-no-meld").hidden = !(hand?.canMeld && wildOnly && !melds.length);
+    $("canasta-meld").hidden = !hand?.canMeld || !possible;
+    $("canasta-meld").disabled = canastaActionPending || !rank;
+    $("canasta-discard-card").hidden = !hand?.canDiscard || cards.length !== 1;
+    $("canasta-discard-card").disabled = canastaActionPending;
+    $("canasta-play-red-three").hidden = !hand?.canPlayRedThree;
+    $("canasta-play-red-three").disabled = canastaActionPending;
 }
 
 function renderTeams(game, state) {
@@ -229,21 +326,21 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
 
     renderTeams(game, state);
     updateDrawnCards(game, state, view);
+    syncCanastaSelection(game, view);
     renderHands(game, view);
     renderResult(game);
 
     const hand = handToAct(game, view);
-    $("canasta-draw").disabled = !hand?.canDraw;
-    $("canasta-take").disabled = !hand?.canTakeDiscard;
-    $("canasta-meld").disabled = !hand?.canMeld || !selectedCards.size || selectedSeat !== hand.seat;
-    $("canasta-discard-card").disabled = !hand?.canDiscard || selectedCards.size !== 1 || selectedSeat !== hand.seat;
-    $("canasta-play-red-three").hidden = !hand?.canPlayRedThree;
-    $("canasta-play-red-three").disabled = !hand?.canPlayRedThree || selectedSeat !== hand.seat
-        || ![...selectedCards].some(canastaCardIsRedThree);
+    $("canasta-draw").disabled = canastaActionPending || !hand?.canDraw;
+    $("canasta-take").disabled = canastaActionPending || !hand?.canTakeDiscard;
+    renderCanastaActions(game, view);
     const responseHand = view.private?.hands?.find((playerHand) => playerHand.canAnswerGoOut);
     $("canasta-ask-go-out").hidden = !hand?.canAskToGoOut;
     $("canasta-approve-go-out").hidden = !responseHand;
     $("canasta-decline-go-out").hidden = !responseHand;
+    $("canasta-ask-go-out").disabled = canastaActionPending;
+    $("canasta-approve-go-out").disabled = canastaActionPending;
+    $("canasta-decline-go-out").disabled = canastaActionPending;
 
     if (view.changed("action", [state.gameNumber, game.roundNumber, game.actions])) {
         playGameSound("card");
@@ -255,10 +352,14 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
 
 $("canasta-draw").addEventListener("click", () => drawCard(handToAct(currentGame, currentView)));
 $("canasta-take").addEventListener("click", () => takeDiscard(handToAct(currentGame, currentView)));
+$("canasta-rank").addEventListener("change", () => canasta.refresh());
 $("canasta-meld").addEventListener("click", () => {
     const hand = handToAct(currentGame, currentView);
     if (hand && selectedSeat === hand.seat && selectedCards.size) {
-        sendCanasta("MeldCanastaCards", hand.seat, Number($("canasta-rank").value), [...selectedCards]);
+        const cards = [...selectedCards];
+        const natural = cards.find((card) => !canastaCardIsWild(card));
+        const rank = natural ? canastaCardRank(natural) : Number($("canasta-rank").value);
+        sendCanasta("MeldCanastaCards", hand.seat, rank, cards);
     }
 });
 $("canasta-discard-card").addEventListener("click", () => {
@@ -268,9 +369,8 @@ $("canasta-discard-card").addEventListener("click", () => {
 });
 $("canasta-play-red-three").addEventListener("click", () => {
     const hand = handToAct(currentGame, currentView);
-    const card = [...selectedCards].find(canastaCardIsRedThree);
-    if (hand?.canPlayRedThree && selectedSeat === hand.seat && card) {
-        sendCanasta("PlayCanastaRedThree", hand.seat, card);
+    if (hand?.canPlayRedThree && selectedSeat === hand.seat) {
+        sendCanasta("PlayCanastaRedThrees", hand.seat);
     }
 });
 $("canasta-ask-go-out").addEventListener("click", () => {
