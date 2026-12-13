@@ -118,9 +118,6 @@ function toggleCanastaCardSelection(hand, card) {
         selectedCards.add(card);
     } else {
         const rank = canastaCardRank(card);
-        if ([...selectedCards].some((selected) => !canastaCardIsWild(selected) && canastaCardRank(selected) !== rank)) {
-            clearSelection();
-        }
         for (const candidate of hand.cards) {
             if (!canastaCardIsWild(candidate) && canastaCardRank(candidate) === rank) {
                 selectedCards.add(candidate);
@@ -167,43 +164,59 @@ function canastaMeldComposition(rank, cards, meld) {
         && wilds + (meld?.cards.filter(canastaCardIsWild).length ?? 0) <= 3;
 }
 
+function canastaMeldGroupsValid(cards, melds, wildRank) {
+    const groups = new Map();
+    for (const card of cards) {
+        const rank = canastaCardIsWild(card) ? wildRank : canastaCardRank(card);
+        if (!rank) return false;
+        if (!groups.has(rank)) groups.set(rank, []);
+        groups.get(rank).push(card);
+    }
+    return groups.size > 0 && [...groups].every(([rank, group]) =>
+        canastaMeldComposition(rank, group, melds.find((meld) => meld.rank === rank)));
+}
+
+function canastaWildRanks(cards, melds) {
+    const ranks = new Set([
+        ...cards.filter((card) => !canastaCardIsWild(card)).map(canastaCardRank),
+        ...melds.map((meld) => meld.rank),
+    ]);
+    return [...ranks].filter((rank) => rank >= 4 && canastaMeldGroupsValid(cards, melds, rank))
+        .sort((a, b) => a - b);
+}
+
 function renderCanastaActions(game, view) {
     const hand = handToAct(game, view);
     const cards = hand && selectedSeat === hand.seat ? [...selectedCards] : [];
     const team = game.teams.find((candidate) => candidate.seats.includes(hand?.seat));
     const melds = team?.melds ?? [];
-    const natural = cards.filter((card) => !canastaCardIsWild(card));
-    const wildOnly = cards.length > 0 && natural.length === 0;
-    const showRank = !!hand?.canMeld && wildOnly && melds.length > 0;
+    const hasWild = cards.some(canastaCardIsWild);
+    const wildOnly = hasWild && cards.every(canastaCardIsWild);
+    const ranks = hasWild ? canastaWildRanks(cards, melds) : [];
+    const showRank = !!hand?.canMeld && ranks.length > 1;
     const rankSelect = $("canasta-rank");
     const previousRank = rankSelect.value;
     $("canasta-rank-label").hidden = !showRank;
     rankSelect.hidden = !showRank;
     if (showRank) {
         rankSelect.replaceChildren();
-        if (melds.length > 1) {
-            const placeholder = el("option", "", t("Choose…"));
-            placeholder.value = "";
-            rankSelect.append(placeholder);
-        }
-        for (const meld of melds) {
-            const option = el("option", "", meld.rank === 3 ? t("Black threes") : rankName(meld.rank));
-            option.value = String(meld.rank);
+        const placeholder = el("option", "", t("Choose…"));
+        placeholder.value = "";
+        rankSelect.append(placeholder);
+        for (const rank of ranks) {
+            const option = el("option", "", rankName(rank));
+            option.value = String(rank);
             rankSelect.append(option);
         }
-        if (melds.some((meld) => String(meld.rank) === previousRank)) rankSelect.value = previousRank;
+        if (ranks.some((rank) => String(rank) === previousRank)) rankSelect.value = previousRank;
     } else {
         rankSelect.replaceChildren();
     }
 
-    const rank = natural.length ? canastaCardRank(natural[0]) : Number(rankSelect.value);
-    const meld = melds.find((candidate) => candidate.rank === rank);
-    const possible = wildOnly && showRank && !rankSelect.value
-        ? melds.some((candidate) => canastaMeldComposition(candidate.rank, cards, candidate))
-        : canastaMeldComposition(rank, cards, meld);
+    const possible = hasWild ? ranks.length > 0 : canastaMeldGroupsValid(cards, melds, null);
     $("canasta-no-meld").hidden = !(hand?.canMeld && wildOnly && !melds.length);
     $("canasta-meld").hidden = !hand?.canMeld || !possible;
-    $("canasta-meld").disabled = canastaActionPending || !rank;
+    $("canasta-meld").disabled = canastaActionPending || (showRank && !rankSelect.value);
     $("canasta-discard-card").hidden = !hand?.canDiscard || cards.length !== 1;
     $("canasta-discard-card").disabled = canastaActionPending;
     $("canasta-play-red-three").hidden = !hand?.canPlayRedThree;
@@ -357,9 +370,10 @@ $("canasta-meld").addEventListener("click", () => {
     const hand = handToAct(currentGame, currentView);
     if (hand && selectedSeat === hand.seat && selectedCards.size) {
         const cards = [...selectedCards];
-        const natural = cards.find((card) => !canastaCardIsWild(card));
-        const rank = natural ? canastaCardRank(natural) : Number($("canasta-rank").value);
-        sendCanasta("MeldCanastaCards", hand.seat, rank, cards);
+        const team = currentGame.teams.find((candidate) => candidate.seats.includes(hand.seat));
+        const ranks = cards.some(canastaCardIsWild) ? canastaWildRanks(cards, team?.melds ?? []) : [];
+        const wildRank = ranks.length > 1 ? Number($("canasta-rank").value) : ranks[0] ?? null;
+        sendCanasta("MeldCanastaMultiple", hand.seat, cards, wildRank);
     }
 });
 $("canasta-discard-card").addEventListener("click", () => {

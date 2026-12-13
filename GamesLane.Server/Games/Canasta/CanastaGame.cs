@@ -430,14 +430,9 @@ public class CanastaGame
         else
         {
             var meld = _melds[team].FirstOrDefault(m => m.Rank == rank);
-            var naturalCards = cards.Where(c => !IsWild(c)).ToList();
-            var wildCards = cards.Where(IsWild).ToList();
-            if (naturalCards.Any(c => c.Card.Rank != rank) || wildCards.Count > 3
-                || naturalCards.Count + (meld?.Cards.Count ?? 0) < 2
-                || meld is null && cards.Count < 3
-                || (meld?.Cards.Count(c => IsWild(c)) ?? 0) + wildCards.Count > 3)
+            error = MeldError(rank, cards, meld);
+            if (error is not null)
             {
-                error = "A meld needs at least two matching cards and no more than three wild cards.";
                 return false;
             }
 
@@ -474,6 +469,130 @@ public class CanastaGame
             }
         }
 
+        CompleteMeld(player, team, cards);
+        return true;
+    }
+
+    public bool TryMeldMultiple(int player, IReadOnlyList<CanastaCard> cards, int? wildRank, out string? error)
+    {
+        error = TurnError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        error = RedThreeError(player);
+        if (error is not null)
+        {
+            return false;
+        }
+
+        if (!_hasDrawn)
+        {
+            error = "Draw a card before melding.";
+            return false;
+        }
+
+        var wilds = cards.Where(IsWild).ToArray();
+        if (cards.Count == 0 || cards.Distinct().Count() != cards.Count || !cards.All(_hands[player].Contains)
+            || (wilds.Length > 0 && wildRank is not (>= 4 and <= Card.Ace))
+            || (wilds.Length == 0 && wildRank is not null))
+        {
+            error = "Choose cards from your hand for a valid meld.";
+            return false;
+        }
+
+        var team = TeamOf(player);
+        var groups = cards.Where(card => !IsWild(card)).GroupBy(card => card.Card.Rank)
+            .ToDictionary(group => group.Key, group => group.ToList());
+        if (wildRank is int targetRank)
+        {
+            if (!groups.TryGetValue(targetRank, out var group))
+            {
+                group = [];
+                groups.Add(targetRank, group);
+            }
+            group.AddRange(wilds);
+        }
+
+        var completesHand = cards.Count == _hands[player].Count;
+        foreach (var (rank, group) in groups)
+        {
+            if (rank == 3)
+            {
+                if (group.Count is < 3 or > 4 || group.Any(card => !card.IsBlackThree) || !completesHand)
+                {
+                    error = "Black threes can only be melded when going out.";
+                    return false;
+                }
+            }
+            else
+            {
+                var existing = _melds[team].FirstOrDefault(meld => meld.Rank == rank);
+                error = MeldError(rank, group, existing);
+                if (error is not null)
+                {
+                    return false;
+                }
+            }
+        }
+
+        var canastas = _melds[team].Count(meld => meld.Cards.Count >= 7);
+        foreach (var (rank, group) in groups.Where(group => group.Key != 3))
+        {
+            var existing = _melds[team].FirstOrDefault(meld => meld.Rank == rank);
+            if ((existing?.Cards.Count ?? 0) < 7 && (existing?.Cards.Count ?? 0) + group.Count >= 7)
+            {
+                canastas++;
+            }
+        }
+
+        var canGoOut = completesHand && canastas >= CanastasNeeded;
+        if (completesHand && !canGoOut)
+        {
+            error = "You need a canasta before going out.";
+            return false;
+        }
+        if (completesHand && !HasGoOutPermission(player, out error))
+        {
+            return false;
+        }
+        if (!_opened[team] && cards.Sum(CardValue) < InitialMeldRequirement(_scores[team]) && !canGoOut)
+        {
+            error = "Your first meld does not meet the minimum points.";
+            return false;
+        }
+
+        foreach (var (rank, group) in groups)
+        {
+            var meld = _melds[team].FirstOrDefault(existing => existing.Rank == rank);
+            if (meld is null)
+            {
+                _melds[team].Add(new CanastaMeld(rank, group));
+            }
+            else
+            {
+                meld.Cards.AddRange(group);
+            }
+        }
+        CompleteMeld(player, team, cards);
+        return true;
+    }
+
+    private static string? MeldError(int rank, IReadOnlyList<CanastaCard> cards, CanastaMeld? meld)
+    {
+        var naturalCards = cards.Where(card => !IsWild(card)).ToArray();
+        var wildCount = cards.Count - naturalCards.Length;
+        return rank is < 4 or > Card.Ace || naturalCards.Any(card => card.Card.Rank != rank) || wildCount > 3
+            || naturalCards.Length + (meld?.Cards.Count ?? 0) < 2
+            || meld is null && cards.Count < 3
+            || (meld?.Cards.Count(IsWild) ?? 0) + wildCount > 3
+            ? "A meld needs at least two matching cards and no more than three wild cards."
+            : null;
+    }
+
+    private void CompleteMeld(int player, int team, IReadOnlyList<CanastaCard> cards)
+    {
         foreach (var card in cards)
         {
             _hands[player].Remove(card);
@@ -488,8 +607,6 @@ public class CanastaGame
         {
             EndRound(player, !_hadMeldedAtTurnStart[player] && _meldedThisTurn[player]);
         }
-
-        return true;
     }
 
     public bool TryDiscard(int player, CanastaCard card, out string? error)

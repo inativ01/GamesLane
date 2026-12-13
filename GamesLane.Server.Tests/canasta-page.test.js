@@ -76,7 +76,7 @@ function loadCanastaInteraction(call = () => Promise.resolve()) {
     return { ...context.interaction, $ };
 }
 
-test("selecting a different natural rank clears the old selection, but wild cards are individual", () => {
+test("selecting multiple natural ranks retains both groups, while wild cards are individual", () => {
     const ui = loadCanastaInteraction();
     const hand = { seat: 0, cards: ["A♦#1", "A♥#1", "K♣#1", "K♠#1", "2♣#1", "JOKER#1"] };
     const game = { turn: 0 };
@@ -87,9 +87,9 @@ test("selecting a different natural rank clears the old selection, but wild card
     ui.toggle(hand, "2♣#1");
     assert.deepEqual(Array.from(ui.selected()), ["A♦#1", "A♥#1", "2♣#1"]);
     ui.toggle(hand, "K♣#1");
-    assert.deepEqual(Array.from(ui.selected()), ["K♣#1", "K♠#1"]);
+    assert.deepEqual(Array.from(ui.selected()), ["A♦#1", "A♥#1", "2♣#1", "K♣#1", "K♠#1"]);
     ui.toggle(hand, "JOKER#1");
-    assert.deepEqual(Array.from(ui.selected()), ["K♣#1", "K♠#1", "JOKER#1"]);
+    assert.deepEqual(Array.from(ui.selected()), ["A♦#1", "A♥#1", "2♣#1", "K♣#1", "K♠#1", "JOKER#1"]);
 });
 
 test("red threes are selected and locked on the active turn", () => {
@@ -135,7 +135,7 @@ test("meld and discard actions reflect cards and the team's existing melds", () 
     ];
     ui.render(game, view);
     assert.equal(ui.$("canasta-rank").hidden, false);
-    assert.deepEqual(ui.$("canasta-rank").children.map((option) => option.value), ["", "14", "13"]);
+    assert.deepEqual(ui.$("canasta-rank").children.map((option) => option.value), ["", "13", "14"]);
     assert.equal(ui.$("canasta-meld").disabled, true);
     ui.$("canasta-rank").value = "14";
     ui.render(game, view);
@@ -144,15 +144,47 @@ test("meld and discard actions reflect cards and the team's existing melds", () 
 
     game.teams[0].melds[0].cards.push("2♣#1", "2♦#1", "JOKER#2");
     ui.render(game, view);
-    assert.equal(ui.$("canasta-meld").hidden, true);
-    ui.$("canasta-rank").value = "13";
-    ui.render(game, view);
+    assert.equal(ui.$("canasta-rank").hidden, true);
     assert.equal(ui.$("canasta-meld").hidden, false);
 
     ui.select(0, ["A♦#1", "2♣#2"]);
     ui.render(game, view);
     assert.equal(ui.$("canasta-rank").hidden, true);
-    assert.equal(ui.$("canasta-meld").hidden, true);
+    assert.equal(ui.$("canasta-meld").hidden, false);
+});
+
+test("wildcard destinations include only ranks that make every selected group valid", () => {
+    const ui = loadCanastaInteraction();
+    const hand = { seat: 0, canMeld: true, canDiscard: true };
+    const view = { private: { hands: [hand] } };
+    const game = { turn: 0, teams: [{ seats: [0], melds: [] }] };
+    const jacks = ["J♣#1", "J♦#1", "J♠#1"];
+    const sixes = ["6♣#1", "6♦#1", "6♠#1"];
+
+    ui.select(0, [...jacks, ...sixes]);
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-meld").hidden, false);
+    assert.equal(ui.$("canasta-rank").hidden, true);
+
+    ui.select(0, [...jacks, ...sixes, "2♣#1"]);
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-rank").hidden, false);
+    assert.deepEqual(ui.$("canasta-rank").children.map((option) => option.value), ["", "6", "11"]);
+    assert.equal(ui.$("canasta-meld").disabled, true);
+
+    ui.select(0, [...jacks, ...sixes.slice(0, 2), "2♣#1"]);
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-rank").hidden, true);
+    assert.equal(ui.$("canasta-meld").hidden, false);
+
+    game.teams[0].melds = [{ rank: 8, cards: ["8♣#1", "8♦#1", "8♥#1"] }];
+    ui.select(0, [...jacks, ...sixes, "2♣#1"]);
+    ui.render(game, view);
+    assert.deepEqual(ui.$("canasta-rank").children.map((option) => option.value), ["", "6", "8", "11"]);
+    game.teams[0].melds[0].cards.push("2♦#1", "JOKER#2");
+    ui.select(0, [...jacks, ...sixes, "2♣#1", "JOKER#1"]);
+    ui.render(game, view);
+    assert.deepEqual(ui.$("canasta-rank").children.map((option) => option.value), ["", "6", "11"]);
 });
 
 test("failed actions preserve selection and successful actions do not erase newer choices", async () => {
@@ -170,7 +202,7 @@ test("failed actions preserve selection and successful actions do not erase newe
     ui.toggle(hand, "K♣#1");
     requests.shift().resolve();
     await new Promise(setImmediate);
-    assert.deepEqual(Array.from(ui.selected()), ["K♣#1"]);
+    assert.deepEqual(Array.from(ui.selected()), ["A♣#1", "A♥#1", "K♣#1"]);
     ui.send("DiscardCanastaCard", 0);
     requests.shift().resolve();
     await new Promise(setImmediate);

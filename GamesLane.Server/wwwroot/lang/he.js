@@ -1159,6 +1159,7 @@ TRANSLATIONS.he = {
     "Frozen": "קפואה",
     "Black threes (go out)": "שלשות שחורות (לסיום)",
     "Meld rank": "ערך הקבוצה",
+    "Wildcards counted as...": "קלפי הפרא ייחשבו בתור...",
     "Meld selected cards": "הניחו את הקלפים שנבחרו",
     "Discard selected card": "השליכו את הקלף שנבחר",
     "Play selected red three": "שחקו את השלשה האדומה שנבחרה",

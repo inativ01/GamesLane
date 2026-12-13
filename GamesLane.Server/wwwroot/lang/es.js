@@ -1159,6 +1159,7 @@ TRANSLATIONS.es = {
     "Frozen": "Congelado",
     "Black threes (go out)": "Tres negros (para salir)",
     "Meld rank": "Valor del grupo",
+    "Wildcards counted as...": "Los comodines cuentan como...",
     "Meld selected cards": "Bajar las cartas seleccionadas",
     "Discard selected card": "Descartar la carta seleccionada",
     "Play selected red three": "Jugar el tres rojo seleccionado",

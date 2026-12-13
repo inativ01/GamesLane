@@ -177,15 +177,15 @@ Tracked implementation and test files, including HTML, CSS, build scripts and mi
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
-| C# | 38,237 | 25,554 |
+| C# | 38,480 | 25,766 |
 | CSS | 6,973 | 5,645 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 5,356 | 5,079 |
 | Java | 446 | 341 |
-| JavaScript | 19,408 | 17,160 |
+| JavaScript | 19,460 | 17,205 |
 | Swift | 8,346 | 7,153 |
 | TypeScript | 40 | 27 |
-| **Total** | **79,064** | **61,129** |
+| **Total** | **79,359** | **61,386** |
 
 ## Sessions and seats
 
@@ -342,6 +342,7 @@ Clients connect to the SignalR hub at `/hubs/game` and call these methods:
 | `DrawCanastaCard(sessionId, seat)` | — | Canasta: `seat`, which the caller must hold, draws from the stock (one card in four-player mode, two in two-player mode). |
 | `TakeCanastaDiscard(sessionId, seat)` | — | Canasta: `seat` takes the discard pile when its top card can be melded, and adds the top card to a matching meld or opens one. |
 | `MeldCanastaCards(sessionId, seat, rank, cards)` | — | Canasta: `seat` melds its private `cards` (card text with a copy suffix, e.g. `"A♠#1"`) as `rank`; the rules validate the meld and the opening minimum. |
+| `MeldCanastaMultiple(sessionId, seat, cards, wildRank)` | — | Canasta: `seat` melds cards grouped by natural rank, with all selected wild cards assigned to `wildRank` (or null without wild cards). The opening minimum applies to the combined card value. |
 | `DiscardCanastaCard(sessionId, seat, card)` | — | Canasta: `seat` discards one of its private cards to end its turn. |
 | `PlayCanastaRedThree(sessionId, seat, card)` | — | Canasta: `seat` plays a red three from its hand, adds it to the team's red-three bonus and draws a replacement when the stock has cards. |
 | `PlayCanastaRedThrees(sessionId, seat)` | — | Canasta: `seat` plays all red threes in its hand, including any drawn as replacements, and draws replacements while the stock has cards. |

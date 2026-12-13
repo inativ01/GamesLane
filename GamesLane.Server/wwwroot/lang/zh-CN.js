@@ -1159,6 +1159,7 @@ TRANSLATIONS["zh-CN"] = {
     "Frozen": "冻结",
     "Black threes (go out)": "黑色 3（出完牌）",
     "Meld rank": "组合点数",
+    "Wildcards counted as...": "万能牌计作...",
     "Meld selected cards": "组合所选牌",
     "Discard selected card": "弃掉所选牌",
     "Play selected red three": "打出选中的红色 3",

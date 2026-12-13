@@ -199,9 +199,9 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 ### Canasta
 
 - Play with 2 players or 4 players in partnerships. Choose the player mode and a target of 3,000, 5,000 or 7,000 points in the game options.
-- Your hand is grouped and sorted by rank: jokers, twos, then 3s through aces. Selecting a non-wild card selects all cards of that rank; choosing a different rank replaces the selection. Wild cards are selected one at a time.
+- Your hand is grouped and sorted by rank: jokers, twos, then 3s through aces. Selecting a non-wild card selects all cards of that rank; you can select multiple ranks. Wild cards are selected one at a time.
 - On your turn, red threes are selected for you. Replace them before continuing; any red threes drawn as replacements are replaced too, while the stock lasts.
-- Draw from the stock or take the discard pile, select cards to meld and discard one card to end your turn. To add only wild cards to an existing meld, choose that meld when prompted.
+- Draw from the stock or take the discard pile, select cards to meld and discard one card to end your turn. Multiple melds can count toward the opening minimum together. When prompted, choose which selected or existing meld receives all selected wild cards.
 - Your hand is private. Everyone sees the teams' melds, scores and discard pile; the TV sees the shared game only.
 
 ### Speed
@@ -431,7 +431,7 @@ Round after round (or one round), with GamesLane playing cards. The first seat s
 2 players, or 4 players in two partnerships. The game uses two standard decks and four jokers: 15 cards each for 2 players and 11 each for 4. In a four-player game, partners sit opposite each other.
 
 - **Melds:** make groups of at least three cards of the same rank, using at least two natural cards. Twos and jokers are wild; a meld can contain no more than three wild cards. A canasta is a meld of seven or more cards. Natural canastas score 500 bonus points and mixed canastas 300.
-- **A turn:** draw one card from the stock (two in the two-player game), or take the discard pile when its top card can be melded. Before your team has opened, the first meld must reach 50, 90 or 120 card points according to its score; a team below zero needs 15. A frozen pile, or a pile taken before your team has opened, requires two natural matching cards from your hand.
+- **A turn:** draw one card from the stock (two in the two-player game), or take the discard pile when its top card can be melded. Before your team has opened, the initial melds together must reach 50, 90 or 120 card points according to its score; a team below zero needs 15. A frozen pile, or a pile taken before your team has opened, requires two natural matching cards from your hand.
 - **Going out:** a four-player partnership needs one canasta; a two-player game needs two. In a partnership game, ask your partner and wait for approval before going out. Going out adds 100 points, or 200 for a concealed hand. Red threes score 100 each when the team has opened, otherwise they subtract 100 each; all four add a further 400 points or penalty.
 - **Scoring:** jokers are worth 50, aces and twos 20, eights through kings 10, and fours through sevens 5. Add the values of melded cards and bonuses, then subtract cards left in hand. The first team to reach its chosen 3,000, 5,000 or 7,000 point target wins.
 

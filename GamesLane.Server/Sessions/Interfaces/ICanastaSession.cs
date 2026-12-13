@@ -10,6 +10,8 @@ public interface ICanastaSession : IRoundBasedSession
 
     bool TryMeld(string userKey, int seat, int rank, IReadOnlyList<string>? cards, [NotNullWhen(false)] out string? error);
 
+    bool TryMeldMultiple(string userKey, int seat, IReadOnlyList<string>? cards, int? wildRank, [NotNullWhen(false)] out string? error);
+
     bool TryDiscard(string userKey, int seat, string? card, [NotNullWhen(false)] out string? error);
 
     bool TryPlayRedThree(string userKey, int seat, string? card, [NotNullWhen(false)] out string? error);

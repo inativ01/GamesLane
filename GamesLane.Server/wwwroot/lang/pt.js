@@ -1160,6 +1160,7 @@ TRANSLATIONS.pt = {
     "Frozen": "Congelado",
     "Black threes (go out)": "Três pretos (para bater)",
     "Meld rank": "Valor do grupo",
+    "Wildcards counted as...": "Curingas contam como...",
     "Meld selected cards": "Baixar cartas selecionadas",
     "Discard selected card": "Descartar carta selecionada",
     "Play selected red three": "Jogar o três vermelho selecionado",

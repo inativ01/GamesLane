@@ -111,6 +111,26 @@ public class CanastaSessionTests
         Assert.Equal(CanastaPhase.RoundOver, Assert.IsType<CanastaState>(restored.GetPublicState().Game).Phase);
     }
 
+    [Fact]
+    public void Multiple_melds_require_the_seat_holder_and_update_the_public_state()
+    {
+        var session = new CanastaSession("ABC123", PrepareGoOutShuffle());
+        session.TryTakeSeat(Alice, AliceProfile, "conn-a", 0, out _);
+        session.TryTakeSeat(Bob, BobProfile, "conn-b", 1, out _);
+        session.TryTakeSeat(Carol, CarolProfile, "conn-c", 2, out _);
+        session.TryTakeSeat(Dave, DaveProfile, "conn-d", 3, out _);
+        Assert.True(session.TryNewGame(Alice, 0, out var error), error);
+        Assert.True(session.TryDraw(Alice, 0, out error), error);
+        string[] cards = ["A♣#1", "A♦#1", "A♥#1", "K♣#1", "K♦#1", "K♥#1"];
+
+        Assert.False(session.TryMeldMultiple(Bob, 0, cards, null, out error));
+        Assert.True(session.TryMeldMultiple(Alice, 0, cards, null, out error), error);
+        var game = Assert.IsType<CanastaState>(session.GetPublicState().Game);
+        Assert.Equal([13, Card.Ace], game.Teams[0].Melds.Select(meld => meld.Rank).Order());
+        var hand = Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.DoesNotContain(hand.Cards, cards.Contains);
+    }
+
     private static Action<CanastaCard[]> PrepareGoOutShuffle()
     {
         var deck = CanastaCard.Deck().ToList();
