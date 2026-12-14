@@ -65,10 +65,10 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
             ? (game.TryMeld(player, rank, parsed, out var e), e)
             : (false, "Unknown card."), out error);
 
-    public bool TryMeldMultiple(string userKey, int seat, IReadOnlyList<string>? cards, int? wildRank,
+    public bool TryMeldMultiple(string userKey, int seat, IReadOnlyList<string>? cards, IReadOnlyList<int>? wildRanks,
         [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(cards, out var parsed)
-            ? (game.TryMeldMultiple(player, parsed, wildRank, out var e), e)
+            ? (game.TryMeldMultiple(player, parsed, wildRanks, out var e), e)
             : (false, "Unknown card."), out error);
 
     public bool TryDiscard(string userKey, int seat, string? card, [NotNullWhen(false)] out string? error) =>

@@ -39,6 +39,7 @@ let handCardSnapshots = new Map();
 let drawnCards = new Set();
 let selectionVersion = 0;
 let canastaActionPending = false;
+let canastaWildSelects = new Map();
 
 const TABLE_SHOWN_KEY = "canasta.tableShown";
 const TABLE_IDS = { head: "canasta-round", toggle: "canasta-toggle-table", body: "canasta-table-body", players: "canasta-teams" };
@@ -182,31 +183,128 @@ function canastaMeldComposition(rank, cards, meld) {
         && wilds + (meld?.cards.filter(canastaCardIsWild).length ?? 0) <= 3;
 }
 
-function canastaMeldGroupsValid(cards, melds, wildRank) {
+// The selected cards by the rank of the meld each joins: a wild card joins the rank `wildRanks` gives it, in the order
+// of the wild cards in `cards`.
+function canastaMeldGroups(cards, wildRanks) {
     const groups = new Map();
+    let wild = 0;
     for (const card of cards) {
-        const rank = canastaCardIsWild(card) ? wildRank : canastaCardRank(card);
-        if (!rank) return false;
+        const rank = canastaCardIsWild(card) ? wildRanks?.[wild++] : canastaCardRank(card);
+        if (!rank) return null;
         if (!groups.has(rank)) groups.set(rank, []);
         groups.get(rank).push(card);
     }
-    return groups.size > 0 && [...groups].every(([rank, group]) =>
+    return groups;
+}
+
+function canastaMeldGroupsValid(cards, melds, wildRanks) {
+    const groups = canastaMeldGroups(cards, wildRanks);
+    return !!groups?.size && [...groups].every(([rank, group]) =>
         canastaMeldComposition(rank, group, melds.find((meld) => meld.rank === rank)));
 }
 
-function canastaWildRanks(cards, melds) {
+// Modern American, as the server checks it: whether each group joins its meld (a new one only with two natural cards;
+// wild cards only in a first meld, at most two, or in a meld of five natural cards, or in a wild-card meld).
+function canastaModernGroupsValid(cards, melds, wildRanks, initial) {
+    const groups = canastaMeldGroups(cards, wildRanks);
+    return !!groups?.size && [...groups].every(([rank, group]) => {
+        const meld = melds.find((candidate) => candidate.rank === rank);
+        const wilds = group.filter(canastaCardIsWild).length;
+        const naturals = group.length - wilds;
+        if ((meld?.cards.length ?? 0) + group.length > 7) return false;
+        if (rank === 2) return naturals === 0 && (meld?.cards.length ?? 0) + group.length >= 3;
+        if (wilds && (rank === 7 || melds.some((candidate) => candidate.rank === 2 && candidate.cards.length < 7))) return false;
+        if (wilds && !meld && (!initial || naturals < 2 || wilds > 2)) return false;
+        if (wilds && meld && (meld.cards.filter((card) => !canastaCardIsWild(card)).length < 5
+            || meld.cards.filter(canastaCardIsWild).length + wilds > 2)) return false;
+        return !!meld || (group.length >= 3 && naturals >= 2);
+    });
+}
+
+// The ranks a selected wild card may join: those of the selected natural cards and of the team's melds, and in Modern
+// American a wild-card meld when no natural card is selected.
+function canastaWildTargets(cards, melds) {
+    const naturals = cards.filter((card) => !canastaCardIsWild(card)).map(canastaCardRank);
     if (canastaIsModern()) {
-        const naturals = cards.filter((card) => !canastaCardIsWild(card)).map(canastaCardRank);
         const ranks = new Set([...naturals, ...melds.filter((meld) => meld.rank !== 2).map((meld) => meld.rank)]);
         if (!naturals.length) ranks.add(2);
         return [...ranks].sort((a, b) => a - b);
     }
-    const ranks = new Set([
-        ...cards.filter((card) => !canastaCardIsWild(card)).map(canastaCardRank),
-        ...melds.map((meld) => meld.rank),
-    ]);
-    return [...ranks].filter((rank) => rank >= 4 && canastaMeldGroupsValid(cards, melds, rank))
-        .sort((a, b) => a - b);
+    return [...new Set([...naturals, ...melds.map((meld) => meld.rank)])].filter((rank) => rank >= 4).sort((a, b) => a - b);
+}
+
+// The ranks all the selected wild cards can join together.
+function canastaWildRanks(cards, melds) {
+    const targets = canastaWildTargets(cards, melds);
+    if (canastaIsModern()) return targets;
+    const wilds = cards.filter(canastaCardIsWild);
+    return targets.filter((rank) => canastaMeldGroupsValid(cards, melds, wilds.map(() => rank)));
+}
+
+// The ranks each selected wild card may join when the wild cards can also be shared between melds, or none when they
+// all go to one meld. Wild cards are interchangeable here, so each sharing is tried once, as ranks in order.
+function canastaWildSplitRanks(cards, team) {
+    const melds = team?.melds ?? [];
+    const modern = canastaIsModern();
+    const targets = canastaWildTargets(cards, melds);
+    const count = cards.filter(canastaCardIsWild).length;
+    const valid = (ranks) => modern
+        ? canastaModernGroupsValid(cards, melds, ranks, !team?.hasMelded)
+        : canastaMeldGroupsValid(cards, melds, ranks);
+    const limit = (rank) => (modern ? (rank === 2 ? 7 : 2) : 3);
+    const used = new Set();
+    let split = false;
+    const share = (from, ranks) => {
+        if (ranks.length === count) {
+            if (valid(ranks)) {
+                ranks.forEach((rank) => used.add(rank));
+                split ||= new Set(ranks).size > 1;
+            }
+            return;
+        }
+        for (let i = from; i < targets.length; i++) {
+            if (ranks.filter((rank) => rank === targets[i]).length < limit(targets[i])) share(i, [...ranks, targets[i]]);
+        }
+    };
+    if (count > 1) share(0, []);
+    return split ? [...used].sort((a, b) => a - b) : [];
+}
+
+// The rank each selected wild card joins, in their order in `cards`: as chosen for each card when they can be shared
+// between melds, otherwise the one rank they can join (or the rank chosen for them all). Null when not chosen yet.
+function canastaChosenWildRanks(cards, team) {
+    const wilds = cards.filter(canastaCardIsWild);
+    if (!wilds.length) return [];
+    if (canastaWildSplitRanks(cards, team).length) {
+        const ranks = wilds.map((card) => Number(canastaWildSelects.get(card)?.value) || null);
+        return ranks.every(Boolean) ? ranks : null;
+    }
+    const ranks = canastaWildRanks(cards, team?.melds ?? []);
+    const rank = ranks.length > 1 ? Number($("canasta-rank").value) || null : ranks[0] ?? null;
+    return rank ? wilds.map(() => rank) : null;
+}
+
+// A choice of meld for each selected wild card, when they can be shared between melds.
+function renderCanastaWildChoices(cards, ranks) {
+    const previous = new Map([...canastaWildSelects].map(([card, select]) => [card, select.value]));
+    canastaWildSelects = new Map();
+    const choices = canastaCardSort(cards.filter(canastaCardIsWild)).map((card) => {
+        const select = el("select", "");
+        const placeholder = el("option", "", t("Choose…"));
+        placeholder.value = "";
+        select.append(placeholder);
+        for (const rank of ranks) {
+            const option = el("option", "", rankName(rank));
+            option.value = String(rank);
+            select.append(option);
+        }
+        if (ranks.some((rank) => String(rank) === previous.get(card))) select.value = previous.get(card);
+        canastaWildSelects.set(card, select);
+        const face = canastaCardFace(card);
+        return el("label", "canasta-wild", t("{card} counted as", { card: face === "JOKER" ? t("Joker") : face }), select);
+    });
+    $("canasta-wilds").replaceChildren(...choices);
+    $("canasta-wilds").hidden = !choices.length;
 }
 
 function renderCanastaActions(game, view) {
@@ -216,8 +314,10 @@ function renderCanastaActions(game, view) {
     const melds = team?.melds ?? [];
     const hasWild = cards.some(canastaCardIsWild);
     const wildOnly = hasWild && cards.every(canastaCardIsWild);
+    const splitRanks = hand?.canMeld ? canastaWildSplitRanks(cards, team) : [];
+    renderCanastaWildChoices(splitRanks.length ? cards : [], splitRanks);
     const ranks = hasWild ? canastaWildRanks(cards, melds) : [];
-    const showRank = !!hand?.canMeld && ranks.length > 1;
+    const showRank = !!hand?.canMeld && !splitRanks.length && ranks.length > 1;
     const rankSelect = $("canasta-rank");
     const previousRank = rankSelect.value;
     $("canasta-rank-label").hidden = !showRank;
@@ -239,10 +339,11 @@ function renderCanastaActions(game, view) {
 
     const modern = canastaIsModern();
     const possible = modern ? cards.length > 0 && (!hasWild || ranks.length > 0)
-        : hasWild ? ranks.length > 0 : canastaMeldGroupsValid(cards, melds, null);
+        : hasWild ? ranks.length > 0 || splitRanks.length > 0 : canastaMeldGroupsValid(cards, melds, null);
     $("canasta-no-meld").hidden = modern || !(hand?.canMeld && wildOnly && !melds.length);
     $("canasta-meld").hidden = !hand?.canMeld || !possible;
-    $("canasta-meld").disabled = canastaActionPending || (showRank && !rankSelect.value);
+    $("canasta-meld").disabled = canastaActionPending || (showRank && !rankSelect.value)
+        || (splitRanks.length > 0 && !canastaChosenWildRanks(cards, team));
     $("canasta-discard-card").hidden = !hand?.canDiscard || cards.length !== 1;
     $("canasta-discard-card").disabled = canastaActionPending;
     $("canasta-undo-take").hidden = !hand?.canUndoTakingDiscard;
@@ -491,14 +592,13 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
 wireTrickTable(TABLE_SHOWN_KEY, TABLE_IDS.toggle, () => canasta.refresh());
 $("next-round").addEventListener("click", () => call("NextRound", canasta.sessionId, currentGame?.roundNumber ?? 0).catch(() => {}));
 $("canasta-rank").addEventListener("change", () => canasta.refresh());
+$("canasta-wilds").addEventListener("change", () => canasta.refresh());
 $("canasta-meld").addEventListener("click", () => {
     const hand = handToAct(currentGame, currentView);
     if (hand && selectedSeat === hand.seat && selectedCards.size) {
         const cards = [...selectedCards];
         const team = currentGame.teams.find((candidate) => candidate.seats.includes(hand.seat));
-        const ranks = cards.some(canastaCardIsWild) ? canastaWildRanks(cards, team?.melds ?? []) : [];
-        const wildRank = ranks.length > 1 ? Number($("canasta-rank").value) : ranks[0] ?? null;
-        sendCanasta("MeldCanastaMultiple", hand.seat, cards, wildRank);
+        sendCanasta("MeldCanastaMultiple", hand.seat, cards, canastaChosenWildRanks(cards, team));
     }
 });
 $("canasta-discard-card").addEventListener("click", () => {

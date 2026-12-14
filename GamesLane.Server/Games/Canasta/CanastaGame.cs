@@ -606,7 +606,12 @@ public partial class CanastaGame
         return true;
     }
 
-    public bool TryMeldMultiple(int player, IReadOnlyList<CanastaCard> cards, int? wildRank, out string? error)
+    /// <summary>
+    /// Melds cards of one or more ranks. <paramref name="wildRanks"/> gives, for each wild card in
+    /// <paramref name="cards"/> in order, the rank of the meld it joins; in Modern American it may be left out for a
+    /// wild-card meld.
+    /// </summary>
+    public bool TryMeldMultiple(int player, IReadOnlyList<CanastaCard> cards, IReadOnlyList<int>? wildRanks, out string? error)
     {
         error = TurnError(player);
         if (error is not null)
@@ -622,7 +627,7 @@ public partial class CanastaGame
 
         if (IsModern)
         {
-            return TryMeldModern(player, cards, wildRank, null, out error);
+            return TryMeldModern(player, cards, wildRanks, null, out error);
         }
 
         if (!_hasDrawn)
@@ -632,9 +637,9 @@ public partial class CanastaGame
         }
 
         var wilds = cards.Where(IsWild).ToArray();
+        wildRanks ??= [];
         if (cards.Count == 0 || cards.Distinct().Count() != cards.Count || !cards.All(_hands[player].Contains)
-            || (wilds.Length > 0 && wildRank is not (>= 4 and <= Card.Ace))
-            || (wilds.Length == 0 && wildRank is not null))
+            || wildRanks.Count != wilds.Length || wildRanks.Any(rank => rank is < 4 or > Card.Ace))
         {
             error = "Choose cards from your hand for a valid meld.";
             return false;
@@ -643,14 +648,14 @@ public partial class CanastaGame
         var team = TeamOf(player);
         var groups = cards.Where(card => !IsWild(card)).GroupBy(card => card.Card.Rank)
             .ToDictionary(group => group.Key, group => group.ToList());
-        if (wildRank is int targetRank)
+        for (var i = 0; i < wilds.Length; i++)
         {
-            if (!groups.TryGetValue(targetRank, out var group))
+            if (!groups.TryGetValue(wildRanks[i], out var group))
             {
                 group = [];
-                groups.Add(targetRank, group);
+                groups.Add(wildRanks[i], group);
             }
-            group.AddRange(wilds);
+            group.Add(wilds[i]);
         }
 
         var handCount = HandCountAfterPickup(player);

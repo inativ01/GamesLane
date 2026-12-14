@@ -81,7 +81,7 @@ public class CanastaModernAmericanTests
         Assert.True(game.TryDraw(0, out var error), error);
         Assert.True(game.TryMeldMultiple(0, Hand("A♣ A♦ A♥ K♣ K♦ K♥ Q♣ Q♦ Q♥ J♣ J♦ J♥"), null, out error), error);
 
-        Assert.False(game.TryMeldMultiple(0, Hand("2♣"), 13, out error));
+        Assert.False(game.TryMeldMultiple(0, Hand("2♣"), [13], out error));
         Assert.Equal("Wild cards can only join a meld that already has five natural cards.", error);
     }
 

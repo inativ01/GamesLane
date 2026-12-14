@@ -641,8 +641,8 @@ public class GameHub(
         Act(sessionId, (ICanastaSession s, out string? error) => s.TryMeld(UserKey, seat, rank, cards, out error));
 
     /// <inheritdoc />
-    public Task MeldCanastaMultiple(string sessionId, int seat, string[]? cards, int? wildRank) =>
-        Act(sessionId, (ICanastaSession s, out string? error) => s.TryMeldMultiple(UserKey, seat, cards, wildRank, out error));
+    public Task MeldCanastaMultiple(string sessionId, int seat, string[]? cards, int[]? wildRanks) =>
+        Act(sessionId, (ICanastaSession s, out string? error) => s.TryMeldMultiple(UserKey, seat, cards, wildRanks, out error));
 
     /// <inheritdoc />
     public Task DiscardCanastaCard(string sessionId, int seat, string? card) =>

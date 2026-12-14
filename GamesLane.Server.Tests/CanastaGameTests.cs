@@ -120,13 +120,13 @@ public class CanastaGameTests
         Assert.All(cards, card => Assert.Contains(card, game.Hand(0)));
 
         var withWild = cards.Append(game.Hand(0).Single(card => card.Card.Rank == 2)).ToArray();
-        Assert.False(game.TryMeldMultiple(0, withWild, 7, out error));
+        Assert.False(game.TryMeldMultiple(0, withWild, [7], out error));
         Assert.Empty(game.TeamMelds(0));
         Assert.All(withWild, card => Assert.Contains(card, game.Hand(0)));
         var incompleteSixes = withWild.Where(card => card.Card != CanastaCard.Parse("6♥#1").Card).ToArray();
-        Assert.False(game.TryMeldMultiple(0, incompleteSixes, 11, out error));
+        Assert.False(game.TryMeldMultiple(0, incompleteSixes, [11], out error));
         Assert.Empty(game.TeamMelds(0));
-        Assert.True(game.TryMeldMultiple(0, incompleteSixes, 6, out error), error);
+        Assert.True(game.TryMeldMultiple(0, incompleteSixes, [6], out error), error);
         Assert.Equal(2, game.TeamMelds(0).Count);
         Assert.Contains(game.TeamMelds(0).Single(meld => meld.Rank == 6).Cards, card => card.Card.Rank == 2);
         Assert.All(incompleteSixes, card => Assert.DoesNotContain(card, game.Hand(0)));
@@ -143,9 +143,28 @@ public class CanastaGameTests
         Assert.True(game.TryMeld(0, Card.Ace, aces, out error), error);
         var cards = game.Hand(0).Where(card => card.Card.Rank is 13 or 2).ToArray();
 
-        Assert.True(game.TryMeldMultiple(0, cards, Card.Ace, out error), error);
+        Assert.True(game.TryMeldMultiple(0, cards, [Card.Ace], out error), error);
         Assert.Contains(game.TeamMelds(0).Single(meld => meld.Rank == Card.Ace).Cards, card => card.Card.Rank == 2);
         Assert.Equal(3, game.TeamMelds(0).Single(meld => meld.Rank == 13).Cards.Count);
+    }
+
+    [Fact]
+    public void Wild_cards_can_be_split_between_melds_with_one_rank_for_each()
+    {
+        var game = PreparedGame(
+            ["6♣#1", "6♦#1", "2♦#1", "K♣#1", "K♦#1", "JOKER#1",
+                "Q♣#1", "J♣#1", "9♣#1", "8♣#1", "7♣#1"], "5♣#2");
+        Assert.True(game.TryDraw(0, out var error), error);
+        var cards = Cards("6♣ 6♦ 2♦ K♣ K♦ JOKER");
+
+        Assert.False(game.TryMeldMultiple(0, cards, [6], out error));
+        Assert.Equal("Choose cards from your hand for a valid meld.", error);
+        Assert.False(game.TryMeldMultiple(0, cards, [6, 6], out error));
+        Assert.Empty(game.TeamMelds(0));
+        Assert.True(game.TryMeldMultiple(0, cards, [6, 13], out error), error);
+
+        Assert.Equal(["6♣#1", "6♦#1", "2♦#1"], game.TeamMelds(0).Single(meld => meld.Rank == 6).Cards.Select(card => card.ToString()));
+        Assert.Equal(["K♣#1", "K♦#1", "JOKER#1"], game.TeamMelds(0).Single(meld => meld.Rank == 13).Cards.Select(card => card.ToString()));
     }
 
     [Fact]
@@ -174,7 +193,7 @@ public class CanastaGameTests
         var cards = game.Hand(0).Where(card => card.Card.Rank is 11 or 6 or 2).ToArray();
 
         Assert.Equal(65, cards.Sum(CanastaGame.CardValue));
-        Assert.True(game.TryMeldMultiple(0, cards, wildRank, out error), error);
+        Assert.True(game.TryMeldMultiple(0, cards, [wildRank], out error), error);
         Assert.Contains(game.TeamMelds(0).Single(meld => meld.Rank == wildRank).Cards, card => card.Card.Rank == 2);
     }
 
@@ -359,7 +378,7 @@ public class CanastaGameTests
 
         Assert.True(game.TryTakeDiscard(0, out var error), error);
         var melds = Cards("7♠ 7♦ 7♥ K♣ K♦ JOKER").Concat(game.Hand(0).Where(card => card.Card.Rank == 4)).ToArray();
-        Assert.True(game.TryMeldMultiple(0, melds, 13, out error), error);
+        Assert.True(game.TryMeldMultiple(0, melds, [13], out error), error);
 
         Assert.True(game.HasMelded(0));
         Assert.False(game.IsTakingDiscard);

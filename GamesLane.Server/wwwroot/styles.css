@@ -7280,6 +7280,20 @@ button.canasta-pile .card.faded {
     height: 2.9rem;
 }
 
+/* A choice of meld for each selected wild card, when they can be shared between melds. */
+.canasta-wilds {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 0.8rem;
+}
+
+.canasta-wild {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
 .canasta-badge {
     margin-inline: 0.25rem;
     font-size: 0.8em;

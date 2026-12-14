@@ -510,9 +510,10 @@ public interface IGameHub
     Task MeldCanastaCards(string sessionId, int seat, int rank, string[]? cards);
 
     /// <summary>
-    /// Canasta: <paramref name="seat"/> melds cards of multiple ranks, assigning wild cards to one rank.
+    /// Canasta: <paramref name="seat"/> melds cards of multiple ranks; <paramref name="wildRanks"/> gives, for each wild
+    /// card in <paramref name="cards"/> in order, the rank of the meld it joins.
     /// </summary>
-    Task MeldCanastaMultiple(string sessionId, int seat, string[]? cards, int? wildRank);
+    Task MeldCanastaMultiple(string sessionId, int seat, string[]? cards, int[]? wildRanks);
 
     /// <summary>
     /// Canasta: <paramref name="seat"/> discards <paramref name="card"/> to end its turn.

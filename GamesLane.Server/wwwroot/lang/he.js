@@ -1160,6 +1160,7 @@ TRANSLATIONS.he = {
     "Black threes (go out)": "שלשות שחורות (לסיום)",
     "Meld rank": "ערך הקבוצה",
     "Wildcards counted as...": "קלפי הפרא ייחשבו בתור...",
+    "{card} counted as": "{card} ייחשב בתור",
     "Meld selected cards": "הניחו את הקלפים שנבחרו",
     "Discard selected card": "השליכו את הקלף שנבחר",
     "Play selected red three": "שחקו את השלשה האדומה שנבחרה",

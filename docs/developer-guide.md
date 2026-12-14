@@ -184,15 +184,15 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
-| C# | 41,001 | 27,843 |
-| CSS | 7,350 | 5,969 |
+| C# | 41,032 | 27,863 |
+| CSS | 7,364 | 5,980 |
 | Groovy (Gradle) | 154 | 123 |
-| HTML | 6,075 | 5,772 |
+| HTML | 6,076 | 5,773 |
 | Java | 446 | 341 |
-| JavaScript | 21,080 | 18,686 |
+| JavaScript | 21,250 | 18,827 |
 | Swift | 8,770 | 7,531 |
 | TypeScript | 40 | 27 |
-| **Total** | **85,020** | **66,339** |
+| **Total** | **85,236** | **66,512** |
 
 ## Sessions and seats
 
@@ -356,7 +356,7 @@ Clients connect to the SignalR hub at `/hubs/game` and call these methods:
 | `TakeCanastaDiscard(sessionId, seat)` | — | Canasta: `seat` starts taking the discard pile when its top card can be melded: the top card goes into the hand and the rest waits face down until the top card is melded. |
 | `UndoCanastaTakingDiscard(sessionId, seat)` | — | Canasta: `seat` gives up taking the discard pile; the hand, the team's melds and the pile go back as they were. |
 | `MeldCanastaCards(sessionId, seat, rank, cards)` | — | Canasta: `seat` melds its private `cards` (card text with a copy suffix, e.g. `"A♠#1"`) as `rank`; the rules validate the meld and the opening minimum. |
-| `MeldCanastaMultiple(sessionId, seat, cards, wildRank)` | — | Canasta: `seat` melds cards grouped by natural rank, with all selected wild cards assigned to `wildRank` (or null without wild cards). The opening minimum applies to the combined card value. |
+| `MeldCanastaMultiple(sessionId, seat, cards, wildRanks)` | — | Canasta: `seat` melds cards grouped by natural rank; `wildRanks` gives, for each wild card in `cards` in order, the rank of the meld it joins (null without wild cards, or in Modern American for a wild-card meld). The page asks for each wild card only when the wild cards can be shared between melds. The opening minimum applies to the combined card value. |
 | `DiscardCanastaCard(sessionId, seat, card)` | — | Canasta: `seat` discards one of its private cards to end its turn. |
 | `PlayCanastaRedThree(sessionId, seat, card)` | — | Canasta: `seat` plays a red three from its hand, adds it to the team's red-three bonus and draws a replacement when the stock has cards. |
 | `DeclareCanastaSpecialHand(sessionId, seat)` | — | Modern American Canasta: `seat` goes out at once with a straight, seven pairs or garbage, when its team has not melded. |

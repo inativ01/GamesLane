@@ -82,7 +82,8 @@ public partial class CanastaGame
 
     private static int CanastaCount(IEnumerable<CanastaMeld> melds) => melds.Count(m => m.Cards.Count >= MeldLimit);
 
-    private bool TryMeldModern(int player, IReadOnlyList<CanastaCard> cards, int? wildRank, int? singleRank, out string? error)
+    private bool TryMeldModern(int player, IReadOnlyList<CanastaCard> cards, IReadOnlyList<int>? wildRanks, int? singleRank,
+        out string? error)
     {
         var team = TeamOf(player);
         var hand = _hands[player];
@@ -107,18 +108,23 @@ public partial class CanastaGame
             return false;
         }
 
-        if (wilds.Count > 0)
+        // Each wild card joins the meld of its rank: the single rank asked for, the rank given for it, or a wild-card
+        // meld when no rank is given and no natural cards are melded. A wild-card meld takes no natural cards.
+        var targets = singleRank is { } only ? wilds.Select(_ => only).ToList()
+            : wildRanks ?? (groups.Count == 0 ? wilds.Select(_ => WildRank).ToList() : []);
+        var naturalRanks = groups.Count;
+        if (targets.Count != wilds.Count
+            || targets.Any(rank => rank == WildRank ? naturalRanks > 0 || targets.Any(other => other != WildRank) : rank is < 4 or > Card.Ace))
         {
-            var target = singleRank ?? wildRank ?? (groups.Count == 0 ? WildRank : null);
-            if (target is not { } rank || rank == WildRank && groups.Count > 0 || rank != WildRank && rank is < 4 or > Card.Ace)
-            {
-                error = "Choose cards from your hand for a valid meld.";
-                return false;
-            }
+            error = "Choose cards from your hand for a valid meld.";
+            return false;
+        }
 
-            if (!groups.TryAdd(rank, [.. wilds]))
+        for (var i = 0; i < wilds.Count; i++)
+        {
+            if (!groups.TryAdd(targets[i], [wilds[i]]))
             {
-                groups[rank].AddRange(wilds);
+                groups[targets[i]].Add(wilds[i]);
             }
         }
 

@@ -72,6 +72,7 @@ function loadCanastaInteraction(call = () => Promise.resolve()) {
             toggle: toggleCanastaCardSelection,
             sync: syncCanastaSelection,
             render: renderCanastaActions,
+            chosen: canastaChosenWildRanks,
             send: sendCanasta,
             select(seat, cards) { selectedSeat = seat; selectedCards = new Set(cards); selectionVersion++; },
             state(game, view) { currentGame = game; currentView = view; },
@@ -238,10 +239,73 @@ test("wildcard destinations include only ranks that make every selected group va
     ui.select(0, [...jacks, ...sixes, "2♣#1"]);
     ui.render(game, view);
     assert.deepEqual(ui.$("canasta-rank").children.map((option) => option.value), ["", "6", "8", "11"]);
-    game.teams[0].melds[0].cards.push("2♦#1", "JOKER#2");
-    ui.select(0, [...jacks, ...sixes, "2♣#1", "JOKER#1"]);
+});
+
+test("in Modern American wild cards are shared between melds only in a first meld", () => {
+    const ui = loadCanastaInteraction();
+    const hand = { seat: 0, canMeld: true };
+    const view = { private: { hands: [hand] } };
+    const team = { seats: [0, 2], hasMelded: false, melds: [] };
+    const game = { turn: 0, variant: "ModernAmerican", teams: [team] };
+    ui.state(game, view);
+
+    ui.select(0, ["8♣#1", "8♦#1", "2♣#1", "9♣#1", "9♦#1", "JOKER#1"]);
     ui.render(game, view);
-    assert.deepEqual(ui.$("canasta-rank").children.map((option) => option.value), ["", "6", "11"]);
+    assert.equal(ui.$("canasta-wilds").hidden, false);
+    assert.deepEqual(ui.$("canasta-wilds").children[0].children[1].children.map((option) => option.value), ["", "8", "9"]);
+
+    team.hasMelded = true;
+    team.melds = [{ rank: 10, cards: ["10♣#1", "10♦#1", "10♥#1"] }];
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-wilds").hidden, true);
+});
+
+test("two wild cards that can only go to one meld need no choice", () => {
+    const ui = loadCanastaInteraction();
+    const hand = { seat: 0, canMeld: true };
+    const view = { private: { hands: [hand] } };
+    const game = { turn: 0, teams: [{ seats: [0], melds: [] }] };
+
+    ui.select(0, ["J♣#1", "J♦#1", "JOKER#1", "JOKER#2"]);
+    ui.render(game, view);
+
+    assert.equal(ui.$("canasta-wilds").hidden, true);
+    assert.equal(ui.$("canasta-rank").hidden, true);
+    assert.equal(ui.$("canasta-meld").hidden, false);
+    assert.equal(ui.$("canasta-meld").disabled, false);
+    assert.deepEqual(Array.from(ui.chosen(["J♣#1", "J♦#1", "JOKER#1", "JOKER#2"], game.teams[0])), [11, 11]);
+});
+
+test("wild cards that can be shared between melds are each given a meld", () => {
+    const ui = loadCanastaInteraction();
+    const hand = { seat: 0, canMeld: true };
+    const view = { private: { hands: [hand] } };
+    const game = { turn: 0, teams: [{ seats: [0], melds: [] }] };
+    const cards = ["6♣#1", "6♦#1", "JOKER#1", "K♣#1", "K♦#1", "2♦#1"];
+
+    ui.select(0, cards);
+    ui.render(game, view);
+
+    const choices = ui.$("canasta-wilds");
+    assert.equal(choices.hidden, false);
+    assert.equal(ui.$("canasta-rank").hidden, true);
+    assert.deepEqual(choices.children.map((choice) => choice.children[0]), ["{card} counted as", "{card} counted as"]);
+    assert.deepEqual(choices.children[0].children[1].children.map((option) => option.value), ["", "6", "13"]);
+    assert.equal(ui.$("canasta-meld").hidden, false);
+    assert.equal(ui.$("canasta-meld").disabled, true);
+
+    choices.children[0].children[1].value = "13";
+    choices.children[1].children[1].value = "6";
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-meld").disabled, false);
+    assert.equal(ui.$("canasta-wilds").children[0].children[1].value, "13");
+    assert.deepEqual(Array.from(ui.chosen(cards, game.teams[0])), [13, 6]);
+
+    game.teams[0].melds = [{ rank: 8, cards: ["8♣#1", "8♦#1", "8♥#1", "2♣#1", "JOKER#2"] }];
+    ui.select(0, ["J♣#1", "J♦#1", "J♠#1", "6♣#1", "6♦#1", "6♠#1", "2♣#2", "JOKER#1"]);
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-rank").hidden, true);
+    assert.deepEqual(ui.$("canasta-wilds").children[0].children[1].children.map((option) => option.value), ["", "6", "8", "11"]);
 });
 
 test("failed actions preserve selection and successful actions do not erase newer choices", async () => {

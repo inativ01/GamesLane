@@ -1160,6 +1160,7 @@ TRANSLATIONS.fr = {
     "Black threes (go out)": "Trois noirs (sortie)",
     "Meld rank": "Valeur du groupe",
     "Wildcards counted as...": "Les jokers comptent comme...",
+    "{card} counted as": "{card} compte comme",
     "Meld selected cards": "Poser les cartes sélectionnées",
     "Discard selected card": "Défausser la carte sélectionnée",
     "Play selected red three": "Jouer le trois rouge sélectionné",
