@@ -41,6 +41,7 @@ public partial class NotificationTexts
         [GameType.WolfAndSheep] = "Wolf and Sheep",
         [GameType.Mancala] = "Mancala",
         [GameType.NineMensMorris] = "Nine Men's Morris",
+        [GameType.Canasta] = "Canasta",
     };
 
     private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> _translations;

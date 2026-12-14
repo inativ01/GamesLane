@@ -17,6 +17,7 @@ enum TvGame: Equatable {
     case dominoes(DominoesState)
     case rummy(RummyState)
     case spit(SpitState)
+    case canasta(CanastaState)
 
     /// The game in a session state's JSON, or nil when it has none or the game type is unknown.
     static func decode(_ gameType: String, from data: Data) -> TvGame? {
@@ -39,6 +40,7 @@ enum TvGame: Equatable {
         case "Dominoes": return game(DominoesState.self).map(TvGame.dominoes)
         case "Rummy": return game(RummyState.self).map(TvGame.rummy)
         case "Spit": return game(SpitState.self).map(TvGame.spit)
+        case "Canasta": return game(CanastaState.self).map(TvGame.canasta)
         default: return nil
         }
     }

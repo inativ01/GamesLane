@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Canasta - GamesLane</title>
+    <link rel="icon" href="images/logo-32.png">
+    <link rel="apple-touch-icon" href="images/logo-180.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="GamesLane">
+    <meta name="theme-color" content="#19285d">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@10.0.11/dist/browser/signalr.min.js"></script>
+    <script src="lang/he.js"></script>
+    <script src="lang/es.js"></script>
+    <script src="lang/fr.js"></script>
+    <script src="lang/pt.js"></script>
+    <script src="lang/zh-CN.js"></script>
+    <script src="lang/zh-TW.js"></script>
+    <script src="i18n.js"></script>
+</head>
+<body>
+<div class="masthead">
+    <header class="top">
+        <a href="/" class="brand" data-leave title="Main screen" data-i18n-attr="title"><img class="brand-name" src="images/name.png" alt="GamesLane"></a>
+        <div id="account" class="account"></div>
+    </header>
+    <div class="session-bar">
+        <img class="session-art" src="images/games/canasta.svg" alt="">
+        <h2 class="session-name" data-i18n>Canasta</h2>
+        <span id="session-info" class="session-info"></span>
+        <button type="button" class="code" title="Invite friends" data-i18n-attr="title"><span aria-hidden="true">🔑</span> <strong id="session-code"></strong></button>
+    </div>
+    <div id="status-bar" class="status-bar" hidden>
+        <p id="status" class="status"></p>
+    </div>
+</div>
+<main class="canasta">
+    <section id="session">
+        <div id="session-lobby" class="panel lobby" hidden>
+            <div class="lobby-head">
+                <h3 data-i18n>Players</h3>
+                <span id="seat-count" class="seat-count"></span>
+            </div>
+            <button id="lobby-options" type="button" class="lobby-options" hidden><span id="options-summary"></span></button>
+            <p id="lobby-status" class="status"></p>
+            <ul id="seats" class="seats"></ul>
+            <div class="actions center">
+                <button id="start-game" type="button" class="big" hidden data-i18n>Start</button>
+            </div>
+        </div>
+
+        <div id="game-screen" hidden>
+            <!-- Top table: what every player needs to play, the stock and the discard pile (at the start of the user's
+                 turn both are buttons to draw from), and after a round, each team's result. -->
+            <section class="rp-top" aria-label="Piles" data-i18n-attr="aria-label">
+                <div id="canasta-piles" class="canasta-piles"></div>
+                <div id="canasta-result" class="trick-result" hidden></div>
+            </section>
+
+            <div class="game-actions">
+                <button id="next-round" type="button" hidden data-i18n>Next round</button>
+                <button id="play-again" type="button" hidden data-i18n>Play again</button>
+                <button id="to-lobby" type="button" class="secondary" hidden data-i18n>Back to the lobby</button>
+            </div>
+
+            <!-- This user's own hand, one panel per seat they hold, with the turn's buttons in the panel of the seat to
+                 play (moved there by renderHands); a TV never shows it. -->
+            <div id="canasta-hand-area">
+                <div id="canasta-hands"></div>
+                <div id="canasta-hand-controls" class="trick-hand-foot">
+                    <label id="canasta-rank-label" for="canasta-rank" data-i18n hidden>Wildcards counted as...</label>
+                    <select id="canasta-rank" hidden></select>
+                    <div id="canasta-wilds" class="canasta-wilds" hidden></div>
+                    <span id="canasta-no-meld" data-i18n hidden>Select natural cards to start a meld.</span>
+                    <button id="canasta-meld" type="button" data-i18n hidden>Meld selected cards</button>
+                    <button id="canasta-discard-card" type="button" class="secondary" data-i18n hidden>Discard selected card</button>
+                    <button id="canasta-undo-take" type="button" class="secondary" data-i18n hidden>Undo</button>
+                    <button id="canasta-play-red-three" type="button" class="secondary" data-i18n hidden>Replace red threes</button>
+                    <button id="canasta-special-hand" type="button" data-i18n hidden>Go out with a special hand</button>
+                    <button id="canasta-ask-go-out" type="button" hidden data-i18n>Ask partner for permission to go out</button>
+                    <button id="canasta-approve-go-out" type="button" hidden data-i18n>Approve going out</button>
+                    <button id="canasta-decline-go-out" type="button" class="secondary" hidden data-i18n>Decline</button>
+                </div>
+            </div>
+
+            <!-- Bottom table: the round and the target, what the other players have (each team's players with their cards,
+                 its score, red threes and melds), and the game's options. Players can hide it; observers always see it. -->
+            <section class="rp-table" aria-label="Table" data-i18n-attr="aria-label">
+                <div class="rp-table-head">
+                    <span id="canasta-round" class="rp-game"></span>
+                    <button id="canasta-toggle-table" type="button" class="secondary small" hidden>Show table</button>
+                </div>
+                <div id="canasta-table-body">
+                    <div id="canasta-teams" class="canasta-teams"></div>
+                    <!-- The game's options, one per line (filled by common.js). -->
+                    <div id="game-options" class="game-options" hidden></div>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <p id="error" class="error" role="alert"></p>
+</main>
+<script src="common.js"></script>
+<script src="tricks.js"></script>
+<script src="canasta.js"></script>
+</body>
+</html>

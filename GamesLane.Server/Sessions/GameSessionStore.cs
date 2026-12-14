@@ -277,6 +277,7 @@ public class GameSessionStore(
         GameType.WolfAndSheep => new WolfAndSheepSession(id),
         GameType.Mancala => new MancalaSession(id),
         GameType.NineMensMorris => new NineMensMorrisSession(id),
+        GameType.Canasta => new CanastaSession(id),
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown game type."),
     };
 
@@ -300,6 +301,7 @@ public class GameSessionStore(
         GameType.WolfAndSheep => "/wolf-and-sheep.html",
         GameType.Mancala => "/mancala.html",
         GameType.NineMensMorris => "/nine-mens-morris.html",
+        GameType.Canasta => "/canasta.html",
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown game type."),
     };
 }

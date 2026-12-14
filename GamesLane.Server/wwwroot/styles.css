@@ -29,6 +29,7 @@ html.admin-only-page:not(.admin-authorized) body {
 .redraw-panel,
 .rp-ranking,
 .rp-players li,
+.canasta-team-player,
 .yz-die,
 .yz-card,
 .final-card-color,
@@ -2770,7 +2771,7 @@ svg.card-suit {
     font-size: 1.4em;
 }
 
-/* A card in a hand that cannot be played (Final Card, Hearts, Spades): greyed and darker, but solid so the overlapping
+/* A card in a hand that cannot be played (Final Card, Hearts, Spades, Canasta): greyed and darker, but solid so the overlapping
    cards do not show through it. On the GamesLane cards, the suit's large silhouette keeps its color, so the suit still
    shows. */
 .card.unplayable.bk-card {
@@ -5045,6 +5046,7 @@ main.tricks {
 main.rich-poor:has(#game-screen:not([hidden])),
 main.yaniv:has(#game-screen:not([hidden])),
 main.final-card:has(#game-screen:not([hidden])),
+main.canasta:has(#game-screen:not([hidden])),
 main.tricks:has(#game-screen:not([hidden])) {
     padding-top: 0.25rem;
 }
@@ -5052,6 +5054,7 @@ main.tricks:has(#game-screen:not([hidden])) {
 main.rich-poor .my-hand,
 main.yaniv .my-hand,
 main.final-card .my-hand,
+main.canasta .my-hand,
 main.tricks .my-hand {
     margin: 0.3rem 0;
     padding: 0.5rem 0.75rem;
@@ -5075,6 +5078,7 @@ main.rich-poor .my-hand .actions .rp-select {
 main.rich-poor .my-hand.my-turn,
 main.yaniv .my-hand.my-turn,
 main.final-card .my-hand.my-turn,
+main.canasta .my-hand.my-turn,
 main.tricks .my-hand.my-turn {
     background: #fdf0cf;
     box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(230, 169, 60, 0.75);
@@ -5085,6 +5089,7 @@ main.tricks .my-hand.my-turn {
     main.rich-poor .my-hand.my-turn,
     main.yaniv .my-hand.my-turn,
     main.final-card .my-hand.my-turn,
+    main.canasta .my-hand.my-turn,
     main.tricks .my-hand.my-turn {
         background: #47391a;
     }
@@ -5100,6 +5105,7 @@ main.tricks .my-hand.my-turn {
     main.rich-poor .my-hand.my-turn,
     main.yaniv .my-hand.my-turn,
     main.final-card .my-hand.my-turn,
+    main.canasta .my-hand.my-turn,
     main.tricks .my-hand.my-turn {
         animation: none;
     }
@@ -5108,7 +5114,8 @@ main.tricks .my-hand.my-turn {
 /* The hand, from low to high left to right in every language. The cards overlap, each showing its top-left corner,
    and their slots narrow further when the hand is wider than the panel; the last card keeps its full width. A long
    hand on a phone takes two rows. */
-.rp-hand .rp-cards {
+.rp-hand .rp-cards,
+.canasta-hand .rp-cards {
     --rp-card: calc(clamp(1.8rem, min(8vw, 5.2vh), 3rem) * var(--card-fit, 1));
     display: flex;
     flex-wrap: nowrap;
@@ -7144,4 +7151,237 @@ span.tv-icon {
     background: rgba(0, 0, 0, 0.7);
     color: #fff;
     font-weight: 700;
+}
+
+main.canasta {
+    width: calc(100% - 1.5rem);
+    max-width: none;
+}
+
+.canasta-piles {
+    display: flex;
+    justify-content: center;
+    gap: 1.2rem;
+    margin: 0.4rem 0;
+    direction: ltr;
+}
+
+button.canasta-pile {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: #e9f2ea;
+    font-size: 0.85rem;
+}
+
+button.canasta-pile .card {
+    font-size: clamp(1.6rem, min(7vw, 4.6vh), 2.6rem);
+}
+
+button.canasta-pile:not(:disabled):hover,
+button.canasta-pile:not(:disabled):focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+button.canasta-pile:not(:disabled) .card {
+    box-shadow: 0 0 0 3px var(--gold), 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+button.canasta-pile:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+button.canasta-pile .card.faded {
+    opacity: 0.45;
+}
+
+.canasta-frozen {
+    color: var(--gold);
+    font-weight: 700;
+}
+
+.canasta-teams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin-top: 0.5rem;
+}
+
+.canasta-team {
+    min-width: 0;
+    padding: 0.8rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* The team's players, each with their cards (the player to play outlined), and its score, above its melds. */
+.canasta-team h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem 0.45rem;
+    margin: 0 0 0.45rem;
+    font-size: 0.95rem;
+}
+
+.canasta-team-player {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: 0.2rem 0.5rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.canasta-team-player.turn {
+    box-shadow: inset 0 0 0 3px var(--gold);
+}
+
+.canasta-team-player .seat-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.canasta-team-player .rp-count {
+    margin-inline-start: 0;
+}
+
+.canasta-melds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: center;
+}
+
+.canasta-meld {
+    direction: ltr;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 0.5rem;
+}
+
+/* A meld's cards overlap from left to right, each but the last showing only its corner (0.9em of its 2.6em), as the
+   Apple TV app's RummyCardRow. On a TV, fitCanastaMelds in canasta.js sets --canasta-meld-card. */
+.canasta-meld-cards {
+    display: inline-flex;
+}
+
+.canasta-meld .card {
+    font-size: var(--canasta-meld-card, 0.77rem);
+}
+
+.canasta-meld-cards .card + .card {
+    margin-left: -1.7em;
+}
+
+/* A complete canasta, highlighted and squared up: its top card on the edges of the cards under it. */
+.canasta-meld.canasta-complete {
+    border: 2px solid var(--gold);
+    background: rgba(230, 169, 60, 0.16);
+}
+
+.canasta-stack {
+    padding: 0 0.25rem 0.25rem 0;
+}
+
+.canasta-stack .card {
+    box-shadow: 0.12em 0.12em 0 #d8d2c8, 0.24em 0.24em 0 #b9b2a6, 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.canasta-meld-count {
+    font-size: 0.85em;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* A choice of meld for each selected wild card, when they can be shared between melds. */
+.canasta-wilds {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 0.8rem;
+}
+
+.canasta-wild {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.canasta-hand h4 {
+    margin: 0 0 0.45rem;
+}
+
+.canasta-hand .canasta-cards {
+    display: block;
+    padding: 0.75rem 0.25rem 0.8rem;
+}
+
+.canasta-row {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-bottom: 0.4rem;
+    direction: ltr;
+}
+
+main.canasta > * {
+    min-width: 0;
+}
+
+.canasta-card {
+    position: relative;
+}
+
+button.canasta-card:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+.canasta-card.just-drawn::after {
+    content: "★";
+    position: absolute;
+    bottom: 0.2rem;
+    left: 0.2rem;
+    color: var(--gold);
+    font-size: 1.1rem;
+    line-height: 1;
+    text-shadow: 0 0 2px #000, 0 0 2px #000;
+    pointer-events: none;
+}
+
+.canasta-empty {
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .canasta-teams {
+        grid-template-columns: 1fr;
+    }
+
+    .canasta-meld .card {
+        font-size: var(--canasta-meld-card, 0.69rem);
+    }
+}
+
+@media (orientation: landscape) {
+    main.canasta {
+        width: calc(100% - 1.5rem);
+        max-width: none;
+    }
 }
