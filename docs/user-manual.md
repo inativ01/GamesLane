@@ -218,7 +218,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - Your hand is grouped and sorted by rank: jokers, twos, then 3s through aces. Selecting a non-wild card selects all cards of that rank; you can select multiple ranks. Wild cards are selected one at a time.
 - On your turn, red threes (all threes in Modern American) are selected for you. Replace them before continuing; any drawn as replacements are replaced too, while the stock lasts. In Modern American, a team that has not melded may keep one three in hand; **Replace red threes** lays it down whenever you choose.
 - Draw from the stock or take the discard pile, select cards to meld and discard one card to end your turn. Multiple melds can count toward the opening minimum together. When prompted, choose which selected or existing meld receives all selected wild cards.
-- Your hand is private. Everyone sees the teams' melds, scores and discard pile; the TV sees the shared game only.
+- The page has three parts: the top table (the stock, the discard pile and the round's result), your hand, and the bottom table (each team's melds and score). Your hand is private. Everyone sees the teams' melds, scores and discard pile; a TV shows the top and bottom tables only, with no hand.
 
 ### Speed
 

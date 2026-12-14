@@ -51,6 +51,7 @@
         </div>
 
         <div id="game-screen" hidden>
+            <!-- Top table: what every player needs to see to play, the stock and the discard pile, and a round's result. -->
             <section class="panel canasta-piles" aria-label="Piles" data-i18n-attr="aria-label">
                 <p id="canasta-info" class="canasta-info"></p>
                 <div class="canasta-stock">
@@ -63,8 +64,7 @@
                     <span id="canasta-frozen" hidden data-i18n>Frozen</span>
                 </div>
             </section>
-
-            <section id="canasta-teams" class="canasta-teams" aria-label="Teams" data-i18n-attr="aria-label"></section>
+            <section class="panel canasta-results" id="canasta-result" hidden></section>
 
             <div class="game-actions">
                 <button id="next-round" type="button" hidden data-i18n>Next round</button>
@@ -72,7 +72,8 @@
                 <button id="to-lobby" type="button" class="secondary" hidden data-i18n>Back to the lobby</button>
             </div>
 
-            <section class="panel canasta-hand-area">
+            <!-- This user's own hand and the turn's buttons; a TV never shows it. -->
+            <section id="canasta-hand-area" class="panel canasta-hand-area">
                 <h3 data-i18n>Your hand</h3>
                 <div id="canasta-hands"></div>
                 <div class="canasta-meld-controls">
@@ -91,7 +92,9 @@
                 </div>
             </section>
 
-            <section class="panel canasta-results" id="canasta-result" hidden></section>
+            <!-- Bottom table: what the other players have, each team's melds. -->
+            <section id="canasta-teams" class="canasta-teams" aria-label="Teams" data-i18n-attr="aria-label"></section>
+
             <section class="panel game-options" id="game-options" hidden></section>
         </div>
     </section>

@@ -309,7 +309,9 @@ new ResizeObserver(layoutAllCanastaCards).observe($("canasta-hands"));
 function renderHands(game, view) {
     const root = $("canasta-hands");
     root.replaceChildren();
+    $("canasta-hand-area").hidden = tvDisplay;
     const hands = view.private?.hands ?? [];
+    if (tvDisplay) return;
     if (!hands.length) {
         root.append(el("p", "canasta-empty", t("Your cards are private.")));
         return;

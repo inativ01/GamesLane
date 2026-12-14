@@ -305,6 +305,7 @@ test("Canasta hands put each card in a slot and lay the hand out", () => {
         $: () => root,
         el: layoutElement,
         t: (text) => text,
+        tvDisplay: false,
         canastaCardSort: (cards) => cards,
         selectedSeat: 0,
         selectedCards: new Set(["7♣#1"]),
@@ -324,6 +325,22 @@ test("Canasta hands put each card in a slot and lay the hand out", () => {
         { card: "7♣#1", selected: true, drawn: false },
         { card: "A♥#1", selected: false, drawn: true },
     ]);
+});
+
+test("A TV hides the hand area and draws no hand, not even a private note", () => {
+    const nodes = new Map();
+    const $ = (id) => {
+        if (!nodes.has(id)) nodes.set(id, layoutElement("div", ""));
+        return nodes.get(id);
+    };
+    const renderHands = loadFunction("renderHands", {
+        $, el: layoutElement, t: (text) => text, tvDisplay: true, canastaCardSort: (cards) => cards,
+    });
+
+    renderHands({ turn: 0 }, { private: null });
+
+    assert.equal($("canasta-hand-area").hidden, true);
+    assert.equal($("canasta-hands").children.length, 0);
 });
 
 // A hand of `count` cards 100 pixels wide with 30-pixel corners, laid out in a panel `width` pixels wide.
