@@ -91,6 +91,7 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
             user.Property(u => u.LikedGames).HasMaxLength(400);
             user.Property(u => u.UserLevel).HasConversion<string>().HasMaxLength(20).HasDefaultValue(UserLevel.Basic);
             user.Property(u => u.CardStyle).HasMaxLength(20);
+            user.Property(u => u.CardColors).HasMaxLength(20).HasDefaultValue(UserSettings.FourColors);
             user.Property(u => u.SavedGameLimit).HasDefaultValue(User.DefaultSavedGameLimit);
             user.HasIndex(u => u.LastActiveAt);
             user.HasMany(u => u.ExternalLogins).WithOne().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);

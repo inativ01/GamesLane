@@ -170,23 +170,23 @@ let busyTimer = null;
 // { signedIn, kind, name, icon, uploadedIcon, likedGames, gameOrder, settings, providers, icons, feedback, userLevel,
 // isAdmin, premiumGames }. premiumGames lists the games only Premium and Admin users can find and start. kind
 // is "Guest", "Registered" or a provider such as "Google"; likedGames is the games a saved user likes (empty for
-// guests); gameOrder is every game in the order of the list of games; settings is a saved user's { chat, sound, cards }
+// guests); gameOrder is every game in the order of the list of games; settings is a saved user's { chat, sound, cards, cardColors }
 // (see userSettings), or null. Everyone is logged in, as a guest at least; signedIn is false only if the server could
 // not be reached.
 let account = null;
 let isNewExternalUser = false;
 
 // The user's settings from their profile: chat (the chat in game sessions), sound (every sound on the site: the
-// chat's chime, game sounds and reading aloud) and cards (how playing cards are drawn: "New" or "Classic", see
+// chat's chime, game sounds and reading aloud), cards ("New" or "Classic") and cardColors ("Four" or "BlackRed", see
 // cardElement). A saved user's are saved with their account; a guest's in this browser. Chat and sound are on, and the
-// cards new, until the user changes them. Pages listen for the SETTINGS_EVENT event, sent when they are known (once
+// cards new with four colors, until the user changes them. Pages listen for the SETTINGS_EVENT event, sent when they are known (once
 // the user is) and whenever they change.
 const SETTINGS_KEY = "settings";
 const SETTINGS_EVENT = "settingschange";
 
 function userSettings() {
     if (tvDisplay) {
-        return { chat: false, sound: true, cards: "New" };
+        return { chat: false, sound: true, cards: "New", cardColors: "Four" };
     }
     if (account?.settings) {
         return account.settings;
@@ -197,7 +197,8 @@ function userSettings() {
     } catch {
         // Unreadable settings count as the defaults.
     }
-    return { chat: saved?.chat !== false, sound: saved?.sound !== false, cards: saved?.cards === "Classic" ? "Classic" : "New" };
+    return { chat: saved?.chat !== false, sound: saved?.sound !== false, cards: saved?.cards === "Classic" ? "Classic" : "New",
+        cardColors: saved?.cardColors === "BlackRed" ? "BlackRed" : "Four" };
 }
 
 // Saves the settings (for a saved user, with their account). Returns false if they could not be saved.
@@ -836,7 +837,12 @@ function openProfileDialog() {
                     <fieldset class="card-style">
                         <legend>${t("Card style")}</legend>
                         <label class="card-style-choice" data-style="New"><input type="radio" name="cards" value="New"><span class="card-style-preview"></span><span>GamesLane</span></label>
-                        <label class="card-style-choice" data-style="Classic"><input type="radio" name="cards" value="Classic"><span class="card-style-preview"></span><span>${t("Classic cards")}</span></label>
+                        <label class="card-style-choice" data-style="Classic"><input type="radio" name="cards" value="Classic"><span class="card-style-preview"></span><span>${t("Byron Knoll Classic")}</span></label>
+                    </fieldset>
+                    <fieldset class="card-style">
+                        <legend>${t("Card colors")}</legend>
+                        <label><input type="radio" name="cardColors" value="Four"> ${t("4 colors")}</label>
+                        <label><input type="radio" name="cardColors" value="BlackRed"> ${t("Black / Red")}</label>
                     </fieldset>
                     <p class="error" role="alert" data-preferences-error></p>
                 </div>
@@ -870,10 +876,14 @@ function openProfileDialog() {
     form.elements.chat.checked = settings.chat;
     form.elements.sound.checked = settings.sound;
     form.elements.cards.value = settings.cards;
+    form.elements.cardColors.value = settings.cardColors;
     form.querySelector("[data-welcome]").hidden = !isNewExternalUser;
     form.querySelector("[data-name-text]").textContent = account.name;
-    form.querySelectorAll(".card-style-choice").forEach((choice) =>
-        choice.querySelector(".card-style-preview").append(cardElement("K♥", choice.dataset.style), cardElement("A♠", choice.dataset.style)));
+    const showCardPreviews = () => form.querySelectorAll(".card-style-choice").forEach((choice) =>
+        choice.querySelector(".card-style-preview").replaceChildren(
+            cardElement("K♥", choice.dataset.style, form.elements.cardColors.value),
+            cardElement("A♠", choice.dataset.style, form.elements.cardColors.value)));
+    showCardPreviews();
 
     const avatar = form.querySelector(".profile-avatar-icon");
     const showIcon = (icon) => avatar.replaceChildren(iconElement(icon));
@@ -935,18 +945,21 @@ function openProfileDialog() {
     });
 
     // Each preference is saved as soon as it changes, and put back if it could not be.
-    const preferences = [form.elements.chat, form.elements.sound, ...form.elements.cards];
+    const preferences = [form.elements.chat, form.elements.sound, ...form.elements.cards, ...form.elements.cardColors];
     const savePreferences = async () => {
         const previous = userSettings();
         preferencesError.textContent = "";
         preferences.forEach((input) => { input.disabled = true; });
-        const saved = await saveSettings({ chat: form.elements.chat.checked, sound: form.elements.sound.checked, cards: form.elements.cards.value });
+        const saved = await saveSettings({ chat: form.elements.chat.checked, sound: form.elements.sound.checked,
+            cards: form.elements.cards.value, cardColors: form.elements.cardColors.value });
         if (!saved) {
             form.elements.chat.checked = previous.chat;
             form.elements.sound.checked = previous.sound;
             form.elements.cards.value = previous.cards;
+            form.elements.cardColors.value = previous.cardColors;
             preferencesError.textContent = t("Something went wrong.");
         }
+        showCardPreviews();
         preferences.forEach((input) => { input.disabled = false; });
     };
     preferences.forEach((input) => input.addEventListener("change", savePreferences));
@@ -1899,80 +1912,37 @@ function cardFace(rank, suit) {
     return face;
 }
 
-// The classic cards (the profile's card style): where the suit symbols go on number cards, as [x%, y%] on the card
-// face, as on classic playing cards. Symbols in the lower half are drawn upside down.
-const PIP_LAYOUTS = (() => {
-    const L = 28, C = 50, R = 72;
-    const six = [[L, 16], [R, 16], [L, 50], [R, 50], [L, 84], [R, 84]];
-    const fourRows = [16, 39, 61, 84].flatMap((y) => [[L, y], [R, y]]);
-    return {
-        2: [[C, 16], [C, 84]],
-        3: [[C, 16], [C, 50], [C, 84]],
-        4: [[L, 16], [R, 16], [L, 84], [R, 84]],
-        5: [[L, 16], [R, 16], [C, 50], [L, 84], [R, 84]],
-        6: six,
-        7: [...six, [C, 33]],
-        8: [...six, [C, 33], [C, 67]],
-        9: [...fourRows, [C, 50]],
-        10: [...fourRows, [C, 27], [C, 73]],
-    };
-})();
-
-// The figures on classic jacks, queens and kings (\uFE0E asks for the plain symbol rather than an emoji).
-const COURT_FIGURES = { J: "♞\uFE0E", Q: "♛\uFE0E", K: "♚\uFE0E" };
-// The middle of a classic card: suit symbols for 2 to 10, one big symbol for an ace, a framed figure for J, Q and K.
-function classicFace(rank, suit) {
-    if (COURT_FIGURES[rank]) {
-        return el("span", "classic-face court",
-            el("span", "court-frame", el("span", "court-suit", suit), el("span", "court-figure", COURT_FIGURES[rank]),
-                el("span", "court-suit bottom", suit)));
-    }
-    if (rank === "A") {
-        return el("span", "classic-face ace", el("span", "ace-pip", suit));
-    }
-    return el("span", "classic-face", ...PIP_LAYOUTS[rank].map(([x, y]) => {
-        const pip = el("span", y > 50 ? "pip flipped" : "pip", suit);
-        pip.style.left = `${x}%`;
-        pip.style.top = `${y}%`;
-        return pip;
-    }));
-}
-
 // A faint octagon in the four suit colors, eight slices from the middle, as the silhouette of a joker.
-function octagonSilhouette() {
+function octagonSilhouette(colors = "Four") {
     const corner = (i) => {
         const angle = ((22.5 + 45 * i) * Math.PI) / 180;
         return `${(50 + 48 * Math.cos(angle)).toFixed(1)} ${(50 + 48 * Math.sin(angle)).toFixed(1)}`;
     };
-    const colors = ["#d62828", "#23913a", "#e5a400", "#1d5bd6"];
+    const palette = colors === "BlackRed" ? ["#d62828", "#1d1a17"] : ["#d62828", "#23913a", "#e5a400", "#1d5bd6"];
     return svgElement("svg", { class: "card-silhouette octagon", viewBox: "0 0 100 100", "aria-hidden": "true" },
-        ...Array.from({ length: 8 }, (_, i) => svgElement("path", { d: `M50 50L${corner(i)}L${corner(i + 1)}Z`, fill: colors[i % 4] })));
+        ...Array.from({ length: 8 }, (_, i) => svgElement("path", { d: `M50 50L${corner(i)}L${corner(i + 1)}Z`, fill: palette[i % palette.length] })));
 }
 
 // A joker-like card: the colorful octagon with `centre` on it, both centred (e.g. the GamesLane logo), and `word`
 // written downwards in the top left and (upside down) bottom right corners, each character in a suit color in turn.
-function jokerCard(card, word, centre) {
+function jokerCard(card, word, centre, colors = "Four") {
     card.classList.add("joker");
     const characters = (className) => el("span", className, ...[...word].map((character) => el("span", null, character)));
-    card.append(el("span", "card-face", octagonSilhouette(), centre), characters("joker-word"), characters("joker-word bottom"));
+    card.append(el("span", "card-face", octagonSilhouette(colors), centre), characters("joker-word"), characters("joker-word bottom"));
     return card;
 }
 
-// A classic card: rank and suit in two corners and a classic face in the middle, hearts and diamonds in red; a joker is
-// a big 🃏 with the word under it.
-function classicCard(card, text) {
-    card.classList.add("classic");
-    if (text === "JOKER") {
-        card.classList.add("joker");
-        card.append(el("span", "classic-joker-face", "🃏"), el("span", "classic-joker-word", "JOKER"));
-        return card;
+function bkCardImagePath(face, colors) {
+    if (face === "JOKER") return `/images/cards/bk/black_joker${colors === "Four" ? "_four" : ""}.svg`;
+    const rank = face.slice(0, -1);
+    const assetRank = ({ J: "jack", Q: "queen", K: "king", A: "ace" })[rank] ?? rank;
+    const suit = ({ "♣": "clubs", "♦": "diamonds", "♥": "hearts", "♠": "spades" })[face.slice(-1)];
+    if (!suit || !/^(?:[2-9]|10|jack|queen|king|ace)$/.test(assetRank)) {
+        throw new Error(`Unknown card face: ${face}`);
     }
-    const rank = text.slice(0, -1);
-    const suit = text.slice(-1);
-    card.classList.toggle("red", suit === "♥" || suit === "♦");
-    const corner = (className) => el("span", className, el("span", "card-rank", rank), el("span", "classic-suit", suit));
-    card.append(corner("classic-corner"), classicFace(rank, suit), corner("classic-corner bottom"));
-    return card;
+    const extension = ["jack", "queen", "king"].includes(assetRank) ? "png" : "svg";
+    const variant = colors === "Four" && suit !== "hearts" ? "_four" : "";
+    return `/images/cards/bk/${assetRank}_of_${suit}${variant}.${extension}`;
 }
 
 // A card such as "10♥", in `style` (by default the user's card style, see userSettings). GamesLane cards: rank and
@@ -1984,7 +1954,7 @@ function classicCard(card, text) {
 // slash through the corners); "STAR" (no suit) like the joker with a transparent star over its multicolor octagon;
 // "CROWN" like the joker with a crown rimmed in gold in the middle and a gold ♛ in the corners. Without text, a
 // face-down card.
-function cardElement(text, style = userSettings().cards) {
+function cardElement(text, style = userSettings().cards, colors = userSettings().cardColors ?? "Four") {
     const card = el("span", "card");
     if (!text) {
         card.classList.add("empty");
@@ -1995,10 +1965,17 @@ function cardElement(text, style = userSettings().cards) {
         : text === "STAR" ? t("Transparent Star")
             : text.startsWith("STAR") ? t("Star") : text);
     if (style === "Classic") {
-        return classicCard(card, text);
+        const image = el("img", "bk-card-art");
+        image.src = bkCardImagePath(text, colors);
+        image.alt = "";
+        image.draggable = false;
+        card.classList.add("bk-card");
+        card.append(image);
+        return card;
     }
+    card.classList.toggle("two-color", colors === "BlackRed");
     if (text === "JOKER" || text === "COLOR") {
-        return jokerCard(card, text, el("span", "joker-logo"));
+        return jokerCard(card, text, el("span", "joker-logo"), colors);
     }
     if (text === "+4" || text === "+3" || text === "+3X") {
         const rank = text.slice(0, 2);

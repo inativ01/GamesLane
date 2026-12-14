@@ -162,7 +162,10 @@ TRANSLATIONS["zh-CN"] = {
     "Chat in games": "游戏内聊天",
     "Sounds (chat, games and reading aloud)": "声音（聊天、游戏和朗读）",
     "Card style": "纸牌样式",
-    "Classic cards": "经典纸牌",
+    "Byron Knoll Classic": "Byron Knoll 经典纸牌",
+    "Card colors": "纸牌颜色",
+    "4 colors": "4 种颜色",
+    "Black / Red": "黑色 / 红色",
     "Sound is off in your profile.": "您的个人资料中已关闭声音。",
     "Sound": "声音",
     "No messages yet. Say hello!": "还没有消息。打个招呼吧！",
@@ -1112,6 +1115,7 @@ TRANSLATIONS["zh-CN"] = {
     "Unknown game.": "未知的游戏。",
     "Each game can be listed only once.": "每个游戏只能列出一次。",
     "Choose a card style.": "请选择纸牌样式。",
+    "Choose card colors.": "请选择卡牌颜色。",
 
     // TVs: pairing the Apple TV app, and Watch on TV
     "TVs": "电视",

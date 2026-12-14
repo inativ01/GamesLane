@@ -163,7 +163,10 @@ TRANSLATIONS.he = {
     "Chat in games": "צ'אט במשחקים",
     "Sounds (chat, games and reading aloud)": "צלילים (צ'אט, משחקים והקראה)",
     "Card style": "עיצוב הקלפים",
-    "Classic cards": "קלפים קלאסיים",
+    "Byron Knoll Classic": "קלפים קלאסיים של Byron Knoll",
+    "Card colors": "צבעי הקלפים",
+    "4 colors": "4 צבעים",
+    "Black / Red": "שחור / אדום",
     "Sound is off in your profile.": "הצליל כבוי בפרופיל שלכם.",
     "Sound": "צליל",
     "No messages yet. Say hello!": "עדיין אין הודעות. תגידו שלום!",
@@ -1112,6 +1115,7 @@ TRANSLATIONS.he = {
     "Unknown game.": "משחק לא מוכר.",
     "Each game can be listed only once.": "כל משחק יכול להופיע פעם אחת בלבד.",
     "Choose a card style.": "בחרו עיצוב קלפים.",
+    "Choose card colors.": "בחרו צבעי קלפים.",
 
     // TVs: pairing the Apple TV app, and Watch on TV
     "TVs": "טלוויזיות",

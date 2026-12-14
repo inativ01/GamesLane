@@ -39,7 +39,8 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 - **Preferences:** tap **Preferences** to unfold it.
   - **Chat in games:** turn it off to hide the chat.
   - **Sounds:** turn it off to silence GamesLane. Browsers play sounds only once you have tapped the page. On an iPhone, GamesLane's sounds play alongside your music or podcast without stopping it, and the silent switch mutes them.
-  - <a id="card-style"></a>**Card style:** **GamesLane** (each suit in its own color) or **Classic cards**.
+  - <a id="card-style"></a>**Card style:** **GamesLane** or **Byron Knoll Classic**.
+  - **Card colors:** **4 colors** or **Black / Red**. Final Card always uses four colors.
 - **TVs** (with an account): tap **TVs** to unfold it. Its title shows the TV your games are on, or how many TVs are paired. Pair a TV showing its GamesLane pairing code, and watch your games on it; see [Watching on a TV](#watching-on-a-tv).
 - **Log out** is next to your account type, under your name; **Delete account** is at the bottom. Logging in or out during a game keeps your seats.
 - You stay logged in for 30 days after your last visit. An account not used for 30 days is deleted.
@@ -200,7 +201,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Rummy
 
-- Rummy is played with GamesLane cards, in your card style. The cards of each set on the table overlap, each showing its corner (rank and suit), and the last one in full; your hand overlaps the same way.
+- Rummy uses your card style. The cards of each set on the table overlap, each showing its corner (rank and suit), and the last one in full; your hand overlaps the same way.
 - The **First meld** option can require your first play to include a run, as well as meeting the **First play** points requirement.
 - The last card you draw stays highlighted until your next turn.
 - On your turn, drag a card from your hand to a set (or an empty part of the table to start a new set), or drag a card on the table to another set. You can also tap a card to pick it up (it is raised), then tap a set, **New set**, or your hand (for a card you played this turn) to put it there. Tap the picked card again to put it down.

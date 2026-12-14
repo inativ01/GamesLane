@@ -9,6 +9,7 @@ import SwiftUI
 struct CardView: View {
     let text: String?
     var size: CGFloat = 30
+    var twoColors = false
 
     static let jokerColors: [Color] = [Color(hex: 0xD62828), Color(hex: 0x23913A), Color(hex: 0xE5A400), Color(hex: 0x1D5BD6)]
 
@@ -49,7 +50,7 @@ struct CardView: View {
     private func face(_ text: String) -> some View {
         let suit = text.last ?? " "
         let rank = String(text.dropLast())
-        let color = CardShapes.suitColors[suit] ?? CardShapes.ink
+        let color = twoColors ? Self.twoColorSuit(suit) : (CardShapes.suitColors[suit] ?? CardShapes.ink)
         return ZStack {
             if CardShapes.suit(suit) != nil {
                 SuitShape(suit: suit).fill(color.opacity(0.2)).frame(width: 2.5 * size, height: 2.5 * size)
@@ -67,6 +68,10 @@ struct CardView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(0.2 * size)
         }
+    }
+
+    static func twoColorSuit(_ suit: Character) -> Color {
+        suit == "♥" || suit == "♦" ? Color(hex: 0xC0281B) : CardShapes.ink
     }
 
     private func corner(_ rank: String, _ suit: Character, _ color: Color) -> some View {
@@ -89,18 +94,19 @@ struct CardView: View {
     // written downwards in the top left and (upside down) bottom right corners, each character in a suit color in turn.
     private func jokerCard<Centre: View>(word: String, transparentStar: Bool = false, @ViewBuilder centre: () -> Centre) -> some View {
         ZStack {
-            Octagon().opacity(transparentStar ? 0.55 : 0.28).frame(width: 2.6 * size, height: 2.6 * size)
+            Octagon(twoColors: twoColors).opacity(transparentStar ? 0.55 : 0.28).frame(width: 2.6 * size, height: 2.6 * size)
             centre()
             corners(jokerWord(word), top: 0.22)
         }
     }
 
     private func jokerWord(_ word: String) -> some View {
-        VStack(spacing: -0.05 * 0.34 * size) {
+        let colors = twoColors ? [Color(hex: 0xC0281B), CardShapes.ink] : Self.jokerColors
+        return VStack(spacing: -0.05 * 0.34 * size) {
             ForEach(Array(word.enumerated()), id: \.offset) { index, character in
                 Text(String(character))
                     .font(.system(size: 0.34 * size, weight: .black))
-                    .foregroundStyle(Self.jokerColors[index % 4])
+                    .foregroundStyle(colors[index % colors.count])
             }
         }
         .fixedSize()
@@ -164,9 +170,11 @@ struct CardView: View {
 
 /// Eight slices from the middle in the four suit colors in turn (the joker's silhouette).
 struct Octagon: View {
+    var twoColors = false
+
     var body: some View {
         Canvas { context, size in
-            let colors: [Color] = [Color(hex: 0xD62828), Color(hex: 0x23913A), Color(hex: 0xE5A400), Color(hex: 0x1D5BD6)]
+            let colors: [Color] = twoColors ? [Color(hex: 0xC0281B), CardShapes.ink] : CardView.jokerColors
             let scale = min(size.width, size.height) / 100
             func corner(_ i: Int) -> CGPoint {
                 let angle = (22.5 + 45 * Double(i)) * .pi / 180
@@ -178,7 +186,7 @@ struct Octagon: View {
                 slice.addLine(to: corner(i))
                 slice.addLine(to: corner(i + 1))
                 slice.closeSubpath()
-                context.fill(slice, with: .color(colors[i % 4]))
+                context.fill(slice, with: .color(colors[i % colors.count]))
             }
         }
     }

@@ -78,7 +78,7 @@ function choosesColor(game, text) {
 // pile (but a Crown) has a ring of the color to play.
 function finalCard(text, chosenColor = null) {
     const { color, value } = parseCard(text);
-    const card = cardElement(color === "Wild" ? COLORLESS_FACES[value] : (value === "*" ? "STAR" : value) + COLOR_SUITS[text[0]], "New");
+    const card = cardElement(color === "Wild" ? COLORLESS_FACES[value] : (value === "*" ? "STAR" : value) + COLOR_SUITS[text[0]], "New", "Four");
     if (chosenColor && color === "Wild" && value !== "C") {
         card.classList.add(`chose-${chosenColor.toLowerCase()}`);
     }

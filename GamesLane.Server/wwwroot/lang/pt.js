@@ -163,7 +163,10 @@ TRANSLATIONS.pt = {
     "Chat in games": "Chat nas partidas",
     "Sounds (chat, games and reading aloud)": "Sons (chat, jogos e leitura em voz alta)",
     "Card style": "Estilo das cartas",
-    "Classic cards": "Cartas clássicas",
+    "Byron Knoll Classic": "Clássicas de Byron Knoll",
+    "Card colors": "Cores das cartas",
+    "4 colors": "4 cores",
+    "Black / Red": "Preto / Vermelho",
     "Sound is off in your profile.": "O som está desligado no seu perfil.",
     "Sound": "Som",
     "No messages yet. Say hello!": "Ainda não há mensagens. Diga oi!",
@@ -1113,6 +1116,7 @@ TRANSLATIONS.pt = {
     "Unknown game.": "Jogo desconhecido.",
     "Each game can be listed only once.": "Cada jogo só pode aparecer uma vez.",
     "Choose a card style.": "Escolha um estilo de cartas.",
+    "Choose card colors.": "Escolha as cores das cartas.",
 
     // TVs: pairing the Apple TV app, and Watch on TV
     "TVs": "TVs",

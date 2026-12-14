@@ -253,7 +253,7 @@ public class UserService(
 
     /// <inheritdoc />
     public Task<UserSettings?> GetSettingsAsync(Guid userId) =>
-        db.Users.Where(u => u.Id == userId).Select(u => new UserSettings(u.ChatOn, u.SoundOn, u.CardStyle)).FirstOrDefaultAsync();
+        db.Users.Where(u => u.Id == userId).Select(u => new UserSettings(u.ChatOn, u.SoundOn, u.CardStyle, u.CardColors)).FirstOrDefaultAsync();
 
     /// <inheritdoc />
     public async Task<string?> SetSettingsAsync(Guid userId, UserSettings settings)
@@ -261,6 +261,11 @@ public class UserService(
         if (!UserRules.IsCardStyle(settings.Cards))
         {
             return "Choose a card style.";
+        }
+
+        if (!UserRules.IsCardColors(settings.CardColors))
+        {
+            return "Choose card colors.";
         }
 
         if (await db.Users.FindAsync(userId) is not { } user)
@@ -271,6 +276,7 @@ public class UserService(
         user.ChatOn = settings.Chat;
         user.SoundOn = settings.Sound;
         user.CardStyle = settings.Cards;
+        user.CardColors = settings.CardColors;
         await db.SaveChangesAsync();
         return null;
     }

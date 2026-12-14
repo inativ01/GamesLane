@@ -165,6 +165,16 @@ public class IdentityTests
         Assert.Equal(valid, UserRules.IsCardStyle(style));
     }
 
+    [Theory]
+    [InlineData("Four", true)]
+    [InlineData("BlackRed", true)]
+    [InlineData("four", false)]
+    [InlineData(null, false)]
+    public void Only_supported_card_colors_can_be_chosen(string? colors, bool valid)
+    {
+        Assert.Equal(valid, UserRules.IsCardColors(colors));
+    }
+
     [Fact]
     public void Settings_saved_without_a_card_style_get_the_new_cards()
     {
@@ -173,6 +183,8 @@ public class IdentityTests
 
         Assert.Equal(new UserSettings(true, false, UserSettings.NewCards), settings);
         Assert.Equal(UserSettings.NewCards, new User { DisplayName = "Ada", Icon = UserRules.DefaultIcon }.CardStyle);
+        Assert.Equal(UserSettings.FourColors, settings.CardColors);
+        Assert.Equal(UserSettings.FourColors, new User { DisplayName = "Ada", Icon = UserRules.DefaultIcon }.CardColors);
     }
 
     [Fact]

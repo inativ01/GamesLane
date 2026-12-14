@@ -87,6 +87,9 @@ public class User
     /// </summary>
     public string CardStyle { get; set; } = UserSettings.NewCards;
 
+    /// <summary>The user's preferred suit colors.</summary>
+    public string CardColors { get; set; } = UserSettings.FourColors;
+
     /// <summary>
     /// How many saved games that can be opened the user may keep (see <see cref="SavedGame"/>). Changed only in the
     /// database for now.
@@ -101,20 +104,28 @@ public class User
 
 /// <summary>
 /// A user's settings from their profile: <see cref="Chat"/> shows the chat in game sessions, <see cref="Sound"/> lets
-/// the site play sounds (the chat's chime, game sounds and reading aloud), and <see cref="Cards"/> is how playing cards
-/// are drawn (<see cref="NewCards"/> or <see cref="ClassicCards"/>). New users have the chat and sounds on, and the new
-/// cards; settings saved without a card style get the new cards.
+/// the site play sounds, <see cref="Cards"/> chooses the card artwork, and <see cref="CardColors"/> chooses the suit
+/// colors. New users have chat and sound on, GamesLane cards, and four colors.
 /// </summary>
-public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.NewCards)
+public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.NewCards, string CardColors = UserSettings.FourColors)
 {
-    /// <summary>The new cards: four suit colors, a large faint suit with the rank as a road in the middle.</summary>
+    /// <summary>GamesLane cards: a large faint suit with the rank as a road in the middle.</summary>
     public const string NewCards = "New";
 
-    /// <summary>The classic cards: red and black, with pips and court figures.</summary>
+    /// <summary>Byron Knoll's classic cards, with pips and court figures.</summary>
     public const string ClassicCards = "Classic";
+
+    /// <summary>Four distinct suit colors.</summary>
+    public const string FourColors = "Four";
+
+    /// <summary>Black clubs and spades, red hearts and diamonds.</summary>
+    public const string BlackRed = "BlackRed";
 
     /// <summary>The card styles a user can choose.</summary>
     public static IReadOnlyList<string> CardStyles { get; } = [NewCards, ClassicCards];
+
+    /// <summary>The suit color schemes a user can choose.</summary>
+    public static IReadOnlyList<string> ColorSchemes { get; } = [FourColors, BlackRed];
 }
 
 /// <summary>
