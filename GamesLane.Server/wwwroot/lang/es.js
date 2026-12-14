@@ -1114,6 +1114,7 @@ TRANSLATIONS.es = {
     "Unknown game.": "Juego desconocido.",
     "Each game can be listed only once.": "Cada juego puede aparecer solo una vez.",
     "Choose a card style.": "Elige un estilo de cartas.",
+    "Choose card colors.": "Elige los colores de las cartas.",
 
     // TVs: pairing the Apple TV app, and Watch on TV
     "TVs": "Televisores",

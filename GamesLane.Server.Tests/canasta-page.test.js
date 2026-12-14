@@ -60,7 +60,10 @@ function loadCanastaInteraction(call = () => Promise.resolve()) {
         if (!nodes.has(id)) nodes.set(id, element(id === "canasta-rank" ? "select" : "div", ""));
         return nodes.get(id);
     };
-    const context = vm.createContext({ $, el: element, t: (text) => text, call, canasta: { sessionId: "test", refresh() {} } });
+    const context = vm.createContext({
+        $, el: element, t: (text) => text, call, canasta: { sessionId: "test", refresh() {} },
+        ResizeObserver: class { observe() {} },
+    });
     const end = source.indexOf('const canasta = startSessionPage(');
     assert.notEqual(end, -1);
     vm.runInContext(`${source.slice(0, end)}
@@ -288,41 +291,64 @@ test("Canasta respects the selected style but forces black and red", () => {
     }
 });
 
-test("Canasta hands use the shared overlapping card layout", () => {
-    const element = (tag, className, ...children) => ({
-        tag, className, children, dataset: {}, scrollLeft: 0,
-        append(...items) { this.children.push(...items); },
-        replaceChildren(...items) { this.children = items; },
-        querySelectorAll(selector) {
-            return this.children.filter((child) => child.className.split(" ").includes(selector.slice(1)));
-        },
-        querySelector(selector) { return this.querySelectorAll(selector)[0]; },
-    });
-    const root = element("div", "");
+const layoutElement = (tag, className, ...children) => ({
+    tag, className, children, dataset: {}, style: {},
+    get firstElementChild() { return this.children[0]; },
+    append(...items) { this.children.push(...items); },
+    replaceChildren(...items) { this.children = items; },
+});
+
+test("Canasta hands put each card in a slot and lay the hand out", () => {
+    const root = layoutElement("div", "");
+    const laidOut = [];
     const renderHands = loadFunction("renderHands", {
         $: () => root,
-        el: element,
+        el: layoutElement,
         t: (text) => text,
         canastaCardSort: (cards) => cards,
         selectedSeat: 0,
         selectedCards: new Set(["7♣#1"]),
         drawnCards: new Set(["A♥#1"]),
         renderCard: (card, selected, drawn) => ({ card, selected, drawn }),
+        layoutCanastaCards: (cards) => laidOut.push(cards),
     });
 
     renderHands({ turn: 0 }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "A♥#1"] }] } });
 
-    const hand = root.children[0];
-    const cards = hand.children[1];
-    assert.ok(cards.className.split(" ").includes("rp-cards"));
-    assert.deepEqual(cards.children.map((slot) => slot.className), ["rp-slot", "rp-slot"]);
-    assert.deepEqual(cards.children.map((slot) => slot.children[0]), [
+    const cards = root.children[0].children[1];
+    assert.ok(cards.className.split(" ").includes("canasta-cards"));
+    assert.equal(laidOut.length, 1);
+    assert.equal(laidOut[0], cards);
+    assert.deepEqual([...cards._slots].map((slot) => slot.className), ["rp-slot", "rp-slot"]);
+    assert.deepEqual([...cards._slots].map((slot) => ({ ...slot.firstElementChild })), [
         { card: "7♣#1", selected: true, drawn: false },
         { card: "A♥#1", selected: false, drawn: true },
     ]);
-    cards.scrollLeft = 150;
-    renderHands({ turn: 0 }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "A♥#1"] }] } });
-    assert.equal(root.children[0].children[1].scrollLeft, 150);
+});
+
+// A hand of `count` cards 100 pixels wide with 30-pixel corners, laid out in a panel `width` pixels wide.
+function layOutHand(count, width) {
+    const layout = loadFunction("layoutCanastaCards", {
+        el: layoutElement,
+        getComputedStyle: () => ({ paddingLeft: "0", paddingRight: "0" }),
+        canastaCornerWidth: () => 30,
+    });
+    const cards = layoutElement("div", "canasta-cards");
+    cards.clientWidth = width;
+    cards._slots = Array.from({ length: count }, () => layoutElement("span", "rp-slot", { offsetWidth: 100 }));
+    layout(cards);
+    return cards.children.map((row) => row.children.map((slot) => slot.style.flex));
+}
+
+test("a Canasta hand overlaps its cards in one row down to their corners", () => {
+    assert.deepEqual(layOutHand(3, 500), [["0 0 62px", "0 0 62px", "none"]]);
+    assert.deepEqual(layOutHand(11, 440), [[...Array(10).fill("0 0 34px"), "none"]]);
+});
+
+test("a Canasta hand takes more rows only when its corners cannot fit in one", () => {
+    const rows = layOutHand(12, 440);
+    assert.deepEqual(rows.map((row) => row.length), [6, 6]);
+    assert.deepEqual(rows[0], [...Array(5).fill("0 0 62px"), "none"]);
 });
 
 test("Final Card forces GamesLane cards and four colors", () => {

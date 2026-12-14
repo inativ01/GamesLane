@@ -1114,6 +1114,7 @@ TRANSLATIONS.he = {
     "Unknown game.": "משחק לא מוכר.",
     "Each game can be listed only once.": "כל משחק יכול להופיע פעם אחת בלבד.",
     "Choose a card style.": "בחרו עיצוב קלפים.",
+    "Choose card colors.": "בחרו צבעי קלפים.",
 
     // TVs: pairing the Apple TV app, and Watch on TV
     "TVs": "טלוויזיות",

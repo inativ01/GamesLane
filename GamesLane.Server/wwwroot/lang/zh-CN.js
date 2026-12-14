@@ -1114,6 +1114,7 @@ TRANSLATIONS["zh-CN"] = {
     "Unknown game.": "未知的游戏。",
     "Each game can be listed only once.": "每个游戏只能列出一次。",
     "Choose a card style.": "请选择纸牌样式。",
+    "Choose card colors.": "请选择卡牌颜色。",
 
     // TVs: pairing the Apple TV app, and Watch on TV
     "TVs": "电视",

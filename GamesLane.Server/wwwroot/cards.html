@@ -21,8 +21,20 @@
 </header>
 <main class="admin cards-page">
     <section class="panel">
-        <h2>GamesLane cards</h2>
-        <p class="hint">Every card drawn by <code>cardElement</code> in the GamesLane style. Linked from the profile for admins.</p>
+        <h2>All cards</h2>
+        <p class="hint">Every card drawn by <code>cardElement</code>, in the chosen style and colors. Linked from the profile for admins. Byron Knoll cards have no Final Card cards (colors, +4, +3, stars, crown and the like), so those are shown only in the GamesLane style.</p>
+        <form class="cards-options" id="card-options">
+            <fieldset>
+                <legend>Card style</legend>
+                <label><input type="radio" name="style" value="New" checked> GamesLane</label>
+                <label><input type="radio" name="style" value="Classic"> Byron Knoll Classic</label>
+            </fieldset>
+            <fieldset>
+                <legend>Card colors</legend>
+                <label><input type="radio" name="colors" value="Four" checked> 4 colors</label>
+                <label><input type="radio" name="colors" value="BlackRed"> Black / Red</label>
+            </fieldset>
+        </form>
         <h3>Card back and cards without a suit, large</h3><div class="cards-row" id="special-large"></div>
         <h3>Card back and cards without a suit, hand size</h3><div class="cards-row" id="special-hand"></div>
         <h3>Card back and cards without a suit, small, on a dark table</h3><div class="cards-row cards-dark" id="special-small"></div>
@@ -41,24 +53,44 @@
     // A few cards from the four suits, large.
     const SELECTED = ["A♥", "7♣", "10♦", "Q♠", "K♥", "S♦", "R♣", "+2♠", "+♥", "STAR♣", "+♦", "STAR♠"];
 
+    // Byron Knoll's cards: the card back, a joker, and the ordinary ranks of each suit.
+    const BK_SPECIAL = [null, "JOKER"];
+    const BK_RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+    const BK_SELECTED = ["A♥", "7♣", "10♦", "Q♠", "K♥", "J♦", "2♣", "9♠"];
+
     // A row of cards at a font size, in the parent if it is a row, otherwise in a new row added to it.
-    function cardRow(parent, texts, size) {
+    function cardRow(parent, texts, size, style, colors) {
         const row = parent.classList.contains("cards-row") ? parent : parent.appendChild(el("div", "cards-row"));
         texts.forEach((text) => {
-            const card = cardElement(text, "New");
+            const card = cardElement(text, style, colors);
             card.style.fontSize = size;
             row.append(card);
         });
     }
 
-    cardRow($("special-large"), SPECIAL, "4rem");
-    cardRow($("special-hand"), SPECIAL, "2.2rem");
-    cardRow($("special-small"), SPECIAL, "1.2rem");
-    cardRow($("suited-large"), SELECTED, "4rem");
-    SUITS.forEach((suit) => {
-        cardRow($("suits"), RANKS.map((rank) => rank + suit), "2.2rem");
-        cardRow($("suits-small"), RANKS.map((rank) => rank + suit), "1.2rem");
-    });
+    function showCards() {
+        const form = $("card-options");
+        const style = form.elements.style.value;
+        const colors = form.elements.colors.value;
+        const classic = style === "Classic";
+        const special = classic ? BK_SPECIAL : SPECIAL;
+        const ranks = classic ? BK_RANKS : RANKS;
+        const selected = classic ? BK_SELECTED : SELECTED;
+        for (const id of ["special-large", "special-hand", "special-small", "suited-large", "suits", "suits-small"]) {
+            $(id).replaceChildren();
+        }
+        cardRow($("special-large"), special, "4rem", style, colors);
+        cardRow($("special-hand"), special, "2.2rem", style, colors);
+        cardRow($("special-small"), special, "1.2rem", style, colors);
+        cardRow($("suited-large"), selected, "4rem", style, colors);
+        SUITS.forEach((suit) => {
+            cardRow($("suits"), ranks.map((rank) => rank + suit), "2.2rem", style, colors);
+            cardRow($("suits-small"), ranks.map((rank) => rank + suit), "1.2rem", style, colors);
+        });
+    }
+
+    $("card-options").addEventListener("change", showCards);
+    showCards();
 </script>
 </body>
 </html>

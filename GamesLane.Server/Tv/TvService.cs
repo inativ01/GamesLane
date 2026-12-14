@@ -1,6 +1,8 @@
+using GamesLane.Server.Data;
 using GamesLane.Server.Hubs;
 using GamesLane.Server.Notifications;
 using GamesLane.Server.Sessions;
+using GamesLane.Server.Users;
 using Microsoft.AspNetCore.SignalR;
 
 namespace GamesLane.Server.Tv;
@@ -12,10 +14,12 @@ namespace GamesLane.Server.Tv;
 public record TvStatus(string Code, DateTimeOffset CodeExpiresAt, IReadOnlyList<string> PairedWith, TvViewer? Viewer);
 
 /// <summary>
-/// The user whose games a TV shows, as the TV sees them: their name and icon, their language (a code from i18n.js), and
-/// the session they have open and its game, or null when they have none open.
+/// The user whose games a TV shows, as the TV sees them: their name and icon, their language (a code from i18n.js), the
+/// session they have open and its game, or null when they have none open, and their card style and card colors (see
+/// <see cref="UserSettings"/>), which the TV draws the cards with.
 /// </summary>
-public record TvViewer(string Name, string Icon, string Language, string? SessionId, GameType? GameType);
+public record TvViewer(string Name, string Icon, string Language, string? SessionId, GameType? GameType,
+    string Cards = UserSettings.NewCards, string CardColors = UserSettings.FourColors);
 
 /// <summary>
 /// A TV paired with the user, and what it is for them now.
@@ -91,11 +95,12 @@ public class TvService(
     /// <summary>
     /// Shows the user's games on their paired TV <paramref name="tvId"/>, in <paramref name="language"/>, starting with
     /// the session <paramref name="sessionId"/> (null on the site's other pages), for as long as their connection
-    /// <paramref name="connectionId"/> or a later one is open. In a public game, the user must hold a seat. Returns an
-    /// error message, or null.
+    /// <paramref name="connectionId"/> or a later one is open, with the cards of their <paramref name="settings"/> (by
+    /// default, and for unknown values, GamesLane cards in four colors). In a public game, the user must hold a seat.
+    /// Returns an error message, or null.
     /// </summary>
     public async Task<string?> WatchAsync(Guid userId, PlayerProfile profile, string? language, string? tvId, string? sessionId,
-        string connectionId)
+        string connectionId, UserSettings? settings = null)
     {
         if (tvId is null || !await pairings.TouchAsync(userId, tvId, timeProvider.GetUtcNow()))
         {
@@ -108,7 +113,8 @@ public class TvService(
             return $"No game with code {session.Id} was found. It may have ended.";
         }
 
-        var link = new TvLink(userId, profile.Name, profile.Icon, texts.Language(language), session?.Id, session?.Type);
+        var (cards, cardColors) = Cards(settings);
+        var link = new TvLink(userId, profile.Name, profile.Icon, texts.Language(language), session?.Id, session?.Type, cards, cardColors);
         if (!links.TryLink(tvId, link, connectionId, out var change, out var error))
         {
             return error;
@@ -116,6 +122,15 @@ public class TvService(
 
         await ApplyAsync(change);
         return null;
+    }
+
+    /// <summary>
+    /// The user's settings changed: the TV showing their games, if any, draws the cards with their new ones.
+    /// </summary>
+    public Task SetCardsAsync(Guid userId, UserSettings settings)
+    {
+        var (cards, cardColors) = Cards(settings);
+        return ApplyAsync(links.SetCards(userId, cards, cardColors));
     }
 
     /// <summary>
@@ -132,6 +147,10 @@ public class TvService(
     /// Ends the links whose TV or user has been gone too long (see <see cref="TvLinks.Expire"/>).
     /// </summary>
     public Task ExpireAsync() => ApplyAsync(links.Expire(timeProvider.GetUtcNow()));
+
+    private static (string Cards, string CardColors) Cards(UserSettings? settings) =>
+        (UserRules.IsCardStyle(settings?.Cards) ? settings.Cards : UserSettings.NewCards,
+            UserRules.IsCardColors(settings?.CardColors) ? settings.CardColors : UserSettings.FourColors);
 
     private async Task ApplyAsync(TvChange change)
     {
@@ -156,5 +175,6 @@ public class TvService(
 
     private async Task<TvStatus> StatusAsync(TvSnapshot tv) =>
         new(tv.Code, tv.CodeExpiresAt, await pairings.GetUserNamesAsync(tv.TvId),
-            tv.Link is { } link ? new TvViewer(link.Name, link.Icon, link.Language, link.SessionId, link.GameType) : null);
+            tv.Link is { } link ? new TvViewer(link.Name, link.Icon, link.Language, link.SessionId, link.GameType, link.Cards, link.CardColors)
+                : null);
 }

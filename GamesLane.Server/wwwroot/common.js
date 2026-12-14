@@ -6,9 +6,9 @@
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
-// A game page shown by the web TV app (tv.html, see tv.js) in its frame: <page>?session=CODE&display=tv. It logs in as
-// the TV (its token is kept by tv.js), watches the game without the top bar, the menu, the chat or the help, always
-// with sounds, and tells tv.js when the game cannot be found.
+// A game page shown by the web TV app (tv.html, see tv.js) in its frame: <page>?session=CODE&display=tv, with the cards of
+// the user it shows (&cards=, &colors=). It logs in as the TV (its token is kept by tv.js), watches the game without the
+// top bar, the menu, the chat or the help, always with sounds, and tells tv.js when the game cannot be found.
 const tvDisplay = params.get("display") === "tv";
 const TV_TOKEN_KEY = "tvToken";
 document.documentElement.classList.toggle("tv-display", tvDisplay);
@@ -180,14 +180,15 @@ let isNewExternalUser = false;
 // The user's settings from their profile: chat (the chat in game sessions), sound (every sound on the site: the
 // chat's chime, game sounds and reading aloud), cards ("New" or "Classic") and cardColors ("Four" or "BlackRed", see
 // cardElement). A saved user's are saved with their account; a guest's in this browser. Chat and sound are on, and the
-// cards new with four colors, until the user changes them. Pages listen for the SETTINGS_EVENT event, sent when they are known (once
-// the user is) and whenever they change.
+// cards new with four colors, until the user changes them. A TV uses the cards of the user it shows (see tvDisplay).
+// Pages listen for the SETTINGS_EVENT event, sent when they are known (once the user is) and whenever they change.
 const SETTINGS_KEY = "settings";
 const SETTINGS_EVENT = "settingschange";
 
 function userSettings() {
     if (tvDisplay) {
-        return { chat: false, sound: true, cards: "New", cardColors: "Four" };
+        return { chat: false, sound: true, cards: params.get("cards") === "Classic" ? "Classic" : "New",
+            cardColors: params.get("colors") === "BlackRed" ? "BlackRed" : "Four" };
     }
     if (account?.settings) {
         return account.settings;
