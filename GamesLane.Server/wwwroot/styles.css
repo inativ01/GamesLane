@@ -29,6 +29,7 @@ html.admin-only-page:not(.admin-authorized) body {
 .redraw-panel,
 .rp-ranking,
 .rp-players li,
+.canasta-team-player,
 .yz-die,
 .yz-card,
 .final-card-color,
