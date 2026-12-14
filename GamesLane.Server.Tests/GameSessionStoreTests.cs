@@ -1,5 +1,6 @@
 using GamesLane.Server.Data;
 using GamesLane.Server.Games.FiveDice;
+using GamesLane.Server.Games.NineMensMorris;
 using GamesLane.Server.Sessions;
 using GamesLane.Server.Stats;
 using GamesLane.Server.Users;
@@ -57,6 +58,9 @@ public class GameSessionStoreTests
             [GameType.Dominoes] = "/dominoes.html",
             [GameType.Rummy] = "/rummy.html",
             [GameType.Spit] = "/spit.html",
+            [GameType.WolfAndSheep] = "/wolf-and-sheep.html",
+            [GameType.Mancala] = "/mancala.html",
+            [GameType.NineMensMorris] = "/nine-mens-morris.html",
         };
 
         Assert.Equal(Enum.GetValues<GameType>().Order(), pages.Keys.Order());
@@ -105,6 +109,61 @@ public class GameSessionStoreTests
         loaded.Enter("user:bob", Bob, "conn-b2");
         Assert.Empty(loaded.GetPublicState().WaitingSeats);
         Assert.True(loaded.TryMove("user:bob", 1, 0, out var error), error);
+    }
+
+    [Fact]
+    public async Task Nine_mens_morris_keeps_repetition_history_when_restored()
+    {
+        int[][] mills =
+        [
+            [0, 1, 2], [2, 3, 4], [4, 5, 6], [6, 7, 0],
+            [8, 9, 10], [10, 11, 12], [12, 13, 14], [14, 15, 8],
+            [16, 17, 18], [18, 19, 20], [20, 21, 22], [22, 23, 16],
+            [1, 9, 17], [3, 11, 19], [5, 13, 21], [7, 15, 23],
+        ];
+        var repository = new MemoryRepository();
+        var store = new GameSessionStore(repository);
+        var session = Assert.IsType<NineMensMorrisSession>(await store.CreateAsync(GameType.NineMensMorris));
+        session.TryTakeSeat("user:alice", Alice, "conn-a", 0, out _);
+        session.TryTakeSeat("user:bob", Bob, "conn-b", 1, out _);
+        Assert.True(session.TryNewGame("user:alice", 0, out var error), error);
+
+        var board = new MorrisPiece[24];
+        foreach (var (seat, point) in new[] { (0, 1), (1, 9) })
+        {
+            Assert.True(session.TryPlace(seat == 0 ? "user:alice" : "user:bob", seat, point, out error), error);
+            board[point] = seat == 0 ? MorrisPiece.PlayerOne : MorrisPiece.PlayerTwo;
+        }
+
+        for (var turn = 0; turn < 16; turn++)
+        {
+            var seat = turn % 2;
+            var piece = seat == 0 ? MorrisPiece.PlayerOne : MorrisPiece.PlayerTwo;
+            var forbidden = seat == 0 ? new[] { 0, 2, 6, 7, 8 } : new[] { 0, 8, 10, 14, 15 };
+            var point = Enumerable.Range(0, 24).First(candidate =>
+                !forbidden.Contains(candidate)
+                && board[candidate] == MorrisPiece.None
+                && !mills.Any(mill => mill.Contains(candidate)
+                    && mill.All(position => position == candidate || board[position] == piece)));
+            Assert.True(session.TryPlace(seat == 0 ? "user:alice" : "user:bob", seat, point, out error), error);
+            board[point] = piece;
+        }
+
+        Assert.True(session.TryMove("user:alice", 0, 1, 0, out error), error);
+        Assert.True(session.TryMove("user:bob", 1, 9, 8, out error), error);
+        Assert.True(session.TryMove("user:alice", 0, 0, 1, out error), error);
+        Assert.True(session.TryMove("user:bob", 1, 8, 9, out error), error);
+        await store.UnloadAsync(session);
+
+        var restored = Assert.IsType<NineMensMorrisSession>(await store.GetAsync(session.Id));
+        restored.Enter("user:alice", Alice, "conn-a2");
+        restored.Enter("user:bob", Bob, "conn-b2");
+        Assert.True(restored.TryMove("user:alice", 0, 1, 0, out error), error);
+        Assert.True(restored.TryMove("user:bob", 1, 9, 8, out error), error);
+        Assert.True(restored.TryMove("user:alice", 0, 0, 1, out error), error);
+        Assert.True(restored.TryMove("user:bob", 1, 8, 9, out error), error);
+
+        Assert.True(Assert.IsType<NineMensMorrisState>(restored.GetPublicState().Game).IsDraw);
     }
 
     [Fact]
@@ -338,7 +397,7 @@ public class GameSessionStoreTests
         var order = GameRanking.Order(priorities, new HashSet<GameType> { GameType.Rummy, GameType.Backgammon }, scores);
 
         Assert.Equal([GameType.Rummy, GameType.Backgammon, GameType.Hearts, GameType.Yaniv], order.Take(4));
-        Assert.Equal(GameType.TicTacToe, order[4]);
+        Assert.Equal(priorities.OrderBy(p => p.Value).First().Key, order[4]);
         Assert.Equal(GameType.Spit, order[^1]);
         Assert.Equal(GamePlayStats.UsualOrder.Order(), order.Order());
         Assert.Equal([.. priorities.OrderBy(p => p.Value).Select(p => p.Key), GameType.Spit],

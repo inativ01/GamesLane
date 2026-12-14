@@ -70,6 +70,12 @@ struct GameNotices {
             tracker.changed(name, value)
         }
         switch game {
+        case .wolfAndSheep(let game):
+            success(game.winner == nil ? nil : "win")
+        case .mancala(let game):
+            success(game.winner == nil ? nil : "win")
+        case .nineMensMorris(let game):
+            success(game.winner == nil ? nil : "win")
         case .ticTacToe(let game):
             if changed("board", "\(game.round):\(game.board)"), case .ticTacToe(let old) = previous, old.round == game.round,
                zip(old.board, game.board).contains(where: { $0 == "None" && $1 != "None" }) {
