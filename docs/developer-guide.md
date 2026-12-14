@@ -133,7 +133,7 @@ GamesLane.Server/              ASP.NET Core backend
     spades.html/.js            Spades page, using tricks.js
     dominoes.html/.js          Dominoes page, using dominoes-layout.js and shared trick-taking components
     rummy.html/.js             Rummy page, using shared trick-taking components
-    canasta.html/.js           Canasta page: top table (piles, result), the player's private hands, bottom table (team melds); a TV (`tvDisplay`) hides the hands
+    canasta.html/.js           Canasta page: top table (stock and discard piles, tappable to draw), the player's private hands, bottom table (round, team melds, options; hidden on phones until shown); a TV (`tvDisplay`) hides the hands
     spit.html/.js              Speed page
     wolf-and-sheep.html/.js    Wolf and Sheep page, with a board of squares
     mancala.html/.js           Mancala page
@@ -178,21 +178,21 @@ The Byron Knoll Classic card faces, including the joker (on the website, and cop
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-13. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-14. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 40,742 | 27,658 |
-| CSS | 7,329 | 5,952 |
+| CSS | 7,357 | 5,975 |
 | Groovy (Gradle) | 154 | 123 |
-| HTML | 6,075 | 5,775 |
+| HTML | 6,076 | 5,774 |
 | Java | 446 | 341 |
-| JavaScript | 20,719 | 18,381 |
+| JavaScript | 20,832 | 18,475 |
 | Swift | 8,749 | 7,510 |
 | TypeScript | 40 | 27 |
-| **Total** | **84,358** | **65,814** |
+| **Total** | **84,500** | **65,930** |
 
 ## Sessions and seats
 

@@ -40,6 +40,16 @@ let drawnCards = new Set();
 let selectionVersion = 0;
 let canastaActionPending = false;
 
+const TABLE_SHOWN_KEY = "canasta.tableShown";
+const narrowScreen = matchMedia("(max-width: 600px)");
+
+// The bottom table: until a player shows or hides it (remembered on this device), hidden on phones and shown on
+// computers. Observers always see it.
+const tableShown = () => {
+    const saved = localStorage.getItem(TABLE_SHOWN_KEY);
+    return saved === null ? !narrowScreen.matches : saved === "1";
+};
+
 function handToAct(game, view) {
     return view.private?.hands?.find((hand) => hand.seat === game.turn) ?? null;
 }
@@ -66,8 +76,9 @@ function drawCard(hand) {
     if (hand?.canDraw) sendCanasta("DrawCanastaCard", hand.seat);
 }
 
+// At the start of the turn the discard pile can always be tapped: when it cannot be taken, the server says why.
 function takeDiscard(hand) {
-    if (hand?.canTakeDiscard) sendCanasta("TakeCanastaDiscard", hand.seat);
+    if (hand?.canDraw || hand?.canTakeDiscard) sendCanasta("TakeCanastaDiscard", hand.seat);
 }
 
 function newlyDrawnCards(action, previousCards, cards) {
@@ -96,9 +107,10 @@ function updateDrawnCards(game, state, view) {
     }
 }
 
-function renderCard(card, selected, drawn, onClick) {
+function renderCard(card, selected, drawn, enabled, onClick) {
     const button = document.createElement("button");
     button.type = "button";
+    button.disabled = !enabled;
     button.className = `canasta-card${drawn ? " just-drawn" : ""}`;
     button.setAttribute("aria-label", t("Card {card}", { card: canastaCardFace(card) }));
     button.setAttribute("aria-pressed", selected ? "true" : "false");
@@ -234,11 +246,33 @@ function renderCanastaActions(game, view) {
     $("canasta-special-hand").disabled = canastaActionPending;
 }
 
+// The top table: the stock (face down) and the discard pile's top card, each with its count underneath, and Frozen
+// under a frozen discard pile. At the start of the user's turn both are buttons to draw from.
+function renderPiles(game, view) {
+    const hand = handToAct(game, view);
+    const pile = (face, label, title, enabled, onTap) => {
+        const button = el("button", "canasta-pile", face, el("span", "canasta-pile-label", label));
+        button.type = "button";
+        button.title = title;
+        button.setAttribute("aria-label", `${title}: ${label}`);
+        button.disabled = canastaActionPending || !enabled;
+        button.addEventListener("click", onTap);
+        return button;
+    };
+    const top = game.discard ? canastaCardElement(game.discard) : el("span", "card yaniv-no-card");
+    const discard = pile(top, t("{n} cards", { n: game.discardCount }), t("Take discard pile"),
+        !!(hand?.canDraw || hand?.canTakeDiscard), () => takeDiscard(hand));
+    if (game.discardFrozen) discard.append(el("span", "canasta-frozen", t("Frozen")));
+    $("canasta-piles").replaceChildren(
+        pile(cardElement(), t("{n} cards", { n: game.deck }), t("Draw from stock"), !!hand?.canDraw, () => drawCard(hand)),
+        discard);
+}
+
 function renderTeams(game, state) {
     const root = $("canasta-teams");
     root.replaceChildren();
     for (const team of game.teams) {
-        const section = el("section", "panel canasta-team");
+        const section = el("section", "canasta-team");
         section.append(el("h3", "", t("Team {n}", { n: team.team + 1 })));
         section.append(el("p", "canasta-team-score",
             t("{points} points", { points: team.score }),
@@ -323,9 +357,11 @@ function renderHands(game, view) {
         section.append(el("h4", "", t("Seat {n}", { n: hand.seat + 1 })));
         const cards = el("div", "canasta-cards rp-cards");
         const slots = [];
+        // The cards can be picked only once the player has drawn, or at the start of a turn with red threes to replace.
+        const enabled = !!(hand.canDiscard || hand.canPlayRedThree);
         for (const card of canastaCardSort(hand.cards)) {
             const selected = selectedSeat === hand.seat && selectedCards.has(card);
-            const button = renderCard(card, selected, drawnCards.has(card), () => {
+            const button = renderCard(card, selected, drawnCards.has(card), enabled, () => {
                 toggleCanastaCardSelection(hand, card);
                 canasta.refresh();
             });
@@ -393,18 +429,12 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     currentGame = game;
     currentView = view;
     renderStatus(game, state, view);
-    $("canasta-info").textContent = `${t("Round {round} · Stock: {stock} · Discard pile: {discard}", {
-        round: game.roundNumber,
-        stock: game.deck,
-        discard: game.discardCount,
-    })} · ${t(canastaIsModern() ? "Modern American Canasta" : "Classic (Traditional) Canasta")} · ${t("{points} points", { points: game.target })}`;
-
-    const discard = $("canasta-discard-top");
-    discard.replaceChildren();
-    if (game.discard) discard.append(canastaCardElement(game.discard));
-    $("canasta-discard-count").textContent = t("{n} cards", { n: game.discardCount });
-    $("canasta-frozen").hidden = !game.discardFrozen;
-
+    renderPiles(game, view);
+    const shown = !view.isPlayer || tableShown();
+    $("canasta-round").textContent = t("Round {n}", { n: game.roundNumber });
+    $("canasta-toggle-table").hidden = !view.isPlayer;
+    $("canasta-toggle-table").textContent = t(shown ? "Hide table" : "Show table");
+    $("canasta-table-body").hidden = !shown;
     renderTeams(game, state);
     updateDrawnCards(game, state, view);
     syncCanastaSelection(game, view);
@@ -412,8 +442,6 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     renderResult(game);
 
     const hand = handToAct(game, view);
-    $("canasta-draw").disabled = canastaActionPending || !hand?.canDraw;
-    $("canasta-take").disabled = canastaActionPending || !hand?.canTakeDiscard;
     renderCanastaActions(game, view);
     const responseHand = view.private?.hands?.find((playerHand) => playerHand.canAnswerGoOut);
     $("canasta-ask-go-out").hidden = !hand?.canAskToGoOut;
@@ -435,8 +463,11 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     }
 });
 
-$("canasta-draw").addEventListener("click", () => drawCard(handToAct(currentGame, currentView)));
-$("canasta-take").addEventListener("click", () => takeDiscard(handToAct(currentGame, currentView)));
+$("canasta-toggle-table").addEventListener("click", () => {
+    localStorage.setItem(TABLE_SHOWN_KEY, tableShown() ? "0" : "1");
+    canasta.refresh();
+});
+narrowScreen.addEventListener("change", () => canasta.refresh());
 $("next-round").addEventListener("click", () => call("NextRound", canasta.sessionId, currentGame?.roundNumber ?? 0).catch(() => {}));
 $("canasta-rank").addEventListener("change", () => canasta.refresh());
 $("canasta-meld").addEventListener("click", () => {

@@ -63,6 +63,7 @@ function loadCanastaInteraction(call = () => Promise.resolve()) {
     const context = vm.createContext({
         $, el: element, t: (text) => text, call, canasta: { sessionId: "test", refresh() {} },
         ResizeObserver: class { observe() {} },
+        matchMedia: () => ({ matches: false, addEventListener() {} }),
     });
     const end = source.indexOf('const canasta = startSessionPage(');
     assert.notEqual(end, -1);
@@ -310,11 +311,11 @@ test("Canasta hands put each card in a slot and lay the hand out", () => {
         selectedSeat: 0,
         selectedCards: new Set(["7♣#1"]),
         drawnCards: new Set(["A♥#1"]),
-        renderCard: (card, selected, drawn) => ({ card, selected, drawn }),
+        renderCard: (card, selected, drawn, enabled) => ({ card, selected, drawn, enabled }),
         layoutCanastaCards: (cards) => laidOut.push(cards),
     });
 
-    renderHands({ turn: 0 }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "A♥#1"] }] } });
+    renderHands({ turn: 0 }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "A♥#1"], canDiscard: true }] } });
 
     const cards = root.children[0].children[1];
     assert.ok(cards.className.split(" ").includes("canasta-cards"));
@@ -322,9 +323,27 @@ test("Canasta hands put each card in a slot and lay the hand out", () => {
     assert.equal(laidOut[0], cards);
     assert.deepEqual([...cards._slots].map((slot) => slot.className), ["rp-slot", "rp-slot"]);
     assert.deepEqual([...cards._slots].map((slot) => ({ ...slot.firstElementChild })), [
-        { card: "7♣#1", selected: true, drawn: false },
-        { card: "A♥#1", selected: false, drawn: true },
+        { card: "7♣#1", selected: true, drawn: false, enabled: true },
+        { card: "A♥#1", selected: false, drawn: true, enabled: true },
     ]);
+});
+
+test("the hand can be tapped only after drawing, or at the start of a turn with red threes to replace", () => {
+    const enabledFor = (hand) => {
+        const root = layoutElement("div", "");
+        const renderHands = loadFunction("renderHands", {
+            $: () => root, el: layoutElement, t: (text) => text, tvDisplay: false, canastaCardSort: (cards) => cards,
+            selectedSeat: null, selectedCards: new Set(), drawnCards: new Set(),
+            renderCard: (card, selected, drawn, enabled) => ({ enabled }), layoutCanastaCards: () => {},
+        });
+        renderHands({ turn: 0 }, { private: { hands: [{ seat: 0, cards: ["7♣#1"], ...hand }] } });
+        return root.children[0].children[1]._slots[0].firstElementChild.enabled;
+    };
+
+    assert.equal(enabledFor({ canDraw: true }), false);
+    assert.equal(enabledFor({}), false);
+    assert.equal(enabledFor({ canDiscard: true, canMeld: true }), true);
+    assert.equal(enabledFor({ canPlayRedThree: true }), true);
 });
 
 test("A TV hides the hand area and draws no hand, not even a private note", () => {
@@ -341,6 +360,69 @@ test("A TV hides the hand area and draws no hand, not even a private note", () =
 
     assert.equal($("canasta-hand-area").hidden, true);
     assert.equal($("canasta-hands").children.length, 0);
+});
+
+function loadPiles(hand, game) {
+    const piles = layoutElement("div", "");
+    const sent = [];
+    const button = (tag, className, ...children) => ({
+        ...layoutElement(tag, className, ...children),
+        attributes: {},
+        listeners: [],
+        setAttribute(name, value) { this.attributes[name] = value; },
+        addEventListener(type, listener) { this.listeners.push(listener); },
+    });
+    const renderPiles = loadFunction("renderPiles", {
+        $: () => piles,
+        el: button,
+        t: (text, values) => (values ? `${text} ${JSON.stringify(values)}` : text),
+        handToAct: () => hand,
+        canastaActionPending: false,
+        cardElement: () => "back",
+        canastaCardElement: (card) => card,
+        drawCard: () => sent.push("draw"),
+        takeDiscard: () => sent.push("take"),
+    });
+    renderPiles(game, {});
+    return { piles: piles.children, sent };
+}
+
+test("the top table shows the stock and the discard pile with their counts, both tappable at the start of the turn", () => {
+    const { piles, sent } = loadPiles({ seat: 0, canDraw: true, canTakeDiscard: false },
+        { deck: 40, discard: "7♣#1", discardCount: 3, discardFrozen: true });
+
+    assert.equal(piles.length, 2);
+    assert.deepEqual(piles.map((pile) => pile.children[0]), ["back", "7♣#1"]);
+    assert.deepEqual(piles.map((pile) => pile.children[1].children[0]), ['{n} cards {"n":40}', '{n} cards {"n":3}']);
+    assert.equal(piles[1].children[2].children[0], "Frozen");
+    assert.deepEqual(piles.map((pile) => pile.disabled), [false, false]);
+    for (const pile of piles) pile.listeners[0]();
+    assert.deepEqual(sent, ["draw", "take"]);
+});
+
+test("the piles cannot be tapped once the player has drawn", () => {
+    const { piles } = loadPiles({ seat: 0, canDraw: false, canMeld: true, canDiscard: true },
+        { deck: 40, discard: null, discardCount: 0, discardFrozen: false });
+
+    assert.deepEqual(piles.map((pile) => pile.disabled), [true, true]);
+    assert.equal(piles[1].children.length, 2);
+});
+
+test("a player who must take the discard pile can tap only that pile", () => {
+    const { piles } = loadPiles({ seat: 0, canDraw: false, canTakeDiscard: true },
+        { deck: 40, discard: "7♣#1", discardCount: 1, discardFrozen: false });
+
+    assert.deepEqual(piles.map((pile) => pile.disabled), [true, false]);
+});
+
+test("tapping the discard pile asks the server even when it cannot be taken, so the server's message shows", () => {
+    const sent = [];
+    const takeDiscard = loadFunction("takeDiscard", { sendCanasta: (...args) => sent.push(args) });
+
+    takeDiscard({ seat: 1, canDraw: true, canTakeDiscard: false });
+    takeDiscard({ seat: 1, canDraw: false, canTakeDiscard: false });
+
+    assert.deepEqual(sent, [["TakeCanastaDiscard", 1]]);
 });
 
 // A hand of `count` cards 100 pixels wide with 30-pixel corners, laid out in a panel `width` pixels wide.

@@ -217,8 +217,9 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - Choose the rules in the game options: **Classic (Traditional) Canasta** (2 players, or 4 in partnerships, to a target of 3,000, 5,000 or 7,000 points) or **Modern American Canasta** (4 players in partnerships, to 8,500 points).
 - Your hand is grouped and sorted by rank: jokers, twos, then 3s through aces. Selecting a non-wild card selects all cards of that rank; you can select multiple ranks. Wild cards are selected one at a time.
 - On your turn, red threes (all threes in Modern American) are selected for you. Replace them before continuing; any drawn as replacements are replaced too, while the stock lasts. In Modern American, a team that has not melded may keep one three in hand; **Replace red threes** lays it down whenever you choose.
-- Draw from the stock or take the discard pile, select cards to meld and discard one card to end your turn. Multiple melds can count toward the opening minimum together. When prompted, choose which selected or existing meld receives all selected wild cards.
-- The page has three parts: the top table (the stock, the discard pile and the round's result), your hand, and the bottom table (each team's melds and score). Your hand is private. Everyone sees the teams' melds, scores and discard pile; a TV shows the top and bottom tables only, with no hand.
+- At the start of your turn, tap the stock or the discard pile to draw; if you cannot take the discard pile, a message says so. Then select cards to meld and discard one card to end your turn. Your cards can be selected only after you draw, except red threes to replace. Multiple melds can count toward the opening minimum together. When prompted, choose which selected or existing meld receives all selected wild cards.
+- The page has three parts: the top table (the stock and the discard pile, each with its number of cards, and **Frozen** under a frozen discard pile), your hand, and the bottom table (the round, each team's score and melds, and the game options), which you can hide or show. Your hand is private. Everyone sees the teams' melds, scores and discard pile; a TV shows the top and bottom tables only, with no hand.
+- Newly drawn cards are marked with a gold star.
 
 ### Speed
 

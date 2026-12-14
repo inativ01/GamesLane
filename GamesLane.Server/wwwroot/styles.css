@@ -7156,18 +7156,54 @@ main.canasta {
     margin: 1rem auto 3rem;
 }
 
-.canasta-piles,
 .canasta-hand-area {
     padding: 1rem;
 }
 
-.canasta-info {
-    margin: 0 0 0.8rem;
-    text-align: center;
+.canasta-piles {
+    display: flex;
+    justify-content: center;
+    gap: 1.2rem;
+    margin: 0.4rem 0;
+    direction: ltr;
+}
+
+button.canasta-pile {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: #e9f2ea;
+    font-size: 0.85rem;
+}
+
+button.canasta-pile .card {
+    font-size: clamp(1.6rem, min(7vw, 4.6vh), 2.6rem);
+}
+
+button.canasta-pile:not(:disabled):hover,
+button.canasta-pile:not(:disabled):focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+button.canasta-pile:not(:disabled) .card {
+    box-shadow: 0 0 0 3px var(--gold), 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+button.canasta-pile:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+.canasta-frozen {
+    color: var(--gold);
     font-weight: 700;
 }
 
-.canasta-stock,
 .canasta-meld-controls,
 .canasta-go-out-controls {
     display: flex;
@@ -7181,31 +7217,18 @@ main.canasta {
     margin-top: 0.8rem;
 }
 
-.canasta-discard {
-    display: grid;
-    min-width: 3.6rem;
-    min-height: 4.8rem;
-    place-items: center;
-    padding: 0.25rem;
-    border: 1px solid var(--blue);
-    border-radius: var(--radius);
-    background: var(--felt, #175d46);
-    color: #fff;
-}
-
-.canasta-discard-count {
-    font-size: 0.85em;
-}
-
 .canasta-teams {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.8rem;
+    margin-top: 0.5rem;
 }
 
 .canasta-team {
     min-width: 0;
     padding: 0.8rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .canasta-team h3,
@@ -7228,7 +7251,7 @@ main.canasta {
     align-items: center;
     gap: 0.2rem;
     padding: 0.35rem;
-    border: 1px solid var(--line, #888);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 0.5rem;
 }
 
@@ -7281,6 +7304,11 @@ main.canasta > * {
     border: 2px solid transparent;
     border-radius: 0.45rem;
     background: transparent;
+}
+
+.canasta-card:disabled {
+    opacity: 1;
+    cursor: default;
 }
 
 .canasta-card[aria-pressed="true"] {

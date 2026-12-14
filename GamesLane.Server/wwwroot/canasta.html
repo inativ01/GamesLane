@@ -51,18 +51,10 @@
         </div>
 
         <div id="game-screen" hidden>
-            <!-- Top table: what every player needs to see to play, the stock and the discard pile, and a round's result. -->
-            <section class="panel canasta-piles" aria-label="Piles" data-i18n-attr="aria-label">
-                <p id="canasta-info" class="canasta-info"></p>
-                <div class="canasta-stock">
-                    <button id="canasta-draw" type="button" class="secondary" data-i18n>Draw from stock</button>
-                    <button id="canasta-take" type="button" class="secondary" data-i18n>Take discard pile</button>
-                    <div class="canasta-discard">
-                        <span id="canasta-discard-top"></span>
-                        <span id="canasta-discard-count"></span>
-                    </div>
-                    <span id="canasta-frozen" hidden data-i18n>Frozen</span>
-                </div>
+            <!-- Top table: what every player needs to play, the stock and the discard pile; at the start of the user's turn
+                 both are buttons to draw from. -->
+            <section class="rp-top" aria-label="Piles" data-i18n-attr="aria-label">
+                <div id="canasta-piles" class="canasta-piles"></div>
             </section>
             <section class="panel canasta-results" id="canasta-result" hidden></section>
 
@@ -92,10 +84,19 @@
                 </div>
             </section>
 
-            <!-- Bottom table: what the other players have, each team's melds. -->
-            <section id="canasta-teams" class="canasta-teams" aria-label="Teams" data-i18n-attr="aria-label"></section>
-
-            <section class="panel game-options" id="game-options" hidden></section>
+            <!-- Bottom table: the round, what the other players have (each team's score and melds), and the game's options.
+                 Players can hide it; observers always see it. -->
+            <section class="rp-table" aria-label="Table" data-i18n-attr="aria-label">
+                <div class="rp-table-head">
+                    <span id="canasta-round" class="rp-game"></span>
+                    <button id="canasta-toggle-table" type="button" class="secondary small" hidden>Show table</button>
+                </div>
+                <div id="canasta-table-body">
+                    <div id="canasta-teams" class="canasta-teams"></div>
+                    <!-- The game's options, one per line (filled by common.js). -->
+                    <div id="game-options" class="game-options" hidden></div>
+                </div>
+            </section>
         </div>
     </section>
 
