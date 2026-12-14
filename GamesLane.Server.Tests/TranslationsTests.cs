@@ -58,6 +58,29 @@ public partial class TranslationsTests
     }
 
     [Fact]
+    public void Board_game_errors_and_empty_point_are_translated()
+    {
+        string[] texts =
+        [
+            "Empty", "That pit is outside the board.", "That pit is empty.",
+            "That square is outside the board.", "That is not your piece.",
+            "You must remove an opponent's piece first.", "You cannot place a piece now.",
+            "That point is not empty.", "You must place all your pieces first.",
+            "You can only move to an adjacent point.", "You have not formed a mill.",
+            "That is not an opponent's piece.",
+            "You cannot remove a piece in a mill while another piece is outside a mill.",
+        ];
+        foreach (var code in Translated)
+        {
+            var translations = Translations(code);
+            foreach (var text in texts)
+            {
+                Assert.True(translations.ContainsKey(text), $"{code}: \"{text}\" is not translated.");
+            }
+        }
+    }
+
+    [Fact]
     public void Translations_use_only_the_varying_parts_of_their_text()
     {
         foreach (var code in Translated)

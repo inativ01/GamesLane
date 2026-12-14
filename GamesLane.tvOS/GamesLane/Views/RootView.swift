@@ -65,6 +65,9 @@ struct GameView: View {
 
     var body: some View {
         switch game {
+        case .wolfAndSheep(let game): WolfAndSheepView(game: game, state: state, texts: texts, server: server)
+        case .mancala(let game): MancalaView(game: game, state: state, texts: texts, server: server)
+        case .nineMensMorris(let game): NineMensMorrisView(game: game, state: state, texts: texts, server: server)
         case .ticTacToe(let game): TicTacToeView(game: game, state: state, texts: texts, server: server)
         case .pokerHeist(let game): PokerHeistView(game: game, state: state, texts: texts, server: server)
         case .backgammon(let game): BackgammonView(game: game, state: state, texts: texts, server: server)

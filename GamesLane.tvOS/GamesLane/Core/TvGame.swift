@@ -2,6 +2,9 @@ import Foundation
 
 /// The game's own state in a session's public state, for every game the TV shows, by the session's game type.
 enum TvGame: Equatable {
+    case wolfAndSheep(WolfAndSheepState)
+    case mancala(MancalaState)
+    case nineMensMorris(NineMensMorrisState)
     case ticTacToe(TicTacToeState)
     case pokerHeist(PokerHeistState)
     case backgammon(BackgammonState)
@@ -22,6 +25,9 @@ enum TvGame: Equatable {
             (try? JSONDecoder.gamesLane.decode(GameEnvelope<T>.self, from: data))?.game
         }
         switch gameType {
+        case "WolfAndSheep": return game(WolfAndSheepState.self).map(TvGame.wolfAndSheep)
+        case "Mancala": return game(MancalaState.self).map(TvGame.mancala)
+        case "NineMensMorris": return game(NineMensMorrisState.self).map(TvGame.nineMensMorris)
         case "TicTacToe": return game(TicTacToeState.self).map(TvGame.ticTacToe)
         case "PokerHeist": return game(PokerHeistState.self).map(TvGame.pokerHeist)
         case "Backgammon": return game(BackgammonState.self).map(TvGame.backgammon)

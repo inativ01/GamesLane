@@ -96,6 +96,9 @@ GamesLane.Server/              ASP.NET Core backend
   Games/PlayingCards/          Shared by the card games: Card, Suit and Deck (in no game's namespace, so renaming a game does not change the saved-session fingerprint of the others)
   Games/Tricks/                Shared by the trick-taking games: the 52-card deck, hand order and trick winner (TrickCards), and the play of the tricks (TrickTakingGame: 4 players, 13 cards each, following suit, trumps)
   Games/TicTacToe/             Tic-tac-toe rules
+  Games/WolfAndSheep/          Wolf and Sheep rules
+  Games/Mancala/               Kalah Mancala rules
+  Games/NineMensMorris/        Nine Men's Morris rules
   Games/PokerHeist/            Poker Heist rules: its cards, poker hand ranking, heists
   Games/Backgammon/            Backgammon rules: position, legal moves, turns, doubling cube, matches, options
   Games/RichManPoorMan/        Rich man, poor man rules: the deck (one set of 2 to A per player), rounds, players who left, the exchange, options
@@ -131,6 +134,9 @@ GamesLane.Server/              ASP.NET Core backend
     dominoes.html/.js          Dominoes page, using dominoes-layout.js and shared trick-taking components
     rummy.html/.js             Rummy page, using shared trick-taking components
     spit.html/.js              Speed page
+    wolf-and-sheep.html/.js    Wolf and Sheep page, with a board of squares
+    mancala.html/.js           Mancala page
+    nine-mens-morris.html/.js  Nine Men's Morris page, with an SVG board
     tv.html/.js                The web TV app (Google TV, LG, Samsung): registering, the pairing code and QR code, waiting, and the game's own page in a frame as a TV (see Web TV app below)
     manifest.webmanifest       Makes the site installable as an app (name, colors, start page, icons); linked from every page. The main screen (home.js) offers Install app: the browser's own dialog where it sends beforeinstallprompt (Chrome, Edge), otherwise on iPhone and iPad a dialog with the Share steps; not in the installed app (display-mode standalone), in the iPhone and Android apps (window.Capacitor.isNativePlatform()) or after Not now (installDismissed in localStorage)
     sw.js                      Service worker, registered by common.js: caches nothing (games are live); only when a page cannot be reached does it show a short offline page in the device's language, with Try again
@@ -171,21 +177,21 @@ The Byron Knoll Classic card faces, including the joker, come from Byron Knoll's
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS, build scripts and migration operations, as of 2026-12-13. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files (including EF migration designers and model snapshots), build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-13. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
-| C# | 38,480 | 25,766 |
-| CSS | 6,973 | 5,645 |
+| C# | 37,745 | 25,177 |
+| CSS | 7,232 | 5,864 |
 | Groovy (Gradle) | 154 | 123 |
-| HTML | 5,356 | 5,079 |
+| HTML | 5,716 | 5,434 |
 | Java | 446 | 341 |
-| JavaScript | 19,460 | 17,205 |
-| Swift | 8,346 | 7,153 |
+| JavaScript | 19,107 | 16,862 |
+| Swift | 8,371 | 7,175 |
 | TypeScript | 40 | 27 |
-| **Total** | **79,359** | **61,386** |
+| **Total** | **78,915** | **61,050** |
 
 ## Sessions and seats
 
@@ -218,12 +224,13 @@ An **absent** seat is Reconnecting, Away or Vacant. In the code:
 
 1. **Rules:** `Games/<Game>/` with the game class and its interface in `Games/<Game>/Interfaces/`. Add unit tests in `GamesLane.Server.Tests/`. A trick-taking game for 4 players derives from `TrickTakingGame` (`Games/Tricks/`), which plays the tricks; the game adds what comes before them (e.g. passing or bidding, then `StartPlay(leader)`), its trump suit, its own limits on the cards that can be played (`RuleError`), and the scoring once the 13 tricks are played (`OnHandPlayed`).
 2. **Session:** a value in the `GameType` enum (`Sessions/GameSession.cs`); a session class deriving from `GameSession` in `Sessions/`, with its interface (the game's `Try…` actions) in `Sessions/Interfaces/`. A trick-taking game's session derives from `TrickTakingSession<TGame>`, which plays cards (`ITrickTakingSession.TryPlayCard`, the hub's `PlayTrickCard`) and deals the next hand (`NextRound`); its page loads `tricks.js` after `common.js`.
-3. **Store:** add the session to `GameSessionStore.Create` and its page to `GameSessionStore.PageFor`.
+3. **Store:** add the session to `GameSessionStore.New` and its page to `GameSessionStore.PageFor`.
 4. **Hub:** add the game's methods to `IGameHub` and `GameHub` (each one calls `Act` with the session's `Try…` method), and list them in the [Game Hub API](#game-hub-api).
 5. **Options** (if any): add them to `GameOptions.For`.
-6. **Page:** `wwwroot/<game>.html` and `.js` using `startSessionPage`, its page in `GAME_PAGES` (`common.js`), a tile on the main screen (`index.html`, `data-create="<GameType>"`) with a picture in `images/games/`, and its styles in `styles.css`.
+6. **Page:** `wwwroot/<game>.html` and `.js` using `startSessionPage`, its page and title in `GAME_PAGES` and `GAME_TITLES` (`common.js`), its page in `TV_GAME_PAGES` (`tv.js`, the web TV observer), a tile on the main screen (`index.html`, `data-create="<GameType>"`) with a picture in `images/games/`, and its styles in `styles.css`.
 7. **Texts:** the translations in `lang/he.js`, `lang/es.js`, `lang/fr.js`, `lang/pt.js`, `lang/zh-CN.js` and `lang/zh-TW.js` (see [Translations](#translations)), and a `help-<game>` section in `help.html` and every `help.<code>.html`.
-8. **Docs:** the game's rules and screens in the [user manual](user-manual.md), and its folders here.
+8. **Catalog and stats:** add its name to `NotificationTexts.GameNames` and its position to `GamePlayStats.UsualOrder`.
+9. **Docs:** the game's rules and screens in the [user manual](user-manual.md), and its folders here.
 
 ## Translations
 
@@ -264,7 +271,7 @@ Clients connect to the SignalR hub at `/hubs/game` and call these methods:
 
 | Method | Returns | Description |
 | --- | --- | --- |
-| `CreateSession(gameType, isPublic)` | session code | Logged-in users only. Creates a private or public session (`"TicTacToe"`, `"PokerHeist"`, `"Backgammon"`, `"RichManPoorMan"`, `"FiveDice"`, `"FinalCard"`, `"Yaniv"`, `"Hearts"`, `"Spades"`, `"Dominoes"`, `"Rummy"`, `"Spit"` or `"Canasta"`) and returns its 6-character code. The creator is seated; the creator of a public session is also its host. The session starts with the creator's saved options for the game, if any. |
+| `CreateSession(gameType, isPublic)` | session code | Logged-in users only. Creates a private or public session (`"TicTacToe"`, `"PokerHeist"`, `"Backgammon"`, `"RichManPoorMan"`, `"FiveDice"`, `"FinalCard"`, `"Yaniv"`, `"Hearts"`, `"Spades"`, `"Dominoes"`, `"Rummy"`, `"Spit"`, `"WolfAndSheep"`, `"Mancala"`, `"NineMensMorris"` or `"Canasta"`) and returns its 6-character code. The creator is seated; the creator of a public session is also its host. The session starts with the creator's saved options for the game, if any. |
 | `JoinPublicGame(gameType)` | session code, or `null` | Seats the caller in a random public session of `gameType` that is in its lobby with a player and a free seat, and returns its code; `null` if there is none. The game starts if this fills the last seat. |
 | `WaitingGames()` | `[{ sessionId, gameType, isPublic }]` | The games in progress where the caller holds a seat but has no connection (Reconnecting or Away), most recently active first. |
 | `SetPageHidden(hidden)` | — | Anyone. Tells whether the caller's page is out of view (`document.hidden`); `common.js` calls it on every `visibilitychange`, and after connecting while hidden. A new connection counts as in view. Used only to choose who gets a turn notification (see **Turn notifications** above). |
@@ -284,6 +291,11 @@ Clients connect to the SignalR hub at `/hubs/game` and call these methods:
 | `ReturnToLobby(sessionId)` | — | Seated users only. After a game has ended, takes everyone back to the session lobby. |
 | `SendChatMessage(sessionId, text)` | — | Logged-in users (guests too) who have the session open, seated or watching. Not in public sessions ("Public games have no chat."), whose players do not know each other; the page hides 💬 there (`chat.setAvailable`). Runs of spaces and line breaks become one space; the message must then have 1 to 300 characters (`GameSession.MaxChatLength`). Everyone in the session receives a `ChatMessageReceived` message with `{ number, playerId, name, icon, text, time }`: `number` counts the session's messages from 1, and `playerId` is the writer's, so a page recognises its user's own messages. The session keeps its latest 100 messages (`GameSession.ChatHistoryLength`) and saves them with the session. |
 | `MakeMove(sessionId, seat, cell)` | — | Tic-tac-toe: places the mark of `seat` (0 is X, 1 is O), which the caller must hold. Cells are numbered 0–8, left to right, top to bottom. |
+| `MoveWolfAndSheep(sessionId, seat, fromRow, fromColumn, toRow, toColumn)` | — | Wolf and Sheep: moves the piece of `seat` (0 is wolf, 1 is sheep), which the caller must hold. Coordinates are zero-based, from the top left. |
+| `SowMancala(sessionId, seat, pit)` | — | Mancala: sows `seat`'s seeds from pit 0–5, which the caller must hold. |
+| `PlaceNineMensMorris(sessionId, seat, point)` | — | Nine Men's Morris: places `seat`'s piece at point 0–23, which the caller must hold. |
+| `MoveNineMensMorris(sessionId, seat, from, to)` | — | Nine Men's Morris: moves `seat`'s piece from point `from` to point `to`, which the caller must hold. |
+| `RemoveNineMensMorris(sessionId, seat, point)` | — | Nine Men's Morris: removes an opponent's piece at point `point`, after forming a mill. |
 | `NextRound(sessionId, round)` | — | Tic-tac-toe: starts the round after `round`; backgammon: starts the game of the match after game `round`; Rich man, poor man: starts the game after game `round` (or with fewer than 4 players left, goes back to the session lobby); Final Card (to a score target): deals the hand after hand `round`; Yaniv (to a score target): deals the round after round `round`; Dominoes and Rummy: deals the round after round `round`; trick-taking games (Hearts, Spades): deals the hand after hand `round`. If it has already started, nothing changes. |
 | `Roll(sessionId, seat)` | — | Backgammon: `seat`, which the caller must hold, rolls the dice; during the opening roll, its one die. |
 | `MoveChecker(sessionId, seat, from, to)` | — | Backgammon: `seat` moves a checker, by one die or, for a combined move in `legalMoves`, by several. Points are numbered from that seat's side: 1 to 24 in the direction it moves, 25 for the bar, 0 for off the board. |
@@ -647,6 +659,8 @@ Or without Android Studio: `npm run sync:android`, then in `android/`, `gradlew 
 ## Apple TV app
 
 Watch on TV: a TV running the Apple TV app shows the games its linked user opens, as an observer (public information only, with sounds, without chat). See also the [user manual](user-manual.md#watching-on-a-tv).
+
+Wolf and Sheep, Mancala and Nine Men's Morris decode their public boards in `BoardGameState` and render them in `BoardGameViews`; their game names and lobby pictures use the shared game catalog.
 
 **Parts:** the server (`Tv/`, the hub's `TvConnect`, `WatchOnTv` and `StopWatchOnTv`, `/api/tv/*`), the website (the profile's TVs, `/pair/CODE` and `/?tv=CODE`, every page linking the TV) and the tvOS app (`GamesLane.tvOS/`: registering, pairing, following the user's games, the session lobby and every game).
 

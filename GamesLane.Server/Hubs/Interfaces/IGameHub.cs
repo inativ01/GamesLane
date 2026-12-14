@@ -171,6 +171,32 @@ public interface IGameHub
     Task NextRound(string sessionId, int round);
 
     /// <summary>
+    /// Wolf and Sheep: moves a piece from (<paramref name="fromRow"/>, <paramref name="fromColumn"/>) to
+    /// (<paramref name="toRow"/>, <paramref name="toColumn"/>).
+    /// </summary>
+    Task MoveWolfAndSheep(string sessionId, int seat, int fromRow, int fromColumn, int toRow, int toColumn);
+
+    /// <summary>
+    /// Mancala: sows the seeds in <paramref name="pit"/>.
+    /// </summary>
+    Task SowMancala(string sessionId, int seat, int pit);
+
+    /// <summary>
+    /// Nine Men's Morris: places a piece at <paramref name="point"/>.
+    /// </summary>
+    Task PlaceNineMensMorris(string sessionId, int seat, int point);
+
+    /// <summary>
+    /// Nine Men's Morris: moves a piece from <paramref name="from"/> to <paramref name="to"/>.
+    /// </summary>
+    Task MoveNineMensMorris(string sessionId, int seat, int from, int to);
+
+    /// <summary>
+    /// Nine Men's Morris: removes an opponent's piece at <paramref name="point"/>.
+    /// </summary>
+    Task RemoveNineMensMorris(string sessionId, int seat, int point);
+
+    /// <summary>
     /// Backgammon: <paramref name="seat"/>, which the caller must hold, rolls the dice.
     /// </summary>
     Task Roll(string sessionId, int seat);

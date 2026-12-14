@@ -67,6 +67,9 @@ struct SessionEntry<State: Decodable>: Decodable {
 /// (`wwwroot/images/games/<name>.svg`, in the asset catalog's Games folder).
 enum Games {
     static let names: [String: String] = [
+        "WolfAndSheep": "Wolf and Sheep",
+        "Mancala": "Mancala",
+        "NineMensMorris": "Nine Men's Morris",
         "TicTacToe": "Tic-tac-toe",
         "PokerHeist": "Poker Heist",
         "Backgammon": "Backgammon",
@@ -83,6 +86,9 @@ enum Games {
     ]
 
     static let pictures: [String: String] = [
+        "WolfAndSheep": "wolf-and-sheep",
+        "Mancala": "mancala",
+        "NineMensMorris": "nine-mens-morris",
         "TicTacToe": "tictactoe",
         "PokerHeist": "poker-heist",
         "Backgammon": "backgammon",

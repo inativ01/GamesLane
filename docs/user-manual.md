@@ -8,7 +8,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 - [Public games](#public-games)
 - [During a game](#during-a-game)
 - [Game options](#game-options)
-- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Canasta](#canasta), [Speed](#speed)
+- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Canasta](#canasta), [Speed](#speed), [Wolf and Sheep](#wolf-and-sheep), [Mancala](#mancala), [Nine Men's Morris](#nine-mens-morris)
 - [Installing the app](#installing-the-app)
 - [Watching on a TV](#watching-on-a-tv)
 - [Languages](#languages)
@@ -56,7 +56,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
   | Game | Players |
   | --- | --- |
-  | Tic-tac-toe, Backgammon, Speed | 2 |
+  | Tic-tac-toe, Backgammon, Speed, Wolf and Sheep, Mancala, Nine Men's Morris | 2 |
   | Poker Heist | 3–8 |
   | Rich man, poor man | 4–12 |
   | 5 Dice | 1–8 |
@@ -118,6 +118,22 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 - On your turn, tap an empty square.
 - After each round, the next one starts; the score shows the wins and draws. The game goes on until the players leave.
+
+### Wolf and Sheep
+
+- The sheep player moves one of the four sheep diagonally forward; the wolf player moves the wolf diagonally forward or backward. The wolf is selected automatically: tap an empty diagonal square to move it. To move a sheep, tap it, then an empty diagonal square.
+- The wolf wins by reaching the sheep's starting edge. The sheep win by blocking the wolf so it cannot move. The wolf also wins if the sheep have no legal move.
+
+### Mancala
+
+- On your turn, tap one of your non-empty pits to sow its seeds. A last seed in your store gives you another turn; a last seed in an empty pit on your side captures the seeds opposite it.
+- The game ends when one side's pits are empty. The other player sweeps the remaining seeds into their store; the player with more seeds wins.
+
+### Nine Men's Morris
+
+- Take turns placing your nine pieces. After all pieces are placed, move one along a line to an adjacent point; with three pieces, you may move to any empty point.
+- Form a line of three to remove an opponent's piece. Tap an empty point to place, or select a piece and tap its destination; after a mill, tap the piece to remove.
+- Leave the opponent with two pieces or no legal move to win. Three repetitions of a position, or 50 consecutive moves without a capture after placement, is a draw.
 
 ### Backgammon
 
@@ -252,6 +268,18 @@ The rules of each game, with its options, for reference.
 ### Tic-tac-toe rules
 
 2 players, X and O, take turns marking a square; three in a row wins the round. X starts the odd rounds, O the even ones.
+
+### Wolf and Sheep rules
+
+2 players: one controls a wolf, the other four sheep, which move first. On an 8×8 board, pieces move one diagonal square to an empty dark square. The sheep move only forward; the wolf can move either way. No pieces are captured. The wolf wins by reaching the opposite edge; the sheep win by blocking every wolf move.
+
+### Mancala rules
+
+This is the two-player Kalah variant, with 6 pits and 4 seeds per pit. On a turn, sow all the seeds from one of your pits counterclockwise, including your store but skipping the opponent's store. If the last seed lands in your store, take another turn. If it lands in an empty pit on your side and the opposite pit has seeds, move the last seed and those opposite seeds to your store. When either side's pits are empty, the other player adds their remaining seeds to their store. The larger total wins; a tie is a draw.
+
+### Nine Men's Morris rules
+
+Each player has 9 pieces and takes turns. First place pieces on empty points; once all 18 have been placed, move one piece along a line to an adjacent empty point. With 3 pieces left, a player may fly to any empty point. A line of 3 is a mill: remove an opposing piece outside a mill if possible; if every opposing piece is in a mill, remove any one. A player with only 2 pieces or no legal move loses. The game is drawn when the same board position with the same player to move occurs three times, or after 50 consecutive moves without a capture once movement begins.
 
 ### Backgammon rules
 
