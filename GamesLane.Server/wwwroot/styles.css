@@ -2770,7 +2770,7 @@ svg.card-suit {
     font-size: 1.4em;
 }
 
-/* A card in a hand that cannot be played (Final Card, Hearts, Spades): greyed and darker, but solid so the overlapping
+/* A card in a hand that cannot be played (Final Card, Hearts, Spades, Canasta): greyed and darker, but solid so the overlapping
    cards do not show through it. On the GamesLane cards, the suit's large silhouette keeps its color, so the suit still
    shows. */
 .card.unplayable.bk-card {
@@ -7306,7 +7306,7 @@ main.canasta > * {
     background: transparent;
 }
 
-.canasta-card:disabled {
+button.canasta-card:disabled {
     opacity: 1;
     cursor: default;
 }

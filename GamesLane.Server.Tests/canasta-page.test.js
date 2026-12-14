@@ -362,6 +362,29 @@ test("A TV hides the hand area and draws no hand, not even a private note", () =
     assert.equal($("canasta-hands").children.length, 0);
 });
 
+test("on the player's turn, cards that cannot be picked yet are greyed and solid; on other turns they look as usual", () => {
+    const element = () => ({
+        attributes: {}, children: [], classes: new Set(),
+        classList: { toggle(name, on) { on ? this.owner.classes.add(name) : this.owner.classes.delete(name); } },
+        setAttribute(name, value) { this.attributes[name] = value; },
+        append(child) { this.children.push(child); },
+        addEventListener() {},
+    });
+    const make = () => { const item = element(); item.classList.owner = item; return item; };
+    const renderCard = loadFunction("renderCard", {
+        document: { createElement: make },
+        t: (text) => text,
+        canastaCardFace: (card) => card,
+        canastaCardElement: make,
+    });
+    const face = (enabled, myTurn) => renderCard("7♣#1", false, false, enabled, myTurn, () => {}).children[0];
+
+    assert.equal(renderCard("7♣#1", false, false, false, true, () => {}).disabled, true);
+    assert.ok(face(false, true).classes.has("unplayable"));
+    assert.ok(!face(false, false).classes.has("unplayable"));
+    assert.ok(!face(true, true).classes.has("unplayable"));
+});
+
 function loadPiles(hand, game) {
     const piles = layoutElement("div", "");
     const sent = [];

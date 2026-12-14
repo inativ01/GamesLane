@@ -189,10 +189,10 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 6,076 | 5,774 |
 | Java | 446 | 341 |
-| JavaScript | 20,832 | 18,475 |
+| JavaScript | 20,858 | 18,498 |
 | Swift | 8,749 | 7,510 |
 | TypeScript | 40 | 27 |
-| **Total** | **84,500** | **65,930** |
+| **Total** | **84,526** | **65,953** |
 
 ## Sessions and seats
 
