@@ -299,11 +299,21 @@ const layoutElement = (tag, className, ...children) => ({
     replaceChildren(...items) { this.children = items; },
 });
 
+// The hand's page elements: the hands, the area around them and the turn's buttons.
+function handNodes() {
+    const nodes = new Map();
+    return (id) => {
+        if (!nodes.has(id)) nodes.set(id, layoutElement("div", id));
+        return nodes.get(id);
+    };
+}
+
 test("Canasta hands put each card in a slot and lay the hand out", () => {
-    const root = layoutElement("div", "");
+    const $ = handNodes();
+    const root = $("canasta-hands");
     const laidOut = [];
     const renderHands = loadFunction("renderHands", {
-        $: () => root,
+        $,
         el: layoutElement,
         t: (text) => text,
         tvDisplay: false,
@@ -315,9 +325,11 @@ test("Canasta hands put each card in a slot and lay the hand out", () => {
         layoutCanastaCards: (cards) => laidOut.push(cards),
     });
 
-    renderHands({ turn: 0 }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "A♥#1"], canDiscard: true }] } });
+    renderHands({ turn: 0, phase: "Playing" }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "A♥#1"], canDiscard: true }] } });
 
-    const cards = root.children[0].children[1];
+    const panel = root.children[0];
+    assert.deepEqual(panel.className.split(" "), ["my-hand", "rp-hand", "canasta-hand", "my-turn"]);
+    const cards = panel.children[0];
     assert.ok(cards.className.split(" ").includes("canasta-cards"));
     assert.equal(laidOut.length, 1);
     assert.equal(laidOut[0], cards);
@@ -330,20 +342,39 @@ test("Canasta hands put each card in a slot and lay the hand out", () => {
 
 test("the hand can be tapped only after drawing, or at the start of a turn with red threes to replace", () => {
     const enabledFor = (hand) => {
-        const root = layoutElement("div", "");
+        const $ = handNodes();
+        const root = $("canasta-hands");
         const renderHands = loadFunction("renderHands", {
-            $: () => root, el: layoutElement, t: (text) => text, tvDisplay: false, canastaCardSort: (cards) => cards,
+            $, el: layoutElement, t: (text) => text, tvDisplay: false, canastaCardSort: (cards) => cards,
             selectedSeat: null, selectedCards: new Set(), drawnCards: new Set(),
             renderCard: (card, selected, drawn, enabled) => ({ enabled }), layoutCanastaCards: () => {},
         });
         renderHands({ turn: 0 }, { private: { hands: [{ seat: 0, cards: ["7♣#1"], ...hand }] } });
-        return root.children[0].children[1]._slots[0].firstElementChild.enabled;
+        return root.children[0].children[0]._slots[0].firstElementChild.enabled;
     };
 
     assert.equal(enabledFor({ canDraw: true }), false);
     assert.equal(enabledFor({}), false);
     assert.equal(enabledFor({ canDiscard: true, canMeld: true }), true);
     assert.equal(enabledFor({ canPlayRedThree: true }), true);
+});
+
+test("the turn's buttons go in the panel of the seat to play, and each panel is titled only with several seats", () => {
+    const $ = handNodes();
+    const renderHands = loadFunction("renderHands", {
+        $, el: layoutElement, t: (text, values) => `${text} ${values?.n ?? ""}`.trim(), tvDisplay: false,
+        canastaCardSort: (cards) => cards, selectedSeat: null, selectedCards: new Set(), drawnCards: new Set(),
+        renderCard: () => ({}), layoutCanastaCards: () => {},
+    });
+
+    renderHands({ turn: 2, phase: "Playing" }, { private: { hands: [{ seat: 0, cards: [] }, { seat: 2, cards: [] }] } });
+
+    const [first, second] = $("canasta-hands").children;
+    assert.equal(first.children[0].children[0], "Seat {n} 1");
+    assert.ok(!first.children.includes($("canasta-hand-controls")));
+    assert.equal(second.children.at(-1), $("canasta-hand-controls"));
+    assert.ok(second.className.includes("my-turn") && !first.className.includes("my-turn"));
+    assert.equal($("canasta-hand-area").hidden, false);
 });
 
 test("A TV hides the hand area and draws no hand, not even a private note", () => {
@@ -383,6 +414,64 @@ test("on the player's turn, cards that cannot be picked yet are greyed and solid
     assert.ok(face(false, true).classes.has("unplayable"));
     assert.ok(!face(false, false).classes.has("unplayable"));
     assert.ok(!face(true, true).classes.has("unplayable"));
+});
+
+test("after a round, the top table shows a line per team with its players, how it went out, the winners and the points", () => {
+    const nodes = handNodes();
+    let rows = null;
+    const renderResult = loadFunction("renderResult", {
+        $: nodes,
+        t: (text, values) => (values ? `${text} ${JSON.stringify(values)}` : text),
+        seatLabel: (state, seat) => `seat ${seat}`,
+        trickResult: (items) => { rows = JSON.parse(JSON.stringify(items)); return []; },
+        CANASTA_SPECIAL_HANDS: { Straight: "Straight" },
+    });
+    const teams = [{ team: 0, seats: [0, 2] }, { team: 1, seats: [1, 3] }];
+    const result = { round: 3, outSeat: 2, concealed: true, specialHand: null, points: [900, -150], scores: [5100, 2200] };
+
+    renderResult({ phase: "GameOver", roundNumber: 3, teams, winners: [0, 2], lastResult: result }, {}, {});
+
+    assert.equal(nodes("canasta-result").hidden, false);
+    assert.deepEqual(rows.map((row) => row.who), [["seat 0", "seat 2"], ["seat 1", "seat 3"]]);
+    assert.deepEqual(rows[0].tags.map(([text]) => text), ["Concealed out: 200 bonus points.", "🏆 Winner"]);
+    assert.deepEqual(rows[1].tags, []);
+    assert.deepEqual(rows.map((row) => row.points), ['+900 · {n} points {"n":5100}', '-150 · {n} points {"n":2200}']);
+
+    renderResult({ phase: "Playing", roundNumber: 4, teams, winners: [], lastResult: result }, {}, {});
+    assert.equal(nodes("canasta-result").hidden, true);
+});
+
+test("the bottom table lists each player with their team, cards and team score, the player to play outlined", () => {
+    let table = null;
+    const game = {
+        players: 4, roundNumber: 2, target: 5000, phase: "Playing", turn: 1,
+        playersState: [0, 1, 2, 3].map((seat) => ({ seat, team: seat % 2, cardCount: 11 + seat })),
+        teams: [{ team: 0, score: 700 }, { team: 1, score: 120 }],
+    };
+    const turns = [];
+    const withClassList = (tag, className, ...children) => {
+        const item = layoutElement(tag, className, ...children);
+        item.classList = { toggle: (name, on) => { if (on) turns.push(children[0].children[0]); } };
+        return item;
+    };
+    const render = loadFunction("renderPlayers", {
+        el: withClassList,
+        t: (text, values) => (values ? `${text} ${JSON.stringify(values)}` : text),
+        seatLabel: (state, seat) => `seat ${seat}`,
+        renderTrickTable: (view, key, ids, head, list) => { table = { head, list }; },
+        TABLE_SHOWN_KEY: "canasta.tableShown",
+        TABLE_IDS: {},
+    });
+
+    render(game, {}, {});
+
+    assert.equal(table.head, 'Round {n} {"n":2} · To {n} points {"n":5000}');
+    const [start, end] = table.list[1].children;
+    assert.deepEqual(start.children, ["seat 1", start.children[1]]);
+    assert.equal(start.children[1].children[0], 'Team {n} {"n":2}');
+    assert.equal(end.children[0].children[0], "🂠 12");
+    assert.equal(end.children[1].children[0], '{points} points {"points":120}');
+    assert.deepEqual(turns, ["seat 1"]);
 });
 
 function loadPiles(hand, game) {

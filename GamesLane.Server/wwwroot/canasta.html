@@ -51,12 +51,12 @@
         </div>
 
         <div id="game-screen" hidden>
-            <!-- Top table: what every player needs to play, the stock and the discard pile; at the start of the user's turn
-                 both are buttons to draw from. -->
+            <!-- Top table: what every player needs to play, the stock and the discard pile (at the start of the user's
+                 turn both are buttons to draw from), and after a round, each team's result. -->
             <section class="rp-top" aria-label="Piles" data-i18n-attr="aria-label">
                 <div id="canasta-piles" class="canasta-piles"></div>
+                <div id="canasta-result" class="trick-result" hidden></div>
             </section>
-            <section class="panel canasta-results" id="canasta-result" hidden></section>
 
             <div class="game-actions">
                 <button id="next-round" type="button" hidden data-i18n>Next round</button>
@@ -64,11 +64,11 @@
                 <button id="to-lobby" type="button" class="secondary" hidden data-i18n>Back to the lobby</button>
             </div>
 
-            <!-- This user's own hand and the turn's buttons; a TV never shows it. -->
-            <section id="canasta-hand-area" class="panel canasta-hand-area">
-                <h3 data-i18n>Your hand</h3>
+            <!-- This user's own hand, one panel per seat they hold, with the turn's buttons in the panel of the seat to
+                 play (moved there by renderHands); a TV never shows it. -->
+            <div id="canasta-hand-area">
                 <div id="canasta-hands"></div>
-                <div class="canasta-meld-controls">
+                <div id="canasta-hand-controls" class="trick-hand-foot">
                     <label id="canasta-rank-label" for="canasta-rank" data-i18n hidden>Wildcards counted as...</label>
                     <select id="canasta-rank" hidden></select>
                     <span id="canasta-no-meld" data-i18n hidden>Select natural cards to start a meld.</span>
@@ -76,22 +76,21 @@
                     <button id="canasta-discard-card" type="button" class="secondary" data-i18n hidden>Discard selected card</button>
                     <button id="canasta-play-red-three" type="button" class="secondary" data-i18n hidden>Replace red threes</button>
                     <button id="canasta-special-hand" type="button" data-i18n hidden>Go out with a special hand</button>
-                </div>
-                <div class="canasta-go-out-controls">
                     <button id="canasta-ask-go-out" type="button" hidden data-i18n>Ask partner for permission to go out</button>
                     <button id="canasta-approve-go-out" type="button" hidden data-i18n>Approve going out</button>
                     <button id="canasta-decline-go-out" type="button" class="secondary" hidden data-i18n>Decline</button>
                 </div>
-            </section>
+            </div>
 
-            <!-- Bottom table: the round, what the other players have (each team's score and melds), and the game's options.
-                 Players can hide it; observers always see it. -->
+            <!-- Bottom table: the round and the target, what the other players have (each player's cards and team score,
+                 and each team's melds), and the game's options. Players can hide it; observers always see it. -->
             <section class="rp-table" aria-label="Table" data-i18n-attr="aria-label">
                 <div class="rp-table-head">
                     <span id="canasta-round" class="rp-game"></span>
                     <button id="canasta-toggle-table" type="button" class="secondary small" hidden>Show table</button>
                 </div>
                 <div id="canasta-table-body">
+                    <ol id="canasta-players" class="rp-players"></ol>
                     <div id="canasta-teams" class="canasta-teams"></div>
                     <!-- The game's options, one per line (filled by common.js). -->
                     <div id="game-options" class="game-options" hidden></div>

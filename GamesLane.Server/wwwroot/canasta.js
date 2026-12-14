@@ -41,14 +41,7 @@ let selectionVersion = 0;
 let canastaActionPending = false;
 
 const TABLE_SHOWN_KEY = "canasta.tableShown";
-const narrowScreen = matchMedia("(max-width: 600px)");
-
-// The bottom table: until a player shows or hides it (remembered on this device), hidden on phones and shown on
-// computers. Observers always see it.
-const tableShown = () => {
-    const saved = localStorage.getItem(TABLE_SHOWN_KEY);
-    return saved === null ? !narrowScreen.matches : saved === "1";
-};
+const TABLE_IDS = { head: "canasta-round", toggle: "canasta-toggle-table", body: "canasta-table-body", players: "canasta-players" };
 
 function handToAct(game, view) {
     return view.private?.hands?.find((hand) => hand.seat === game.turn) ?? null;
@@ -111,12 +104,13 @@ function renderCard(card, selected, drawn, enabled, myTurn, onClick) {
     const button = document.createElement("button");
     button.type = "button";
     button.disabled = !enabled;
-    button.className = `canasta-card${drawn ? " just-drawn" : ""}`;
+    button.className = `rp-card canasta-card${drawn ? " just-drawn" : ""}`;
     button.setAttribute("aria-label", t("Card {card}", { card: canastaCardFace(card) }));
     button.setAttribute("aria-pressed", selected ? "true" : "false");
     const face = canastaCardElement(card);
     // On the player's turn, the cards that cannot be picked yet are greyed, as in Final Card.
     face.classList.toggle("unplayable", !enabled && myTurn);
+    face.classList.toggle("chosen", selected);
     button.append(face);
     button.addEventListener("click", onClick);
     return button;
@@ -271,15 +265,29 @@ function renderPiles(game, view) {
         discard);
 }
 
+// The bottom table: its head (the round and the target), a line per player with their team, cards and team score (the
+// player to play outlined), then each team's red threes and melds.
+function renderPlayers(game, state, view) {
+    const head = [t("Round {n}", { n: game.roundNumber }), t("To {n} points", { n: game.target })].join(" · ");
+    renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS, head, game.playersState.map((p) => {
+        const team = game.teams.find((candidate) => candidate.team === p.team);
+        const item = el("li", null, el("span", "rp-start", seatLabel(state, p.seat, view),
+            ...(game.players > 2 ? [el("span", "rp-tag", t("Team {n}", { n: p.team + 1 }))] : [])),
+            el("span", "rp-end", el("span", "rp-count", `🂠 ${p.cardCount}`),
+                el("strong", "trick-player-score", t("{points} points", { points: team?.score ?? 0 }))));
+        item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
+        return item;
+    }));
+}
+
 function renderTeams(game, state) {
     const root = $("canasta-teams");
     root.replaceChildren();
     for (const team of game.teams) {
         const section = el("section", "canasta-team");
-        section.append(el("h3", "", t("Team {n}", { n: team.team + 1 })));
-        section.append(el("p", "canasta-team-score",
-            t("{points} points", { points: team.score }),
-            ` · ${team.seats.map((seat) => trickPlayerName(state, seat)).join(", ")}`));
+        section.append(el("h3", "", game.players > 2
+            ? `${t("Team {n}", { n: team.team + 1 })} · ${team.seats.map((seat) => trickPlayerName(state, seat)).join(", ")}`
+            : trickPlayerName(state, team.seats[0])));
         if (team.redThrees) {
             section.append(el("p", "canasta-red-threes",
                 t(canastaIsModern() ? "Threes: {n}" : "Red threes: {n}", { n: team.redThrees })));
@@ -343,28 +351,30 @@ function layoutAllCanastaCards() {
 
 new ResizeObserver(layoutAllCanastaCards).observe($("canasta-hands"));
 
+// The user's hands, as in the other card games: one panel per seat they hold, light gold and glowing on that seat's
+// turn, with the turn's buttons in the panel of the seat to play (or to answer a partner). Observers and TVs see none.
 function renderHands(game, view) {
     const root = $("canasta-hands");
+    const area = $("canasta-hand-area");
+    const controls = $("canasta-hand-controls");
+    area.append(controls);
     root.replaceChildren();
-    $("canasta-hand-area").hidden = tvDisplay;
-    const hands = view.private?.hands ?? [];
-    if (tvDisplay) return;
-    if (!hands.length) {
-        root.append(el("p", "canasta-empty", t("Your cards are private.")));
-        return;
-    }
+    const hands = tvDisplay ? [] : view.private?.hands ?? [];
+    area.hidden = !hands.length;
+    const controlsSeat = (hands.find((hand) => hand.seat === game.turn) ?? hands.find((hand) => hand.canAnswerGoOut) ?? hands[0])?.seat;
 
     for (const hand of hands) {
-        const section = el("section", `canasta-hand${game.turn === hand.seat ? " my-turn" : ""}`);
+        const myTurn = game.phase === "Playing" && game.turn === hand.seat;
+        const section = el("div", `my-hand rp-hand canasta-hand${myTurn ? " my-turn" : ""}`);
         section.dataset.seat = String(hand.seat);
-        section.append(el("h4", "", t("Seat {n}", { n: hand.seat + 1 })));
-        const cards = el("div", "canasta-cards rp-cards");
+        if (hands.length > 1) section.append(el("h4", "", t("Seat {n}", { n: hand.seat + 1 })));
+        const cards = el("div", "canasta-cards card-row rp-cards");
         const slots = [];
         // The cards can be picked only once the player has drawn, or at the start of a turn with red threes to replace.
         const enabled = !!(hand.canDiscard || hand.canPlayRedThree);
         for (const card of canastaCardSort(hand.cards)) {
             const selected = selectedSeat === hand.seat && selectedCards.has(card);
-            const button = renderCard(card, selected, drawnCards.has(card), enabled, game.turn === hand.seat && game.phase === "Playing", () => {
+            const button = renderCard(card, selected, drawnCards.has(card), enabled, myTurn, () => {
                 toggleCanastaCardSelection(hand, card);
                 canasta.refresh();
             });
@@ -372,6 +382,7 @@ function renderHands(game, view) {
         }
         cards._slots = slots;
         section.append(cards);
+        if (hand.seat === controlsSeat) section.append(controls);
         root.append(section);
         layoutCanastaCards(cards);
     }
@@ -381,24 +392,24 @@ const CANASTA_SPECIAL_HANDS = {
     Straight: "Straight", Pairs: "Seven pairs", PairsWithWilds: "Seven pairs with wild cards", Garbage: "Garbage",
 };
 
-function renderResult(game) {
-    const root = $("canasta-result");
-    root.replaceChildren();
-    root.hidden = !game.lastResult;
-    if (!game.lastResult) return;
-
-    root.append(el("h3", "", t("Round {n} result", { n: game.lastResult.round })));
-    for (let team = 0; team < game.lastResult.scores.length; team++) {
-        root.append(el("p", "", t("Team {n}: {score} points ({change})", {
-            n: team + 1,
-            score: game.lastResult.scores[team],
-            change: game.lastResult.points[team],
-        })));
-    }
-    if (game.lastResult.concealed) root.append(el("p", "", t("Concealed out: 200 bonus points.")));
-    if (game.lastResult.specialHand) {
-        root.append(el("p", "", t("Special hand: {hand}", { hand: t(CANASTA_SPECIAL_HANDS[game.lastResult.specialHand]) })));
-    }
+// After a round, in the top table: a line per team with its players, how it went out (concealed or with a special
+// hand), the winners, and the points gained or lost with the score.
+function renderResult(game, state, view) {
+    const result = game.lastResult;
+    const shown = game.phase !== "Playing" && result && result.round === game.roundNumber;
+    $("canasta-result").hidden = !shown;
+    $("canasta-result").replaceChildren(...(shown ? trickResult(game.teams.map((team) => {
+        const out = result.outSeat != null && team.seats.includes(result.outSeat);
+        return {
+            who: team.seats.map((seat) => seatLabel(state, seat, view)),
+            tags: [
+                ...(out && result.concealed ? [[t("Concealed out: 200 bonus points."), "finished"]] : []),
+                ...(out && result.specialHand ? [[t("Special hand: {hand}", { hand: t(CANASTA_SPECIAL_HANDS[result.specialHand]) }), "finished"]] : []),
+                ...(team.seats.some((seat) => game.winners.includes(seat)) ? [[`🏆 ${t("Winner")}`, "finished"]] : []),
+            ],
+            points: `${result.points[team.team] > 0 ? "+" : ""}${result.points[team.team]} · ${t("{n} points", { n: result.scores[team.team] })}`,
+        };
+    })) : []));
 }
 
 function renderStatus(game, state, view) {
@@ -433,16 +444,12 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     currentView = view;
     renderStatus(game, state, view);
     renderPiles(game, view);
-    const shown = !view.isPlayer || tableShown();
-    $("canasta-round").textContent = t("Round {n}", { n: game.roundNumber });
-    $("canasta-toggle-table").hidden = !view.isPlayer;
-    $("canasta-toggle-table").textContent = t(shown ? "Hide table" : "Show table");
-    $("canasta-table-body").hidden = !shown;
+    renderPlayers(game, state, view);
     renderTeams(game, state);
     updateDrawnCards(game, state, view);
     syncCanastaSelection(game, view);
     renderHands(game, view);
-    renderResult(game);
+    renderResult(game, state, view);
 
     const hand = handToAct(game, view);
     renderCanastaActions(game, view);
@@ -466,11 +473,7 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     }
 });
 
-$("canasta-toggle-table").addEventListener("click", () => {
-    localStorage.setItem(TABLE_SHOWN_KEY, tableShown() ? "0" : "1");
-    canasta.refresh();
-});
-narrowScreen.addEventListener("change", () => canasta.refresh());
+wireTrickTable(TABLE_SHOWN_KEY, TABLE_IDS.toggle, () => canasta.refresh());
 $("next-round").addEventListener("click", () => call("NextRound", canasta.sessionId, currentGame?.roundNumber ?? 0).catch(() => {}));
 $("canasta-rank").addEventListener("change", () => canasta.refresh());
 $("canasta-meld").addEventListener("click", () => {

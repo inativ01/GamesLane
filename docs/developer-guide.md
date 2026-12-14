@@ -133,7 +133,7 @@ GamesLane.Server/              ASP.NET Core backend
     spades.html/.js            Spades page, using tricks.js
     dominoes.html/.js          Dominoes page, using dominoes-layout.js and shared trick-taking components
     rummy.html/.js             Rummy page, using shared trick-taking components
-    canasta.html/.js           Canasta page: top table (stock and discard piles, tappable to draw), the player's private hands, bottom table (round, team melds, options; hidden on phones until shown); a TV (`tvDisplay`) hides the hands
+    canasta.html/.js           Canasta page, built like Rummy's with tricks.js: top table (stock and discard piles, tappable to draw; round result), the player's private hands, bottom table (players, team melds, options); a TV (`tvDisplay`) hides the hands
     spit.html/.js              Speed page
     wolf-and-sheep.html/.js    Wolf and Sheep page, with a board of squares
     mancala.html/.js           Mancala page
@@ -185,14 +185,14 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 40,742 | 27,658 |
-| CSS | 7,357 | 5,975 |
+| CSS | 7,316 | 5,941 |
 | Groovy (Gradle) | 154 | 123 |
-| HTML | 6,076 | 5,774 |
+| HTML | 6,075 | 5,772 |
 | Java | 446 | 341 |
-| JavaScript | 20,858 | 18,498 |
+| JavaScript | 20,950 | 18,575 |
 | Swift | 8,749 | 7,510 |
 | TypeScript | 40 | 27 |
-| **Total** | **84,526** | **65,953** |
+| **Total** | **84,576** | **65,994** |
 
 ## Sessions and seats
 
