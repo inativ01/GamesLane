@@ -7133,6 +7133,7 @@ span.tv-icon {
 
 main.canasta {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     width: min(100% - 1.5rem, 1100px);
     margin: 1rem auto 3rem;
@@ -7242,13 +7243,17 @@ main.canasta {
 }
 
 .canasta-hand .canasta-cards {
-    overflow-x: auto;
-    justify-content: safe center;
-    padding: 0.75rem 0.25rem 0.8rem;
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+    padding: 0.75rem 1.5rem 0.8rem 0.25rem;
 }
 
 .canasta-cards .rp-slot:not(:last-child) {
     min-width: calc(1.1 * var(--rp-card));
+}
+
+main.canasta > * {
+    min-width: 0;
 }
 
 .canasta-card {
