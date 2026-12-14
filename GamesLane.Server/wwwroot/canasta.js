@@ -261,10 +261,46 @@ function renderTeams(game, state) {
     }
 }
 
+// Lays a hand's cards out in rows that fit the panel: the cards overlap as much as needed to keep each one's corner
+// (rank and suit) visible, and the hand takes more rows only when that is not enough. A row's last card is in full.
+function layoutCanastaCards(cards) {
+    const slots = cards._slots ?? [];
+    if (!slots.length) return;
+    cards.replaceChildren();
+    const probe = el("div", "canasta-row", slots[0]);
+    cards.append(probe);
+    const card = slots[0].firstElementChild.offsetWidth;
+    const width = cards.clientWidth - parseFloat(getComputedStyle(cards).paddingLeft)
+        - parseFloat(getComputedStyle(cards).paddingRight);
+    if (!card || width <= 0) {
+        cards.replaceChildren(el("div", "canasta-row", ...slots));
+        return;
+    }
+
+    const min = card * 0.38;
+    const max = card * 0.62;
+    const perRow = Math.max(1, Math.floor((width - card) / min) + 1);
+    const rows = Math.ceil(slots.length / perRow);
+    const size = Math.ceil(slots.length / rows);
+    cards.replaceChildren();
+    for (let start = 0; start < slots.length; start += size) {
+        const group = slots.slice(start, start + size);
+        const step = group.length > 1 ? Math.min(max, (width - card) / (group.length - 1)) : card;
+        group.forEach((slot, index) => {
+            slot.style.flex = index === group.length - 1 ? "none" : `0 0 ${step}px`;
+        });
+        cards.append(el("div", "canasta-row", ...group));
+    }
+}
+
+function layoutAllCanastaCards() {
+    for (const cards of $("canasta-hands").querySelectorAll(".canasta-cards")) layoutCanastaCards(cards);
+}
+
+new ResizeObserver(layoutAllCanastaCards).observe($("canasta-hands"));
+
 function renderHands(game, view) {
     const root = $("canasta-hands");
-    const scrollPositions = new Map([...root.querySelectorAll(".canasta-hand")].map((hand) =>
-        [hand.dataset.seat, hand.querySelector(".canasta-cards").scrollLeft]));
     root.replaceChildren();
     const hands = view.private?.hands ?? [];
     if (!hands.length) {
@@ -277,17 +313,19 @@ function renderHands(game, view) {
         section.dataset.seat = String(hand.seat);
         section.append(el("h4", "", t("Seat {n}", { n: hand.seat + 1 })));
         const cards = el("div", "canasta-cards rp-cards");
+        const slots = [];
         for (const card of canastaCardSort(hand.cards)) {
             const selected = selectedSeat === hand.seat && selectedCards.has(card);
             const button = renderCard(card, selected, drawnCards.has(card), () => {
                 toggleCanastaCardSelection(hand, card);
                 canasta.refresh();
             });
-            cards.append(el("span", "rp-slot", button));
+            slots.push(el("span", "rp-slot", button));
         }
+        cards._slots = slots;
         section.append(cards);
         root.append(section);
-        cards.scrollLeft = scrollPositions.get(String(hand.seat)) ?? 0;
+        layoutCanastaCards(cards);
     }
 }
 

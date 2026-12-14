@@ -7135,7 +7135,7 @@ main.canasta {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
-    width: min(100% - 1.5rem, 1100px);
+    width: calc(100% - 1.5rem);
     margin: 1rem auto 3rem;
 }
 
@@ -7243,15 +7243,15 @@ main.canasta {
 }
 
 .canasta-hand .canasta-cards {
-    flex-wrap: wrap;
-    row-gap: 0.4rem;
-    padding: 0.75rem 1.5rem 0.8rem 0.25rem;
+    display: block;
+    padding: 0.75rem 0.25rem 0.8rem;
 }
 
-.canasta-cards .rp-slot:not(:last-child) {
-    flex: 1 1 calc(1.1 * var(--rp-card));
-    min-width: calc(1.1 * var(--rp-card));
-    max-width: calc(1.6 * var(--rp-card));
+.canasta-row {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-bottom: 0.4rem;
+    direction: ltr;
 }
 
 main.canasta > * {
