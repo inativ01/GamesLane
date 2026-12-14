@@ -118,7 +118,7 @@ GamesLane.Server/              ASP.NET Core backend
     lang/he.js, es.js, fr.js, pt.js, zh-CN.js, zh-TW.js  Hebrew, Spanish (Mexico), French (France), Portuguese (Brazil), Simplified Chinese (mainland China) and Traditional Chinese (Taiwan) translations (a page offers a language by loading its file before i18n.js)
     styles.css                 Shared page and game styles, responsive layouts, safe-area handling and light/dark theme variables; game pieces retain their light colors. Fitters use screenBottom() in common.js
     admin.html/.js             Admin page: games played per day (graph) and per game (totals), and the activity (visits, each game's activity, returns, sources, languages), for admins only
-    cards.html                 Cards page: the card back and every GamesLane playing card at several sizes (linked from the profile for admins)
+    cards.html                 Cards page: the card back and every playing card at several sizes, in the chosen card style (GamesLane or Byron Knoll Classic) and colors (4 colors or black / red); the Final Card cards are shown only in the GamesLane style (linked from the profile for admins)
     privacy.html               Privacy policy, in English only (the address registered with Google, Apple and Google Play), linked from the main screen in every language
     help.html                  Help in English: one section for the main screen, the lobby and each game; help.he.html, .es.html, .fr.html, .pt.html, .zh-CN.html, .zh-TW.html: the help in each language, shown in the help panel (common.js)
     tictactoe.html/.js         Tic-tac-toe page
