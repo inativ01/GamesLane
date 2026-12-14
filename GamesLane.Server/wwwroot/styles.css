@@ -7196,6 +7196,10 @@ button.canasta-pile:disabled {
     cursor: default;
 }
 
+button.canasta-pile .card.faded {
+    opacity: 0.45;
+}
+
 .canasta-frozen {
     color: var(--gold);
     font-weight: 700;

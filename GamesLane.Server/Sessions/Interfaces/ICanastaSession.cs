@@ -8,6 +8,8 @@ public interface ICanastaSession : IRoundBasedSession
 
     bool TryTakeDiscard(string userKey, int seat, [NotNullWhen(false)] out string? error);
 
+    bool TryUndoTakingDiscard(string userKey, int seat, [NotNullWhen(false)] out string? error);
+
     bool TryMeld(string userKey, int seat, int rank, IReadOnlyList<string>? cards, [NotNullWhen(false)] out string? error);
 
     bool TryMeldMultiple(string userKey, int seat, IReadOnlyList<string>? cards, int? wildRank, [NotNullWhen(false)] out string? error);

@@ -114,6 +114,59 @@ test("red threes are selected and locked on the active turn", () => {
     assert.deepEqual(Array.from(ui.selected()), []);
 });
 
+test("while taking the discard pile its top card stays selected, and Undo replaces Discard", () => {
+    const ui = loadCanastaInteraction();
+    const hand = { seat: 0, cards: ["7♣#1", "7♦#1", "7♥#1", "K♣#1"], canMeld: true, canDiscard: false,
+        canUndoTakingDiscard: true, takingDiscardCard: "7♣#1", faceDownCards: 5 };
+    const game = { turn: 0, teams: [{ seats: [0, 2], melds: [] }, { seats: [1, 3], melds: [] }] };
+    const view = { private: { hands: [hand] } };
+    ui.state(game, view);
+
+    ui.sync(game, view);
+    assert.deepEqual(Array.from(ui.selected()), ["7♣#1"]);
+    ui.toggle(hand, "7♣#1");
+    assert.deepEqual(Array.from(ui.selected()), ["7♣#1"]);
+    ui.toggle(hand, "7♦#1");
+    assert.deepEqual(Array.from(ui.selected()).sort(), ["7♣#1", "7♦#1", "7♥#1"].sort());
+
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-undo-take").hidden, false);
+    assert.equal(ui.$("canasta-meld").hidden, false);
+    ui.select(0, ["K♣#1"]);
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-discard-card").hidden, true);
+
+    hand.canUndoTakingDiscard = false;
+    hand.takingDiscardCard = null;
+    hand.canDiscard = true;
+    ui.render(game, view);
+    assert.equal(ui.$("canasta-undo-take").hidden, true);
+    assert.equal(ui.$("canasta-discard-card").hidden, false);
+});
+
+test("while taking the discard pile the hand can be picked and the rest of the pile waits face down at its end", () => {
+    const $ = handNodes();
+    const renderHands = loadFunction("renderHands", {
+        $, el: layoutElement, t: (text) => text, tvDisplay: false, canastaCardSort: (cards) => cards,
+        selectedSeat: 0, selectedCards: new Set(["7♣#1"]), drawnCards: new Set(),
+        renderCard: (card, selected, drawn, enabled) => ({ card, selected, enabled }), layoutCanastaCards: () => {},
+        cardElement: () => "back",
+    });
+
+    renderHands({ turn: 0, phase: "Playing" }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "K♣#1"], canMeld: true,
+        takingDiscardCard: "7♣#1", faceDownCards: 2 }] } });
+
+    const slots = $("canasta-hands").children[0].children[0]._slots;
+    assert.deepEqual(JSON.parse(JSON.stringify(slots.slice(0, 2).map((slot) => slot.firstElementChild))), [
+        { card: "7♣#1", selected: true, enabled: true },
+        { card: "K♣#1", selected: false, enabled: true },
+    ]);
+    assert.deepEqual(JSON.parse(JSON.stringify(slots.slice(2).map((slot) => [slot.firstElementChild.className, slot.firstElementChild.children[0]]))), [
+        ["canasta-card canasta-face-down", "back"],
+        ["canasta-card canasta-face-down", "back"],
+    ]);
+});
+
 test("meld and discard actions reflect cards and the team's existing melds", () => {
     const ui = loadCanastaInteraction();
     const hand = { seat: 0, canMeld: true, canDiscard: true };
@@ -474,6 +527,12 @@ test("the bottom table lists each player with their team, cards and team score, 
     assert.deepEqual(turns, ["seat 1"]);
 });
 
+// A card face for the pile tests: its text, and the classes it is given.
+function face(text) {
+    const classes = new Set();
+    return { text, classes, classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) } };
+}
+
 function loadPiles(hand, game) {
     const piles = layoutElement("div", "");
     const sent = [];
@@ -481,6 +540,7 @@ function loadPiles(hand, game) {
         ...layoutElement(tag, className, ...children),
         attributes: {},
         listeners: [],
+        classList: { toggle() {} },
         setAttribute(name, value) { this.attributes[name] = value; },
         addEventListener(type, listener) { this.listeners.push(listener); },
     });
@@ -490,8 +550,8 @@ function loadPiles(hand, game) {
         t: (text, values) => (values ? `${text} ${JSON.stringify(values)}` : text),
         handToAct: () => hand,
         canastaActionPending: false,
-        cardElement: () => "back",
-        canastaCardElement: (card) => card,
+        cardElement: () => face("back"),
+        canastaCardElement: face,
         drawCard: () => sent.push("draw"),
         takeDiscard: () => sent.push("take"),
     });
@@ -504,7 +564,8 @@ test("the top table shows the stock and the discard pile with their counts, both
         { deck: 40, discard: "7♣#1", discardCount: 3, discardFrozen: true });
 
     assert.equal(piles.length, 2);
-    assert.deepEqual(piles.map((pile) => pile.children[0]), ["back", "7♣#1"]);
+    assert.deepEqual(piles.map((pile) => pile.children[0].text), ["back", "7♣#1"]);
+    assert.ok(!piles[1].children[0].classes.has("faded"));
     assert.deepEqual(piles.map((pile) => pile.children[1].children[0]), ['{n} cards {"n":40}', '{n} cards {"n":3}']);
     assert.equal(piles[1].children[2].children[0], "Frozen");
     assert.deepEqual(piles.map((pile) => pile.disabled), [false, false]);
@@ -518,6 +579,15 @@ test("the piles cannot be tapped once the player has drawn", () => {
 
     assert.deepEqual(piles.map((pile) => pile.disabled), [true, true]);
     assert.equal(piles[1].children.length, 2);
+});
+
+test("while a player takes the discard pile it is faded and neither pile can be tapped", () => {
+    const { piles } = loadPiles({ seat: 0, canDraw: false, canMeld: true, canUndoTakingDiscard: true },
+        { deck: 40, discard: "7♣#1", discardCount: 4, discardFrozen: false, takingDiscardSeat: 0 });
+
+    assert.deepEqual(piles.map((pile) => pile.disabled), [true, true]);
+    assert.ok(piles[1].children[0].classes.has("faded"));
+    assert.equal(piles[1].children[1].children[0], '{n} cards {"n":4}');
 });
 
 test("a player who must take the discard pile can tap only that pile", () => {
@@ -605,7 +675,7 @@ test("the highlight waits for the private hand update after a public draw action
     assert.deepEqual(Array.from(context.drawnCards), ["A♣#1", "JOKER#2"]);
 });
 
-test("a red three replacement is highlighted, but unrelated hand additions are not", () => {
+test("a red three replacement and the discard pile once shown are highlighted, but other hand additions are not", () => {
     const newlyDrawnCards = loadFunction("newlyDrawnCards");
     const previous = new Set(["3♥#1", "9♠#1"]);
 
@@ -619,6 +689,10 @@ test("a red three replacement is highlighted, but unrelated hand additions are n
     );
     assert.deepEqual(
         Array.from(newlyDrawnCards({ kind: "TookDiscard" }, previous, ["9♠#1", "Q♦#1"])),
+        ["Q♦#1"],
+    );
+    assert.deepEqual(
+        Array.from(newlyDrawnCards({ kind: "TakingDiscard" }, previous, ["9♠#1", "Q♦#1"])),
         [],
     );
 });

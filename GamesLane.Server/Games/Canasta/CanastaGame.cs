@@ -21,6 +21,8 @@ public enum CanastaActionKind
     PlayedRedThree,
     DrewTurnCard,
     DeclaredSpecialHand,
+    TakingDiscard,
+    UndidTakingDiscard,
 }
 
 public record CanastaMeld(int Rank, List<CanastaCard> Cards);
@@ -41,6 +43,12 @@ public record CanastaRoundResult(
 /// <summary>
 /// Classic Canasta for two players or four players in partnerships. The four-player teams are seats 0 and 2, and seats
 /// 1 and 3. Every round uses two decks and four jokers.
+/// <para>
+/// Taking the discard pile is done in two steps, as at the table: the top card goes into the player's hand and the rest
+/// of the pile waits face down, while the player melds the top card with cards from their own hand (and, to open, any
+/// other melds from their hand). Once the top card is melded and the team has opened, the rest of the pile joins the
+/// hand. Until then the player can undo, which puts back the hand, the team's melds and the pile as they were.
+/// </para>
 /// </summary>
 public partial class CanastaGame
 {
@@ -61,6 +69,15 @@ public partial class CanastaGame
     private bool _goOutAskedThisTurn;
     private bool _goOutApprovedThisTurn;
     private bool _tookDiscardThisTurn;
+    private readonly List<CanastaCard> _pickupCards = [];
+    private readonly List<CanastaCard> _pickupUndoHand = [];
+    private readonly List<CanastaMeld> _pickupUndoMelds = [];
+    private CanastaCard? _pickupTop;
+    private bool _pickupNeedsPair;
+    private bool _pickupUndoOpened;
+    private bool _pickupUndoFrozen;
+
+    private const string TakingDiscardError = "Meld the top card of the discard pile, or undo.";
 
     public CanastaGame(int players, CanastaRules? rules = null, Action<CanastaCard[]>? shuffle = null)
     {
@@ -103,6 +120,15 @@ public partial class CanastaGame
     public CanastaCard? Discard => _discardPile.Count == 0 ? null : _discardPile[^1];
     public bool DiscardFrozen => _discardFrozen;
     public bool HasDrawn => _hasDrawn;
+
+    /// <summary>The top card of the discard pile while the player to play is taking it, until the pile joins their hand
+    /// or they undo.</summary>
+    public CanastaCard? TakingDiscardCard => _pickupTop;
+
+    /// <summary>The cards of the discard pile under its top card, face down while the player is taking it.</summary>
+    public int FaceDownCount => _pickupCards.Count;
+
+    public bool IsTakingDiscard => _pickupTop is not null;
     public CanastaAction? LastAction { get; private set; }
     public CanastaRoundResult? LastResult { get; private set; }
     public CanastaGoOutRequest? GoOutRequest { get; private set; }
@@ -117,7 +143,7 @@ public partial class CanastaGame
     public int TeamOf(int player) => Players == 2 ? player : player % 2;
 
     public bool CanAskToGoOut(int player) =>
-        Players == 4 && Phase == CanastaPhase.Playing && player == Turn && _hasDrawn
+        Players == 4 && Phase == CanastaPhase.Playing && player == Turn && _hasDrawn && !IsTakingDiscard
         && !(IsModern ? _goOutAskedThisHand : _goOutAskedThisTurn) && GoOutRequest is null && !HasRedThree(player);
 
     public bool CanPlayRedThree(int player) =>
@@ -129,62 +155,30 @@ public partial class CanastaGame
 
     public void Reattach(Action<CanastaCard[]>? shuffle) => _shuffle = shuffle ?? Random.Shared.Shuffle;
 
-    public bool CanTakeDiscard(int player)
+    /// <summary>
+    /// Whether the player may start taking the discard pile: at the start of their turn, when its top card can be melded.
+    /// Whether they get the pile depends on the melds they then make with it.
+    /// </summary>
+    public bool CanTakeDiscard(int player) =>
+        Phase == CanastaPhase.Playing && player == Turn && !_hasDrawn && GoOutRequest is null && !HasRedThree(player)
+        && Discard is { } top && CanMeldTop(top);
+
+    private bool CanMeldTop(CanastaCard top) =>
+        !IsWild(top) && top.Card.Rank is >= 4 and <= Card.Ace && !(IsModern && IsDeadRank(top.Card.Rank));
+
+    // When the stock is empty, the player must take the discard pile if they can: in Classic, when its top card fits one
+    // of the team's melds and the pile is not frozen; in Modern American, when they hold a natural pair for it.
+    private bool MustTakeDiscard(int player)
     {
-        if (IsModern)
-        {
-            return CanTakeDiscardModern(player);
-        }
-
-        if (Phase != CanastaPhase.Playing || player != Turn || _hasDrawn || Discard is not { } top || HasRedThree(player)
-            || top.IsJoker || top.Card.Rank is < 4 or > Card.Ace || top.IsBlackThree)
-        {
-            return false;
-        }
-
         var team = TeamOf(player);
-        var meld = _melds[team].FirstOrDefault(m => m.Rank == top.Card.Rank);
-        var hand = _hands[player];
-        var naturals = hand.Where(c => !c.IsJoker && c.Card.Rank == top.Card.Rank).ToList();
-        var wilds = hand.Count(IsWild);
-        int fromHand;
-        if (meld is not null && !_discardFrozen)
-        {
-            fromHand = 0;
-        }
-        else
-        {
-            var frozenOrUnopened = _discardFrozen || !_opened[team];
-            var enoughToMeld = frozenOrUnopened
-                ? naturals.Count >= 2
-                : naturals.Count >= 2 || naturals.Count >= 1 && wilds >= 1;
-            if (!enoughToMeld)
-            {
-                return false;
-            }
-
-            fromHand = 2;
-        }
-
-        if (!_opened[team] && OpeningPotential(player, top) < InitialMeldRequirement(_scores[team]))
-        {
-            return false;
-        }
-
-        var remaining = hand.Count - fromHand + _discardPile.Count(c => !c.IsRedThree) - 1;
-        return remaining >= 2 || remaining == 1 && Players == 2 && _melds[team].Count(m => m.Cards.Count >= 7) >= CanastasNeeded;
+        return Discard is { } top && CanMeldTop(top) && (IsModern
+            ? PickupPossible(_hands[player], _melds[team], _opened[team], top)
+            : !_discardFrozen && _melds[team].Any(m => m.Rank == top.Card.Rank));
     }
 
-    private int OpeningPotential(int player, CanastaCard top)
-    {
-        var rank = top.Card.Rank;
-        var naturals = _hands[player].Where(c => !IsWild(c) && !c.IsRedThree && !c.IsBlackThree).ToList();
-        var sameRank = naturals.Where(c => c.Card.Rank == rank).ToList();
-        var points = CardValue(top) + sameRank.Sum(CardValue);
-        points += naturals.Where(c => c.Card.Rank != rank).GroupBy(c => c.Card.Rank)
-            .Where(group => group.Count() >= 3).Sum(group => group.Sum(CardValue));
-        return points;
-    }
+    // The player's cards once a discard pile being taken joins the hand (the red threes in it go to the team in Classic).
+    private int HandCountAfterPickup(int player) =>
+        _hands[player].Count + (IsTakingDiscard ? _pickupCards.Count(c => IsModern || !c.IsRedThree) : 0);
 
     public bool TryDraw(int player, out string? error)
     {
@@ -200,15 +194,15 @@ public partial class CanastaGame
             return false;
         }
 
-        if (MustTakePile(player))
+        if (_hasDrawn)
         {
-            error = "You melded first: take the discard pile.";
+            error = IsTakingDiscard ? TakingDiscardError : "You already drew this turn.";
             return false;
         }
 
         if (_stock.Count == 0)
         {
-            if (CanTakeDiscard(player))
+            if (MustTakeDiscard(player))
             {
                 error = "The stock is empty: take the discard pile.";
                 return false;
@@ -247,6 +241,12 @@ public partial class CanastaGame
             return false;
         }
 
+        if (IsTakingDiscard)
+        {
+            error = TakingDiscardError;
+            return false;
+        }
+
         if (!IsThree(card) || !_hands[player].Contains(card))
         {
             error = "Choose a red three from your hand.";
@@ -262,6 +262,12 @@ public partial class CanastaGame
         error = TurnError(player);
         if (error is not null)
         {
+            return false;
+        }
+
+        if (IsTakingDiscard)
+        {
+            error = TakingDiscardError;
             return false;
         }
 
@@ -297,77 +303,98 @@ public partial class CanastaGame
         }
     }
 
+    /// <summary>
+    /// Starts taking the discard pile: its top card goes into the player's hand and the rest waits face down until the
+    /// top card is melded (see <see cref="RevealPickup"/>) or the player undoes (<see cref="TryUndoTakingDiscard"/>).
+    /// </summary>
     public bool TryTakeDiscard(int player, out string? error)
     {
-        error = TurnError(player);
+        error = TurnError(player) ?? RedThreeError(player);
         if (error is not null)
         {
             return false;
         }
 
-        error = RedThreeError(player);
-        if (error is not null)
+        if (_hasDrawn)
         {
+            error = IsTakingDiscard ? "You are already taking the discard pile." : "You already drew this turn.";
             return false;
         }
 
-        if (!CanTakeDiscard(player))
+        if (Discard is not { } top)
         {
-            error = "You cannot take the discard pile now.";
+            error = "The discard pile is empty.";
             return false;
         }
 
-        if (IsModern)
+        if (!CanMeldTop(top))
         {
-            return TakeDiscardModern(player);
+            error = "The top card of the discard pile cannot be melded.";
+            return false;
         }
 
-        var top = _discardPile[^1];
         var team = TeamOf(player);
-        var meld = _melds[team].FirstOrDefault(m => m.Rank == top.Card.Rank);
-        var used = new List<CanastaCard> { top };
-        if (meld is null || _discardFrozen)
-        {
-            var naturals = _hands[player].Where(c => !c.IsJoker && c.Card.Rank == top.Card.Rank).Take(2).ToList();
-            used.AddRange(naturals);
-            if (naturals.Count < 2)
-            {
-                used.Add(_hands[player].First(c => IsWild(c) && c != used[0]));
-            }
-        }
-
+        _pickupUndoHand.AddRange(_hands[player]);
+        _pickupUndoMelds.AddRange(_melds[team].Select(m => new CanastaMeld(m.Rank, [.. m.Cards])));
+        _pickupUndoOpened = _opened[team];
+        _pickupUndoFrozen = _discardFrozen;
+        _pickupNeedsPair = IsModern || _discardFrozen || !_opened[team];
+        _pickupTop = top;
         _discardPile.RemoveAt(_discardPile.Count - 1);
-        foreach (var card in used.Skip(1))
-        {
-            _hands[player].Remove(card);
-        }
-
-        if (meld is null)
-        {
-            _melds[team].Add(new CanastaMeld(top.Card.Rank, used));
-        }
-        else
-        {
-            meld.Cards.AddRange(used);
-        }
-
-        if (_opened[team] || used.Sum(CardValue) >= InitialMeldRequirement(_scores[team]))
-        {
-            _opened[team] = true;
-        }
-        else
-        {
-            _pickupPoints[team] = used.Sum(CardValue);
-        }
-
-        _meldedThisTurn[player] = true;
-        _tookDiscardThisTurn = true;
-        var taken = _discardPile.ToArray();
+        _pickupCards.AddRange(_discardPile);
         _discardPile.Clear();
-        _discardFrozen = false;
+        _hands[player].Add(top);
+        _hasDrawn = true;
+        _tookDiscardThisTurn = true;
+        LastAction = new CanastaAction(player, CanastaActionKind.TakingDiscard, _pickupCards.Count + 1, top);
+        Actions++;
+        return true;
+    }
+
+    /// <summary>
+    /// Gives up taking the discard pile: the player's hand, the team's melds and whether it has opened, and the pile are
+    /// put back as they were before it was taken, and the player draws again.
+    /// </summary>
+    public bool TryUndoTakingDiscard(int player, out string? error)
+    {
+        error = TurnError(player);
+        if (error is null && _pickupTop is null)
+        {
+            error = "You are not taking the discard pile.";
+        }
+
+        if (error is not null)
+        {
+            return false;
+        }
+
+        var team = TeamOf(player);
+        _hands[player].Clear();
+        _hands[player].AddRange(_pickupUndoHand);
+        _melds[team].Clear();
+        _melds[team].AddRange(_pickupUndoMelds);
+        _opened[team] = _pickupUndoOpened;
+        _pickupPoints[team] = 0;
+        _discardPile.AddRange(_pickupCards);
+        _discardPile.Add(_pickupTop!);
+        _discardFrozen = _pickupUndoFrozen;
+        _hasDrawn = false;
+        _meldedThisTurn[player] = false;
+        _tookDiscardThisTurn = false;
+        ClearPickup();
+        LastAction = new CanastaAction(player, CanastaActionKind.UndidTakingDiscard);
+        Actions++;
+        return true;
+    }
+
+    // Once the top card is melded and the team has opened: the rest of the pile joins the hand (in Classic, its red
+    // threes go to the team).
+    private void RevealPickup(int player, int team)
+    {
+        var taken = _pickupCards.ToArray();
         foreach (var card in taken)
         {
-            if (card.IsRedThree)
+            if (!IsModern && card.IsRedThree)
             {
                 _redThrees[team]++;
             }
@@ -377,10 +404,39 @@ public partial class CanastaGame
             }
         }
 
-        _hasDrawn = true;
+        ClearPickup();
+        _discardFrozen = false;
         LastAction = new CanastaAction(player, CanastaActionKind.TookDiscard, taken.Length + 1);
         Actions++;
-        return true;
+    }
+
+    private void ClearPickup()
+    {
+        _pickupTop = null;
+        _pickupCards.Clear();
+        _pickupUndoHand.Clear();
+        _pickupUndoMelds.Clear();
+    }
+
+    // A meld with the top card of the discard pile being taken: in Modern American only once the team has opened with
+    // cards from the hand; with a natural pair of its rank from the hand when the pile was frozen, when the team had not
+    // opened, and always in Modern American.
+    private string? TakingDiscardMeldError(int player, int team, IEnumerable<IReadOnlyCollection<CanastaCard>> groups)
+    {
+        if (_pickupTop is not { } top || !_hands[player].Contains(top)
+            || groups.FirstOrDefault(group => group.Contains(top)) is not { } withTop)
+        {
+            return null;
+        }
+
+        if (IsModern && !_opened[team])
+        {
+            return "Open with cards from your hand before melding the top card of the discard pile.";
+        }
+
+        return _pickupNeedsPair && withTop.Count(card => card != top && !IsWild(card)) < 2
+            ? "Meld the top card of the discard pile with a natural pair of its rank from your hand."
+            : null;
     }
 
     public bool TryAskToGoOut(int player, out string? error)
@@ -397,7 +453,7 @@ public partial class CanastaGame
             return false;
         }
 
-        if (Players != 4 || !_hasDrawn)
+        if (Players != 4 || !_hasDrawn || IsTakingDiscard)
         {
             error = "You cannot ask to go out now.";
             return false;
@@ -469,10 +525,11 @@ public partial class CanastaGame
         }
 
         var team = TeamOf(player);
+        var opens = true;
         if (rank == 3)
         {
             if (cards.Count is < 3 or > 4 || cards.Any(c => !c.IsBlackThree)
-                || _hands[player].Except(cards).Any())
+                || _hands[player].Except(cards).Any() || IsTakingDiscard)
             {
                 error = "Black threes can only be melded when going out.";
                 return false;
@@ -500,8 +557,15 @@ public partial class CanastaGame
                 return false;
             }
 
+            error = TakingDiscardMeldError(player, team, [cards]);
+            if (error is not null)
+            {
+                return false;
+            }
+
             var initialPoints = cards.Sum(CardValue) + _pickupPoints[team];
-            var completesHand = cards.Count == _hands[player].Count;
+            var handCount = HandCountAfterPickup(player);
+            var completesHand = cards.Count == handCount;
             var canGoOutAfterMeld = completesHand
                 && _melds[team].Count(m => m.Cards.Count >= 7) + (meld is null
                     ? (cards.Count >= 7 ? 1 : 0)
@@ -517,13 +581,14 @@ public partial class CanastaGame
                 return false;
             }
 
-            if (_hands[player].Count - cards.Count == 1 && !CanDiscardLast(player, canastasAfter: CanastasAfter(team, meld, cards.Count)))
+            if (handCount - cards.Count == 1 && !CanDiscardLast(player, canastasAfter: CanastasAfter(team, meld, cards.Count)))
             {
                 error = "You cannot meld down to one card unless you can go out.";
                 return false;
             }
 
-            if (!_opened[team] && initialPoints < InitialMeldRequirement(_scores[team]) && !canGoOutAfterMeld)
+            opens = _opened[team] || initialPoints >= InitialMeldRequirement(_scores[team]) || canGoOutAfterMeld;
+            if (!opens && !IsTakingDiscard)
             {
                 error = "Your first meld does not meet the minimum points.";
                 return false;
@@ -539,7 +604,7 @@ public partial class CanastaGame
             }
         }
 
-        CompleteMeld(player, team, cards);
+        CompleteMeld(player, team, cards, opens);
         return true;
     }
 
@@ -590,7 +655,8 @@ public partial class CanastaGame
             group.AddRange(wilds);
         }
 
-        var completesHand = cards.Count == _hands[player].Count;
+        var handCount = HandCountAfterPickup(player);
+        var completesHand = cards.Count == handCount;
         foreach (var (rank, group) in groups)
         {
             if (rank == 3)
@@ -610,6 +676,12 @@ public partial class CanastaGame
                     return false;
                 }
             }
+        }
+
+        error = TakingDiscardMeldError(player, team, groups.Values);
+        if (error is not null)
+        {
+            return false;
         }
 
         var canastas = _melds[team].Count(meld => meld.Cards.Count >= 7);
@@ -632,12 +704,13 @@ public partial class CanastaGame
         {
             return false;
         }
-        if (_hands[player].Count - cards.Count == 1 && !CanDiscardLast(player, canastas))
+        if (handCount - cards.Count == 1 && !CanDiscardLast(player, canastas))
         {
             error = "You cannot meld down to one card unless you can go out.";
             return false;
         }
-        if (!_opened[team] && cards.Sum(CardValue) + _pickupPoints[team] < InitialMeldRequirement(_scores[team]) && !canGoOut)
+        var opens = _opened[team] || cards.Sum(CardValue) + _pickupPoints[team] >= InitialMeldRequirement(_scores[team]) || canGoOut;
+        if (!opens && !IsTakingDiscard)
         {
             error = "Your first meld does not meet the minimum points.";
             return false;
@@ -655,7 +728,7 @@ public partial class CanastaGame
                 meld.Cards.AddRange(group);
             }
         }
-        CompleteMeld(player, team, cards);
+        CompleteMeld(player, team, cards, opens);
         return true;
     }
 
@@ -681,17 +754,33 @@ public partial class CanastaGame
             : null;
     }
 
-    private void CompleteMeld(int player, int team, IReadOnlyList<CanastaCard> cards)
+    // Takes the melded cards from the hand. A team opens with a meld that meets the minimum; while taking the discard
+    // pile, smaller melds add up towards it (in _pickupPoints). The pile being taken joins the hand once its top card is
+    // melded and the team has opened.
+    private void CompleteMeld(int player, int team, IReadOnlyList<CanastaCard> cards, bool opens)
     {
         foreach (var card in cards)
         {
             _hands[player].Remove(card);
         }
 
-        _opened[team] = true;
+        if (opens)
+        {
+            _opened[team] = true;
+        }
+        else
+        {
+            _pickupPoints[team] += cards.Sum(CardValue);
+        }
+
         _meldedThisTurn[player] = true;
         LastAction = new CanastaAction(player, CanastaActionKind.Melded, cards.Count);
         Actions++;
+        if (_pickupTop is { } top && !_hands[player].Contains(top) && _opened[team])
+        {
+            RevealPickup(player, team);
+        }
+
         if (_hands[player].Count == 0 && _melds[team].Count(m => m.Cards.Count >= 7) >= CanastasNeeded)
         {
             EndRound(player, IsConcealed(player));
@@ -715,6 +804,12 @@ public partial class CanastaGame
         if (!_hasDrawn)
         {
             error = "Draw before discarding.";
+            return false;
+        }
+
+        if (IsTakingDiscard)
+        {
+            error = TakingDiscardError;
             return false;
         }
 
@@ -827,6 +922,7 @@ public partial class CanastaGame
         _discardPile.Clear();
         _stock.Clear();
         _winners.Clear();
+        ClearPickup();
         _hasDrawn = false;
         _discardFrozen = false;
         _goOutAskedThisTurn = false;

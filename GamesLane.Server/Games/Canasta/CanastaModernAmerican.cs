@@ -32,17 +32,14 @@ public partial class CanastaGame
 
     public static int ModernMinimum(int score) => score < 3000 ? 125 : score < 5000 ? 155 : 180;
 
-    public bool CanMeldNow(int player) =>
-        Phase == CanastaPhase.Playing && player == Turn && (_hasDrawn || CanMeldBeforePickup(player));
-
-    public bool MustTakePile(int player) => IsModern && !_hasDrawn && _meldedThisTurn[player];
+    public bool CanMeldNow(int player) => Phase == CanastaPhase.Playing && player == Turn && _hasDrawn;
 
     public bool CanDeclareSpecialHand(int player) =>
-        IsModern && Phase == CanastaPhase.Playing && player == Turn && _hasDrawn && GoOutRequest is null
+        IsModern && Phase == CanastaPhase.Playing && player == Turn && _hasDrawn && !IsTakingDiscard && GoOutRequest is null
         && !HasRedThree(player) && _melds[TeamOf(player)].Count == 0 && AnalyzeSpecialHand(_hands[player]) is not null;
 
     public bool CanLayThree(int player) =>
-        Phase == CanastaPhase.Playing && player == Turn && GoOutRequest?.Player != player
+        Phase == CanastaPhase.Playing && player == Turn && GoOutRequest?.Player != player && !IsTakingDiscard
         && !HasRedThree(player) && _hands[player].Any(IsThree);
 
     private bool IsThree(CanastaCard card) => IsModern ? card.Card.Rank == 3 : card.IsRedThree;
@@ -65,13 +62,6 @@ public partial class CanastaGame
     private bool IsDeadRank(int rank) =>
         _melds.Any(melds => melds.Any(m => m.Rank == rank && m.Cards.Count >= MeldLimit && m.Cards.All(c => !IsWild(c))));
 
-    private bool CanMeldBeforePickup(int player)
-    {
-        var team = TeamOf(player);
-        return IsModern && !_opened[team] && !_hasDrawn && Discard is { } top && !IsWild(top)
-            && _hands[player].Count(c => !IsWild(c) && c.Card.Rank == top.Card.Rank) >= 2;
-    }
-
     private bool PickupPossible(IReadOnlyList<CanastaCard> hand, IReadOnlyList<CanastaMeld> melds, bool opened, CanastaCard top)
     {
         if (!opened || IsWild(top) || top.Card.Rank is < 4 or > Card.Ace || IsDeadRank(top.Card.Rank)
@@ -92,49 +82,6 @@ public partial class CanastaGame
 
     private static int CanastaCount(IEnumerable<CanastaMeld> melds) => melds.Count(m => m.Cards.Count >= MeldLimit);
 
-    private bool CanTakeDiscardModern(int player)
-    {
-        if (Phase != CanastaPhase.Playing || player != Turn || _hasDrawn || Discard is not { } top || HasRedThree(player))
-        {
-            return false;
-        }
-
-        var team = TeamOf(player);
-        return PickupPossible(_hands[player], _melds[team], _opened[team], top);
-    }
-
-    private bool TakeDiscardModern(int player)
-    {
-        var team = TeamOf(player);
-        var top = _discardPile[^1];
-        var pair = _hands[player].Where(c => !IsWild(c) && c.Card.Rank == top.Card.Rank).Take(2).ToList();
-        _discardPile.RemoveAt(_discardPile.Count - 1);
-        foreach (var card in pair)
-        {
-            _hands[player].Remove(card);
-        }
-
-        var meld = _melds[team].FirstOrDefault(m => m.Rank == top.Card.Rank);
-        if (meld is null)
-        {
-            _melds[team].Add(new CanastaMeld(top.Card.Rank, [top, .. pair]));
-        }
-        else
-        {
-            meld.Cards.AddRange([top, .. pair]);
-        }
-
-        _meldedThisTurn[player] = true;
-        _tookDiscardThisTurn = true;
-        var taken = _discardPile.ToArray();
-        _discardPile.Clear();
-        _hands[player].AddRange(taken);
-        _hasDrawn = true;
-        LastAction = new CanastaAction(player, CanastaActionKind.TookDiscard, taken.Length + 1);
-        Actions++;
-        return true;
-    }
-
     private bool TryMeldModern(int player, IReadOnlyList<CanastaCard> cards, int? wildRank, int? singleRank, out string? error)
     {
         var team = TeamOf(player);
@@ -146,8 +93,7 @@ public partial class CanastaGame
             return false;
         }
 
-        var preDraw = !_hasDrawn;
-        if (preDraw && _opened[team])
+        if (!_hasDrawn)
         {
             error = "Draw a card before melding.";
             return false;
@@ -186,6 +132,12 @@ public partial class CanastaGame
             }
         }
 
+        error = TakingDiscardMeldError(player, team, groups.Values);
+        if (error is not null)
+        {
+            return false;
+        }
+
         if (initial)
         {
             var splash = groups.Any(kv => kv.Value.Count == MeldLimit && kv.Value.All(c => IsWild(c) == (kv.Key == WildRank)));
@@ -205,7 +157,7 @@ public partial class CanastaGame
 
         var canastas = CanastaCount(_melds[team]) + groups.Count(kv =>
             (_melds[team].FirstOrDefault(m => m.Rank == kv.Key)?.Cards.Count ?? 0) + kv.Value.Count == MeldLimit);
-        var remaining = hand.Count - cards.Count;
+        var remaining = HandCountAfterPickup(player) - cards.Count;
         if (remaining == 0)
         {
             error = "Keep a card to discard when you go out.";
@@ -216,28 +168,6 @@ public partial class CanastaGame
         {
             error = "You cannot meld down to one card unless you can go out.";
             return false;
-        }
-
-        if (preDraw)
-        {
-            var melds = _melds[team].Select(m => new CanastaMeld(m.Rank, [.. m.Cards])).ToList();
-            foreach (var (rank, group) in groups)
-            {
-                if (melds.FirstOrDefault(m => m.Rank == rank) is { } meld)
-                {
-                    meld.Cards.AddRange(group);
-                }
-                else
-                {
-                    melds.Add(new CanastaMeld(rank, [.. group]));
-                }
-            }
-
-            if (Discard is not { } top || !PickupPossible([.. hand.Except(cards)], melds, true, top))
-            {
-                error = "Before drawing, you can only meld to take the discard pile.";
-                return false;
-            }
         }
 
         foreach (var (rank, group) in groups)
@@ -252,7 +182,7 @@ public partial class CanastaGame
             }
         }
 
-        CompleteMeld(player, team, cards);
+        CompleteMeld(player, team, cards, opens: true);
         error = null;
         return true;
     }
@@ -345,6 +275,10 @@ public partial class CanastaGame
         else if (error is null && !_hasDrawn)
         {
             error = "Draw a card first.";
+        }
+        else if (error is null && IsTakingDiscard)
+        {
+            error = TakingDiscardError;
         }
         else if (error is null && _melds[TeamOf(player)].Count > 0)
         {

@@ -152,6 +152,73 @@ public class CanastaSessionTests
         Assert.DoesNotContain(hand.Cards, cards.Contains);
     }
 
+    [Fact]
+    public void Taking_the_pile_shows_its_top_card_in_the_hand_is_saved_and_is_undone_when_the_player_leaves()
+    {
+        var session = new CanastaSession("ABC123", PreparePickupShuffle());
+        session.TryTakeSeat(Alice, AliceProfile, "conn-a", 0, out _);
+        session.TryTakeSeat(Bob, BobProfile, "conn-b", 1, out _);
+        session.TryTakeSeat(Carol, CarolProfile, "conn-c", 2, out _);
+        session.TryTakeSeat(Dave, DaveProfile, "conn-d", 3, out _);
+        Assert.True(session.TryNewGame(Alice, 0, out var error), error);
+        Assert.True(Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Alice)).Hands.Single().CanTakeDiscard);
+
+        Assert.True(session.TryTakeDiscard(Alice, 0, out error), error);
+
+        var hand = Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.Equal("7♣#1", hand.TakingDiscardCard);
+        Assert.Contains("7♣#1", hand.Cards);
+        Assert.Equal(0, hand.FaceDownCards);
+        Assert.True(hand.CanUndoTakingDiscard);
+        Assert.True(hand.CanMeld);
+        Assert.False(hand.CanDiscard);
+        Assert.False(hand.CanDraw);
+        var game = Assert.IsType<CanastaState>(session.GetPublicState().Game);
+        Assert.Equal((0, "7♣#1", 1), (game.TakingDiscardSeat, game.Discard, game.DiscardCount));
+        Assert.Null(Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Bob)).Hands.Single().TakingDiscardCard);
+
+        var restored = new CanastaSession("ABC123");
+        restored.Restore(session.Save(), DateTimeOffset.UtcNow);
+        restored.Enter(Alice, AliceProfile, "conn-a2");
+        Assert.Equal("7♣#1", Assert.IsType<CanastaPrivateState>(restored.GetPrivateState(Alice)).Hands.Single().TakingDiscardCard);
+
+        Assert.True(session.TryLeaveSeat(Alice, 0, out error), error);
+        game = Assert.IsType<CanastaState>(session.GetPublicState().Game);
+        Assert.Null(game.TakingDiscardSeat);
+        Assert.Equal(("7♣#1", 1), (game.Discard, game.DiscardCount));
+        Assert.Equal(11, game.PlayersState[0].CardCount);
+    }
+
+    private static Action<CanastaCard[]> PreparePickupShuffle()
+    {
+        var deck = CanastaCard.Deck().ToList();
+        var hands = Enumerable.Range(0, 4).Select(_ => new List<CanastaCard>()).ToArray();
+        hands[0].AddRange(new[] { "7♠#1", "7♥#1", "K♣#1", "K♦#1", "K♥#1", "A♣#1", "A♦#1", "A♥#1", "Q♣#1", "J♣#1",
+            "9♣#1" }.Select(CanastaCard.Parse));
+        var openingDiscard = CanastaCard.Parse("7♣#1");
+        foreach (var card in hands[0].Append(openingDiscard))
+        {
+            deck.Remove(card);
+        }
+
+        foreach (var hand in hands)
+        {
+            while (hand.Count < 11)
+            {
+                var card = deck.First(candidate => !candidate.IsRedThree);
+                hand.Add(card);
+                deck.Remove(card);
+            }
+        }
+
+        deck.Add(openingDiscard);
+        var dealOrder = Enumerable.Range(0, 11)
+            .SelectMany(index => Enumerable.Range(0, 4).Select(player => hands[player][index]))
+            .ToArray();
+        var arrangedDeck = deck.Concat(dealOrder.Reverse()).ToArray();
+        return cards => Array.Copy(arrangedDeck, cards, cards.Length);
+    }
+
     private static Action<CanastaCard[]> PrepareGoOutShuffle()
     {
         var deck = CanastaCard.Deck().ToList();

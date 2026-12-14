@@ -117,7 +117,7 @@ public class CanastaModernAmericanTests
     }
 
     [Fact]
-    public void Melding_first_then_taking_the_pile_opens_with_a_natural_pair_from_the_hand()
+    public void Taking_the_pile_opens_from_the_hand_first_then_melds_the_top_card_with_a_natural_pair()
     {
         var game = PreparedGame(
             ["JOKER", "JOKER", "JOKER", "K♠", "K♠", "Q♣", "Q♦", "J♣", "J♦", "10♣", "10♦", "9♣", "9♦"],
@@ -132,17 +132,59 @@ public class CanastaModernAmericanTests
             Assert.True(game.TryDiscard(player, card, out error), error);
         }
 
-        Assert.False(game.CanTakeDiscard(0));
-        Assert.True(game.CanMeldNow(0));
-        Assert.True(game.TryMeldMultiple(0, Hand("JOKER JOKER JOKER"), null, out error), error);
-        Assert.True(game.MustTakePile(0));
-        Assert.False(game.TryDraw(0, out error));
+        Assert.False(game.CanMeldNow(0));
         Assert.True(game.CanTakeDiscard(0));
+        var pileBefore = game.DiscardCount;
         Assert.True(game.TryTakeDiscard(0, out error), error);
+        var top = Hand("K♥")[0];
+        Assert.Equal(top, game.TakingDiscardCard);
+        Assert.Contains(top, game.Hand(0));
+        Assert.Equal(pileBefore - 1, game.FaceDownCount);
+        Assert.False(game.TryDraw(0, out error));
+        Assert.Equal("Meld the top card of the discard pile, or undo.", error);
 
+        Assert.False(game.TryMeldMultiple(0, [top, .. Hand("K♠ K♠")], null, out error));
+        Assert.Equal("Open with cards from your hand before melding the top card of the discard pile.", error);
+        Assert.True(game.TryMeldMultiple(0, Hand("JOKER JOKER JOKER"), null, out error), error);
+        Assert.True(game.IsTakingDiscard);
+        Assert.True(game.TryMeldMultiple(0, [top, .. Hand("K♠ K♠")], null, out error), error);
+
+        Assert.False(game.IsTakingDiscard);
         Assert.Equal(3, game.TeamMelds(0).Single(m => m.Rank == 13).Cards.Count);
         Assert.Equal(CanastaGame.WildRank, game.TeamMelds(0)[0].Rank);
         Assert.Equal(0, game.DiscardCount);
+        Assert.Equal(13 + 1 - 6 + pileBefore - 1, game.Hand(0).Count);
+    }
+
+    [Fact]
+    public void Undoing_the_pile_puts_back_the_opening_melds_the_hand_and_the_pile()
+    {
+        var game = PreparedGame(
+            ["JOKER", "JOKER", "JOKER", "K♠", "Q♣", "Q♦", "Q♥", "J♣", "J♦", "10♣", "10♦", "9♣", "9♦"],
+            null, null, ["K♥", "5♣", "5♦", "6♣", "6♦", "8♣", "8♦", "9♥", "9♠", "10♥", "10♠", "Q♠", "4♦"],
+            "4♣");
+        Assert.True(game.TryDraw(0, out var error), error);
+        Assert.True(game.TryDiscard(0, Hand("4♣")[0], out error), error);
+        foreach (var player in new[] { 1, 2, 3 })
+        {
+            Assert.True(game.TryDraw(player, out error), error);
+            var card = player == 3 ? Hand("K♥")[0] : game.Hand(player).First(c => !c.IsJoker && c.Card.Rank is >= 4 and <= 13 && c.Card.Rank != 7);
+            Assert.True(game.TryDiscard(player, card, out error), error);
+        }
+
+        var hand = game.Hand(0).ToArray();
+        var pile = game.DiscardCount;
+        Assert.True(game.TryTakeDiscard(0, out error), error);
+        Assert.True(game.TryMeldMultiple(0, Hand("JOKER JOKER JOKER"), null, out error), error);
+        Assert.False(game.TryMeldMultiple(0, [Hand("K♥")[0], Hand("K♠")[0]], null, out error));
+
+        Assert.True(game.TryUndoTakingDiscard(0, out error), error);
+        Assert.Equal(hand, game.Hand(0));
+        Assert.Empty(game.TeamMelds(0));
+        Assert.False(game.HasMelded(0));
+        Assert.Equal(pile, game.DiscardCount);
+        Assert.Equal(Hand("K♥")[0], game.Discard);
+        Assert.True(game.TryDraw(0, out error), error);
     }
 
     private static CanastaCard[] Hand(string values) =>

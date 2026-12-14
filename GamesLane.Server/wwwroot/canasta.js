@@ -75,7 +75,7 @@ function takeDiscard(hand) {
 }
 
 function newlyDrawnCards(action, previousCards, cards) {
-    if (!["Drew", "DrewTurnCard", "PlayedRedThree"].includes(action?.kind)) return [];
+    if (!["Drew", "DrewTurnCard", "PlayedRedThree", "TookDiscard"].includes(action?.kind)) return [];
     return cards.filter((card) => !previousCards.has(card));
 }
 
@@ -117,7 +117,7 @@ function renderCard(card, selected, drawn, enabled, myTurn, onClick) {
 }
 
 function toggleCanastaCardSelection(hand, card) {
-    if (handToAct(currentGame, currentView)?.canPlayRedThree) return;
+    if (handToAct(currentGame, currentView)?.canPlayRedThree || card === hand.takingDiscardCard) return;
     if (selectedSeat !== hand.seat) {
         selectedSeat = hand.seat;
         clearSelection();
@@ -148,6 +148,14 @@ function syncCanastaSelection(game, view) {
             selectionVersion++;
         }
         return;
+    }
+
+    // While taking the discard pile, its top card stays selected: it must be melded.
+    if (active?.takingDiscardCard && (selectedSeat !== active.seat || !selectedCards.has(active.takingDiscardCard))) {
+        if (selectedSeat !== active.seat) selectedCards = new Set();
+        selectedSeat = active.seat;
+        selectedCards.add(active.takingDiscardCard);
+        selectionVersion++;
     }
 
     const hand = view.private?.hands?.find((candidate) => candidate.seat === selectedSeat);
@@ -237,6 +245,8 @@ function renderCanastaActions(game, view) {
     $("canasta-meld").disabled = canastaActionPending || (showRank && !rankSelect.value);
     $("canasta-discard-card").hidden = !hand?.canDiscard || cards.length !== 1;
     $("canasta-discard-card").disabled = canastaActionPending;
+    $("canasta-undo-take").hidden = !hand?.canUndoTakingDiscard;
+    $("canasta-undo-take").disabled = canastaActionPending;
     $("canasta-play-red-three").hidden = !(hand?.canPlayRedThree || hand?.canLayThree);
     $("canasta-play-red-three").disabled = canastaActionPending;
     $("canasta-special-hand").hidden = !hand?.canDeclareSpecialHand;
@@ -244,7 +254,8 @@ function renderCanastaActions(game, view) {
 }
 
 // The top table: the stock (face down) and the discard pile's top card, each with its count underneath, and Frozen
-// under a frozen discard pile. At the start of the user's turn both are buttons to draw from.
+// under a frozen discard pile. At the start of the user's turn both are buttons to draw from. While a player is taking
+// the discard pile, it is faded.
 function renderPiles(game, view) {
     const hand = handToAct(game, view);
     const pile = (face, label, title, enabled, onTap) => {
@@ -257,6 +268,7 @@ function renderPiles(game, view) {
         return button;
     };
     const top = game.discard ? canastaCardElement(game.discard) : el("span", "card yaniv-no-card");
+    top.classList.toggle("faded", game.takingDiscardSeat != null);
     const discard = pile(top, t("{n} cards", { n: game.discardCount }), t("Take discard pile"),
         !!(hand?.canDraw || hand?.canTakeDiscard), () => takeDiscard(hand));
     if (game.discardFrozen) discard.append(el("span", "canasta-frozen", t("Frozen")));
@@ -370,8 +382,9 @@ function renderHands(game, view) {
         if (hands.length > 1) section.append(el("h4", "", t("Seat {n}", { n: hand.seat + 1 })));
         const cards = el("div", "canasta-cards card-row rp-cards");
         const slots = [];
-        // The cards can be picked only once the player has drawn, or at the start of a turn with red threes to replace.
-        const enabled = !!(hand.canDiscard || hand.canPlayRedThree);
+        // The cards can be picked only once the player has drawn (or is taking the discard pile), or at the start of a turn
+        // with red threes to replace.
+        const enabled = !!(hand.canMeld || hand.canDiscard || hand.canPlayRedThree);
         for (const card of canastaCardSort(hand.cards)) {
             const selected = selectedSeat === hand.seat && selectedCards.has(card);
             const button = renderCard(card, selected, drawnCards.has(card), enabled, myTurn, () => {
@@ -379,6 +392,10 @@ function renderHands(game, view) {
                 canasta.refresh();
             });
             slots.push(el("span", "rp-slot", button));
+        }
+        // While taking the discard pile, the rest of it waits face down at the end of the hand.
+        for (let i = 0; i < (hand.faceDownCards ?? 0); i++) {
+            slots.push(el("span", "rp-slot", el("span", "canasta-card canasta-face-down", cardElement())));
         }
         cards._slots = slots;
         section.append(cards);
@@ -428,6 +445,10 @@ function renderStatus(game, state, view) {
         $("status").textContent = `⏳ ${t("Waiting for your partner's answer.")}`;
     } else if (handToAct(game, view)?.canPlayRedThree) {
         $("status").textContent = `👉 ${t("Play your red threes before continuing.")}`;
+    } else if (handToAct(game, view)?.canUndoTakingDiscard) {
+        $("status").textContent = `👉 ${t("Meld the top card of the discard pile, or undo.")}`;
+    } else if (game.takingDiscardSeat != null && !view.isMe(game.takingDiscardSeat)) {
+        $("status").textContent = `⏳ ${t("{name} is taking the discard pile.", { name: trickPlayerName(state, game.takingDiscardSeat) })}`;
     } else if (view.isMe(game.turn)) {
         const hand = handToAct(game, view);
         $("status").textContent = hand?.canDraw || hand?.canTakeDiscard
@@ -490,6 +511,10 @@ $("canasta-discard-card").addEventListener("click", () => {
     const hand = handToAct(currentGame, currentView);
     const card = [...selectedCards][0];
     if (hand && selectedSeat === hand.seat && card) sendCanasta("DiscardCanastaCard", hand.seat, card);
+});
+$("canasta-undo-take").addEventListener("click", () => {
+    const hand = handToAct(currentGame, currentView);
+    if (hand?.canUndoTakingDiscard) sendCanasta("UndoCanastaTakingDiscard", hand.seat);
 });
 $("canasta-play-red-three").addEventListener("click", () => {
     const hand = handToAct(currentGame, currentView);

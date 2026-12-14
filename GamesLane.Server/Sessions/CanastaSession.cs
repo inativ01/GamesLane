@@ -18,11 +18,13 @@ public record CanastaResultState(int Round, int? OutSeat, bool Concealed, IReadO
 public record CanastaState(int Players, int Target, int RoundNumber, CanastaPhase Phase, int Dealer, int Turn, int Deck,
     string? Discard, int DiscardCount, bool DiscardFrozen, IReadOnlyList<CanastaPlayerState> PlayersState,
     IReadOnlyList<CanastaTeamState> Teams, CanastaActionState? LastAction, int Actions,
-    CanastaResultState? LastResult, IReadOnlyList<int> Winners, CanastaVariant Variant, bool TurnCardDrawn);
+    CanastaResultState? LastResult, IReadOnlyList<int> Winners, CanastaVariant Variant, bool TurnCardDrawn,
+    int? TakingDiscardSeat);
 
 public record CanastaHand(int Seat, IReadOnlyList<string> Cards, bool CanDraw, bool CanTakeDiscard, bool CanMeld,
     bool CanDiscard, bool CanAskToGoOut, bool CanAnswerGoOut, bool WaitingForPartner, bool CanPlayRedThree,
-    bool CanLayThree, bool CanDeclareSpecialHand);
+    bool CanLayThree, bool CanDeclareSpecialHand, string? TakingDiscardCard, int FaceDownCards,
+    bool CanUndoTakingDiscard);
 
 public record CanastaPrivateState(IReadOnlyList<CanastaHand> Hands);
 
@@ -53,6 +55,9 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
 
     public bool TryTakeDiscard(string userKey, int seat, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => game.TryTakeDiscard(player, out var e) ? (true, e) : (false, e), out error);
+
+    public bool TryUndoTakingDiscard(string userKey, int seat, [NotNullWhen(false)] out string? error) =>
+        WithPlayer(userKey, seat, (game, player) => game.TryUndoTakingDiscard(player, out var e) ? (true, e) : (false, e), out error);
 
     public bool TryMeld(string userKey, int seat, int rank, IReadOnlyList<string>? cards, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(cards, out var parsed)
@@ -98,6 +103,16 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
 
     protected override void OnRestored() => _game?.Reattach(shuffle);
 
+    // A player who gives up their seat while taking the discard pile puts it back, so whoever takes the seat starts the
+    // turn afresh. A player who only disconnects keeps it.
+    protected override void OnSeatsChanged()
+    {
+        if (_game is { IsTakingDiscard: true, Phase: CanastaPhase.Playing } game && HolderOf(SeatOf(game.Turn)) is null)
+        {
+            game.TryUndoTakingDiscard(game.Turn, out _);
+        }
+    }
+
     protected override IEnumerable<int> AwaitedSeats =>
         _game is { Phase: CanastaPhase.Playing, GoOutRequest: { } request } game ? [SeatOf(request.Partner)]
             : _game is { Phase: CanastaPhase.Playing } active ? [SeatOf(active.Turn)] : [];
@@ -114,8 +129,8 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
             SeatOf(game.Dealer),
             SeatOf(game.Turn),
             game.DeckCount,
-            game.Discard?.ToString(),
-            game.DiscardCount,
+            (game.TakingDiscardCard ?? game.Discard)?.ToString(),
+            game.IsTakingDiscard ? game.FaceDownCount + 1 : game.DiscardCount,
             game.DiscardFrozen,
             [.. players.Select(p => new CanastaPlayerState(SeatOf(p), game.TeamOf(p), game.Hand(p).Count))],
             [.. Enumerable.Range(0, 2).Select(team => new CanastaTeamState(
@@ -145,7 +160,8 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
                 : null,
             [.. game.Winners.Select(SeatOf)],
             game.Rules.Variant,
-            game.TurnCardDrawn);
+            game.TurnCardDrawn,
+            game.IsTakingDiscard ? SeatOf(game.Turn) : null);
     }
 
     protected override object? GetPrivateGameState(IReadOnlyList<int> seats)
@@ -156,19 +172,23 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
             var turn = game.Phase == CanastaPhase.Playing && game.Turn == player;
             var canPlayRedThree = turn && game.CanPlayRedThree(player);
             var waiting = game.IsWaitingForGoOutAnswer(player);
+            var taking = turn && game.IsTakingDiscard;
             return new CanastaHand(
                 SeatOf(player),
                 [.. game.Hand(player).Select(c => c.ToString())],
-                turn && !canPlayRedThree && !waiting && !game.HasDrawn && !game.MustTakePile(player),
-                turn && !canPlayRedThree && !waiting && !game.HasDrawn && game.CanTakeDiscard(player),
+                turn && !canPlayRedThree && !waiting && !game.HasDrawn,
+                turn && !canPlayRedThree && !waiting && game.CanTakeDiscard(player),
                 turn && !canPlayRedThree && !waiting && game.CanMeldNow(player),
-                turn && !canPlayRedThree && !waiting && game.HasDrawn,
+                turn && !canPlayRedThree && !waiting && game.HasDrawn && !taking,
                 game.CanAskToGoOut(player),
                 game.CanAnswerGoOut(player),
                 game.IsWaitingForGoOutAnswer(player),
                 canPlayRedThree,
                 turn && !waiting && game.CanLayThree(player),
-                turn && !waiting && game.CanDeclareSpecialHand(player));
+                turn && !waiting && game.CanDeclareSpecialHand(player),
+                taking && game.TakingDiscardCard is { } top && game.Hand(player).Contains(top) ? top.ToString() : null,
+                taking ? game.FaceDownCount : 0,
+                taking);
         })]);
     }
 

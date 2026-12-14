@@ -494,9 +494,15 @@ public interface IGameHub
     Task DrawCanastaCard(string sessionId, int seat);
 
     /// <summary>
-    /// Canasta: <paramref name="seat"/> takes the discard pile and melds its top card.
+    /// Canasta: <paramref name="seat"/> starts taking the discard pile: its top card goes into the hand and the rest
+    /// waits face down until the top card is melded.
     /// </summary>
     Task TakeCanastaDiscard(string sessionId, int seat);
+
+    /// <summary>
+    /// Canasta: <paramref name="seat"/> gives up taking the discard pile, putting back the hand, the melds and the pile.
+    /// </summary>
+    Task UndoCanastaTakingDiscard(string sessionId, int seat);
 
     /// <summary>
     /// Canasta: <paramref name="seat"/> melds <paramref name="cards"/> as the chosen rank.
