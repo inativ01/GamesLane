@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Canasta as observers see it on the page (canasta.js): the stock and the discard pile, the last round's result, then
 /// a box per team with its players (each with their cards, the player to play outlined), its score, its red 3's and its
-/// melds (complete canastas as one card on a pile; the others as overlapping cards), its cards as large as fit, but no
-/// larger than the piles'.
+/// melds with their number of cards (complete canastas highlighted, as one card on a pile; the others as overlapping
+/// cards), its cards as large as fit, but no larger than the piles'.
 struct CanastaView: View {
     let game: CanastaState
     let state: SessionState
@@ -127,5 +127,6 @@ struct CanastaView: View {
         .font(.system(size: CanastaTexts.meldFontSize))
         .padding(CanastaTexts.meldPadding)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(item.stacked ? Theme.gold : .clear, lineWidth: 4))
     }
 }

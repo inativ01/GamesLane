@@ -612,7 +612,7 @@ test("the bottom table has a box per team: its players with their cards, the pla
     assert.equal(second.children[1].children[0], "🂠 14");
     assert.equal(score.children[0], '{points} points {"points":120}');
     assert.deepEqual(melds.children[0].children[0].children, ["card 7♥#1", "card 7♠#1", "card 7♣#1"]);
-    assert.equal(melds.children[0].children[1].children[0], "3/7");
+    assert.equal(melds.children[0].children[1].children[0], "×3");
     assert.deepEqual(table.turns, ["seat 1"]);
     assert.equal(table.list[0].children[1].children[0].children[0], "No melds yet.");
 });
@@ -636,7 +636,7 @@ test("a team's red 3's are shown as cards before its melds, and two players have
     assert.equal(table.list[1].children[1].children[0].children[0], "No melds yet.");
 });
 
-test("complete canastas come first as one card on a pile, then the other melds from most cards to fewest", () => {
+test("complete canastas come first, highlighted, as one card on a pile, then the other melds from most cards to fewest", () => {
     const sevens = ["7♣#1", "7♥#1", "7♠#1", "7♦#1", "7♣#2", "7♥#2", "7♠#2"];
     const table = renderBottomTable({
         players: 2, roundNumber: 1, target: 5000, phase: "Playing", turn: 0,
@@ -656,16 +656,18 @@ test("complete canastas come first as one card on a pile, then the other melds f
     const items = table.list[0].children[1].children;
     assert.equal(items[0].children[0].children[0], "Red 3's");
     const [natural, mixed, eights, nines, threes] = items.slice(1);
+    assert.equal(natural.className, "canasta-meld canasta-complete");
     assert.equal(natural.children[0].className, "canasta-meld-cards canasta-stack");
     assert.deepEqual(natural.children[0].children, ["card 7♥#1"]);
+    assert.equal(natural.children.length, 2);
     assert.equal(natural.children[1].children[0], "×7");
-    assert.equal(natural.children[2].children[0], "Natural canasta");
     assert.deepEqual(mixed.children[0].children, ["card K♣#1"]);
-    assert.equal(mixed.children[2].children[0], "Mixed canasta");
-    assert.equal(eights.children[1].children[0], "5/7");
-    assert.equal(nines.children[1].children[0], "3/7");
+    assert.equal(mixed.className, "canasta-meld canasta-complete");
+    assert.equal(eights.className, "canasta-meld");
+    assert.equal(eights.children[1].children[0], "×5");
+    assert.equal(nines.children[1].children[0], "×3");
     assert.equal(threes.children[0].children[0], "Black 3's");
-    assert.equal(threes.children.length, 2);
+    assert.equal(threes.children[2].children[0], "×3");
 });
 
 function fitMelds(tv, fitsUpTo) {

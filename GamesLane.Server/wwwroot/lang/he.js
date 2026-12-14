@@ -1225,8 +1225,6 @@ TRANSLATIONS.he = {
     "{name}'s team wins!": "הקבוצה של {name} ניצחה!",
     "Choose a red three from your hand.": "בחרו שלשה אדומה מהיד שלכם.",
     "You cannot meld down to one card unless you can go out.": "אי אפשר להניח קלפים ולהישאר עם קלף אחד אלא אם אפשר לצאת.",
-    "Natural canasta": "קנסטה טבעית",
-    "Mixed canasta": "קנסטה מעורבת",
     "No melds yet.": "עדיין אין קבוצות.",
     "Your cards are private.": "הקלפים שלכם פרטיים.",
     "Round {n} result": "תוצאות הסיבוב {n}",

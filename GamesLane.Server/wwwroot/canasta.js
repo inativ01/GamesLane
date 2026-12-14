@@ -421,20 +421,16 @@ function canastaTopCard(meld) {
     return naturals.find((card) => red(card) === meld.isNatural) ?? naturals[0] ?? meld.cards[0];
 }
 
-// A meld on the bottom table: a complete canasta as one card on a pile, with its number of cards and its kind; any other
-// meld as overlapping cards showing their corners, with its number of cards out of the seven of a canasta. Only black
-// 3's and a wild-card meld are named, since the cards show the other ranks.
+// A meld on the bottom table, with its number of cards: a complete canasta, highlighted, as one card on a pile (its
+// kind shown by the top card's color); any other meld as overlapping cards showing their corners. Only black 3's and a
+// wild-card meld are named, since the cards show the other ranks.
 function canastaMeldElement(meld) {
-    const row = el("div", "canasta-meld");
+    const row = el("div", meld.isCanasta ? "canasta-meld canasta-complete" : "canasta-meld");
     if (meld.rank === 3 || meld.rank === 2) row.append(el("strong", "", meld.rank === 3 ? t("Black 3's") : rankName(2)));
-    if (meld.isCanasta) {
-        row.append(el("span", "canasta-meld-cards canasta-stack", canastaCardElement(canastaTopCard(meld))),
-            el("span", "canasta-meld-count", `×${meld.cards.length}`),
-            el("span", "canasta-badge", meld.isNatural ? t("Natural canasta") : t("Mixed canasta")));
-    } else {
-        row.append(el("span", "canasta-meld-cards", ...meld.cards.map((card) => canastaCardElement(card))));
-        if (meld.rank !== 3) row.append(el("span", "canasta-meld-count", `${meld.cards.length}/7`));
-    }
+    row.append(meld.isCanasta
+        ? el("span", "canasta-meld-cards canasta-stack", canastaCardElement(canastaTopCard(meld)))
+        : el("span", "canasta-meld-cards", ...meld.cards.map((card) => canastaCardElement(card))),
+    el("span", "canasta-meld-count", `×${meld.cards.length}`));
     return row;
 }
 

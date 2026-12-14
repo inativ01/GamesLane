@@ -1225,8 +1225,6 @@ TRANSLATIONS["zh-CN"] = {
     "{name}'s team wins!": "{name} 的队伍获胜！",
     "Choose a red three from your hand.": "请从手牌中选择一张红色 3。",
     "You cannot meld down to one card unless you can go out.": "除非可以出完所有牌，否则不能打出牌后只剩一张手牌。",
-    "Natural canasta": "自然卡纳斯塔",
-    "Mixed canasta": "混合卡纳斯塔",
     "No melds yet.": "还没有组合。",
     "Your cards are private.": "你的手牌仅自己可见。",
     "Round {n} result": "第 {n} 轮结果",

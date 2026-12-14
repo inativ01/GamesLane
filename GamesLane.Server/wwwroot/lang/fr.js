@@ -1225,8 +1225,6 @@ TRANSLATIONS.fr = {
     "{name}'s team wins!": "L'équipe de {name} gagne !",
     "Choose a red three from your hand.": "Choisissez un trois rouge dans votre main.",
     "You cannot meld down to one card unless you can go out.": "Vous ne pouvez pas poser jusqu'à ne garder qu'une carte, sauf pour sortir.",
-    "Natural canasta": "Canasta pure",
-    "Mixed canasta": "Canasta impure",
     "No melds yet.": "Aucun groupe pour le moment.",
     "Your cards are private.": "Tes cartes sont privées.",
     "Round {n} result": "Résultat de la manche {n}",

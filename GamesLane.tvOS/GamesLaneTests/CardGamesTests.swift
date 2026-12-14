@@ -85,10 +85,10 @@ final class CardGamesTests: XCTestCase {
         let items = labels.items(game.teams[0])
 
         XCTAssertEqual(items.map(\.label), ["Red 3's", nil, nil, nil, nil])
-        XCTAssertEqual(items[1], CanastaTexts.MeldItem(label: nil, cards: ["7♥#1"], stacked: true, note: "×7 · Natural canasta"))
-        XCTAssertEqual(items[2], CanastaTexts.MeldItem(label: nil, cards: ["K♣#1"], stacked: true, note: "×7 · Mixed canasta"))
-        XCTAssertEqual(items[3].note, "5/7")
-        XCTAssertEqual(items[4].note, "3/7")
+        XCTAssertEqual(items[1], CanastaTexts.MeldItem(label: nil, cards: ["7♥#1"], stacked: true, note: "×7"))
+        XCTAssertEqual(items[2], CanastaTexts.MeldItem(label: nil, cards: ["K♣#1"], stacked: true, note: "×7"))
+        XCTAssertEqual(items[3].note, "×5")
+        XCTAssertEqual(items[4].note, "×3")
         XCTAssertEqual(labels.items(game.teams[1]), [])
         XCTAssertEqual(labels.cardCount(1), 9)
 

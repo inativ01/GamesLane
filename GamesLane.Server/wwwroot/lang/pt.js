@@ -1226,8 +1226,6 @@ TRANSLATIONS.pt = {
     "{name}'s team wins!": "A equipe de {name} venceu!",
     "Choose a red three from your hand.": "Escolha um três vermelho da sua mão.",
     "You cannot meld down to one card unless you can go out.": "Você não pode baixar até ficar com uma carta, a menos que possa sair.",
-    "Natural canasta": "Canastra limpa",
-    "Mixed canasta": "Canastra suja",
     "No melds yet.": "Ainda não há grupos.",
     "Your cards are private.": "Suas cartas são privadas.",
     "Round {n} result": "Resultado da rodada {n}",

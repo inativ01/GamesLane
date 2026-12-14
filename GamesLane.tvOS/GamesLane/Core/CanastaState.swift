@@ -70,8 +70,8 @@ struct CanastaTexts {
     }
 
     /// A box on a team's side of the table: a label (only for red 3's, black 3's and a wild-card meld, since the cards
-    /// show the other ranks), its cards (for a complete canasta, only the card on top of its pile), and a note (a
-    /// canasta's number of cards and kind, or another meld's number of cards out of the seven of a canasta).
+    /// show the other ranks), its cards (for a complete canasta, highlighted, only the card on top of its pile, its color
+    /// showing the canasta's kind), and a meld's number of cards.
     struct MeldItem: Equatable {
         let label: String?
         let cards: [String]
@@ -91,11 +91,8 @@ struct CanastaTexts {
         return threes + melds.map { entry in
             let meld = entry.element
             let label = meld.rank == 3 || meld.rank == 2 ? rank(meld.rank) : nil
-            if meld.isCanasta {
-                let kind = texts.t(meld.isNatural ? "Natural canasta" : "Mixed canasta")
-                return MeldItem(label: label, cards: [Self.topCard(meld)], stacked: true, note: "×\(meld.cards.count) · \(kind)")
-            }
-            return MeldItem(label: label, cards: meld.cards, stacked: false, note: meld.rank == 3 ? nil : "\(meld.cards.count)/7")
+            return MeldItem(label: label, cards: meld.isCanasta ? [Self.topCard(meld)] : meld.cards, stacked: meld.isCanasta,
+                            note: "×\(meld.cards.count)")
         }
     }
 
