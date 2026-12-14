@@ -139,12 +139,11 @@ struct RummyCardRow: View {
     let cards: [String]
     let size: CGFloat
     let marked: Set<String>
-    var twoColors = false
 
     var body: some View {
         HStack(spacing: size * (0.9 - 2.6)) {
             ForEach(cards, id: \.self) { card in
-                CardView(text: RummyState.face(card), size: size, twoColors: twoColors)
+                CardView(text: RummyState.face(card), size: size)
                     .overlay(RoundedRectangle(cornerRadius: 0.3 * size).stroke(marked.contains(card) ? Theme.gold : .clear, lineWidth: 4))
                     .shadow(color: .black.opacity(0.25), radius: 2, x: 1)
             }

@@ -584,6 +584,43 @@ public class IdentityTests
         Assert.Empty(last.PairedWith);
     }
 
+    [Fact]
+    public async Task A_tv_draws_the_cards_with_the_card_style_and_colors_of_the_user_whose_games_it_shows()
+    {
+        var time = new TestTime { Now = TvStart };
+        var pairings = new MemoryTvPairings { Names = { [SavedId] = "Ada" } };
+        await pairings.SaveAsync(SavedId, "tv:1", "Living Room", time.Now);
+        var hub = new RecordingHub();
+        var texts = new NotificationTexts(new Dictionary<string, IReadOnlyDictionary<string, string>>());
+        var links = new TvLinks(time);
+        var tvs = new TvService(links, pairings, new OneSessionStore(new TicTacToeSession("ABC123")), hub, texts, time);
+        await tvs.ConnectAsync("tv:1", "Living Room", "tv1");
+        var ada = new PlayerProfile("Ada", "🦊");
+        TvViewer? Shown() => ((TvStatus)hub.Sent[^1].Args[0]!).Viewer;
+
+        Assert.Null(await tvs.WatchAsync(SavedId, ada, "en", "tv:1", null, "ada"));
+        Assert.Equal((UserSettings.NewCards, UserSettings.FourColors), (Shown()!.Cards, Shown()!.CardColors));
+
+        Assert.Null(await tvs.WatchAsync(SavedId, ada, "en", "tv:1", null, "ada",
+            new UserSettings(true, true, UserSettings.ClassicCards, UserSettings.BlackRed)));
+        Assert.Equal(new TvViewer("Ada", "🦊", "en", null, null, UserSettings.ClassicCards, UserSettings.BlackRed), Shown());
+
+        // Changing the profile's cards changes them on the TV straight away; unknown values give the default cards.
+        await tvs.SetCardsAsync(SavedId, new UserSettings(true, true, UserSettings.NewCards, UserSettings.BlackRed));
+        Assert.Equal((TvService.TvUpdated, "tv1"), (hub.Sent[^1].Method, Assert.Single(hub.Sent[^1].Connections)));
+        Assert.Equal((UserSettings.NewCards, UserSettings.BlackRed), (Shown()!.Cards, Shown()!.CardColors));
+        await tvs.SetCardsAsync(SavedId, new UserSettings(true, true, "Other", "Other"));
+        Assert.Equal((UserSettings.NewCards, UserSettings.FourColors), (Shown()!.Cards, Shown()!.CardColors));
+
+        // Without a linked TV, nothing is sent.
+        Assert.Same(TvChange.None, links.SetCards(OtherId, UserSettings.ClassicCards, UserSettings.BlackRed));
+        await tvs.StopAsync(SavedId);
+        var sent = hub.Sent.Count;
+        await tvs.SetCardsAsync(SavedId, new UserSettings(true, true, UserSettings.ClassicCards, UserSettings.BlackRed));
+        Assert.Equal(sent, hub.Sent.Count);
+        Assert.Null(links.Find("tv:1")!.Link);
+    }
+
     private static TvLink Viewer(Guid userId, string? sessionId = null) =>
         new(userId, "Ada", "🦊", "en", sessionId, sessionId is null ? null : GameType.TicTacToe);
 

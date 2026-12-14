@@ -82,3 +82,20 @@ test("guest settings preserve a selected color scheme and default to four colors
     assert.equal(settings().cardColors, "BlackRed");
     assert.equal(settings().cards, "Classic");
 });
+
+test("a TV draws the cards with the style and colors of the user it shows", () => {
+    const tvSettings = (query) => loadFunction("userSettings", {
+        tvDisplay: true,
+        params: new URLSearchParams(query),
+    }, commonSource)();
+    assert.deepEqual({ ...tvSettings("display=tv&cards=Classic&colors=BlackRed") },
+        { chat: false, sound: true, cards: "Classic", cardColors: "BlackRed" });
+    assert.deepEqual({ ...tvSettings("display=tv") }, { chat: false, sound: true, cards: "New", cardColors: "Four" });
+    assert.deepEqual({ ...tvSettings("display=tv&cards=Other&colors=Other") }, { chat: false, sound: true, cards: "New", cardColors: "Four" });
+
+    const tvSource = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "tv.js"), "utf8").replace(/\r\n/g, "\n");
+    const gamePageUrl = loadFunction("gamePageUrl", { URLSearchParams, TV_GAME_PAGES: { Rummy: "/rummy.html" } }, tvSource);
+    const viewer = { gameType: "Rummy", cards: "Classic", cardColors: "BlackRed" };
+    assert.equal(gamePageUrl(viewer, "ABC123", "he"), "/rummy.html?session=ABC123&display=tv&lang=he&cards=Classic&colors=BlackRed");
+    assert.equal(gamePageUrl({ gameType: "Rummy" }, "ABC123", "en"), "/rummy.html?session=ABC123&display=tv&lang=en&cards=New&colors=Four");
+});

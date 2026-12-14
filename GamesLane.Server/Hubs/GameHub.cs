@@ -118,7 +118,8 @@ public class GameHub(
         }
 
         var profile = RequireProfile("Create an account or sign in to watch your games on a TV.");
-        if (await tvs.WatchAsync(userId, profile, language, tvId, sessionId, Context.ConnectionId) is { } error)
+        var settings = await users.GetSettingsAsync(userId);
+        if (await tvs.WatchAsync(userId, profile, language, tvId, sessionId, Context.ConnectionId, settings) is { } error)
         {
             throw new HubException(error);
         }
