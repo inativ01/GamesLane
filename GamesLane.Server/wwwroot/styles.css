@@ -7204,6 +7204,7 @@ main.canasta {
 }
 
 .canasta-meld {
+    direction: ltr;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

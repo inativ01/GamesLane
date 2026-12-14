@@ -283,7 +283,7 @@ public class CanastaGameTests
     }
 
     [Fact]
-    public void Drawing_from_an_empty_stock_ends_the_round()
+    public void Drawing_from_an_empty_stock_ends_the_round_unless_the_pile_can_be_taken()
     {
         var game = new CanastaGame(4, shuffle: _ => { });
         while (game.DeckCount > 0)
@@ -300,9 +300,12 @@ public class CanastaGameTests
                 Assert.True(game.TryPlayRedThrees(player, out error), error);
             }
 
-            Assert.True(game.TryDiscard(player, game.Hand(player).First(card => !card.IsRedThree), out error), error);
+            var discard = game.Hand(player).FirstOrDefault(card => card.IsJoker || card.Card.Rank == Card.Two)
+                ?? game.Hand(player).First(card => !card.IsRedThree);
+            Assert.True(game.TryDiscard(player, discard, out error), error);
         }
 
+        Assert.False(game.CanTakeDiscard(game.Turn));
         Assert.True(game.TryDraw(game.Turn, out var drawError), drawError);
         Assert.Equal(CanastaPhase.RoundOver, game.Phase);
         Assert.NotNull(game.LastResult);

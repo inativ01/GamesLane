@@ -151,13 +151,14 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
         {
             var turn = game.Phase == CanastaPhase.Playing && game.Turn == player;
             var canPlayRedThree = turn && game.CanPlayRedThree(player);
+            var waiting = game.IsWaitingForGoOutAnswer(player);
             return new CanastaHand(
                 SeatOf(player),
                 [.. game.Hand(player).Select(c => c.ToString())],
-                turn && !canPlayRedThree && !game.HasDrawn,
-                turn && !canPlayRedThree && !game.HasDrawn && game.CanTakeDiscard(player),
-                turn && !canPlayRedThree && game.HasDrawn,
-                turn && !canPlayRedThree && game.HasDrawn,
+                turn && !canPlayRedThree && !waiting && !game.HasDrawn,
+                turn && !canPlayRedThree && !waiting && !game.HasDrawn && game.CanTakeDiscard(player),
+                turn && !canPlayRedThree && !waiting && game.HasDrawn,
+                turn && !canPlayRedThree && !waiting && game.HasDrawn,
                 game.CanAskToGoOut(player),
                 game.CanAnswerGoOut(player),
                 game.IsWaitingForGoOutAnswer(player),

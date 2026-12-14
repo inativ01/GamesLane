@@ -49,7 +49,6 @@ public class CanastaGame
     private readonly int[] _redThrees = new int[2];
     private readonly int[] _pickupPoints = new int[2];
     private readonly bool[] _opened;
-    private readonly bool[] _hasMelded;
     private readonly bool[] _meldedThisTurn;
     private readonly bool[] _hadMeldedAtTurnStart;
     private readonly List<int> _winners = [];
@@ -58,6 +57,7 @@ public class CanastaGame
     private bool _discardFrozen;
     private bool _goOutAskedThisTurn;
     private bool _goOutApprovedThisTurn;
+    private bool _tookDiscardThisTurn;
 
     public CanastaGame(int players, CanastaRules? rules = null, Action<CanastaCard[]>? shuffle = null)
     {
@@ -75,7 +75,6 @@ public class CanastaGame
         Players = players;
         _hands = [.. Enumerable.Range(0, players).Select(_ => new List<CanastaCard>())];
         _opened = new bool[2];
-        _hasMelded = new bool[players];
         _meldedThisTurn = new bool[players];
         _hadMeldedAtTurnStart = new bool[players];
         _shuffle = shuffle ?? Random.Shared.Shuffle;
@@ -109,7 +108,7 @@ public class CanastaGame
 
     public bool CanAskToGoOut(int player) =>
         Players == 4 && Phase == CanastaPhase.Playing && player == Turn && _hasDrawn
-        && !_goOutAskedThisTurn && GoOutRequest is null && !HasRedThree(player) && HasCanasta(TeamOf(player));
+        && !_goOutAskedThisTurn && GoOutRequest is null && !HasRedThree(player);
 
     public bool CanPlayRedThree(int player) =>
         Phase == CanastaPhase.Playing && player == Turn && GoOutRequest?.Player != player && HasRedThree(player);
@@ -188,6 +187,12 @@ public class CanastaGame
 
         if (_stock.Count == 0)
         {
+            if (CanTakeDiscard(player))
+            {
+                error = "The stock is empty: take the discard pile.";
+                return false;
+            }
+
             EndRound(null, concealed: false);
             return true;
         }
@@ -318,8 +323,8 @@ public class CanastaGame
             _pickupPoints[team] = used.Sum(CardValue);
         }
 
-        _hasMelded[player] = true;
         _meldedThisTurn[player] = true;
+        _tookDiscardThisTurn = true;
         var taken = _discardPile.ToArray();
         _discardPile.Clear();
         _discardFrozen = false;
@@ -355,9 +360,9 @@ public class CanastaGame
             return false;
         }
 
-        if (Players != 4 || !_hasDrawn || !HasCanasta(TeamOf(player)))
+        if (Players != 4 || !_hasDrawn)
         {
-            error = "You need a canasta before going out.";
+            error = "You cannot ask to go out now.";
             return false;
         }
 
@@ -606,6 +611,9 @@ public class CanastaGame
         return true;
     }
 
+    private bool IsConcealed(int player) =>
+        !_hadMeldedAtTurnStart[player] && _meldedThisTurn[player] && !_tookDiscardThisTurn;
+
     private int CanastasAfter(int team, CanastaMeld? meld, int added) =>
         _melds[team].Count(m => m.Cards.Count >= 7)
         + ((meld?.Cards.Count ?? 0) < 7 && (meld?.Cards.Count ?? 0) + added >= 7 ? 1 : 0);
@@ -633,13 +641,12 @@ public class CanastaGame
         }
 
         _opened[team] = true;
-        _hasMelded[player] = true;
         _meldedThisTurn[player] = true;
         LastAction = new CanastaAction(player, CanastaActionKind.Melded, cards.Count);
         Actions++;
         if (_hands[player].Count == 0 && _melds[team].Count(m => m.Cards.Count >= 7) >= CanastasNeeded)
         {
-            EndRound(player, !_hadMeldedAtTurnStart[player] && _meldedThisTurn[player]);
+            EndRound(player, IsConcealed(player));
         }
     }
 
@@ -693,7 +700,7 @@ public class CanastaGame
         Actions++;
         if (_hands[player].Count == 0 && _melds[TeamOf(player)].Count(m => m.Cards.Count >= 7) >= CanastasNeeded)
         {
-            EndRound(player, !_hadMeldedAtTurnStart[player] && _meldedThisTurn[player]);
+            EndRound(player, IsConcealed(player));
             return true;
         }
 
@@ -758,7 +765,6 @@ public class CanastaGame
         Array.Clear(_opened);
         Array.Clear(_redThrees);
         Array.Clear(_pickupPoints);
-        Array.Clear(_hasMelded);
         Array.Clear(_meldedThisTurn);
         Array.Clear(_hadMeldedAtTurnStart);
         Array.ForEach(_hands, hand => hand.Clear());
@@ -805,13 +811,14 @@ public class CanastaGame
         }
 
         Turn = first;
-        _hadMeldedAtTurnStart[Turn] = _hasMelded[Turn];
+        _hadMeldedAtTurnStart[Turn] = _melds[TeamOf(Turn)].Count > 0;
     }
 
     private void ResetTurnMeldState(int player)
     {
         _meldedThisTurn[player] = false;
-        _hadMeldedAtTurnStart[player] = _hasMelded[player];
+        _hadMeldedAtTurnStart[player] = _melds[TeamOf(player)].Count > 0;
+        _tookDiscardThisTurn = false;
         _goOutAskedThisTurn = false;
         _goOutApprovedThisTurn = false;
         GoOutRequest = null;
