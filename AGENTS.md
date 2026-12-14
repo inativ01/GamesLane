@@ -33,6 +33,11 @@ How to work on GamesLane. The [README](README.md) describes the project, and the
 ## Games and sessions
 
 - Public games cannot be joined or watched by code: never show a public game's code or invite QR code.
+- A new game keeps the look and feel of the existing games. Before writing its page, read a similar game's page (such as Final Card, Rummy or Hearts) and reuse its structure and shared styles rather than designing new ones:
+  - on top, the green-felt table with what every player needs (piles as tappable cards with their counts underneath);
+  - the buttons between rounds, then the user's own hand, with the shared look for cards that cannot be played yet;
+  - at the bottom, the collapsible green-felt table with the round, the other players' information and the game options;
+  - the shared floating error message.
 
 ## Code
 
