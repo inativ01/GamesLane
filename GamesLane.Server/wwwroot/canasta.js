@@ -261,23 +261,30 @@ function renderTeams(game, state) {
     }
 }
 
-// Lays a hand's cards out in rows that fit the panel: the cards overlap as much as needed to keep each one's corner
-// (rank and suit) visible, and the hand takes more rows only when that is not enough. A row's last card is in full.
+// How much of a card, from its button's left edge, shows its top-left corner (rank and suit). GamesLane cards measure
+// their corner; the classic card art has its index in about the left fifth of the card.
+function canastaCornerWidth(button) {
+    const left = button.getBoundingClientRect().left;
+    const corner = button.querySelector(".card-corner:not(.bottom)");
+    if (corner) return corner.getBoundingClientRect().right - left;
+    const face = button.querySelector(".card")?.getBoundingClientRect();
+    return face ? face.left - left + face.width * 0.21 : button.offsetWidth;
+}
+
+// Lays a hand's cards out in rows that fit the panel: the cards overlap as much as needed while each one's corner
+// (rank and suit) stays visible, and the hand takes more rows only when that is not enough. A row's last card is in
+// full.
 function layoutCanastaCards(cards) {
     const slots = cards._slots ?? [];
     if (!slots.length) return;
-    cards.replaceChildren();
-    const probe = el("div", "canasta-row", slots[0]);
-    cards.append(probe);
-    const card = slots[0].firstElementChild.offsetWidth;
-    const width = cards.clientWidth - parseFloat(getComputedStyle(cards).paddingLeft)
-        - parseFloat(getComputedStyle(cards).paddingRight);
-    if (!card || width <= 0) {
-        cards.replaceChildren(el("div", "canasta-row", ...slots));
-        return;
-    }
+    cards.replaceChildren(el("div", "canasta-row", ...slots));
+    const buttons = slots.map((slot) => slot.firstElementChild);
+    const card = Math.max(...buttons.map((button) => button.offsetWidth));
+    const style = getComputedStyle(cards);
+    const width = cards.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (!card || width <= 0) return;
 
-    const min = card * 0.38;
+    const min = Math.min(card, Math.max(...buttons.map(canastaCornerWidth)) + 4);
     const max = card * 0.62;
     const perRow = Math.max(1, Math.floor((width - card) / min) + 1);
     const rows = Math.ceil(slots.length / perRow);

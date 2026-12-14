@@ -7136,6 +7136,7 @@ main.canasta {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     width: calc(100% - 1.5rem);
+    max-width: none;
     margin: 1rem auto 3rem;
 }
 
