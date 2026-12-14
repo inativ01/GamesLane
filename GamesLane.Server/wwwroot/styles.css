@@ -5045,6 +5045,7 @@ main.tricks {
 main.rich-poor:has(#game-screen:not([hidden])),
 main.yaniv:has(#game-screen:not([hidden])),
 main.final-card:has(#game-screen:not([hidden])),
+main.canasta:has(#game-screen:not([hidden])),
 main.tricks:has(#game-screen:not([hidden])) {
     padding-top: 0.25rem;
 }
@@ -7152,12 +7153,8 @@ span.tv-icon {
 }
 
 main.canasta {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
     width: calc(100% - 1.5rem);
     max-width: none;
-    margin: 1rem auto 3rem;
 }
 
 .canasta-piles {
