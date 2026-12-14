@@ -20,8 +20,11 @@ struct CanastaView: View {
                     }
                     VStack(spacing: 12) {
                         CardView(text: game.discard.map(RummyState.face), size: 30)
-                            .opacity(game.discard == nil ? 0.3 : 1)
-                        Text(game.discardFrozen ? texts.t("Frozen") : texts.t("{n} cards", ["n": game.discardCount]))
+                            .opacity(game.discard == nil ? 0.3 : game.takingDiscardSeat != nil ? 0.45 : 1)
+                        Text(texts.t("{n} cards", ["n": game.discardCount]))
+                        if game.discardFrozen {
+                            Text(texts.t("Frozen")).bold().foregroundStyle(Theme.gold)
+                        }
                     }
                     ForEach(game.teams, id: \.team) { team in
                         teamView(team, labels)

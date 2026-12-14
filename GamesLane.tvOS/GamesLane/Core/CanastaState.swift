@@ -49,6 +49,7 @@ struct CanastaState: Decodable, Equatable {
     let lastResult: Result?
     let winners: [Int]
     let variant: String?
+    let takingDiscardSeat: Int?
 }
 
 struct CanastaTexts {
@@ -74,6 +75,9 @@ struct CanastaTexts {
         case "RoundOver":
             return "🏁 " + texts.t("Round {n} is over.", ["n": game.roundNumber])
         default:
+            if let taking = game.takingDiscardSeat {
+                return "⏳ " + texts.t("{name} is taking the discard pile.", ["name": name(taking)])
+            }
             return "⏳ " + texts.t("Waiting for {name}", ["name": name(game.turn)])
         }
     }

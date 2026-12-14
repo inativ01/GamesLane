@@ -24,6 +24,14 @@ final class CardGamesTests: XCTestCase {
         let labels = CanastaTexts(game: game, state: try TestSession.state("Canasta", value, names: ["Ada", "Ben", "Cleo", "Dan"]),
                                   texts: .english)
         XCTAssertEqual(labels.status, "⏳ Waiting for Ben")
+        var taking = value
+        taking["takingDiscardSeat"] = 1
+        guard case .canasta(let takingGame) = try TestSession.game("Canasta", taking) else {
+            return XCTFail("Expected Canasta")
+        }
+        XCTAssertEqual(CanastaTexts(game: takingGame, state: labels.state, texts: .english).status,
+                       "⏳ Ben is taking the discard pile.")
+        XCTAssertNil(game.takingDiscardSeat)
         XCTAssertEqual(labels.info, "Round 2 · Stock: 57 · Discard pile: 4 · Classic (Traditional) Canasta · 5000 points")
         XCTAssertTrue(game.discardFrozen)
         XCTAssertEqual(game.teams[0].melds[0].cards.map(RummyState.face), ["7♥", "7♥", "JOKER"])

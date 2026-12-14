@@ -190,9 +190,9 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | HTML | 6,076 | 5,773 |
 | Java | 446 | 341 |
 | JavaScript | 21,049 | 18,658 |
-| Swift | 8,749 | 7,510 |
+| Swift | 8,764 | 7,525 |
 | TypeScript | 40 | 27 |
-| **Total** | **84,941** | **66,266** |
+| **Total** | **84,956** | **66,281** |
 
 ## Sessions and seats
 
@@ -671,7 +671,7 @@ Wolf and Sheep, Mancala and Nine Men's Morris decode their public boards in `Boa
 
 For Dominoes, `DominoesLayout` runs the shared `dominoes-layout.js` through JavaScriptCore to calculate a board for the available space.
 
-Canasta's `CanastaState` and `CanastaView` use the public teams, melds, discard, player card counts and results; player hands remain private.
+Canasta's `CanastaState` and `CanastaView` use the public teams, melds, discard, player card counts and results; player hands remain private. While a player is taking the discard pile (`takingDiscardSeat`), the status names them and the pile's top card is faded, as on the web TV.
 
 **Project:** `GamesLane.tvOS/GamesLane.xcodeproj` (tvOS 18 or later, SwiftUI; requires Xcode 26+), a separate project, not a target in `GamesLane.Mobile/ios/App/App.xcodeproj`, which Capacitor's `cap sync` rewrites. Its folders are synchronized groups, so a file added to `GamesLane/` or `GamesLaneTests/` is in the app or the tests without editing the project.
 - Bundle ID `com.gameslane.app`, the iPhone app's, so the App Store offers both as one app (universal purchase, one listing); team `7Z69JFQYCV`. No third-party packages.
