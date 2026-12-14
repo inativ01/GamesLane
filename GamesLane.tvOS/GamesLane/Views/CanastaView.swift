@@ -71,9 +71,14 @@ struct CanastaView: View {
             Text(texts.t("Team {n}", ["n": team.team + 1])).font(.system(size: 30, weight: .bold))
             Text(texts.t("{points} points", ["points": team.score]) + " · " + team.seats.map(labels.name).joined(separator: ", "))
                 .font(.system(size: 24))
-            if team.redThrees > 0 {
-                Text(texts.t(game.variant == "ModernAmerican" ? "Threes: {n}" : "Red threes: {n}", ["n": team.redThrees]))
-                    .font(.system(size: 24))
+            if !team.redThrees.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(texts.t(game.variant == "ModernAmerican" ? "Threes" : "Red threes")).bold()
+                    RummyCardRow(cards: team.redThrees, size: 18, marked: [])
+                }
+                .font(.system(size: 20))
+                .padding(10)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
             }
             if team.melds.isEmpty {
                 Text(texts.t("No melds yet.")).font(.system(size: 24))

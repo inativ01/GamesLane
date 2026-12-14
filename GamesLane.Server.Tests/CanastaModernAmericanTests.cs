@@ -100,7 +100,7 @@ public class CanastaModernAmericanTests
         Assert.False(two.TryDraw(0, out error));
         Assert.Equal("Play your red threes before continuing.", error);
         Assert.True(two.TryPlayRedThrees(0, out error), error);
-        Assert.Equal(2, two.RedThrees(0));
+        Assert.Equal([CanastaCard.Parse("3♣#1"), CanastaCard.Parse("3♦#1")], two.RedThrees(0));
         Assert.Equal(13, two.Hand(0).Count);
     }
 

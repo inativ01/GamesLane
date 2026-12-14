@@ -19,7 +19,7 @@ struct CanastaState: Decodable, Equatable {
         let seats: [Int]
         let score: Int
         let hasMelded: Bool
-        let redThrees: Int
+        let redThrees: [String]
         let melds: [Meld]
     }
 

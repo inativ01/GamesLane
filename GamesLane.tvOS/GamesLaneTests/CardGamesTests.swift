@@ -13,9 +13,9 @@ final class CardGamesTests: XCTestCase {
             "players": 4, "target": 5000, "roundNumber": 2, "phase": "Playing", "dealer": 0, "turn": 1,
             "deck": 57, "discard": "JOKER#1", "discardCount": 4, "discardFrozen": true,
             "playersState": [["seat": 0, "team": 0, "cardCount": 8], ["seat": 1, "team": 1, "cardCount": 10]],
-            "teams": [["team": 0, "seats": [0, 2], "score": 200, "hasMelded": true, "redThrees": 1,
+            "teams": [["team": 0, "seats": [0, 2], "score": 200, "hasMelded": true, "redThrees": ["3♦#1"],
                        "melds": [["rank": 7, "cards": ["7♥#1", "7♥#2", "JOKER#1"], "isCanasta": false, "isNatural": false]]],
-                      ["team": 1, "seats": [1, 3], "score": 0, "hasMelded": false, "redThrees": 0, "melds": []]],
+                      ["team": 1, "seats": [1, 3], "score": 0, "hasMelded": false, "redThrees": [], "melds": []]],
             "actions": 2, "lastResult": NSNull(), "winners": [],
         ]
         guard case .canasta(let game) = try TestSession.game("Canasta", value, names: ["Ada", "Ben", "Cleo", "Dan"]) else {
@@ -36,6 +36,7 @@ final class CardGamesTests: XCTestCase {
         XCTAssertTrue(game.discardFrozen)
         XCTAssertEqual(game.teams[0].melds[0].cards.map(RummyState.face), ["7♥", "7♥", "JOKER"])
         XCTAssertEqual(game.playersState[0].cardCount, 8)
+        XCTAssertEqual(game.teams[0].redThrees.map(RummyState.face), ["3♦"])
 
         var over = value
         over["phase"] = "RoundOver"

@@ -7219,9 +7219,42 @@ button.canasta-pile .card.faded {
     background: rgba(255, 255, 255, 0.08);
 }
 
+/* The team's players, each with their cards (the player to play outlined), and its score, above its melds. */
 .canasta-team h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem 0.45rem;
     margin: 0 0 0.45rem;
-    text-align: center;
+    font-size: 0.95rem;
+}
+
+.canasta-team-player {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: 0.2rem 0.5rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.canasta-team-player.turn {
+    box-shadow: inset 0 0 0 3px var(--gold);
+}
+
+.canasta-team-player .seat-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.canasta-team-player .rp-count {
+    margin-inline-start: 0;
 }
 
 .canasta-melds {

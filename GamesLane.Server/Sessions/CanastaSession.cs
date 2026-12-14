@@ -7,7 +7,8 @@ public record CanastaPlayerState(int Seat, int Team, int CardCount);
 
 public record CanastaMeldState(int Rank, IReadOnlyList<string> Cards, bool IsCanasta, bool IsNatural);
 
-public record CanastaTeamState(int Team, IReadOnlyList<int> Seats, int Score, bool HasMelded, int RedThrees,
+public record CanastaTeamState(int Team, IReadOnlyList<int> Seats, int Score, bool HasMelded,
+    IReadOnlyList<string> RedThrees,
     IReadOnlyList<CanastaMeldState> Melds);
 
 public record CanastaActionState(int Seat, CanastaActionKind Kind, int Cards, string? Card);
@@ -138,7 +139,7 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
                 [.. players.Where(p => game.TeamOf(p) == team).Select(SeatOf)],
                 game.Scores[team],
                 game.HasMelded(team),
-                game.RedThrees(team),
+                [.. game.RedThrees(team).Select(c => c.ToString())],
                 [.. game.TeamMelds(team).Select(m => new CanastaMeldState(
                     m.Rank,
                     [.. m.Cards.Select(c => c.ToString())],

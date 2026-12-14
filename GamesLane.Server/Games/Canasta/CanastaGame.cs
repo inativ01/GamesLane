@@ -57,7 +57,7 @@ public partial class CanastaGame
     private readonly List<CanastaCard> _discardPile = [];
     private readonly List<CanastaMeld>[] _melds = [[], []];
     private readonly int[] _scores = new int[2];
-    private readonly int[] _redThrees = new int[2];
+    private readonly List<CanastaCard>[] _redThrees = [[], []];
     private readonly int[] _pickupPoints = new int[2];
     private readonly bool[] _opened;
     private readonly bool[] _meldedThisTurn;
@@ -136,7 +136,7 @@ public partial class CanastaGame
     public IReadOnlyList<int> Winners => _winners;
     public IReadOnlyList<int> Scores => _scores;
     public IReadOnlyList<CanastaMeld> TeamMelds(int team) => _melds[team];
-    public int RedThrees(int team) => _redThrees[team];
+    public IReadOnlyList<CanastaCard> RedThrees(int team) => _redThrees[team];
     public bool HasMelded(int team) => _opened[team];
     public IReadOnlyList<CanastaCard> Hand(int player) => _hands[player];
     public bool IsOver => Phase == CanastaPhase.GameOver;
@@ -288,7 +288,7 @@ public partial class CanastaGame
     private void PlayRedThree(int player, CanastaCard card)
     {
         _hands[player].Remove(card);
-        _redThrees[TeamOf(player)]++;
+        _redThrees[TeamOf(player)].Add(card);
         CanastaCard? replacement = null;
         if (_stock.Count > 0)
         {
@@ -396,7 +396,7 @@ public partial class CanastaGame
         {
             if (!IsModern && card.IsRedThree)
             {
-                _redThrees[team]++;
+                _redThrees[team].Add(card);
             }
             else
             {
@@ -913,7 +913,11 @@ public partial class CanastaGame
         RoundNumber++;
         Phase = CanastaPhase.Playing;
         Array.Clear(_opened);
-        Array.Clear(_redThrees);
+        foreach (var threes in _redThrees)
+        {
+            threes.Clear();
+        }
+
         Array.Clear(_pickupPoints);
         Array.Clear(_meldedThisTurn);
         Array.Clear(_hadMeldedAtTurnStart);
@@ -995,8 +999,8 @@ public partial class CanastaGame
             points[team] += _melds[team].Sum(m => m.Cards.Count >= 7
                 ? m.Cards.Any(IsWild) ? 300 : 500
                 : 0);
-            points[team] += _redThrees[team] * (_opened[team] ? 100 : -100);
-            if (_redThrees[team] == 4)
+            points[team] += _redThrees[team].Count * (_opened[team] ? 100 : -100);
+            if (_redThrees[team].Count == 4)
             {
                 points[team] += _opened[team] ? 400 : -400;
             }

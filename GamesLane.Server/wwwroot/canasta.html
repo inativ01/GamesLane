@@ -83,15 +83,14 @@
                 </div>
             </div>
 
-            <!-- Bottom table: the round and the target, what the other players have (each player's cards and team score,
-                 and each team's melds), and the game's options. Players can hide it; observers always see it. -->
+            <!-- Bottom table: the round and the target, what the other players have (each team's players with their cards,
+                 its score, red threes and melds), and the game's options. Players can hide it; observers always see it. -->
             <section class="rp-table" aria-label="Table" data-i18n-attr="aria-label">
                 <div class="rp-table-head">
                     <span id="canasta-round" class="rp-game"></span>
                     <button id="canasta-toggle-table" type="button" class="secondary small" hidden>Show table</button>
                 </div>
                 <div id="canasta-table-body">
-                    <ol id="canasta-players" class="rp-players"></ol>
                     <div id="canasta-teams" class="canasta-teams"></div>
                     <!-- The game's options, one per line (filled by common.js). -->
                     <div id="game-options" class="game-options" hidden></div>

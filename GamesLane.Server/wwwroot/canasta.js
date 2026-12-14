@@ -41,7 +41,7 @@ let selectionVersion = 0;
 let canastaActionPending = false;
 
 const TABLE_SHOWN_KEY = "canasta.tableShown";
-const TABLE_IDS = { head: "canasta-round", toggle: "canasta-toggle-table", body: "canasta-table-body", players: "canasta-players" };
+const TABLE_IDS = { head: "canasta-round", toggle: "canasta-toggle-table", body: "canasta-table-body", players: "canasta-teams" };
 
 function handToAct(game, view) {
     return view.private?.hands?.find((hand) => hand.seat === game.turn) ?? null;
@@ -277,34 +277,27 @@ function renderPiles(game, view) {
         discard);
 }
 
-// The bottom table: its head (the round and the target), a line per player with their team, cards and team score (the
-// player to play outlined), then each team's red threes and melds.
+// The bottom table: its head (the round and the target), then a box per team: its players, each with their cards (the
+// player to play outlined), the team's score, then its red threes and melds.
 function renderPlayers(game, state, view) {
     const head = [t("Round {n}", { n: game.roundNumber }), t("To {n} points", { n: game.target })].join(" · ");
-    renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS, head, game.playersState.map((p) => {
-        const team = game.teams.find((candidate) => candidate.team === p.team);
-        const item = el("li", null, el("span", "rp-start", seatLabel(state, p.seat, view),
-            ...(game.players > 2 ? [el("span", "rp-tag", t("Team {n}", { n: p.team + 1 }))] : [])),
-            el("span", "rp-end", el("span", "rp-count", `🂠 ${p.cardCount}`),
-                el("strong", "trick-player-score", t("{points} points", { points: team?.score ?? 0 }))));
-        item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
-        return item;
-    }));
-}
-
-function renderTeams(game, state) {
-    const root = $("canasta-teams");
-    root.replaceChildren();
-    for (const team of game.teams) {
+    renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS, head, game.teams.map((team) => {
         const section = el("section", "canasta-team");
-        section.append(el("h3", "", game.players > 2
-            ? `${t("Team {n}", { n: team.team + 1 })} · ${team.seats.map((seat) => trickPlayerName(state, seat)).join(", ")}`
-            : trickPlayerName(state, team.seats[0])));
-        if (team.redThrees) {
-            section.append(el("p", "canasta-red-threes",
-                t(canastaIsModern() ? "Threes: {n}" : "Red threes: {n}", { n: team.redThrees })));
-        }
+        const players = team.seats.map((seat) => {
+            const cards = game.playersState.find((p) => p.seat === seat)?.cardCount ?? 0;
+            const player = el("span", "canasta-team-player", seatLabel(state, seat, view), el("span", "rp-count", `🂠 ${cards}`));
+            player.classList.toggle("turn", game.phase === "Playing" && game.turn === seat);
+            return player;
+        });
+        section.append(el("h3", "canasta-team-head",
+            ...(game.players > 2 ? [el("span", "rp-tag", t("Team {n}", { n: team.team + 1 }))] : []),
+            ...players,
+            el("strong", "trick-player-score", t("{points} points", { points: team.score }))));
         const melds = el("div", "canasta-melds");
+        if (team.redThrees.length) {
+            melds.append(el("div", "canasta-meld", el("strong", "", t(canastaIsModern() ? "Threes" : "Red threes")),
+                ...team.redThrees.map((card) => canastaCardElement(card))));
+        }
         for (const meld of team.melds) {
             const row = el("div", "canasta-meld");
             row.append(el("strong", "", meld.rank === 3 ? t("Black threes") : rankName(meld.rank)));
@@ -314,8 +307,8 @@ function renderTeams(game, state) {
         }
         if (!team.melds.length) melds.append(el("p", "canasta-empty", t("No melds yet.")));
         section.append(melds);
-        root.append(section);
-    }
+        return section;
+    }));
 }
 
 // How much of a card, from its button's left edge, shows its top-left corner (rank and suit). GamesLane cards measure
@@ -466,7 +459,6 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     renderStatus(game, state, view);
     renderPiles(game, view);
     renderPlayers(game, state, view);
-    renderTeams(game, state);
     updateDrawnCards(game, state, view);
     syncCanastaSelection(game, view);
     renderHands(game, view);

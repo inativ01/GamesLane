@@ -98,6 +98,9 @@ public class CanastaSessionTests
         hand = Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
         Assert.DoesNotContain(hand.Cards, card => CanastaCard.Parse(card).IsRedThree);
         Assert.True(hand.CanDraw);
+        var team = Assert.IsType<CanastaState>(session.GetPublicState().Game).Teams[0];
+        Assert.NotEmpty(team.RedThrees);
+        Assert.All(team.RedThrees, card => Assert.True(CanastaCard.Parse(card).IsRedThree));
     }
 
     [Fact]

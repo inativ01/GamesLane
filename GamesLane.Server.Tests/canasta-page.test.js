@@ -494,17 +494,12 @@ test("after a round, the top table shows a line per team with its players, how i
     assert.equal(nodes("canasta-result").hidden, true);
 });
 
-test("the bottom table lists each player with their team, cards and team score, the player to play outlined", () => {
+function renderBottomTable(game) {
     let table = null;
-    const game = {
-        players: 4, roundNumber: 2, target: 5000, phase: "Playing", turn: 1,
-        playersState: [0, 1, 2, 3].map((seat) => ({ seat, team: seat % 2, cardCount: 11 + seat })),
-        teams: [{ team: 0, score: 700 }, { team: 1, score: 120 }],
-    };
     const turns = [];
     const withClassList = (tag, className, ...children) => {
         const item = layoutElement(tag, className, ...children);
-        item.classList = { toggle: (name, on) => { if (on) turns.push(children[0].children[0]); } };
+        item.classList = { toggle: (name, on) => { if (on) turns.push(children[0]); } };
         return item;
     };
     const render = loadFunction("renderPlayers", {
@@ -512,19 +507,58 @@ test("the bottom table lists each player with their team, cards and team score, 
         t: (text, values) => (values ? `${text} ${JSON.stringify(values)}` : text),
         seatLabel: (state, seat) => `seat ${seat}`,
         renderTrickTable: (view, key, ids, head, list) => { table = { head, list }; },
+        canastaCardElement: (card) => `card ${card}`,
+        canastaIsModern: () => false,
+        rankName: (rank) => `rank ${rank}`,
         TABLE_SHOWN_KEY: "canasta.tableShown",
         TABLE_IDS: {},
     });
-
     render(game, {}, {});
+    return { ...table, turns };
+}
+
+test("the bottom table has a box per team: its players with their cards, the player to play outlined, its score, then its melds", () => {
+    const table = renderBottomTable({
+        players: 4, roundNumber: 2, target: 5000, phase: "Playing", turn: 1,
+        playersState: [0, 1, 2, 3].map((seat) => ({ seat, team: seat % 2, cardCount: 11 + seat })),
+        teams: [
+            { team: 0, seats: [0, 2], score: 700, redThrees: [], melds: [] },
+            { team: 1, seats: [1, 3], score: 120, redThrees: [],
+                melds: [{ rank: 7, cards: ["7♥#1", "7♠#1", "7♣#1"], isCanasta: false, isNatural: true }] },
+        ],
+    });
 
     assert.equal(table.head, 'Round {n} {"n":2} · To {n} points {"n":5000}');
-    const [start, end] = table.list[1].children;
-    assert.deepEqual(start.children, ["seat 1", start.children[1]]);
-    assert.equal(start.children[1].children[0], 'Team {n} {"n":2}');
-    assert.equal(end.children[0].children[0], "🂠 12");
-    assert.equal(end.children[1].children[0], '{points} points {"points":120}');
-    assert.deepEqual(turns, ["seat 1"]);
+    assert.equal(table.list.length, 2);
+    const [head, melds] = table.list[1].children;
+    const [tag, first, second, score] = head.children;
+    assert.equal(tag.children[0], 'Team {n} {"n":2}');
+    assert.deepEqual(first.children[0], "seat 1");
+    assert.equal(first.children[1].children[0], "🂠 12");
+    assert.deepEqual(second.children[0], "seat 3");
+    assert.equal(second.children[1].children[0], "🂠 14");
+    assert.equal(score.children[0], '{points} points {"points":120}');
+    assert.deepEqual(melds.children[0].children.slice(1), ["card 7♥#1", "card 7♠#1", "card 7♣#1"]);
+    assert.deepEqual(table.turns, ["seat 1"]);
+    assert.equal(table.list[0].children[1].children[0].children[0], "No melds yet.");
+});
+
+test("a team's red threes are shown as cards before its melds, and two players have no team tag", () => {
+    const table = renderBottomTable({
+        players: 2, roundNumber: 1, target: 5000, phase: "Playing", turn: 0,
+        playersState: [{ seat: 0, team: 0, cardCount: 15 }, { seat: 1, team: 1, cardCount: 15 }],
+        teams: [
+            { team: 0, seats: [0], score: 0, redThrees: ["3♦#1", "3♥#2"], melds: [] },
+            { team: 1, seats: [1], score: 0, redThrees: [], melds: [] },
+        ],
+    });
+
+    const [head, melds] = table.list[0].children;
+    assert.equal(head.children[0].children[0], "seat 0");
+    const [threes, empty] = melds.children;
+    assert.deepEqual(threes.children, [threes.children[0], "card 3♦#1", "card 3♥#2"]);
+    assert.equal(threes.children[0].children[0], "Red threes");
+    assert.equal(empty.children[0], "No melds yet.");
 });
 
 // A card face for the pile tests: its text, and the classes it is given.

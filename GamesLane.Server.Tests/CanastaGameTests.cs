@@ -28,7 +28,7 @@ public class CanastaGameTests
         Assert.True(game.DiscardCount > 0);
         Assert.Equal(108, game.DeckCount + game.DiscardCount
             + Enumerable.Range(0, players).Sum(player => game.Hand(player).Count)
-            + game.RedThrees(0) + game.RedThrees(1));
+            + game.RedThrees(0).Count + game.RedThrees(1).Count);
         while (game.CanPlayRedThree(game.Turn))
         {
             var redThree = game.Hand(game.Turn).First(card => card.IsRedThree);
@@ -48,13 +48,13 @@ public class CanastaGameTests
             "A♥#2");
         var redThree = game.Hand(0).Single(card => card.IsRedThree);
 
-        Assert.Equal(0, game.RedThrees(0));
+        Assert.Empty(game.RedThrees(0));
         Assert.True(game.CanPlayRedThree(0));
         Assert.False(game.TryDraw(0, out var error));
         Assert.Equal("Play your red threes before continuing.", error);
         Assert.True(game.TryPlayRedThree(0, redThree, out error), error);
 
-        Assert.Equal(1, game.RedThrees(0));
+        Assert.Equal([redThree], game.RedThrees(0));
         Assert.DoesNotContain(redThree, game.Hand(0));
         Assert.Equal(11, game.Hand(0).Count);
         Assert.True(game.TryDraw(0, out error), error);
@@ -70,13 +70,13 @@ public class CanastaGameTests
         var redThree = game.Hand(0).Single(card => card.IsRedThree);
         var stockAfterDraw = game.DeckCount;
 
-        Assert.Equal(0, game.RedThrees(0));
+        Assert.Empty(game.RedThrees(0));
         Assert.True(game.CanPlayRedThree(0));
         Assert.False(game.TryDiscard(0, redThree, out error));
         Assert.Equal("Play your red threes before continuing.", error);
         Assert.True(game.TryPlayRedThree(0, redThree, out error), error);
 
-        Assert.Equal(1, game.RedThrees(0));
+        Assert.Equal([redThree], game.RedThrees(0));
         Assert.Equal(stockAfterDraw - 1, game.DeckCount);
         Assert.DoesNotContain(redThree, game.Hand(0));
         Assert.Equal(12, game.Hand(0).Count);
@@ -94,7 +94,8 @@ public class CanastaGameTests
         Assert.Equal("It is not your turn.", error);
         Assert.True(game.TryPlayRedThrees(0, out error), error);
 
-        Assert.Equal(3, game.RedThrees(0));
+        Assert.Equal(3, game.RedThrees(0).Count);
+        Assert.All(game.RedThrees(0), card => Assert.True(card.IsRedThree));
         Assert.Equal(stock - 3, game.DeckCount);
         Assert.DoesNotContain(game.Hand(0), card => card.IsRedThree);
         Assert.Contains(CanastaCard.Parse("7♥#1"), game.Hand(0));
@@ -396,7 +397,7 @@ public class CanastaGameTests
         Assert.True(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank is 7 or 13 or Card.Ace).ToArray(), null, out error), error);
 
         Assert.False(game.IsTakingDiscard);
-        Assert.Equal(1, game.RedThrees(0));
+        Assert.Equal([CanastaCard.Parse("3♦#1")], game.RedThrees(0));
         Assert.DoesNotContain(game.Hand(0), card => card.IsRedThree);
         Assert.False(game.DiscardFrozen);
     }

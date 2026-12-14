@@ -388,7 +388,7 @@ public partial class CanastaGame
                 total -= _hands[player].Sum(CardValue);
             }
 
-            var threes = ThreesPoints(_redThrees[team]);
+            var threes = ThreesPoints(_redThrees[team].Count);
             total += canastas.Count == 0 ? -threes : canastas.Count == 1 ? 0 : threes;
             var melded = melds.SelectMany(m => m.Cards).Sum(CardValue);
             total += canastas.Count > 0 ? melded : -melded;
