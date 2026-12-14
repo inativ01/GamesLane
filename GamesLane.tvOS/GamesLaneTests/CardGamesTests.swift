@@ -45,6 +45,14 @@ final class CardGamesTests: XCTestCase {
         }
         XCTAssertEqual(CanastaTexts(game: finished, state: labels.state, texts: .english).status, "🏆 Ada's team wins!")
         XCTAssertEqual(labels.rank(12), "Q")
+        XCTAssertEqual(labels.rank(2), "Wild cards")
+        XCTAssertTrue(labels.info.hasSuffix("Classic (Traditional) Canasta · 5000 points"))
+        var modern = value
+        modern["variant"] = "ModernAmerican"
+        guard case .canasta(let american) = try TestSession.game("Canasta", modern) else {
+            return XCTFail("Expected Canasta")
+        }
+        XCTAssertTrue(CanastaTexts(game: american, state: labels.state, texts: .english).info.contains("Modern American Canasta"))
     }
 
     private let four = ["Ada", "Ben", "Cleo", "Dan"]

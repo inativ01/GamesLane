@@ -18,6 +18,8 @@ public interface ICanastaSession : IRoundBasedSession
 
     bool TryPlayRedThrees(string userKey, int seat, [NotNullWhen(false)] out string? error);
 
+    bool TryDeclareSpecialHand(string userKey, int seat, [NotNullWhen(false)] out string? error);
+
     bool TryAskToGoOut(string userKey, int seat, [NotNullWhen(false)] out string? error);
 
     bool TryAnswerGoOut(string userKey, int seat, bool approve, [NotNullWhen(false)] out string? error);

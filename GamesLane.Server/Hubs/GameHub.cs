@@ -652,6 +652,10 @@ public class GameHub(
         Act(sessionId, (ICanastaSession s, out string? error) => s.TryPlayRedThrees(UserKey, seat, out error));
 
     /// <inheritdoc />
+    public Task DeclareCanastaSpecialHand(string sessionId, int seat) =>
+        Act(sessionId, (ICanastaSession s, out string? error) => s.TryDeclareSpecialHand(UserKey, seat, out error));
+
+    /// <inheritdoc />
     public Task AskCanastaPartnerToGoOut(string sessionId, int seat) =>
         Act(sessionId, (ICanastaSession s, out string? error) => s.TryAskToGoOut(UserKey, seat, out error));
 

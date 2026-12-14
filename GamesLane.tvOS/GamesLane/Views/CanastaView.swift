@@ -53,6 +53,9 @@ struct CanastaView: View {
                         if result.concealed {
                             Text(texts.t("Concealed out: 200 bonus points."))
                         }
+                        if let special = result.specialHand {
+                            Text(texts.t("Special hand: {hand}", ["hand": texts.t(CanastaTexts.specialHands[special] ?? special)]))
+                        }
                     }
                     .font(.system(size: 26))
                 }
@@ -66,7 +69,8 @@ struct CanastaView: View {
             Text(texts.t("{points} points", ["points": team.score]) + " · " + team.seats.map(labels.name).joined(separator: ", "))
                 .font(.system(size: 24))
             if team.redThrees > 0 {
-                Text(texts.t("Red threes: {n}", ["n": team.redThrees])).font(.system(size: 24))
+                Text(texts.t(game.variant == "ModernAmerican" ? "Threes: {n}" : "Red threes: {n}", ["n": team.redThrees]))
+                    .font(.system(size: 24))
             }
             if team.melds.isEmpty {
                 Text(texts.t("No melds yet.")).font(.system(size: 24))

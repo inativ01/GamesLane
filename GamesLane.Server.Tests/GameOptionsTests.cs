@@ -29,14 +29,28 @@ public class GameOptionsTests
     }
 
     [Fact]
-    public void Canasta_defaults_to_four_players_and_5000_points()
+    public void Canasta_defaults_to_classic_four_players_and_5000_points()
     {
         var defaults = GameOptions.Defaults(GameType.Canasta);
 
+        Assert.Equal("Classic", defaults[CanastaOptions.Variant]);
         Assert.Equal("4", defaults[CanastaOptions.Players]);
         Assert.Equal("5000", defaults[CanastaOptions.Target]);
-        Assert.Equal(["4", "2"], CanastaOptions.All[0].Choices.Select(choice => choice.Value));
-        Assert.Equal(["3000", "5000", "7000"], CanastaOptions.All[1].Choices.Select(choice => choice.Value));
+        Assert.Equal(["Classic", "ModernAmerican"], CanastaOptions.All[0].Choices.Select(choice => choice.Value));
+        Assert.Equal(["4", "2"], CanastaOptions.All[1].Choices.Select(choice => choice.Value));
+        Assert.Equal(["3000", "5000", "7000"], CanastaOptions.All[2].Choices.Select(choice => choice.Value));
+    }
+
+    [Fact]
+    public void Modern_American_Canasta_is_for_four_players_and_8500_points()
+    {
+        var options = new Dictionary<string, string>
+        {
+            [CanastaOptions.Variant] = "ModernAmerican", [CanastaOptions.Players] = "2", [CanastaOptions.Target] = "3000",
+        };
+
+        Assert.Equal(4, CanastaOptions.PlayerCount(options));
+        Assert.Equal(new CanastaRules(8500, CanastaVariant.ModernAmerican), CanastaOptions.RulesFrom(options));
     }
 
     [Theory]

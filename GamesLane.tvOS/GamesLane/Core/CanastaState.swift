@@ -30,6 +30,7 @@ struct CanastaState: Decodable, Equatable {
         let points: [Int]
         let scores: [Int]
         let cardsLeft: [Int]
+        let specialHand: String?
     }
 
     let players: Int
@@ -47,9 +48,14 @@ struct CanastaState: Decodable, Equatable {
     let actions: Int
     let lastResult: Result?
     let winners: [Int]
+    let variant: String?
 }
 
 struct CanastaTexts {
+    static let specialHands = [
+        "Straight": "Straight", "Pairs": "Seven pairs", "PairsWithWilds": "Seven pairs with wild cards", "Garbage": "Garbage",
+    ]
+
     let game: CanastaState
     let state: SessionState
     let texts: Texts
@@ -75,10 +81,13 @@ struct CanastaTexts {
     var info: String {
         texts.t("Round {round} · Stock: {stock} · Discard pile: {discard}",
                 ["round": game.roundNumber, "stock": game.deck, "discard": game.discardCount])
+            + " · " + texts.t(game.variant == "ModernAmerican" ? "Modern American Canasta" : "Classic (Traditional) Canasta")
+            + " · " + texts.t("{points} points", ["points": game.target])
     }
 
     func rank(_ rank: Int) -> String {
         switch rank {
+        case 2: return texts.t("Wild cards")
         case 3: return texts.t("Black threes")
         case 11: return "J"
         case 12: return "Q"

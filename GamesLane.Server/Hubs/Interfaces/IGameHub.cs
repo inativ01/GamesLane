@@ -524,6 +524,12 @@ public interface IGameHub
     Task PlayCanastaRedThrees(string sessionId, int seat);
 
     /// <summary>
+    /// Modern American Canasta: <paramref name="seat"/> goes out at once with a special hand (a straight, seven pairs or
+    /// garbage) before its team has melded.
+    /// </summary>
+    Task DeclareCanastaSpecialHand(string sessionId, int seat);
+
+    /// <summary>
     /// Four-player Canasta: <paramref name="seat"/> asks its partner for permission to go out.
     /// </summary>
     Task AskCanastaPartnerToGoOut(string sessionId, int seat);

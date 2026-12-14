@@ -17,6 +17,28 @@ public class CanastaSessionTests
     private static readonly PlayerProfile DaveProfile = new("Dave", "🐸");
 
     [Fact]
+    public void Modern_American_Canasta_needs_four_players_and_survives_a_save()
+    {
+        var session = new CanastaSession("ABC123");
+        session.TryTakeSeat(Alice, AliceProfile, "conn-a", 0, out _);
+        Assert.True(session.TrySetOptions(Alice, new Dictionary<string, string>
+        {
+            [CanastaOptions.Variant] = "ModernAmerican", [CanastaOptions.Players] = "2",
+        }, out var error), error);
+        session.TryTakeSeat(Bob, BobProfile, "conn-b", 1, out _);
+        session.TryTakeSeat(Carol, CarolProfile, "conn-c", 2, out _);
+        session.TryTakeSeat(Dave, DaveProfile, "conn-d", 3, out _);
+        Assert.True(session.TryNewGame(Alice, 0, out error), error);
+
+        var state = Assert.IsType<CanastaState>(session.GetPublicState().Game);
+        Assert.Equal((CanastaVariant.ModernAmerican, 4, 8500), (state.Variant, state.Players, state.Target));
+        Assert.Equal(0, state.DiscardCount);
+        var restored = new CanastaSession("ABC123");
+        restored.Restore(session.Save(), DateTimeOffset.UtcNow);
+        Assert.Equal(CanastaVariant.ModernAmerican, Assert.IsType<CanastaState>(restored.GetPublicState().Game).Variant);
+    }
+
+    [Fact]
     public void The_player_option_sets_the_seat_requirement_and_private_hands_are_saved()
     {
         var session = new CanastaSession("ABC123");

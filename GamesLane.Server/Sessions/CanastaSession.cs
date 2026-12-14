@@ -13,15 +13,16 @@ public record CanastaTeamState(int Team, IReadOnlyList<int> Seats, int Score, bo
 public record CanastaActionState(int Seat, CanastaActionKind Kind, int Cards, string? Card);
 
 public record CanastaResultState(int Round, int? OutSeat, bool Concealed, IReadOnlyList<int> Points,
-    IReadOnlyList<int> Scores, IReadOnlyList<int> CardsLeft);
+    IReadOnlyList<int> Scores, IReadOnlyList<int> CardsLeft, string? SpecialHand);
 
 public record CanastaState(int Players, int Target, int RoundNumber, CanastaPhase Phase, int Dealer, int Turn, int Deck,
     string? Discard, int DiscardCount, bool DiscardFrozen, IReadOnlyList<CanastaPlayerState> PlayersState,
     IReadOnlyList<CanastaTeamState> Teams, CanastaActionState? LastAction, int Actions,
-    CanastaResultState? LastResult, IReadOnlyList<int> Winners);
+    CanastaResultState? LastResult, IReadOnlyList<int> Winners, CanastaVariant Variant, bool TurnCardDrawn);
 
 public record CanastaHand(int Seat, IReadOnlyList<string> Cards, bool CanDraw, bool CanTakeDiscard, bool CanMeld,
-    bool CanDiscard, bool CanAskToGoOut, bool CanAnswerGoOut, bool WaitingForPartner, bool CanPlayRedThree);
+    bool CanDiscard, bool CanAskToGoOut, bool CanAnswerGoOut, bool WaitingForPartner, bool CanPlayRedThree,
+    bool CanLayThree, bool CanDeclareSpecialHand);
 
 public record CanastaPrivateState(IReadOnlyList<CanastaHand> Hands);
 
@@ -139,9 +140,12 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
                     result.Concealed,
                     result.Points,
                     result.Scores,
-                    result.CardsLeft)
+                    result.CardsLeft,
+                    result.SpecialHand)
                 : null,
-            [.. game.Winners.Select(SeatOf)]);
+            [.. game.Winners.Select(SeatOf)],
+            game.Rules.Variant,
+            game.TurnCardDrawn);
     }
 
     protected override object? GetPrivateGameState(IReadOnlyList<int> seats)
@@ -155,16 +159,21 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
             return new CanastaHand(
                 SeatOf(player),
                 [.. game.Hand(player).Select(c => c.ToString())],
-                turn && !canPlayRedThree && !waiting && !game.HasDrawn,
+                turn && !canPlayRedThree && !waiting && !game.HasDrawn && !game.MustTakePile(player),
                 turn && !canPlayRedThree && !waiting && !game.HasDrawn && game.CanTakeDiscard(player),
-                turn && !canPlayRedThree && !waiting && game.HasDrawn,
+                turn && !canPlayRedThree && !waiting && game.CanMeldNow(player),
                 turn && !canPlayRedThree && !waiting && game.HasDrawn,
                 game.CanAskToGoOut(player),
                 game.CanAnswerGoOut(player),
                 game.IsWaitingForGoOutAnswer(player),
-                canPlayRedThree);
+                canPlayRedThree,
+                turn && !waiting && game.CanLayThree(player),
+                turn && !waiting && game.CanDeclareSpecialHand(player));
         })]);
     }
+
+    public bool TryDeclareSpecialHand(string userKey, int seat, [NotNullWhen(false)] out string? error) =>
+        WithPlayer(userKey, seat, (game, player) => game.TryDeclareSpecialHand(player, out var e) ? (true, e) : (false, e), out error);
 
     public bool TryAskToGoOut(string userKey, int seat, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => game.TryAskToGoOut(player, out var e) ? (true, e) : (false, e), out error);
