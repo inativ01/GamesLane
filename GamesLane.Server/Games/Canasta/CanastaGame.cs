@@ -172,7 +172,7 @@ public partial class CanastaGame
         }
 
         var remaining = hand.Count - fromHand + _discardPile.Count(c => !c.IsRedThree) - 1;
-        return remaining >= 2 || remaining == 1 && Players == 2 && HasCanasta(team);
+        return remaining >= 2 || remaining == 1 && Players == 2 && _melds[team].Count(m => m.Cards.Count >= 7) >= CanastasNeeded;
     }
 
     private int OpeningPotential(int player, CanastaCard top)
@@ -804,8 +804,6 @@ public partial class CanastaGame
 
     private string? RedThreeError(int player) =>
         HasRedThree(player) ? "Play your red threes before continuing." : null;
-
-    private bool HasCanasta(int team) => _melds[team].Any(m => m.Cards.Count >= 7);
 
     private bool HasGoOutPermission(int player, out string? error)
     {

@@ -339,6 +339,44 @@ public class CanastaGameTests
         Assert.False(game.TryTakeDiscard(0, out _));
     }
 
+    [Fact]
+    public void Two_players_cannot_take_the_pile_when_it_would_leave_one_card_they_cannot_discard()
+    {
+        var game = PreparedTwoPlayerGame(
+            "9♣#1 9♦#1 K♣#1 K♦#1 K♥#1 K♠#1 K♣#2 K♦#2 K♥#2 Q♣#1 Q♦#1 Q♥#1 10♣#1 10♦#1 4♣#1",
+            "10♠#1 3♠#1 3♣#1 4♦#1 5♦#1 6♦#1 7♦#1 8♦#1 J♦#1 J♥#1 J♠#1 A♠#1 A♣#1 7♣#1 8♣#1",
+            "9♥#1",
+            "5♠#1 6♠#1");
+
+        Assert.True(game.TryTakeDiscard(0, out var error), error);
+        Assert.True(game.TryMeld(0, 13, Cards("K♣ K♦ K♥ K♠").Concat(Cards("K♣ K♦ K♥").Select(card => card with { Copy = 2 })).ToArray(), out error), error);
+        Assert.True(game.TryMeld(0, 12, Cards("Q♣ Q♦ Q♥"), out error), error);
+        Assert.True(game.TryDiscard(0, CanastaCard.Parse("4♣#1"), out error), error);
+        Assert.True(game.TryDraw(1, out error), error);
+        Assert.True(game.TryDiscard(1, CanastaCard.Parse("10♠#1"), out error), error);
+
+        Assert.Equal(2, game.Hand(0).Count);
+        Assert.False(game.CanTakeDiscard(0));
+        Assert.False(game.TryTakeDiscard(0, out _));
+        Assert.True(game.TryDraw(0, out error), error);
+    }
+
+    private static CanastaGame PreparedTwoPlayerGame(string firstHand, string secondHand, string flipped, string draws)
+    {
+        var deck = CanastaCard.Deck().ToList();
+        var hands = new[] { firstHand, secondHand }.Select(hand => hand.Split(' ').Select(CanastaCard.Parse).ToArray()).ToArray();
+        var flip = CanastaCard.Parse(flipped);
+        var drawn = draws.Split(' ').Select(CanastaCard.Parse).ToArray();
+        foreach (var card in hands.SelectMany(hand => hand).Append(flip).Concat(drawn))
+        {
+            Assert.True(deck.Remove(card), card.ToString());
+        }
+
+        var dealOrder = Enumerable.Range(0, 15).SelectMany(index => hands.Select(hand => hand[index])).ToArray();
+        var arrangedDeck = deck.Concat(drawn.Reverse()).Append(flip).Concat(dealOrder.Reverse()).ToArray();
+        return new CanastaGame(2, shuffle: cards => Array.Copy(arrangedDeck, cards, cards.Length));
+    }
+
     private static CanastaGame PreparedGoOutGame() =>
         PreparedGame(
             ["A♣#1", "A♦#1", "A♥#1", "A♠#1", "A♣#2", "A♦#2",
