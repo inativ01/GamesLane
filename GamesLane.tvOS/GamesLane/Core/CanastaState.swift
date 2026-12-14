@@ -156,6 +156,42 @@ struct CanastaTexts {
         return cards + texts.reduce(0) { $0 + CGFloat($1.count) * 0.6 * meldFontSize + meldTextSpacing } + 2 * meldPadding
     }
 
+    /// The round's result, shown between rounds (`renderResult` in canasta.js).
+    var shownResult: CanastaState.Result? {
+        guard game.phase != "Playing", let result = game.lastResult, result.round == game.roundNumber else {
+            return nil
+        }
+        return result
+    }
+
+    /// A team's tags in the round's result: how it went out (concealed or with a special hand) and whether it won.
+    func resultTags(_ team: CanastaState.Team) -> [String] {
+        guard let result = shownResult else {
+            return []
+        }
+        let out = result.outSeat.map(team.seats.contains) ?? false
+        var tags: [String] = []
+        if out && result.concealed {
+            tags.append(texts.t("Concealed out: 200 bonus points."))
+        }
+        if out, let special = result.specialHand {
+            tags.append(texts.t("Special hand: {hand}", ["hand": texts.t(Self.specialHands[special] ?? special)]))
+        }
+        if team.seats.contains(where: game.winners.contains) {
+            tags.append("🏆 \(texts.t("Winner"))")
+        }
+        return tags
+    }
+
+    /// A team's points gained or lost in the round's result, and its score.
+    func resultPoints(_ team: CanastaState.Team) -> String {
+        guard let result = shownResult, team.team < result.points.count, team.team < result.scores.count else {
+            return ""
+        }
+        let points = result.points[team.team]
+        return "\(points > 0 ? "+" : "")\(points) · \(texts.t("{n} points", ["n": result.scores[team.team]]))"
+    }
+
     var status: String {
         switch game.phase {
         case "GameOver":

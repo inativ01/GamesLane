@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Canasta as observers see it on the page (canasta.js): the stock and the discard pile, the last round's result, then
-/// a box per team with its players (each with their cards, the player to play outlined), its score, its red 3's and its
-/// melds with their number of cards (complete canastas highlighted, as one card on a pile; the others as overlapping
-/// cards), its cards as large as fit, but no larger than the piles'.
+/// Canasta as observers see it on the page (canasta.js): the stock and the discard pile, between rounds the round's
+/// result (a line per team with its players, tags and points), then a box per team with its players (each with their
+/// cards, the player to play outlined), its score, its red 3's and its melds with their number of cards (complete
+/// canastas highlighted, as one card on a pile; the others as overlapping cards), its cards as large as fit, but no
+/// larger than the piles'.
 struct CanastaView: View {
     let game: CanastaState
     let state: SessionState
@@ -30,23 +31,21 @@ struct CanastaView: View {
                             Text(texts.t("Frozen")).bold().foregroundStyle(Theme.gold)
                         }
                     }
-                    if let result = game.lastResult {
+                    if labels.shownResult != nil {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(texts.t("Round {n} result", ["n": result.round])).bold()
-                            ForEach(result.scores.indices, id: \.self) { team in
-                                if result.points.indices.contains(team) {
-                                    Text(texts.t("Team {n}: {score} points ({change})",
-                                                 ["n": team + 1, "score": result.scores[team], "change": result.points[team]]))
+                            ForEach(game.teams, id: \.team) { team in
+                                TrickResultRow(points: labels.resultPoints(team)) {
+                                    ForEach(team.seats, id: \.self) { seat in
+                                        SeatLabel(seat: state.seat(seat), fallback: labels.name(seat), texts: texts, server: server)
+                                    }
+                                } tags: {
+                                    ForEach(labels.resultTags(team), id: \.self) { tag in
+                                        Tag(text: tag, kind: .finished)
+                                    }
                                 }
                             }
-                            if result.concealed {
-                                Text(texts.t("Concealed out: 200 bonus points."))
-                            }
-                            if let special = result.specialHand {
-                                Text(texts.t("Special hand: {hand}", ["hand": texts.t(CanastaTexts.specialHands[special] ?? special)]))
-                            }
                         }
-                        .font(.system(size: 26))
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
                     }
                 }
                 GeometryReader { geometry in

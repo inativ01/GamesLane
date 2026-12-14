@@ -47,12 +47,27 @@ final class CardGamesTests: XCTestCase {
         }
         XCTAssertEqual(round.lastResult?.points, [300, -20])
         XCTAssertEqual(CanastaTexts(game: round, state: labels.state, texts: .english).status, "🏁 Round 2 is over.")
+        let roundLabels = CanastaTexts(game: round, state: labels.state, texts: .english)
+        XCTAssertNil(labels.shownResult)
+        XCTAssertEqual(roundLabels.resultTags(round.teams[0]), ["Concealed out: 200 bonus points."])
+        XCTAssertEqual(roundLabels.resultTags(round.teams[1]), [])
+        XCTAssertEqual(roundLabels.resultPoints(round.teams[0]), "+300 · 500 points")
+        XCTAssertEqual(roundLabels.resultPoints(round.teams[1]), "-20 · -20 points")
         over["phase"] = "GameOver"
         over["winners"] = [0, 2]
         guard case .canasta(let finished) = try TestSession.game("Canasta", over) else {
             return XCTFail("Expected Canasta")
         }
         XCTAssertEqual(CanastaTexts(game: finished, state: labels.state, texts: .english).status, "🏆 Ada's team wins!")
+        XCTAssertEqual(CanastaTexts(game: finished, state: labels.state, texts: .english).resultTags(finished.teams[0]),
+                       ["Concealed out: 200 bonus points.", "🏆 Winner"])
+        var nextRound = over
+        nextRound["phase"] = "Playing"
+        nextRound["roundNumber"] = 3
+        guard case .canasta(let playing) = try TestSession.game("Canasta", nextRound) else {
+            return XCTFail("Expected Canasta")
+        }
+        XCTAssertNil(CanastaTexts(game: playing, state: labels.state, texts: .english).shownResult)
         XCTAssertEqual(labels.rank(12), "Q")
         XCTAssertEqual(labels.rank(2), "Wild cards")
         XCTAssertTrue(labels.info.hasSuffix("Classic (Traditional) Canasta · 5000 points"))
@@ -85,8 +100,8 @@ final class CardGamesTests: XCTestCase {
         let items = labels.items(game.teams[0])
 
         XCTAssertEqual(items.map(\.label), ["Red 3's", nil, nil, nil, nil])
-        XCTAssertEqual(items[1], CanastaTexts.MeldItem(label: nil, cards: ["7♥#1"], stacked: true, note: "×7"))
-        XCTAssertEqual(items[2], CanastaTexts.MeldItem(label: nil, cards: ["K♣#1"], stacked: true, note: "×7"))
+        XCTAssertEqual(items[1], CanastaTexts.MeldItem(label: nil, cards: ["K♣#1"], stacked: true, note: "×7"))
+        XCTAssertEqual(items[2], CanastaTexts.MeldItem(label: nil, cards: ["7♥#1"], stacked: true, note: "×7"))
         XCTAssertEqual(items[3].note, "×5")
         XCTAssertEqual(items[4].note, "×3")
         XCTAssertEqual(labels.items(game.teams[1]), [])
