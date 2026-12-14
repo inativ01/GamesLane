@@ -182,7 +182,7 @@ public partial class CanastaGame
             }
         }
 
-        CompleteMeld(player, team, cards, opens: true);
+        CompleteMeld(player, team, cards);
         error = null;
         return true;
     }

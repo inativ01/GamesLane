@@ -255,7 +255,7 @@ function renderCanastaActions(game, view) {
 
 // The top table: the stock (face down) and the discard pile's top card, each with its count underneath, and Frozen
 // under a frozen discard pile. At the start of the user's turn both are buttons to draw from. While a player is taking
-// the discard pile, it is faded.
+// the discard pile, it is faded and shows only the rest of the pile, face down, until the top card is melded.
 function renderPiles(game, view) {
     const hand = handToAct(game, view);
     const pile = (face, label, title, enabled, onTap) => {
@@ -267,8 +267,10 @@ function renderPiles(game, view) {
         button.addEventListener("click", onTap);
         return button;
     };
-    const top = game.discard ? canastaCardElement(game.discard) : el("span", "card yaniv-no-card");
-    top.classList.toggle("faded", game.takingDiscardSeat != null);
+    const taking = game.takingDiscardSeat != null;
+    const top = game.discard ? canastaCardElement(game.discard)
+        : taking && game.discardCount > 0 ? cardElement() : el("span", "card yaniv-no-card");
+    top.classList.toggle("faded", taking);
     const discard = pile(top, t("{n} cards", { n: game.discardCount }), t("Take discard pile"),
         !!(hand?.canDraw || hand?.canTakeDiscard), () => takeDiscard(hand));
     if (game.discardFrozen) discard.append(el("span", "canasta-frozen", t("Frozen")));

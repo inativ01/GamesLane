@@ -322,7 +322,7 @@ public class CanastaGameTests
     }
 
     [Fact]
-    public void Taking_the_pile_to_open_counts_the_other_melds_made_from_the_hand_before_the_pile_is_shown()
+    public void Taking_the_pile_to_open_needs_the_minimum_in_one_meld_with_the_top_card()
     {
         var game = PreparedGameWithDiscard("7♣#1",
             ["7♠#1", "7♥#1", "K♣#1", "K♦#1", "K♥#1", "A♣#1", "A♦#1", "A♥#1", "Q♣#1", "J♣#1", "9♣#1"]);
@@ -330,15 +330,19 @@ public class CanastaGameTests
 
         Assert.True(game.TryTakeDiscard(0, out var error), error);
         Assert.Equal(faceDown, game.FaceDownCount);
-        Assert.True(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank == 7).ToArray(), null, out error), error);
+        var hand = game.Hand(0).ToArray();
+        Assert.False(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank == 7).ToArray(), null, out error));
+        Assert.Equal("Your first meld does not meet the minimum points.", error);
+        Assert.False(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank is 7 or 13).ToArray(), null, out error));
+        Assert.Equal("Your first meld does not meet the minimum points.", error);
+        Assert.Equal(hand, game.Hand(0));
+        Assert.Empty(game.TeamMelds(0));
         Assert.False(game.HasMelded(0));
         Assert.True(game.IsTakingDiscard);
         Assert.False(game.TryDiscard(0, game.Hand(0).First(card => card.Card.Rank == 12), out error));
         Assert.Equal("Meld the top card of the discard pile, or undo.", error);
 
-        Assert.True(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), null, out error), error);
-        Assert.True(game.IsTakingDiscard);
-        Assert.True(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank == Card.Ace).ToArray(), null, out error), error);
+        Assert.True(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank is 7 or 13 or Card.Ace).ToArray(), null, out error), error);
 
         Assert.True(game.HasMelded(0));
         Assert.False(game.IsTakingDiscard);
@@ -371,7 +375,9 @@ public class CanastaGameTests
         var pile = game.DiscardCount;
 
         Assert.True(game.TryTakeDiscard(0, out var error), error);
-        Assert.True(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank == 7).ToArray(), null, out error), error);
+        Assert.False(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank == 7).ToArray(), null, out error));
+        Assert.Equal("Your first meld does not meet the minimum points.", error);
+        Assert.Empty(game.TeamMelds(0));
         Assert.False(game.HasMelded(0));
         Assert.True(game.IsTakingDiscard);
         Assert.False(game.TryDraw(0, out error));
@@ -423,8 +429,8 @@ public class CanastaGameTests
             "5♠#1 6♠#1");
 
         Assert.True(game.TryTakeDiscard(0, out var error), error);
-        Assert.True(game.TryMeld(0, 9, Cards("9♥ 9♣ 9♦"), out error), error);
         Assert.True(game.TryMeld(0, 13, Cards("K♣ K♦ K♥ K♠").Concat(Cards("K♣ K♦ K♥").Select(card => card with { Copy = 2 })).ToArray(), out error), error);
+        Assert.True(game.TryMeld(0, 9, Cards("9♥ 9♣ 9♦"), out error), error);
         Assert.False(game.IsTakingDiscard);
         Assert.True(game.TryMeld(0, 12, Cards("Q♣ Q♦ Q♥"), out error), error);
         Assert.True(game.TryDiscard(0, CanastaCard.Parse("4♣#1"), out error), error);

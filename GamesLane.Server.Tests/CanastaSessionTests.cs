@@ -177,7 +177,7 @@ public class CanastaSessionTests
         Assert.False(hand.CanDiscard);
         Assert.False(hand.CanDraw);
         var game = Assert.IsType<CanastaState>(session.GetPublicState().Game);
-        Assert.Equal((0, "7♣#1", 1), (game.TakingDiscardSeat, game.Discard, game.DiscardCount));
+        Assert.Equal((0, null, 0), (game.TakingDiscardSeat, game.Discard, game.DiscardCount));
         Assert.Null(Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Bob)).Hands.Single().TakingDiscardCard);
 
         var restored = new CanastaSession("ABC123");

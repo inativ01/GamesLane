@@ -130,8 +130,8 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
             SeatOf(game.Dealer),
             SeatOf(game.Turn),
             game.DeckCount,
-            (game.TakingDiscardCard ?? game.Discard)?.ToString(),
-            game.IsTakingDiscard ? game.FaceDownCount + 1 : game.DiscardCount,
+            game.IsTakingDiscard ? null : game.Discard?.ToString(),
+            game.IsTakingDiscard ? game.FaceDownCount : game.DiscardCount,
             game.DiscardFrozen,
             [.. players.Select(p => new CanastaPlayerState(SeatOf(p), game.TeamOf(p), game.Hand(p).Count))],
             [.. Enumerable.Range(0, 2).Select(team => new CanastaTeamState(

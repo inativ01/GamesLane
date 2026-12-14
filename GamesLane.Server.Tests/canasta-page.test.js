@@ -615,13 +615,22 @@ test("the piles cannot be tapped once the player has drawn", () => {
     assert.equal(piles[1].children.length, 2);
 });
 
-test("while a player takes the discard pile it is faded and neither pile can be tapped", () => {
+test("while a player takes the discard pile it shows only its rest face down, faded, and neither pile can be tapped", () => {
     const { piles } = loadPiles({ seat: 0, canDraw: false, canMeld: true, canUndoTakingDiscard: true },
-        { deck: 40, discard: "7♣#1", discardCount: 4, discardFrozen: false, takingDiscardSeat: 0 });
+        { deck: 40, discard: null, discardCount: 3, discardFrozen: false, takingDiscardSeat: 0 });
 
     assert.deepEqual(piles.map((pile) => pile.disabled), [true, true]);
+    assert.equal(piles[1].children[0].text, "back");
     assert.ok(piles[1].children[0].classes.has("faded"));
-    assert.equal(piles[1].children[1].children[0], '{n} cards {"n":4}');
+    assert.equal(piles[1].children[1].children[0], '{n} cards {"n":3}');
+});
+
+test("while a player takes a discard pile of one card, the pile is empty", () => {
+    const { piles } = loadPiles({ seat: 0, canDraw: false, canMeld: true, canUndoTakingDiscard: true },
+        { deck: 40, discard: null, discardCount: 0, discardFrozen: false, takingDiscardSeat: 0 });
+
+    assert.equal(piles[1].children[0].className, "card yaniv-no-card");
+    assert.equal(piles[1].children[1].children[0], '{n} cards {"n":0}');
 });
 
 test("a player who must take the discard pile can tap only that pile", () => {

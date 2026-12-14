@@ -20,7 +20,7 @@ struct CanastaView: View {
                     }
                     VStack(spacing: 12) {
                         CardView(text: game.discard.map(RummyState.face), size: 30)
-                            .opacity(game.discard == nil ? 0.3 : game.takingDiscardSeat != nil ? 0.45 : 1)
+                            .opacity(game.takingDiscardSeat != nil ? (game.discardCount > 0 ? 0.45 : 0.3) : game.discard == nil ? 0.3 : 1)
                         Text(texts.t("{n} cards", ["n": game.discardCount]))
                         if game.discardFrozen {
                             Text(texts.t("Frozen")).bold().foregroundStyle(Theme.gold)

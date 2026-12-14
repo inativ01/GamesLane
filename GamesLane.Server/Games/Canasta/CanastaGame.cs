@@ -45,9 +45,10 @@ public record CanastaRoundResult(
 /// 1 and 3. Every round uses two decks and four jokers.
 /// <para>
 /// Taking the discard pile is done in two steps, as at the table: the top card goes into the player's hand and the rest
-/// of the pile waits face down, while the player melds the top card with cards from their own hand (and, to open, any
-/// other melds from their hand). Once the top card is melded and the team has opened, the rest of the pile joins the
-/// hand. Until then the player can undo, which puts back the hand, the team's melds and the pile as they were.
+/// of the pile waits face down, while the player melds the top card with cards from their own hand. Every meld must be
+/// legal on its own: a team that has not opened meets the minimum in one meld action (in Modern American, from its hand
+/// before the top card is melded). Once the top card is melded, the rest of the pile joins the hand. Until then the
+/// player can undo, which puts back the hand, the team's melds and the pile as they were.
 /// </para>
 /// </summary>
 public partial class CanastaGame
@@ -58,7 +59,6 @@ public partial class CanastaGame
     private readonly List<CanastaMeld>[] _melds = [[], []];
     private readonly int[] _scores = new int[2];
     private readonly List<CanastaCard>[] _redThrees = [[], []];
-    private readonly int[] _pickupPoints = new int[2];
     private readonly bool[] _opened;
     private readonly bool[] _meldedThisTurn;
     private readonly bool[] _hadMeldedAtTurnStart;
@@ -374,7 +374,6 @@ public partial class CanastaGame
         _melds[team].Clear();
         _melds[team].AddRange(_pickupUndoMelds);
         _opened[team] = _pickupUndoOpened;
-        _pickupPoints[team] = 0;
         _discardPile.AddRange(_pickupCards);
         _discardPile.Add(_pickupTop!);
         _discardFrozen = _pickupUndoFrozen;
@@ -525,7 +524,6 @@ public partial class CanastaGame
         }
 
         var team = TeamOf(player);
-        var opens = true;
         if (rank == 3)
         {
             if (cards.Count is < 3 or > 4 || cards.Any(c => !c.IsBlackThree)
@@ -563,7 +561,7 @@ public partial class CanastaGame
                 return false;
             }
 
-            var initialPoints = cards.Sum(CardValue) + _pickupPoints[team];
+            var initialPoints = cards.Sum(CardValue);
             var handCount = HandCountAfterPickup(player);
             var completesHand = cards.Count == handCount;
             var canGoOutAfterMeld = completesHand
@@ -587,8 +585,8 @@ public partial class CanastaGame
                 return false;
             }
 
-            opens = _opened[team] || initialPoints >= InitialMeldRequirement(_scores[team]) || canGoOutAfterMeld;
-            if (!opens && !IsTakingDiscard)
+            var opens = _opened[team] || initialPoints >= InitialMeldRequirement(_scores[team]) || canGoOutAfterMeld;
+            if (!opens)
             {
                 error = "Your first meld does not meet the minimum points.";
                 return false;
@@ -604,7 +602,7 @@ public partial class CanastaGame
             }
         }
 
-        CompleteMeld(player, team, cards, opens);
+        CompleteMeld(player, team, cards);
         return true;
     }
 
@@ -709,8 +707,8 @@ public partial class CanastaGame
             error = "You cannot meld down to one card unless you can go out.";
             return false;
         }
-        var opens = _opened[team] || cards.Sum(CardValue) + _pickupPoints[team] >= InitialMeldRequirement(_scores[team]) || canGoOut;
-        if (!opens && !IsTakingDiscard)
+        var opens = _opened[team] || cards.Sum(CardValue) >= InitialMeldRequirement(_scores[team]) || canGoOut;
+        if (!opens)
         {
             error = "Your first meld does not meet the minimum points.";
             return false;
@@ -728,7 +726,7 @@ public partial class CanastaGame
                 meld.Cards.AddRange(group);
             }
         }
-        CompleteMeld(player, team, cards, opens);
+        CompleteMeld(player, team, cards);
         return true;
     }
 
@@ -754,29 +752,20 @@ public partial class CanastaGame
             : null;
     }
 
-    // Takes the melded cards from the hand. A team opens with a meld that meets the minimum; while taking the discard
-    // pile, smaller melds add up towards it (in _pickupPoints). The pile being taken joins the hand once its top card is
-    // melded and the team has opened.
-    private void CompleteMeld(int player, int team, IReadOnlyList<CanastaCard> cards, bool opens)
+    // Takes the melded cards from the hand; every meld is legal on its own, so the team has opened. The pile being taken
+    // joins the hand once its top card is melded.
+    private void CompleteMeld(int player, int team, IReadOnlyList<CanastaCard> cards)
     {
         foreach (var card in cards)
         {
             _hands[player].Remove(card);
         }
 
-        if (opens)
-        {
-            _opened[team] = true;
-        }
-        else
-        {
-            _pickupPoints[team] += cards.Sum(CardValue);
-        }
-
+        _opened[team] = true;
         _meldedThisTurn[player] = true;
         LastAction = new CanastaAction(player, CanastaActionKind.Melded, cards.Count);
         Actions++;
-        if (_pickupTop is { } top && !_hands[player].Contains(top) && _opened[team])
+        if (_pickupTop is { } top && !_hands[player].Contains(top))
         {
             RevealPickup(player, team);
         }
@@ -820,12 +809,6 @@ public partial class CanastaGame
             {
                 return false;
             }
-        }
-
-        if (!_opened[TeamOf(player)] && _pickupPoints[TeamOf(player)] > 0)
-        {
-            error = "Your first meld does not meet the minimum points.";
-            return false;
         }
 
         if (_hands[player].Count == 1
@@ -917,8 +900,6 @@ public partial class CanastaGame
         {
             threes.Clear();
         }
-
-        Array.Clear(_pickupPoints);
         Array.Clear(_meldedThisTurn);
         Array.Clear(_hadMeldedAtTurnStart);
         Array.ForEach(_hands, hand => hand.Clear());
@@ -986,7 +967,6 @@ public partial class CanastaGame
     {
         Turn = (Turn + 1) % Players;
         _hasDrawn = false;
-        Array.Clear(_pickupPoints);
         ResetTurnMeldState(Turn);
     }
 
