@@ -7249,7 +7249,9 @@ main.canasta {
 }
 
 .canasta-cards .rp-slot:not(:last-child) {
+    flex: 1 1 calc(1.1 * var(--rp-card));
     min-width: calc(1.1 * var(--rp-card));
+    max-width: calc(1.6 * var(--rp-card));
 }
 
 main.canasta > * {
