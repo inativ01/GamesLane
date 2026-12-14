@@ -65,6 +65,100 @@ struct CanastaTexts {
         state.name(seat) ?? texts.t("Seat {n}", ["n": seat + 1])
     }
 
+    func cardCount(_ seat: Int) -> Int {
+        game.playersState.first { $0.seat == seat }?.cardCount ?? 0
+    }
+
+    /// A box on a team's side of the table: a label (only for red 3's, black 3's and a wild-card meld, since the cards
+    /// show the other ranks), its cards (for a complete canasta, only the card on top of its pile), and a note (a
+    /// canasta's number of cards and kind, or another meld's number of cards out of the seven of a canasta).
+    struct MeldItem: Equatable {
+        let label: String?
+        let cards: [String]
+        let stacked: Bool
+        let note: String?
+    }
+
+    /// A team's red 3's, then its complete canastas, then its other melds, each from most cards to fewest.
+    func items(_ team: CanastaState.Team) -> [MeldItem] {
+        let threes: [MeldItem] = team.redThrees.isEmpty ? [] : [MeldItem(
+            label: texts.t(game.variant == "ModernAmerican" ? "3's" : "Red 3's"), cards: team.redThrees, stacked: false, note: nil)]
+        let melds = team.melds.enumerated().sorted { first, second in
+            first.element.isCanasta != second.element.isCanasta ? first.element.isCanasta
+                : first.element.cards.count != second.element.cards.count ? first.element.cards.count > second.element.cards.count
+                : first.offset < second.offset
+        }
+        return threes + melds.map { entry in
+            let meld = entry.element
+            let label = meld.rank == 3 || meld.rank == 2 ? rank(meld.rank) : nil
+            if meld.isCanasta {
+                let kind = texts.t(meld.isNatural ? "Natural canasta" : "Mixed canasta")
+                return MeldItem(label: label, cards: [Self.topCard(meld)], stacked: true, note: "×\(meld.cards.count) · \(kind)")
+            }
+            return MeldItem(label: label, cards: meld.cards, stacked: false, note: meld.rank == 3 ? nil : "\(meld.cards.count)/7")
+        }
+    }
+
+    /// The card on top of a complete canasta squared up as at the table: a red natural card on a natural canasta, a
+    /// black one on a mixed canasta.
+    static func topCard(_ meld: CanastaState.Meld) -> String {
+        let naturals = meld.cards.filter { card in
+            let face = RummyState.face(card)
+            return face != "JOKER" && !face.hasPrefix("2")
+        }
+        let red = { (card: String) in RummyState.face(card).hasSuffix("♥") || RummyState.face(card).hasSuffix("♦") }
+        return naturals.first { red($0) == meld.isNatural } ?? naturals.first ?? meld.cards[0]
+    }
+
+    static let pileCardSize: CGFloat = 30
+    static let smallestMeldCardSize: CGFloat = 10
+    static let teamSpacing: CGFloat = 24
+    static let teamPadding: CGFloat = 18
+    static let teamHeadHeight: CGFloat = 52
+    static let meldSpacing: CGFloat = 12
+    static let meldPadding: CGFloat = 10
+    static let meldTextSpacing: CGFloat = 8
+    static let meldFontSize: CGFloat = 20
+
+    /// The largest card size, from the piles' size down to `smallestMeldCardSize`, at which every team's boxes (laid out
+    /// in rows as FlowLayout) fit its side of the table, `room`.
+    static func meldCardSize(_ teams: [[MeldItem]], in room: CGSize) -> CGFloat {
+        var size = pileCardSize
+        while size > smallestMeldCardSize && !teams.allSatisfy({ teamFits($0, size: size, in: room) }) {
+            size -= 1
+        }
+        return size
+    }
+
+    private static func teamFits(_ items: [MeldItem], size: CGFloat, in room: CGSize) -> Bool {
+        let width = room.width - 2 * teamPadding
+        var rows = 0
+        var x: CGFloat = 0
+        for item in items {
+            let itemWidth = meldWidth(item, size: size)
+            if itemWidth > width {
+                return false
+            }
+            if rows == 0 || x + meldSpacing + itemWidth > width {
+                rows += 1
+                x = itemWidth
+            } else {
+                x += meldSpacing + itemWidth
+            }
+        }
+        let rowHeight = 4.15 * size + 2 * meldPadding
+        let height = teamHeadHeight + 12 + CGFloat(rows) * rowHeight + CGFloat(max(rows - 1, 0)) * meldSpacing
+        return height + 2 * teamPadding <= room.height
+    }
+
+    // A box's width: its cards (overlapping as RummyCardRow, or a pile's top card and its edges), and its texts at about
+    // 0.6 of the font size a character.
+    static func meldWidth(_ item: MeldItem, size: CGFloat) -> CGFloat {
+        let cards = item.stacked ? 2.84 * size : (2.6 + 0.9 * CGFloat(max(item.cards.count - 1, 0))) * size
+        let texts = [item.label, item.note].compactMap { $0 }
+        return cards + texts.reduce(0) { $0 + CGFloat($1.count) * 0.6 * meldFontSize + meldTextSpacing } + 2 * meldPadding
+    }
+
     var status: String {
         switch game.phase {
         case "GameOver":
@@ -92,7 +186,7 @@ struct CanastaTexts {
     func rank(_ rank: Int) -> String {
         switch rank {
         case 2: return texts.t("Wild cards")
-        case 3: return texts.t("Black threes")
+        case 3: return texts.t("Black 3's")
         case 11: return "J"
         case 12: return "Q"
         case 13: return "K"

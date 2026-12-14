@@ -63,6 +63,7 @@ function loadCanastaInteraction(call = () => Promise.resolve()) {
     const context = vm.createContext({
         $, el: element, t: (text) => text, call, canasta: { sessionId: "test", refresh() {} },
         ResizeObserver: class { observe() {} },
+        addFitter() {},
         matchMedia: () => ({ matches: false, addEventListener() {} }),
     });
     const end = source.indexOf('const canasta = startSessionPage(');
@@ -566,7 +567,7 @@ function renderBottomTable(game) {
         item.classList = { toggle: (name, on) => { if (on) turns.push(children[0]); } };
         return item;
     };
-    const render = loadFunction("renderPlayers", {
+    const context = vm.createContext({
         el: withClassList,
         t: (text, values) => (values ? `${text} ${JSON.stringify(values)}` : text),
         seatLabel: (state, seat) => `seat ${seat}`,
@@ -574,10 +575,18 @@ function renderBottomTable(game) {
         canastaCardElement: (card) => `card ${card}`,
         canastaIsModern: () => false,
         rankName: (rank) => `rank ${rank}`,
+        canastaCardFace: (card) => card.split("#")[0],
+        canastaCardIsWild: (card) => /^(JOKER|2)/.test(card),
         TABLE_SHOWN_KEY: "canasta.tableShown",
         TABLE_IDS: {},
     });
-    render(game, {}, {});
+    const names = ["renderPlayers", "canastaMeldOrder", "canastaTopCard", "canastaMeldElement"];
+    const definitions = names.map((name) => {
+        const start = source.indexOf(`function ${name}(`);
+        return source.slice(start, source.indexOf("\n}\n", start) + 2);
+    });
+    vm.runInContext(`${definitions.join("\n")}\nthis.render = renderPlayers;`, context);
+    context.render(game, {}, {});
     return { ...table, turns };
 }
 
@@ -602,12 +611,13 @@ test("the bottom table has a box per team: its players with their cards, the pla
     assert.deepEqual(second.children[0], "seat 3");
     assert.equal(second.children[1].children[0], "🂠 14");
     assert.equal(score.children[0], '{points} points {"points":120}');
-    assert.deepEqual(melds.children[0].children.slice(1), ["card 7♥#1", "card 7♠#1", "card 7♣#1"]);
+    assert.deepEqual(melds.children[0].children[0].children, ["card 7♥#1", "card 7♠#1", "card 7♣#1"]);
+    assert.equal(melds.children[0].children[1].children[0], "3/7");
     assert.deepEqual(table.turns, ["seat 1"]);
     assert.equal(table.list[0].children[1].children[0].children[0], "No melds yet.");
 });
 
-test("a team's red threes are shown as cards before its melds, and two players have no team tag", () => {
+test("a team's red 3's are shown as cards before its melds, and two players have no team tag", () => {
     const table = renderBottomTable({
         players: 2, roundNumber: 1, target: 5000, phase: "Playing", turn: 0,
         playersState: [{ seat: 0, team: 0, cardCount: 15 }, { seat: 1, team: 1, cardCount: 15 }],
@@ -619,10 +629,70 @@ test("a team's red threes are shown as cards before its melds, and two players h
 
     const [head, melds] = table.list[0].children;
     assert.equal(head.children[0].children[0], "seat 0");
-    const [threes, empty] = melds.children;
-    assert.deepEqual(threes.children, [threes.children[0], "card 3♦#1", "card 3♥#2"]);
-    assert.equal(threes.children[0].children[0], "Red threes");
-    assert.equal(empty.children[0], "No melds yet.");
+    assert.equal(melds.children.length, 1);
+    const [label, cards] = melds.children[0].children;
+    assert.equal(label.children[0], "Red 3's");
+    assert.deepEqual(cards.children, ["card 3♦#1", "card 3♥#2"]);
+    assert.equal(table.list[1].children[1].children[0].children[0], "No melds yet.");
+});
+
+test("complete canastas come first as one card on a pile, then the other melds from most cards to fewest", () => {
+    const sevens = ["7♣#1", "7♥#1", "7♠#1", "7♦#1", "7♣#2", "7♥#2", "7♠#2"];
+    const table = renderBottomTable({
+        players: 2, roundNumber: 1, target: 5000, phase: "Playing", turn: 0,
+        playersState: [{ seat: 0, team: 0, cardCount: 5 }, { seat: 1, team: 1, cardCount: 9 }],
+        teams: [
+            { team: 0, seats: [0], score: 0, redThrees: ["3♦#1"], melds: [
+                { rank: 9, cards: ["9♣#1", "9♥#1", "9♠#1"], isCanasta: false, isNatural: true },
+                { rank: 8, cards: ["8♣#1", "8♠#1", "8♦#1", "2♣#1", "8♣#2"], isCanasta: false, isNatural: false },
+                { rank: 7, cards: sevens, isCanasta: true, isNatural: true },
+                { rank: 13, cards: ["K♣#1", "K♠#1", "JOKER#1", "K♥#1", "K♣#2", "K♠#2", "K♦#1"], isCanasta: true, isNatural: false },
+                { rank: 3, cards: ["3♣#1", "3♠#1", "3♣#2"], isCanasta: false, isNatural: true },
+            ] },
+            { team: 1, seats: [1], score: 0, redThrees: [], melds: [] },
+        ],
+    });
+
+    const items = table.list[0].children[1].children;
+    assert.equal(items[0].children[0].children[0], "Red 3's");
+    const [natural, mixed, eights, nines, threes] = items.slice(1);
+    assert.equal(natural.children[0].className, "canasta-meld-cards canasta-stack");
+    assert.deepEqual(natural.children[0].children, ["card 7♥#1"]);
+    assert.equal(natural.children[1].children[0], "×7");
+    assert.equal(natural.children[2].children[0], "Natural canasta");
+    assert.deepEqual(mixed.children[0].children, ["card K♣#1"]);
+    assert.equal(mixed.children[2].children[0], "Mixed canasta");
+    assert.equal(eights.children[1].children[0], "5/7");
+    assert.equal(nines.children[1].children[0], "3/7");
+    assert.equal(threes.children[0].children[0], "Black 3's");
+    assert.equal(threes.children.length, 2);
+});
+
+function fitMelds(tv, fitsUpTo) {
+    const properties = new Map();
+    const teams = {
+        scrollWidth: 100, clientWidth: 100,
+        style: { setProperty: (name, value) => properties.set(name, value), removeProperty: (name) => properties.delete(name) },
+    };
+    const size = () => parseFloat(properties.get("--canasta-meld-card") ?? "12");
+    const body = { hidden: false, getBoundingClientRect: () => ({ bottom: size() <= fitsUpTo ? 900 : 1100 }) };
+    const fit = loadFunction("fitCanastaMelds", {
+        $: (id) => (id === "canasta-teams" ? teams : body),
+        document: { querySelector: () => ({}) },
+        getComputedStyle: () => ({ fontSize: "40px" }),
+        screenBottom: () => 1000,
+        scrollY: 0,
+        tvDisplay: tv,
+    });
+    fit();
+    return properties.get("--canasta-meld-card");
+}
+
+test("on a TV the melds' cards are as large as fits the screen, but no larger than the piles' cards", () => {
+    assert.equal(fitMelds(false, 100), undefined);
+    assert.equal(fitMelds(true, 100), "40px");
+    const size = parseFloat(fitMelds(true, 25));
+    assert.ok(size <= 25 && size > 24, `${size}`);
 });
 
 // A card face for the pile tests: its text, and the classes it is given.

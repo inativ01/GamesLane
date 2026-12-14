@@ -133,7 +133,7 @@ GamesLane.Server/              ASP.NET Core backend
     spades.html/.js            Spades page, using tricks.js
     dominoes.html/.js          Dominoes page, using dominoes-layout.js and shared trick-taking components
     rummy.html/.js             Rummy page, using shared trick-taking components
-    canasta.html/.js           Canasta page, built like Rummy's with tricks.js: top table (stock and discard piles, tappable to draw; round result), the player's private hands, bottom table (a box per team: its players with their cards, its score, red threes and melds; options); a TV (`tvDisplay`) hides the hands
+    canasta.html/.js           Canasta page, built like Rummy's with tricks.js: top table (stock and discard piles, tappable to draw; round result), the player's private hands, bottom table (a box per team: its players with their cards, its score, red 3's, then complete canastas as one card on a pile and the other melds as overlapping cards, by number of cards; on a TV `fitCanastaMelds` sizes the melds' cards to fit the screen, up to the piles' size; options); a TV (`tvDisplay`) hides the hands
     spit.html/.js              Speed page
     wolf-and-sheep.html/.js    Wolf and Sheep page, with a board of squares
     mancala.html/.js           Mancala page
@@ -185,14 +185,14 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 41,032 | 27,863 |
-| CSS | 7,365 | 5,981 |
+| CSS | 7,388 | 5,996 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 6,076 | 5,773 |
 | Java | 446 | 341 |
-| JavaScript | 21,250 | 18,827 |
-| Swift | 8,770 | 7,531 |
+| JavaScript | 21,372 | 18,933 |
+| Swift | 8,924 | 7,659 |
 | TypeScript | 40 | 27 |
-| **Total** | **85,237** | **66,513** |
+| **Total** | **85,536** | **66,762** |
 
 ## Sessions and seats
 
@@ -671,7 +671,7 @@ Wolf and Sheep, Mancala and Nine Men's Morris decode their public boards in `Boa
 
 For Dominoes, `DominoesLayout` runs the shared `dominoes-layout.js` through JavaScriptCore to calculate a board for the available space.
 
-Canasta's `CanastaState` and `CanastaView` use the public teams, melds, discard, player card counts and results; player hands remain private. While a player is taking the discard pile (`takingDiscardSeat`), the status names them and the pile's top card is faded, as on the web TV.
+Canasta's `CanastaState` and `CanastaView` use the public teams, melds, discard, player card counts and results; player hands remain private. While a player is taking the discard pile (`takingDiscardSeat`), the status names them and the pile is faded, as on the web TV. Each team's box shows its players with their cards and its `CanastaTexts.items` (red 3's, complete canastas as a pile's top card, other melds by number of cards), at the largest card size up to the piles' at which both teams fit (`meldCardSize`).
 
 **Project:** `GamesLane.tvOS/GamesLane.xcodeproj` (tvOS 18 or later, SwiftUI; requires Xcode 26+), a separate project, not a target in `GamesLane.Mobile/ios/App/App.xcodeproj`, which Capacitor's `cap sync` rewrites. Its folders are synchronized groups, so a file added to `GamesLane/` or `GamesLaneTests/` is in the app or the tests without editing the project.
 - Bundle ID `com.gameslane.app`, the iPhone app's, so the App Store offers both as one app (universal purchase, one listing); team `7Z69JFQYCV`. No third-party packages.

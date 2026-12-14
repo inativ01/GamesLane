@@ -64,6 +64,40 @@ final class CardGamesTests: XCTestCase {
         XCTAssertTrue(CanastaTexts(game: american, state: labels.state, texts: .english).info.contains("Modern American Canasta"))
     }
 
+    func testCanastaTeamShowsRedThreesFirstThenCanastasAsPilesThenMeldsByCount() throws {
+        let sevens = ["7♣#1", "7♥#1", "7♠#1", "7♦#1", "7♣#2", "7♥#2", "7♠#2"]
+        let value: [String: Any] = [
+            "players": 2, "target": 5000, "roundNumber": 1, "phase": "Playing", "dealer": 1, "turn": 0,
+            "deck": 40, "discard": "9♣#2", "discardCount": 3, "discardFrozen": false,
+            "playersState": [["seat": 0, "team": 0, "cardCount": 5], ["seat": 1, "team": 1, "cardCount": 9]],
+            "teams": [["team": 0, "seats": [0], "score": 0, "hasMelded": true, "redThrees": ["3♦#1"], "melds": [
+                ["rank": 9, "cards": ["9♣#1", "9♥#1", "9♠#1"], "isCanasta": false, "isNatural": true],
+                ["rank": 13, "cards": ["K♣#1", "JOKER#1", "K♥#1", "K♣#2", "K♠#2", "K♦#1", "K♠#1"], "isCanasta": true, "isNatural": false],
+                ["rank": 8, "cards": ["8♣#1", "8♠#1", "8♦#1", "2♣#1", "8♣#2"], "isCanasta": false, "isNatural": false],
+                ["rank": 7, "cards": sevens, "isCanasta": true, "isNatural": true],
+            ]], ["team": 1, "seats": [1], "score": 0, "hasMelded": false, "redThrees": [], "melds": []]],
+            "actions": 4, "lastResult": NSNull(), "winners": [],
+        ]
+        guard case .canasta(let game) = try TestSession.game("Canasta", value, names: ["Ada", "Ben"]) else {
+            return XCTFail("Expected Canasta")
+        }
+        let labels = CanastaTexts(game: game, state: try TestSession.state("Canasta", value, names: ["Ada", "Ben"]), texts: .english)
+        let items = labels.items(game.teams[0])
+
+        XCTAssertEqual(items.map(\.label), ["Red 3's", nil, nil, nil, nil])
+        XCTAssertEqual(items[1], CanastaTexts.MeldItem(label: nil, cards: ["7♥#1"], stacked: true, note: "×7 · Natural canasta"))
+        XCTAssertEqual(items[2], CanastaTexts.MeldItem(label: nil, cards: ["K♣#1"], stacked: true, note: "×7 · Mixed canasta"))
+        XCTAssertEqual(items[3].note, "5/7")
+        XCTAssertEqual(items[4].note, "3/7")
+        XCTAssertEqual(labels.items(game.teams[1]), [])
+        XCTAssertEqual(labels.cardCount(1), 9)
+
+        let roomy = CanastaTexts.meldCardSize([items], in: CGSize(width: 900, height: 600))
+        let tight = CanastaTexts.meldCardSize([items], in: CGSize(width: 900, height: 250))
+        XCTAssertEqual(roomy, CanastaTexts.pileCardSize)
+        XCTAssertLessThan(tight, roomy)
+    }
+
     private let four = ["Ada", "Ben", "Cleo", "Dan"]
 
     private func rich(_ changes: [String: Any] = [:]) throws -> RichManPoorManTexts {

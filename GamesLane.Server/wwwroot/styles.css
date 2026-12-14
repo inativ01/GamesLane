@@ -7270,15 +7270,39 @@ button.canasta-pile .card.faded {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.3rem;
     padding: 0.35rem;
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 0.5rem;
 }
 
+/* A meld's cards overlap from left to right, each but the last showing only its corner (0.9em of its 2.6em), as the
+   Apple TV app's RummyCardRow. On a TV, fitCanastaMelds in canasta.js sets --canasta-meld-card. */
+.canasta-meld-cards {
+    display: inline-flex;
+}
+
 .canasta-meld .card {
-    width: 2rem;
-    height: 2.9rem;
+    font-size: var(--canasta-meld-card, 0.77rem);
+}
+
+.canasta-meld-cards .card + .card {
+    margin-left: -1.7em;
+}
+
+/* A complete canasta, squared up: its top card on the edges of the cards under it. */
+.canasta-stack {
+    padding: 0 0.25rem 0.25rem 0;
+}
+
+.canasta-stack .card {
+    box-shadow: 0.12em 0.12em 0 #d8d2c8, 0.24em 0.24em 0 #b9b2a6, 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.canasta-meld-count {
+    font-size: 0.85em;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 /* A choice of meld for each selected wild card, when they can be shared between melds. */
@@ -7352,8 +7376,7 @@ button.canasta-card:disabled {
     }
 
     .canasta-meld .card {
-        width: 1.8rem;
-        height: 2.61rem;
+        font-size: var(--canasta-meld-card, 0.69rem);
     }
 }
 

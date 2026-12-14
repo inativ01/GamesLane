@@ -398,21 +398,67 @@ function renderPlayers(game, state, view) {
             el("strong", "trick-player-score", t("{points} points", { points: team.score }))));
         const melds = el("div", "canasta-melds");
         if (team.redThrees.length) {
-            melds.append(el("div", "canasta-meld", el("strong", "", t(canastaIsModern() ? "Threes" : "Red threes")),
-                ...team.redThrees.map((card) => canastaCardElement(card))));
+            melds.append(el("div", "canasta-meld", el("strong", "", t(canastaIsModern() ? "3's" : "Red 3's")),
+                el("span", "canasta-meld-cards", ...team.redThrees.map((card) => canastaCardElement(card)))));
         }
-        for (const meld of team.melds) {
-            const row = el("div", "canasta-meld");
-            row.append(el("strong", "", meld.rank === 3 ? t("Black threes") : rankName(meld.rank)));
-            if (meld.isCanasta) row.append(el("span", "canasta-badge", meld.isNatural ? t("Natural canasta") : t("Mixed canasta")));
-            for (const card of meld.cards) row.append(canastaCardElement(card));
-            melds.append(row);
-        }
-        if (!team.melds.length) melds.append(el("p", "canasta-empty", t("No melds yet.")));
+        for (const meld of canastaMeldOrder(team.melds)) melds.append(canastaMeldElement(meld));
+        if (!team.melds.length && !team.redThrees.length) melds.append(el("p", "canasta-empty", t("No melds yet.")));
         section.append(melds);
         return section;
     }));
 }
+
+// A team's melds in the order shown: complete canastas first, then the others, each from most cards to fewest.
+function canastaMeldOrder(melds) {
+    return [...melds].sort((a, b) => Number(b.isCanasta) - Number(a.isCanasta) || b.cards.length - a.cards.length);
+}
+
+// The card on top of a complete canasta squared up as at the table: a red natural card on a natural canasta, a black
+// one on a mixed canasta.
+function canastaTopCard(meld) {
+    const naturals = meld.cards.filter((card) => !canastaCardIsWild(card));
+    const red = (card) => /[♥♦]$/.test(canastaCardFace(card));
+    return naturals.find((card) => red(card) === meld.isNatural) ?? naturals[0] ?? meld.cards[0];
+}
+
+// A meld on the bottom table: a complete canasta as one card on a pile, with its number of cards and its kind; any other
+// meld as overlapping cards showing their corners, with its number of cards out of the seven of a canasta. Only black
+// 3's and a wild-card meld are named, since the cards show the other ranks.
+function canastaMeldElement(meld) {
+    const row = el("div", "canasta-meld");
+    if (meld.rank === 3 || meld.rank === 2) row.append(el("strong", "", meld.rank === 3 ? t("Black 3's") : rankName(2)));
+    if (meld.isCanasta) {
+        row.append(el("span", "canasta-meld-cards canasta-stack", canastaCardElement(canastaTopCard(meld))),
+            el("span", "canasta-meld-count", `×${meld.cards.length}`),
+            el("span", "canasta-badge", meld.isNatural ? t("Natural canasta") : t("Mixed canasta")));
+    } else {
+        row.append(el("span", "canasta-meld-cards", ...meld.cards.map((card) => canastaCardElement(card))));
+        if (meld.rank !== 3) row.append(el("span", "canasta-meld-count", `${meld.cards.length}/7`));
+    }
+    return row;
+}
+
+// On a TV, the melds' cards are as large as lets the bottom table fit the screen, but no larger than the piles' cards.
+function fitCanastaMelds() {
+    const teams = $("canasta-teams");
+    teams.style.removeProperty("--canasta-meld-card");
+    const pile = document.querySelector("#canasta-piles .card");
+    if (!tvDisplay || !pile || $("canasta-table-body").hidden) return;
+    const fits = () => $("canasta-table-body").getBoundingClientRect().bottom + scrollY <= screenBottom() - 4
+        && teams.scrollWidth <= teams.clientWidth + 1;
+    let low = 8;
+    let high = parseFloat(getComputedStyle(pile).fontSize);
+    teams.style.setProperty("--canasta-meld-card", `${high}px`);
+    if (fits()) return;
+    while (high - low > 0.5) {
+        const size = (low + high) / 2;
+        teams.style.setProperty("--canasta-meld-card", `${size}px`);
+        if (fits()) low = size; else high = size;
+    }
+    teams.style.setProperty("--canasta-meld-card", `${low}px`);
+}
+
+addFitter(fitCanastaMelds);
 
 // How much of a card, from its button's left edge, shows its top-left corner (rank and suit). GamesLane cards measure
 // their corner; the classic card art has its index in about the left fifth of the card.
