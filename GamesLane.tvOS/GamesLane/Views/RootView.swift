@@ -30,6 +30,7 @@ struct RootView: View {
         }
         .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
         .environment(\.locale, Locale(identifier: texts.code))
+        .environment(\.cardLook, CardLook(model.status?.viewer))
         .onChange(of: model.screen, initial: true) { _, screen in
             // The screen saver stays away while a game or its lobby is on screen.
             UIApplication.shared.isIdleTimerDisabled = [TvModel.Screen.lobby, .game].contains(screen)
@@ -73,7 +74,7 @@ struct GameView: View {
         case .backgammon(let game): BackgammonView(game: game, state: state, texts: texts, server: server)
         case .richManPoorMan(let game): RichManPoorManView(game: game, state: state, texts: texts, server: server)
         case .fiveDice(let game): FiveDiceView(game: game, state: state, texts: texts, server: server)
-        case .finalCard(let game): FinalCardView(game: game, state: state, texts: texts, server: server)
+        case .finalCard(let game): FinalCardView(game: game, state: state, texts: texts, server: server).environment(\.cardLook, CardLook())
         case .yaniv(let game): YanivView(game: game, state: state, texts: texts, server: server)
         case .hearts(let game): HeartsView(game: game, state: state, texts: texts, server: server)
         case .spades(let game): SpadesView(game: game, state: state, texts: texts, server: server)

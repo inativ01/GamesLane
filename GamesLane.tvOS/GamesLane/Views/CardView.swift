@@ -5,17 +5,24 @@ import SwiftUI
 /// all in the suit's color. "JOKER" is the joker; nil is a face-down card. Also Final Card's cards: "0♥" to "9♥", "S♥"
 /// (Skip), "R♥" (Reverse), "+2♥", "+♥", "STAR♥" (a star-shaped road), and like the joker "COLOR", "+4", "+3", "+3X"
 /// (crossed out), "STAR" (a transparent star-shaped road) and "CROWN". Everything is sized from `size`, the card's font size (the card
-/// is 2.6 × 3.9 of it).
+/// is 2.6 × 3.9 of it). The cards follow the `cardLook` of the environment: in black and red, or Byron Knoll's classic
+/// cards, which have no pictures for Final Card's cards, so those stay GamesLane cards.
 struct CardView: View {
     let text: String?
     var size: CGFloat = 30
+    @Environment(\.cardLook) private var look
+
+    private var twoColors: Bool { look.twoColors }
 
     static let jokerColors: [Color] = [Color(hex: 0xD62828), Color(hex: 0x23913A), Color(hex: 0xE5A400), Color(hex: 0x1D5BD6)]
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 0.3 * size)
         ZStack {
-            if let text {
+            if let text, let picture = look.classicPicture(text) {
+                Color.white
+                Image(picture).resizable().scaledToFit()
+            } else if let text {
                 shape.fill(LinearGradient(stops: [.init(color: .white, location: 0.6), .init(color: Color(hex: 0xF3EEE6), location: 1)],
                                           startPoint: UnitPoint(x: 0.33, y: 0), endPoint: UnitPoint(x: 0.67, y: 1)))
                 switch text {
@@ -49,7 +56,7 @@ struct CardView: View {
     private func face(_ text: String) -> some View {
         let suit = text.last ?? " "
         let rank = String(text.dropLast())
-        let color = CardShapes.suitColors[suit] ?? CardShapes.ink
+        let color = twoColors ? Self.twoColorSuit(suit) : (CardShapes.suitColors[suit] ?? CardShapes.ink)
         return ZStack {
             if CardShapes.suit(suit) != nil {
                 SuitShape(suit: suit).fill(color.opacity(0.2)).frame(width: 2.5 * size, height: 2.5 * size)
@@ -67,6 +74,10 @@ struct CardView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(0.2 * size)
         }
+    }
+
+    static func twoColorSuit(_ suit: Character) -> Color {
+        suit == "♥" || suit == "♦" ? CardLook.red : CardShapes.ink
     }
 
     private func corner(_ rank: String, _ suit: Character, _ color: Color) -> some View {
@@ -89,18 +100,19 @@ struct CardView: View {
     // written downwards in the top left and (upside down) bottom right corners, each character in a suit color in turn.
     private func jokerCard<Centre: View>(word: String, transparentStar: Bool = false, @ViewBuilder centre: () -> Centre) -> some View {
         ZStack {
-            Octagon().opacity(transparentStar ? 0.55 : 0.28).frame(width: 2.6 * size, height: 2.6 * size)
+            Octagon(twoColors: twoColors).opacity(transparentStar ? 0.55 : 0.28).frame(width: 2.6 * size, height: 2.6 * size)
             centre()
             corners(jokerWord(word), top: 0.22)
         }
     }
 
     private func jokerWord(_ word: String) -> some View {
-        VStack(spacing: -0.05 * 0.34 * size) {
+        let colors = twoColors ? CardLook.blackAndRed : Self.jokerColors
+        return VStack(spacing: -0.05 * 0.34 * size) {
             ForEach(Array(word.enumerated()), id: \.offset) { index, character in
                 Text(String(character))
                     .font(.system(size: 0.34 * size, weight: .black))
-                    .foregroundStyle(Self.jokerColors[index % 4])
+                    .foregroundStyle(colors[index % colors.count])
             }
         }
         .fixedSize()
@@ -162,11 +174,56 @@ struct CardView: View {
     }
 }
 
+/// How cards are drawn: the profile's card style and card colors of the user whose games the TV shows (`TvViewer`).
+/// GamesLane cards in four colors by default.
+struct CardLook: Equatable {
+    /// Byron Knoll's classic cards rather than GamesLane cards.
+    var classic = false
+    /// Black clubs and spades and red hearts and diamonds rather than four suit colors.
+    var twoColors = false
+
+    static let red = Color(hex: 0xC0281B)
+    static let blackAndRed: [Color] = [red, CardShapes.ink]
+
+    init(classic: Bool = false, twoColors: Bool = false) {
+        self.classic = classic
+        self.twoColors = twoColors
+    }
+
+    /// The viewer's cards, or the default ones without a viewer or for unknown values.
+    init(_ viewer: TvViewer?) {
+        self.init(classic: viewer?.cards == "Classic", twoColors: viewer?.cardColors == "BlackRed")
+    }
+
+    private static let ranks: [String: String] = ["2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9",
+                                                  "10": "10", "J": "jack", "Q": "queen", "K": "king", "A": "ace"]
+    private static let suits: [Character: String] = ["♣": "clubs", "♦": "diamonds", "♥": "hearts", "♠": "spades"]
+
+    /// The picture of a classic card in the assets (`ByronKnoll/<name>`, as `bkCardImagePath` in common.js), or nil for
+    /// GamesLane cards and the cards it has no picture for. The pictures in four colors end with `_four` (hearts are the
+    /// same in both).
+    func classicPicture(_ text: String) -> String? {
+        guard classic else { return nil }
+        let four = twoColors ? "" : "_four"
+        if text == "JOKER" { return "ByronKnoll/black_joker\(four)" }
+        guard let suitCharacter = text.last, let suit = Self.suits[suitCharacter] else { return nil }
+        guard let name = Self.ranks[String(text.dropLast())] else { return nil }
+        return "ByronKnoll/\(name)_of_\(suit)\(suit == "hearts" ? "" : four)"
+    }
+}
+
+extension EnvironmentValues {
+    /// How the cards below are drawn (see `CardLook`).
+    @Entry var cardLook = CardLook()
+}
+
 /// Eight slices from the middle in the four suit colors in turn (the joker's silhouette).
 struct Octagon: View {
+    var twoColors = false
+
     var body: some View {
         Canvas { context, size in
-            let colors: [Color] = [Color(hex: 0xD62828), Color(hex: 0x23913A), Color(hex: 0xE5A400), Color(hex: 0x1D5BD6)]
+            let colors = twoColors ? CardLook.blackAndRed : CardView.jokerColors
             let scale = min(size.width, size.height) / 100
             func corner(_ i: Int) -> CGPoint {
                 let angle = (22.5 + 45 * Double(i)) * .pi / 180
@@ -178,7 +235,7 @@ struct Octagon: View {
                 slice.addLine(to: corner(i))
                 slice.addLine(to: corner(i + 1))
                 slice.closeSubpath()
-                context.fill(slice, with: .color(colors[i % 4]))
+                context.fill(slice, with: .color(colors[i % colors.count]))
             }
         }
     }

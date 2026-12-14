@@ -2679,6 +2679,18 @@ button.morris-point:disabled {
 .card.clubs { color: #23913a; }
 .card.diamonds { color: #e5a400; }
 .card.spades { color: #1d5bd6; }
+.card.two-color.hearts, .card.two-color.diamonds { color: #c0281b; }
+.card.two-color.clubs, .card.two-color.spades { color: #1d1a17; }
+.card.two-color .joker-word span:nth-child(odd) { color: #c0281b; }
+.card.two-color .joker-word span:nth-child(even) { color: #1d1a17; }
+
+.bk-card-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: inherit;
+}
 
 /* Rank and suit in block letters, in the top left and (upside down) bottom right corners. */
 .card-corner {
@@ -2761,20 +2773,20 @@ svg.card-suit {
 /* A card in a hand that cannot be played (Final Card, Hearts, Spades): greyed and darker, but solid so the overlapping
    cards do not show through it. On the GamesLane cards, the suit's large silhouette keeps its color, so the suit still
    shows. */
-.card.unplayable.classic {
+.card.unplayable.bk-card {
     filter: grayscale(0.7) brightness(0.85);
 }
 
-.card.unplayable:not(.classic) {
+.card.unplayable:not(.bk-card) {
     background: linear-gradient(160deg, #d9d9d9 60%, #cfcac2);
 }
 
-.card.unplayable:not(.classic) > :not(.card-face),
-.card.unplayable:not(.classic) .card-face > :not(.card-silhouette) {
+.card.unplayable:not(.bk-card) > :not(.card-face),
+.card.unplayable:not(.bk-card) .card-face > :not(.card-silhouette) {
     filter: grayscale(1) brightness(0.85);
 }
 
-.card.unplayable:not(.classic) .card-face > .card-road {
+.card.unplayable:not(.bk-card) .card-face > .card-road {
     filter: grayscale(1) brightness(0.85) drop-shadow(0 0.03em 0.04em rgba(0, 0, 0, 0.4));
 }
 
@@ -2932,119 +2944,6 @@ svg.card-suit {
 }
 
 .card.crown .joker-word span { color: var(--gold); }
-
-/* The classic cards (the profile's card style): red hearts and diamonds, black clubs and spades, rank and suit in the
-   top left and (upside down) bottom right corners, and pips or a framed figure in the middle. */
-.card.classic.red {
-    color: #c0281b;
-}
-
-.classic-corner {
-    position: absolute;
-    top: 0.22em;
-    left: 0.22em;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-size: 0.62em;
-    letter-spacing: -0.04em;
-}
-
-.classic-corner.bottom {
-    top: auto;
-    left: auto;
-    right: 0.22em;
-    bottom: 0.22em;
-    transform: rotate(180deg);
-}
-
-.classic-suit {
-    font-size: 0.9em;
-}
-
-/* The middle of a classic card, between the corners. Pips are placed by the script in % of this area. */
-.classic-face {
-    position: absolute;
-    inset: 0.35em 0.45em;
-}
-
-.pip {
-    position: absolute;
-    font-size: 0.6em;
-    transform: translate(-50%, -50%);
-}
-
-.pip.flipped {
-    transform: translate(-50%, -50%) rotate(180deg);
-}
-
-.classic-face.ace {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.ace-pip {
-    font-size: 1.7em;
-    filter: drop-shadow(0 0 0.04em currentColor);
-}
-
-/* Classic jack, queen and king: a framed picture on a plain cream background. */
-.classic-face.court {
-    inset: 0.4em 0.68em;
-}
-
-.court-frame {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 0.05em solid currentColor;
-    border-radius: 0.12em;
-    background: linear-gradient(160deg, #fdf9f1, #f4ead8);
-}
-
-.court-figure {
-    font-size: 1.15em;
-    font-weight: 400;
-}
-
-.court-suit {
-    position: absolute;
-    top: 0.12em;
-    left: 0.14em;
-    font-size: 0.45em;
-}
-
-.court-suit.bottom {
-    top: auto;
-    left: auto;
-    right: 0.14em;
-    bottom: 0.12em;
-    transform: rotate(180deg);
-}
-
-/* A classic joker: a big 🃏 with the word under it. */
-.card.classic.joker {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.15em;
-    background: linear-gradient(160deg, #fff 40%, #f1e3ff);
-    color: #5b2a86;
-}
-
-.classic-joker-face {
-    font-size: 1.5em;
-    font-weight: 400;
-}
-
-.classic-joker-word {
-    font-size: 0.38em;
-    letter-spacing: 0.08em;
-}
 
 /* Cards that replaced a joker on the table: stacked in one column in a gold frame, as one slot. Each card covers the
    one before it except its top, so the earlier cards' corner (rank and suit) still shows, and lies at a slight angle. */
@@ -4427,6 +4326,22 @@ button.danger:not(:disabled):hover {
 .cards-page h3 {
     margin: 1.2rem 0 0.4rem;
     font-size: 1rem;
+}
+
+.cards-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin: 0.8rem 0;
+}
+
+.cards-options fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin: 0;
+    border: 1px solid var(--line, #888);
+    border-radius: var(--radius);
 }
 
 .cards-row {

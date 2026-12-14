@@ -39,7 +39,8 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 - **Preferences:** tap **Preferences** to unfold it.
   - **Chat in games:** turn it off to hide the chat.
   - **Sounds:** turn it off to silence GamesLane. Browsers play sounds only once you have tapped the page. On an iPhone, GamesLane's sounds play alongside your music or podcast without stopping it, and the silent switch mutes them.
-  - <a id="card-style"></a>**Card style:** **GamesLane** (each suit in its own color) or **Classic cards**.
+  - <a id="card-style"></a>**Card style:** **GamesLane** or **Byron Knoll Classic**.
+  - **Card colors:** **4 colors** or **Black / Red**. Final Card always uses four colors.
 - **TVs** (with an account): tap **TVs** to unfold it. Its title shows the TV your games are on, or how many TVs are paired. Pair a TV showing its GamesLane pairing code, and watch your games on it; see [Watching on a TV](#watching-on-a-tv).
 - **Log out** is next to your account type, under your name; **Delete account** is at the bottom. Logging in or out during a game keeps your seats.
 - You stay logged in for 30 days after your last visit. An account not used for 30 days is deleted.
@@ -200,7 +201,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Rummy
 
-- Rummy is played with GamesLane cards, in your card style. The cards of each set on the table overlap, each showing its corner (rank and suit), and the last one in full; your hand overlaps the same way.
+- Rummy uses your card style. The cards of each set on the table overlap, each showing its corner (rank and suit), and the last one in full; your hand overlaps the same way.
 - The **First meld** option can require your first play to include a run, as well as meeting the **First play** points requirement.
 - The last card you draw stays highlighted until your next turn.
 - On your turn, drag a card from your hand to a set (or an empty part of the table to start a new set), or drag a card on the table to another set. You can also tap a card to pick it up (it is raised), then tap a set, **New set**, or your hand (for a card you played this turn) to put it there. Tap the picked card again to put it down.
@@ -236,7 +237,7 @@ With the GamesLane app on a TV, the TV shows the games you open, as someone watc
 - **Run as a TV** (tablets and computers): on the main screen, under the private and public games, tap **Run as a TV** to turn the screen you are on into a TV, in the browser or the GamesLane app. The TV is named from its device type and, when available, model; otherwise, its platform. It is shown on screens wider than 600 pixels, so a phone held sideways counts too, and it is not remembered: tap it again the next time. There is no way back in the TV screen except the browser's Back button, or closing and reopening the app.
 
 - **Pairing** (with an account): open GamesLane on the TV. It shows the GamesLane name above a QR code and a code (a new one every 10 minutes, and after each use), with the names of the accounts already paired with it. Scan the QR code with your phone (it opens the GamesLane app if the phone has it, otherwise the website), or open your profile, unfold **TVs**, tap **+ Pair a TV** (once you have a TV paired), enter the code, then tap **Pair TV**. As a guest, you are first asked to log in or create an account. You can pair several TVs, and a TV can be paired with several accounts.
-- **Watch on TV:** in your profile, under **TVs**, turn on **Watch on TV** for a TV that is open (**Ready**). From then on, the games you open in this tab show on the TV too, in your language, until you close the tab or turn Watch on TV off. Between games, the TV says it is waiting for you.
+- **Watch on TV:** in your profile, under **TVs**, turn on **Watch on TV** for a TV that is open (**Ready**). From then on, the games you open in this tab show on the TV too, in your language and with your card style and card colors, until you close the tab or turn Watch on TV off. Between games, the TV says it is waiting for you.
 - A TV shows one person's games at a time: while it shows yours, the others who paired it see **Showing another player's games** and cannot turn it on. Your games show on one TV at a time: turning on another TV stops the first.
 - Watch on TV stops when the TV app, or all your GamesLane pages, have been closed for a minute.
 - **Unpair** removes a TV from your profile. A TV you have not paired again or watched on for 90 days is unpaired by itself.

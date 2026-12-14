@@ -206,7 +206,7 @@ test("TV game headers space the key between the QR code and game code, including
 
 test("the session header hides the role then the key only when needed, and restores them", () => {
     const root = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
-    const common = fs.readFileSync(path.join(root, "common.js"), "utf8");
+    const common = fs.readFileSync(path.join(root, "common.js"), "utf8").replace(/\r\n/g, "\n");
     const start = common.indexOf("    function fitSessionInfo() {");
     const end = common.indexOf("\n    }\n", start);
     assert.ok(start >= 0 && end >= 0);

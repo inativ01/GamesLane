@@ -306,7 +306,7 @@ public partial class TranslationsTests
         var pages = Regex.Match(tv, @"const TV_GAME_PAGES = \{(.*?)\};", RegexOptions.Singleline).Groups[1].Value;
         var listed = Regex.Matches(pages, @"(\w+): ""([^""]+)""").ToDictionary(match => match.Groups[1].Value, match => match.Groups[2].Value);
         Assert.Equal(Enum.GetValues<GameType>().ToDictionary(type => type.ToString(), GameSessionStore.PageFor), listed);
-        Assert.Contains("&display=tv&lang=", tv);
+        Assert.Contains("display: \"tv\", lang: languageCode", tv);
 
         var common = File.ReadAllText(Path.Combine(Wwwroot, "common.js"));
         Assert.Contains("const tvDisplay = params.get(\"display\") === \"tv\";", common);

@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using GamesLane.Server.Data;
 using GamesLane.Server.Sessions;
 
 namespace GamesLane.Server.Tv;
@@ -17,9 +18,10 @@ public enum TvAvailability
 
 /// <summary>
 /// The user whose games a TV shows (Watch on TV), in their language, and the session they have open, or null on the
-/// site's other pages.
+/// site's other pages, with their card style and card colors (see <see cref="UserSettings"/>).
 /// </summary>
-public record TvLink(Guid UserId, string Name, string Icon, string Language, string? SessionId, GameType? GameType);
+public record TvLink(Guid UserId, string Name, string Icon, string Language, string? SessionId, GameType? GameType,
+    string Cards = UserSettings.NewCards, string CardColors = UserSettings.FourColors);
 
 /// <summary>
 /// A TV that is open, as <see cref="TvLinks"/> knows it: its name, its connections, its pairing code and when the code
@@ -244,6 +246,24 @@ public class TvLinks
             }
 
             return new TvChange([linked], Release(linked));
+        }
+    }
+
+    /// <summary>
+    /// Shows the user's games on the TV they linked, if any, with <paramref name="cards"/> and
+    /// <paramref name="cardColors"/>. Returns the TV to send its new status to.
+    /// </summary>
+    public TvChange SetCards(Guid userId, string cards, string cardColors)
+    {
+        lock (_sync)
+        {
+            if (!_userTvs.TryGetValue(userId, out var linked) || _tvs[linked].Viewer is not { } viewer)
+            {
+                return TvChange.None;
+            }
+
+            viewer.Link = viewer.Link with { Cards = cards, CardColors = cardColors };
+            return new TvChange([linked], []);
         }
     }
 

@@ -4,7 +4,7 @@
 // the Apple TV app (TvModel.swift). The TV registers once (POST /api/tv/register, the token kept in this browser),
 // connects to the hub as the TV (TvConnect, TvUpdated), shows its pairing code and QR code, then the user it is linked
 // to, and the game they open: the game's own page in a frame, as an observer (?display=tv, see tvDisplay in common.js),
-// in the user's language. ?name= gives the TV's name (e.g. from the Android TV app); without it the server names it.
+// in the user's language and with their cards (?cards= and ?colors=, see userSettings in common.js). ?name= gives the TV's name (e.g. from the Android TV app); without it the server names it.
 
 const TV_TOKEN_KEY = "tvToken";
 const requestedName = new URLSearchParams(location.search).get("name");
@@ -53,6 +53,13 @@ function icon(value) {
     return Object.assign(node("img", "tv-icon"), { src: value, alt: "" });
 }
 
+// The game's page as the TV shows it: an observer, in the user's language and with their cards.
+function gamePageUrl(viewer, session, languageCode) {
+    const query = new URLSearchParams({ session, display: "tv", lang: languageCode,
+        cards: viewer.cards ?? "New", colors: viewer.cardColors ?? "Four" });
+    return `${TV_GAME_PAGES[viewer.gameType]}?${query}`;
+}
+
 function render() {
     const lang = tvLanguage();
     document.documentElement.lang = lang.code;
@@ -62,9 +69,7 @@ function render() {
 
     const viewer = status?.viewer;
     const session = viewer?.sessionId && TV_GAME_PAGES[viewer.gameType] && missingSession !== viewer.sessionId ? viewer.sessionId : null;
-    const url = session
-        ? `${TV_GAME_PAGES[viewer.gameType]}?session=${encodeURIComponent(session)}&display=tv&lang=${encodeURIComponent(lang.code)}`
-        : "about:blank";
+    const url = session ? gamePageUrl(viewer, session, lang.code) : "about:blank";
     if (url !== gameUrl) {
         gameUrl = url;
         // Replaced, not added to the history, so the remote's Back button leaves the app.
