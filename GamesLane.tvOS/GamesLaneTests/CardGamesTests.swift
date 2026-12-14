@@ -43,7 +43,7 @@ final class CardGamesTests: XCTestCase {
         guard case .canasta(let finished) = try TestSession.game("Canasta", over) else {
             return XCTFail("Expected Canasta")
         }
-        XCTAssertEqual(CanastaTexts(game: finished, state: labels.state, texts: .english).status, "🏆 Ada wins! Cleo wins!")
+        XCTAssertEqual(CanastaTexts(game: finished, state: labels.state, texts: .english).status, "🏆 Ada's team wins!")
         XCTAssertEqual(labels.rank(12), "Q")
     }
 

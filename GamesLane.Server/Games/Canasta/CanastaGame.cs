@@ -47,6 +47,7 @@ public class CanastaGame
     private readonly List<CanastaMeld>[] _melds = [[], []];
     private readonly int[] _scores = new int[2];
     private readonly int[] _redThrees = new int[2];
+    private readonly int[] _pickupPoints = new int[2];
     private readonly bool[] _opened;
     private readonly bool[] _hasMelded;
     private readonly bool[] _meldedThisTurn;
@@ -129,39 +130,46 @@ public class CanastaGame
 
         var team = TeamOf(player);
         var meld = _melds[team].FirstOrDefault(m => m.Rank == top.Card.Rank);
+        var hand = _hands[player];
+        var naturals = hand.Where(c => !c.IsJoker && c.Card.Rank == top.Card.Rank).ToList();
+        var wilds = hand.Count(IsWild);
+        int fromHand;
         if (meld is not null && !_discardFrozen)
         {
-            return meld.Cards.Count(c => c.IsJoker || c.Card.Rank == 2) < 3;
-        }
-
-        var naturalMatches = _hands[player].Count(c => !c.IsJoker && c.Card.Rank == top.Card.Rank);
-        var wilds = _hands[player].Count(IsWild);
-        var frozenOrUnopened = _discardFrozen || !_opened[team];
-        var enoughToMeld = frozenOrUnopened
-            ? naturalMatches >= 2
-            : naturalMatches >= 2 || naturalMatches >= 1 && wilds >= 1;
-        if (!enoughToMeld)
-        {
-            return false;
-        }
-
-        var required = InitialMeldRequirement(_scores[team]);
-        var points = CardValue(top);
-        if (naturalMatches >= 2)
-        {
-            points += 2 * CardValue(_hands[player].First(c => !c.IsJoker && c.Card.Rank == top.Card.Rank));
+            fromHand = 0;
         }
         else
         {
-            points += CardValue(_hands[player].First(c => !c.IsJoker && c.Card.Rank == top.Card.Rank));
-            points += CardValue(_hands[player].First(IsWild));
+            var frozenOrUnopened = _discardFrozen || !_opened[team];
+            var enoughToMeld = frozenOrUnopened
+                ? naturals.Count >= 2
+                : naturals.Count >= 2 || naturals.Count >= 1 && wilds >= 1;
+            if (!enoughToMeld)
+            {
+                return false;
+            }
+
+            fromHand = 2;
         }
-        if (!_opened[team] && points < required)
+
+        if (!_opened[team] && OpeningPotential(player, top) < InitialMeldRequirement(_scores[team]))
         {
             return false;
         }
 
-        return true;
+        var remaining = hand.Count - fromHand + _discardPile.Count(c => !c.IsRedThree) - 1;
+        return remaining >= 2 || remaining == 1 && Players == 2 && HasCanasta(team);
+    }
+
+    private int OpeningPotential(int player, CanastaCard top)
+    {
+        var rank = top.Card.Rank;
+        var naturals = _hands[player].Where(c => !IsWild(c) && !c.IsRedThree && !c.IsBlackThree).ToList();
+        var sameRank = naturals.Where(c => c.Card.Rank == rank).ToList();
+        var points = CardValue(top) + sameRank.Sum(CardValue);
+        points += naturals.Where(c => c.Card.Rank != rank).GroupBy(c => c.Card.Rank)
+            .Where(group => group.Count() >= 3).Sum(group => group.Sum(CardValue));
+        return points;
     }
 
     public bool TryDraw(int player, out string? error)
@@ -286,13 +294,6 @@ public class CanastaGame
             }
         }
 
-        var points = used.Sum(CardValue);
-        if (!_opened[team] && points < InitialMeldRequirement(_scores[team]))
-        {
-            error = "Your first meld does not meet the minimum points.";
-            return false;
-        }
-
         _discardPile.RemoveAt(_discardPile.Count - 1);
         foreach (var card in used.Skip(1))
         {
@@ -308,7 +309,15 @@ public class CanastaGame
             meld.Cards.AddRange(used);
         }
 
-        _opened[team] = true;
+        if (_opened[team] || used.Sum(CardValue) >= InitialMeldRequirement(_scores[team]))
+        {
+            _opened[team] = true;
+        }
+        else
+        {
+            _pickupPoints[team] = used.Sum(CardValue);
+        }
+
         _hasMelded[player] = true;
         _meldedThisTurn[player] = true;
         var taken = _discardPile.ToArray();
@@ -316,7 +325,14 @@ public class CanastaGame
         _discardFrozen = false;
         foreach (var card in taken)
         {
-            _hands[player].Add(card);
+            if (card.IsRedThree)
+            {
+                _redThrees[team]++;
+            }
+            else
+            {
+                _hands[player].Add(card);
+            }
         }
 
         _hasDrawn = true;
@@ -436,7 +452,7 @@ public class CanastaGame
                 return false;
             }
 
-            var initialPoints = cards.Sum(CardValue);
+            var initialPoints = cards.Sum(CardValue) + _pickupPoints[team];
             var completesHand = cards.Count == _hands[player].Count;
             var canGoOutAfterMeld = completesHand
                 && _melds[team].Count(m => m.Cards.Count >= 7) + (meld is null
@@ -450,6 +466,12 @@ public class CanastaGame
 
             if (completesHand && !HasGoOutPermission(player, out error))
             {
+                return false;
+            }
+
+            if (_hands[player].Count - cards.Count == 1 && !CanDiscardLast(player, canastasAfter: CanastasAfter(team, meld, cards.Count)))
+            {
+                error = "You cannot meld down to one card unless you can go out.";
                 return false;
             }
 
@@ -557,7 +579,12 @@ public class CanastaGame
         {
             return false;
         }
-        if (!_opened[team] && cards.Sum(CardValue) < InitialMeldRequirement(_scores[team]) && !canGoOut)
+        if (_hands[player].Count - cards.Count == 1 && !CanDiscardLast(player, canastas))
+        {
+            error = "You cannot meld down to one card unless you can go out.";
+            return false;
+        }
+        if (!_opened[team] && cards.Sum(CardValue) + _pickupPoints[team] < InitialMeldRequirement(_scores[team]) && !canGoOut)
         {
             error = "Your first meld does not meet the minimum points.";
             return false;
@@ -578,6 +605,13 @@ public class CanastaGame
         CompleteMeld(player, team, cards);
         return true;
     }
+
+    private int CanastasAfter(int team, CanastaMeld? meld, int added) =>
+        _melds[team].Count(m => m.Cards.Count >= 7)
+        + ((meld?.Cards.Count ?? 0) < 7 && (meld?.Cards.Count ?? 0) + added >= 7 ? 1 : 0);
+
+    private bool CanDiscardLast(int player, int canastasAfter) =>
+        canastasAfter >= CanastasNeeded && (Players == 2 || _goOutApprovedThisTurn);
 
     private static string? MeldError(int rank, IReadOnlyList<CanastaCard> cards, CanastaMeld? meld)
     {
@@ -629,6 +663,12 @@ public class CanastaGame
             return false;
         }
 
+        if (!_opened[TeamOf(player)] && _pickupPoints[TeamOf(player)] > 0)
+        {
+            error = "Your first meld does not meet the minimum points.";
+            return false;
+        }
+
         if (_hands[player].Count == 1
             && _melds[TeamOf(player)].Count(m => m.Cards.Count >= 7) < CanastasNeeded)
         {
@@ -653,7 +693,7 @@ public class CanastaGame
         Actions++;
         if (_hands[player].Count == 0 && _melds[TeamOf(player)].Count(m => m.Cards.Count >= 7) >= CanastasNeeded)
         {
-            EndRound(player, concealed: false);
+            EndRound(player, !_hadMeldedAtTurnStart[player] && _meldedThisTurn[player]);
             return true;
         }
 
@@ -717,6 +757,7 @@ public class CanastaGame
         Phase = CanastaPhase.Playing;
         Array.Clear(_opened);
         Array.Clear(_redThrees);
+        Array.Clear(_pickupPoints);
         Array.Clear(_hasMelded);
         Array.Clear(_meldedThisTurn);
         Array.Clear(_hadMeldedAtTurnStart);
@@ -780,6 +821,7 @@ public class CanastaGame
     {
         Turn = (Turn + 1) % Players;
         _hasDrawn = false;
+        Array.Clear(_pickupPoints);
         ResetTurnMeldState(Turn);
     }
 

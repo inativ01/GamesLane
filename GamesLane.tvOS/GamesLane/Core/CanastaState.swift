@@ -61,7 +61,10 @@ struct CanastaTexts {
     var status: String {
         switch game.phase {
         case "GameOver":
-            return "🏆 " + game.winners.map { texts.t("{name} wins!", ["name": name($0)]) }.joined(separator: " ")
+            guard let winner = game.winners.first else { return "🏆" }
+            return "🏆 " + (game.players == 2
+                ? texts.t("{name} wins!", ["name": name(winner)])
+                : texts.t("{name}'s team wins!", ["name": name(winner)]))
         case "RoundOver":
             return "🏁 " + texts.t("Round {n} is over.", ["n": game.roundNumber])
         default:

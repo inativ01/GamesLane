@@ -239,14 +239,14 @@ public class CanastaGameTests
             ["A♣#1", "A♦#1", "A♥#1", "K♣#1", "K♦#1", "K♥#1", "K♠#1", "Q♣#1", "Q♦#1", "Q♥#1", "Q♠#1"],
             "5♣#2");
         Assert.True(discardGame.TryDraw(0, out error), error);
-        foreach (var (rank, count) in new[] { (Card.Ace, 3), (13, 4), (12, 4) })
+        foreach (var (rank, count) in new[] { (Card.Ace, 3), (13, 4) })
         {
             Assert.True(discardGame.TryMeld(0, rank, discardGame.Hand(0).Where(card => card.Card.Rank == rank).Take(count).ToArray(), out error), error);
         }
 
-        Assert.Single(discardGame.Hand(0));
-        Assert.False(discardGame.TryDiscard(0, discardGame.Hand(0)[0], out error));
-        Assert.Equal("You need a canasta before going out.", error);
+        Assert.False(discardGame.TryMeld(0, 12, discardGame.Hand(0).Where(card => card.Card.Rank == 12).ToArray(), out error));
+        Assert.Equal("You cannot meld down to one card unless you can go out.", error);
+        Assert.Equal(5, discardGame.Hand(0).Count);
     }
 
     [Fact]
@@ -255,22 +255,85 @@ public class CanastaGameTests
         var declinedGame = PreparedGoOutGame();
         SetUpGoOut(declinedGame, out var error);
 
-        Assert.False(declinedGame.TryDiscard(0, declinedGame.Hand(0).Single(), out error));
-        Assert.Equal("Ask your partner before going out.", error);
+        Assert.False(declinedGame.TryMeld(0, 13, declinedGame.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), out error));
+        Assert.Equal("You cannot meld down to one card unless you can go out.", error);
         Assert.True(declinedGame.TryAskToGoOut(0, out error), error);
         Assert.True(declinedGame.CanAnswerGoOut(2));
         Assert.False(declinedGame.TryDraw(0, out error));
         Assert.Equal("Wait for your partner's answer.", error);
         Assert.True(declinedGame.TryAnswerGoOut(2, approve: false, out error), error);
-        Assert.False(declinedGame.TryDiscard(0, declinedGame.Hand(0).Single(), out error));
-        Assert.Equal("Your partner did not approve going out.", error);
+        Assert.False(declinedGame.TryMeld(0, 13, declinedGame.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), out error));
+        Assert.Equal("You cannot meld down to one card unless you can go out.", error);
+        Assert.Equal(5, declinedGame.Hand(0).Count);
 
         var approvedGame = PreparedGoOutGame();
         SetUpGoOut(approvedGame, out error);
         Assert.True(approvedGame.TryAskToGoOut(0, out error), error);
         Assert.True(approvedGame.TryAnswerGoOut(2, approve: true, out error), error);
+        Assert.True(approvedGame.TryMeld(0, 13, approvedGame.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), out error), error);
         Assert.True(approvedGame.TryDiscard(0, approvedGame.Hand(0).Single(), out error), error);
         Assert.Equal(CanastaPhase.RoundOver, approvedGame.Phase);
+        Assert.True(approvedGame.LastResult!.Concealed);
+
+        Assert.False(approvedGame.TryNextRound(approvedGame.RoundNumber + 1, out error));
+        Assert.True(approvedGame.TryNextRound(approvedGame.RoundNumber, out error), error);
+        Assert.Equal(2, approvedGame.RoundNumber);
+        Assert.Equal(CanastaPhase.Playing, approvedGame.Phase);
+        Assert.Null(approvedGame.LastResult);
+    }
+
+    [Fact]
+    public void Drawing_from_an_empty_stock_ends_the_round()
+    {
+        var game = new CanastaGame(4, shuffle: _ => { });
+        while (game.DeckCount > 0)
+        {
+            var player = game.Turn;
+            if (game.CanPlayRedThree(player))
+            {
+                Assert.True(game.TryPlayRedThrees(player, out var redError), redError);
+            }
+
+            Assert.True(game.TryDraw(player, out var error), error);
+            if (game.CanPlayRedThree(player))
+            {
+                Assert.True(game.TryPlayRedThrees(player, out error), error);
+            }
+
+            Assert.True(game.TryDiscard(player, game.Hand(player).First(card => !card.IsRedThree), out error), error);
+        }
+
+        Assert.True(game.TryDraw(game.Turn, out var drawError), drawError);
+        Assert.Equal(CanastaPhase.RoundOver, game.Phase);
+        Assert.NotNull(game.LastResult);
+    }
+
+    [Fact]
+    public void Taking_the_pile_to_open_counts_the_other_melds_made_in_the_same_turn()
+    {
+        var game = PreparedGameWithDiscard("7♣#1",
+            ["7♠#1", "7♥#1", "K♣#1", "K♦#1", "K♥#1", "A♣#1", "A♦#1", "A♥#1", "Q♣#1", "J♣#1", "9♣#1"]);
+
+        Assert.True(game.CanTakeDiscard(0));
+        Assert.True(game.TryTakeDiscard(0, out var error), error);
+        Assert.False(game.HasMelded(0));
+        Assert.False(game.TryDiscard(0, game.Hand(0).First(card => card.Card.Rank == 12), out error));
+        Assert.Equal("Your first meld does not meet the minimum points.", error);
+        Assert.False(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), null, out error));
+        Assert.True(game.TryMeldMultiple(0,
+            game.Hand(0).Where(card => card.Card.Rank is 13 or Card.Ace).ToArray(), null, out error), error);
+        Assert.True(game.HasMelded(0));
+        Assert.True(game.TryDiscard(0, game.Hand(0).First(card => card.Card.Rank == 12), out error), error);
+    }
+
+    [Fact]
+    public void The_pile_cannot_be_taken_to_open_when_the_hand_cannot_reach_the_minimum()
+    {
+        var game = PreparedGameWithDiscard("7♣#1",
+            ["7♠#1", "7♥#1", "K♣#1", "K♦#1", "Q♥#1", "A♣#1", "A♦#1", "9♥#1", "Q♣#1", "J♣#1", "9♣#1"]);
+
+        Assert.False(game.CanTakeDiscard(0));
+        Assert.False(game.TryTakeDiscard(0, out _));
     }
 
     private static CanastaGame PreparedGoOutGame() =>
@@ -283,7 +346,6 @@ public class CanastaGameTests
     {
         Assert.True(game.TryDraw(0, out error), error);
         Assert.True(game.TryMeld(0, Card.Ace, game.Hand(0).Where(card => card.Card.Rank == Card.Ace).ToArray(), out error), error);
-        Assert.True(game.TryMeld(0, 13, game.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), out error), error);
     }
 
     private static CanastaGame PreparedAceMeldGame(int acesInFirstHand)
@@ -322,7 +384,10 @@ public class CanastaGameTests
         return new CanastaGame(4, shuffle: cards => Array.Copy(arrangedDeck, cards, cards.Length));
     }
 
-    private static CanastaGame PreparedGame(string[] firstHand, params string[] firstDraws)
+    private static CanastaGame PreparedGame(string[] firstHand, params string[] firstDraws) =>
+        PreparedGameWithDiscard(null, firstHand, firstDraws);
+
+    private static CanastaGame PreparedGameWithDiscard(string? discard, string[] firstHand, params string[] firstDraws)
     {
         var deck = CanastaCard.Deck().ToList();
         var hands = Enumerable.Range(0, 4).Select(_ => new List<CanastaCard>()).ToArray();
@@ -337,6 +402,12 @@ public class CanastaGameTests
             deck.Remove(card);
         }
 
+        var fixedDiscard = discard is null ? null : CanastaCard.Parse(discard);
+        if (fixedDiscard is not null)
+        {
+            deck.Remove(fixedDiscard);
+        }
+
         foreach (var hand in hands)
         {
             while (hand.Count < 11)
@@ -347,7 +418,8 @@ public class CanastaGameTests
             }
         }
 
-        var openingDiscard = deck.First(card => !card.IsRedThree && !card.IsJoker && card.Card.Rank != Card.Two);
+        var openingDiscard = fixedDiscard
+            ?? deck.First(card => !card.IsRedThree && !card.IsJoker && card.Card.Rank != Card.Two);
         deck.Remove(openingDiscard);
         deck.AddRange(draws.Reverse());
         deck.Add(openingDiscard);

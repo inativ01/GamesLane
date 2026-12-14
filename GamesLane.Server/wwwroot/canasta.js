@@ -300,8 +300,10 @@ function renderStatus(game, state, view) {
     const answeringPartner = view.private?.hands?.some((hand) => hand.canAnswerGoOut);
     const waitingForPartner = view.private?.hands?.some((hand) => hand.waitingForPartner);
     if (game.phase === "GameOver") {
-        $("status").textContent = `🏆 ${game.winners.map((seat) =>
-            aboutSeat(state, view, seat, "Your team wins!", "{name}'s team wins!")).join(" ")}`;
+        const seat = game.winners.find((winner) => view.isMe(winner)) ?? game.winners[0];
+        $("status").textContent = `🏆 ${game.players === 2
+            ? aboutSeat(state, view, seat, "You win!", "{name} wins!")
+            : aboutSeat(state, view, seat, "Your team wins!", "{name}'s team wins!")}`;
     } else if (game.phase === "RoundOver") {
         $("status").textContent = `🏁 ${t("Round {n} is over.", { n: game.roundNumber })}`;
     } else if (answeringPartner) {
@@ -355,6 +357,7 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     $("canasta-approve-go-out").disabled = canastaActionPending;
     $("canasta-decline-go-out").disabled = canastaActionPending;
 
+    $("next-round").hidden = !(view.isPlayer && game.phase === "RoundOver");
     if (view.changed("action", [state.gameNumber, game.roundNumber, game.actions])) {
         playGameSound("card");
     }
@@ -365,6 +368,7 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
 
 $("canasta-draw").addEventListener("click", () => drawCard(handToAct(currentGame, currentView)));
 $("canasta-take").addEventListener("click", () => takeDiscard(handToAct(currentGame, currentView)));
+$("next-round").addEventListener("click", () => call("NextRound", canasta.sessionId, currentGame?.roundNumber ?? 0).catch(() => {}));
 $("canasta-rank").addEventListener("change", () => canasta.refresh());
 $("canasta-meld").addEventListener("click", () => {
     const hand = handToAct(currentGame, currentView);

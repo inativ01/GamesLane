@@ -90,8 +90,6 @@ public class CanastaSessionTests
         Assert.True(session.TryDraw(Alice, 0, out error), error);
         Assert.True(session.TryMeld(Alice, 0, Card.Ace,
             ["A♣#1", "A♦#1", "A♥#1", "A♠#1", "A♣#2", "A♦#2", "A♥#2"], out error), error);
-        Assert.True(session.TryMeld(Alice, 0, 13,
-            ["K♣#1", "K♦#1", "K♥#1", "K♠#1"], out error), error);
         Assert.True(session.TryAskToGoOut(Alice, 0, out error), error);
 
         Assert.Equal(Carol, session.GetAwaitedPlayers().Single().UserKey);
@@ -107,6 +105,7 @@ public class CanastaSessionTests
 
         Assert.Equal(Carol, restored.GetAwaitedPlayers().Single().UserKey);
         Assert.True(restored.TryAnswerGoOut(Carol, 2, approve: true, out error), error);
+        Assert.True(restored.TryMeld(Alice, 0, 13, ["K♣#1", "K♦#1", "K♥#1", "K♠#1"], out error), error);
         Assert.True(restored.TryDiscard(Alice, 0, "Q♣#1", out error), error);
         Assert.Equal(CanastaPhase.RoundOver, Assert.IsType<CanastaState>(restored.GetPublicState().Game).Phase);
     }

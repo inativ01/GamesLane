@@ -154,7 +154,7 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
             return new CanastaHand(
                 SeatOf(player),
                 [.. game.Hand(player).Select(c => c.ToString())],
-                turn && !canPlayRedThree && !game.HasDrawn && game.DeckCount > 0,
+                turn && !canPlayRedThree && !game.HasDrawn,
                 turn && !canPlayRedThree && !game.HasDrawn && game.CanTakeDiscard(player),
                 turn && !canPlayRedThree && game.HasDrawn,
                 turn && !canPlayRedThree && game.HasDrawn,
