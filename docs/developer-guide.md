@@ -185,14 +185,14 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 41,051 | 27,876 |
-| CSS | 7,642 | 6,205 |
+| CSS | 7,389 | 5,997 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 6,076 | 5,773 |
 | Java | 446 | 341 |
-| JavaScript | 21,600 | 19,127 |
+| JavaScript | 21,385 | 18,939 |
 | Swift | 8,988 | 7,713 |
 | TypeScript | 40 | 27 |
-| **Total** | **86,101** | **67,232** |
+| **Total** | **85,633** | **66,836** |
 
 ## Sessions and seats
 
@@ -706,7 +706,7 @@ To change the simulator's server in Xcode, select the GamesLane project in the n
 
 ## Web TV app (Google TV, LG, Samsung)
 
-Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv.js`, served by the server like every page. The web TV uses the same server contract as the Apple TV app and displays each game's page as an observer, in a frame laid out 960 pixels wide and scaled to the window (the Apple TV app lays its screens out at twice those sizes), so a game looks the same on every TV and in every window. Open `/tv.html` in a desktop browser to try it.
+Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv.js`, served by the server like every page. The web TV uses the same server contract as the Apple TV app and displays each game's page as an observer, in a frame of fixed size that is scaled to the window, so a game looks the same on every TV and in every window. Open `/tv.html` in a desktop browser to try it.
 
 **Run as a TV:** `home.js` offers the link on sufficiently wide screens and adds a `name` query parameter using the detected device type and the model from User-Agent Client Hints when available, otherwise a platform name. Browsers do not expose the device's custom hostname. The web TV app registers new TVs with `/api/tv/register` and renames an existing `tvToken` with `/api/tv/name` before connecting. The token is kept in `localStorage`, including in the iPhone and Android apps.
 
@@ -719,7 +719,7 @@ Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv
 6. **Texts:** the TV's own texts in the user's language (otherwise the TV's), from the translations the page loads, the same as the Apple TV app's.
 7. **Screen:** kept on, through the Android app's `keepAwake` or the browser's Screen Wake Lock.
 
-**A game page on a TV** (`?display=tv`, `tvDisplay` in `common.js`): the page logs in with the TV token, enters the session as an observer and uses the requested language. TV mode removes player controls, chat and help, and uses `setUpTvInvite` for private-game invites; public-game codes remain hidden. In the lobby the page has no session bar (`html.tv-lobby`): `setUpTvLobby` puts the game's picture and name over the players' panel, with the invite panel (the QR code and the code) beside it, as the Apple TV app's lobby has them. A TV cannot scroll, so `fitToTvScreen` zooms the game (`main`) out until all of it fits the screen. Game-specific fitters adapt the layout to the TV. Sound is always on, and audio is set up on remote key presses. TV views do not count visits or request notifications or app screen settings.
+**A game page on a TV** (`?display=tv`, `tvDisplay` in `common.js`): the page logs in with the TV token, enters the session as an observer and uses the requested language. TV mode removes player controls, chat and help, and uses `setUpTvInvite` for private-game invites; public-game codes remain hidden. In the lobby the page has no session bar (`html.tv-lobby`): `setUpTvLobby` builds the lobby from the game's picture and name, the players' panel and the invite panel, as the Apple TV app's lobby does. A TV cannot scroll, so `fitToTvScreen` zooms the game (`main`) out until all of it fits the screen. Game-specific fitters adapt the layout to the TV. Sound is always on, and audio is set up on remote key presses. TV views do not count visits or request notifications or app screen settings.
 
 **Platforms** (each a thin wrapper that opens `/tv.html` on the production site):
 - **Google TV / Android TV:** the Android app (see [Android app](#android-app)), in the same Play listing.
