@@ -69,19 +69,19 @@ struct SessionInviteView: View {
         if !state.isPublic {
             VStack(spacing: 20) {
                 QRCodeView(text: ServerAddress.joinURL(server, code: state.sessionId).absoluteString)
-                    .frame(width: 320, height: 320)
+                    .frame(width: 360, height: 360)
                 Text(state.sessionId)
                     .font(.system(size: 88, weight: .heavy, design: .monospaced))
                     .kerning(12)
                     .foregroundStyle(Theme.primaryDark)
                     .environment(\.layoutDirection, .leftToRight)
                 Text(texts.t("Scan the QR code to join, or enter the code on the GamesLane main screen."))
-                    .font(.title3)
+                    .font(.system(size: 37))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(40)
-            .frame(width: 520)
+            .frame(width: 560)
             .background(Theme.surfaceSoft, in: RoundedRectangle(cornerRadius: 28))
         }
     }

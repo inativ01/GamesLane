@@ -43,6 +43,7 @@ struct SessionState: Decodable, Equatable {
     let isPublic: Bool
     let hostPlayerId: String?
     let notice: String?
+    let seatNames: [String]?
 
     var inLobby: Bool { phase == "Lobby" }
 

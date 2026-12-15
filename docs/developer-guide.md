@@ -190,9 +190,9 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | HTML | 6,076 | 5,773 |
 | Java | 446 | 341 |
 | JavaScript | 21,352 | 18,913 |
-| Swift | 9,428 | 8,053 |
+| Swift | 9,466 | 8,087 |
 | TypeScript | 40 | 27 |
-| **Total** | **86,021** | **67,137** |
+| **Total** | **86,059** | **67,171** |
 
 ## Sessions and seats
 
@@ -667,7 +667,7 @@ Wolf and Sheep, Mancala and Nine Men's Morris decode their public boards in `Boa
 
 **Parts:** the server (`Tv/`, the hub's `TvConnect`, `WatchOnTv` and `StopWatchOnTv`, `/api/tv/*`), the website (the profile's TVs, `/pair/CODE` and `/?tv=CODE`, every page linking the TV) and the tvOS app (`GamesLane.tvOS/`: registering, pairing, following the user's games, the session lobby and every game).
 
-**Why a native app:** tvOS has no web view (WebKit is not available to apps), so the iPhone app's approach (Capacitor showing the site) cannot work there. The TV app is a native SwiftUI app that talks to the same server (HTTP to register, the SignalR hub for everything else) and draws each game itself from the session's public state ([Session state](#session-state)). It draws every game's lobby, and every game during the game, as observers see the game's page on a TV (`?display=tv`).
+**Why a native app:** tvOS has no web view (WebKit is not available to apps), so the iPhone app's approach (Capacitor showing the site) cannot work there. The TV app is a native SwiftUI app that talks to the same server (HTTP to register, the SignalR hub for everything else) and draws each game itself from the session's public state ([Session state](#session-state)). It draws every game's lobby (all the seats a private game offers, with their seat names, and no buttons) and every game during the game, as observers see the game's page on a TV (`?display=tv`).
 
 For Dominoes, `DominoesLayout` runs the shared `dominoes-layout.js` through JavaScriptCore to calculate a board for the available space.
 
