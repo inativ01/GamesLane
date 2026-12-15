@@ -191,7 +191,7 @@ function fitDominoesBoard() {
     const bottom = (tvDisplay ? screen : $("dominoes-hands")).getBoundingClientRect().bottom;
     const below = Math.max(0, bottom - boardRect.bottom) + 8;
     const width = $("dominoes-board").clientWidth;
-    const height = Math.max(1, screenBottom() - boardRect.top - below);
+    const height = tvDisplay ? Math.max(1, $("dominoes-board").clientHeight - 16) : Math.max(1, screenBottom() - boardRect.top - below);
     const layout = layoutDominoes(currentGame.line, currentGame.spinner, currentGame.north, currentGame.south, width, height);
     if (JSON.stringify(layout) !== JSON.stringify(currentLayout)) {
         currentLayout = layout;

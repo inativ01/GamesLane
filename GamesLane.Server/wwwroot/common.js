@@ -1341,16 +1341,27 @@ function setUpInviteButton(sessionId, joinUrl) {
     code.addEventListener("click", () => openInviteDialog(sessionId, joinUrl));
 }
 
-// On a TV, a private game's code is shown with the QR code of its invite link: small beside the code in the session bar,
-// and large at the top of the lobby (#tv-invite, hidden by update() in a public game, as the code).
+// On a TV, a private game's code is shown with the QR code of its invite link, small beside the code in the session
+// bar. The lobby (see setUpTvLobby) shows the QR code large (#tv-invite, hidden by update() in a public game, as the code).
 function setUpTvInvite(sessionId, joinUrl) {
     const src = `/api/tv/qr?text=${encodeURIComponent(joinUrl)}`;
     $("session-code").closest(".code").prepend(Object.assign(el("img", "tv-code-qr"), { src, alt: "" }));
     const invite = el("div", "tv-invite", Object.assign(el("img", "tv-invite-qr"), { src, alt: "" }),
-        el("div", null, el("p", "invite-code", sessionId), el("p", "hint", t("Scan the QR code to join, or enter the code on the GamesLane main screen"))));
+        el("p", "invite-code", sessionId), el("p", "hint", t("Scan the QR code to join, or enter the code on the GamesLane main screen")));
     invite.id = "tv-invite";
     invite.hidden = true;
-    $("session-lobby").prepend(invite);
+    setUpTvLobby(invite);
+}
+
+// On a TV the lobby has no session bar: the game's picture and name in the middle, and under them the players, with the
+// invite (in a private game) beside them.
+function setUpTvLobby(invite) {
+    const lobby = $("session-lobby");
+    const bar = document.querySelector(".session-bar");
+    const players = el("div", "tv-lobby-players", ...lobby.childNodes);
+    const title = el("div", "tv-lobby-title", Object.assign(el("img"), { src: bar.querySelector(".session-art").src, alt: "" }),
+        el("h2", null, bar.querySelector(".session-name").textContent));
+    lobby.append(title, el("div", "tv-lobby-row", players, invite));
 }
 
 function el(tag, className, ...content) {
@@ -1502,6 +1513,44 @@ addEventListener("pointerdown", setUpAudio, { capture: true });
 if (tvDisplay) {
     setUpAudio();
     addEventListener("keydown", setUpAudio, { capture: true });
+}
+
+// A TV cannot scroll: when the game is taller than the screen, it is shown smaller (zoomed out) so that all of it fits.
+function fitToTvScreen() {
+    const main = document.querySelector("main");
+    if (!main) return;
+    let fitting = false;
+    let again = false;
+    const fit = () => {
+        if (fitting) {
+            again = true;
+            return;
+        }
+        fitting = true;
+        main.style.zoom = "";
+        let zoom = 1;
+        for (let i = 0; i < 8; i++) {
+            const over = document.documentElement.scrollHeight - innerHeight;
+            if (over <= 0) break;
+            const height = main.getBoundingClientRect().height;
+            zoom *= Math.max(0.3, (height - over) / height) * (i < 7 ? 1 : 0.97);
+            main.style.zoom = String(zoom);
+        }
+        requestAnimationFrame(() => {
+            fitting = false;
+            if (again) {
+                again = false;
+                fit();
+            }
+        });
+    };
+    new ResizeObserver(fit).observe(main);
+    addEventListener("resize", fit);
+    fit();
+}
+if (tvDisplay) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fitToTvScreen);
+    else fitToTvScreen();
 }
 document.addEventListener("visibilitychange", () => {
     if (!document.hidden) celebrationAudio?.resume().catch(() => {});
@@ -2706,6 +2755,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     }
 
     function seatActions(state, seat) {
+        if (tvDisplay) return [];
         const info = state.seats[seat];
         if (view.isMe(seat)) {
             return [state.isPublic ? { text: t("Exit to main lobby"), run: leaveGame } : { text: t("Leave seat"), run: () => act("LeaveSeat", seat) }];
@@ -2731,7 +2781,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         tile.classList.toggle("mine", view.isMe(seat));
         tile.classList.toggle("away", Boolean(info && info.status !== "Present"));
 
-        const avatar = iconElement(info ? info.icon : "+", "seat-avatar");
+        const avatar = iconElement(info ? info.icon : tvDisplay ? "" : "+", "seat-avatar");
         const name = document.createElement("span");
         name.className = "seat-name";
         name.textContent = info ? info.name : t("Empty seat");
@@ -2941,6 +2991,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         $("game-screen").hidden = inLobby;
         help.setLobby(inLobby);
         $("status-bar").hidden = inLobby;
+        document.documentElement.classList.toggle("tv-lobby", tvDisplay && inLobby);
         $("session-code").closest(".code").hidden = state.isPublic;
         if ($("tv-invite")) $("tv-invite").hidden = state.isPublic;
         updateSessionInfo(state);
