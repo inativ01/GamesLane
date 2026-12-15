@@ -46,11 +46,11 @@ struct RummyView: View {
                             }
                         }
                         .frame(maxWidth: .infinity)
-                        .felt(horizontal: 19, vertical: 13)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                            fixedHeight = height - RummyTexts.tableHeight(game.table.map(\.cards.count), piles: showsPiles, size: size, width: width)
+                            fixedHeight = height + 26 - RummyTexts.tableHeight(game.table.map(\.cards.count), piles: showsPiles, size: size, width: width)
                         }
                         .frame(maxHeight: .infinity)
+                        .felt(horizontal: 19, vertical: 13)
                     }
                 }
                 .padding(.horizontal, 30)
@@ -80,18 +80,33 @@ struct RummyView: View {
         .foregroundStyle(.white)
     }
 
+    // A player in the column: the player, with "Not opened" at the line's end, then their cards at its start and their
+    // points at its end.
     private func players(_ rummy: RummyTexts) -> some View {
         PlayersTable(head: rummy.round, count: game.players.count, columns: 1) {
             ForEach(game.players, id: \.seat) { player in
-                PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat, stacked: true) {
-                    SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 36)
-                    if !player.opened && game.opening > 0 {
-                        Tag(text: texts.t("Not opened"))
+                let turn = game.phase == "Playing" && game.turn == player.seat
+                VStack(spacing: 4) {
+                    HStack(spacing: 12) {
+                        SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 36)
+                        Spacer(minLength: 0)
+                        if !player.opened && game.opening > 0 {
+                            Tag(text: texts.t("Not opened"))
+                        }
                     }
-                } end: {
-                    Text("🂠 \(player.cardCount)").foregroundStyle(Theme.muted)
-                    Text(texts.t("{n} points", ["n": player.score])).bold()
+                    HStack {
+                        Text(texts.t("{n} cards", ["n": player.cardCount])).foregroundStyle(Theme.muted)
+                        Spacer(minLength: 0)
+                        Text(texts.t("{n} points", ["n": player.score])).bold()
+                    }
                 }
+                .font(.system(size: 29))
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20))
+                .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(turn ? Theme.gold : .clear, lineWidth: 6))
+                .foregroundStyle(Theme.ink)
             }
         }
     }

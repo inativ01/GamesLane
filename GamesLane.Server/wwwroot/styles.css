@@ -5865,7 +5865,7 @@ html.tv-display .yaniv-pile {
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-columns: max-content;
+    grid-template-columns: 19.8vw;
     justify-content: start;
     align-content: center;
     gap: 0.5vw;
@@ -6289,6 +6289,15 @@ html.tv-display main.spades #game-screen > :not(.rp-top):not(.rp-table) {
 
 html.tv-display main:is(.hearts, .spades, .rummy) .rp-players li {
     flex-wrap: wrap;
+}
+
+/* Rummy: "Not opened" at the end of the first line, the cards at the start of the second and the points at its end. */
+html.tv-display main.rummy .rp-start .rp-tag {
+    margin-inline-start: auto;
+}
+
+html.tv-display main.rummy .rp-end {
+    justify-content: space-between;
 }
 
 html.tv-display main:is(.spades, .rummy) .rp-players li > :first-child {

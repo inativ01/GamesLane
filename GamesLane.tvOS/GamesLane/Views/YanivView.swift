@@ -45,7 +45,7 @@ struct YanivView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .overlay(alignment: rtl ? .topTrailing : .topLeading) {
+        .overlay(alignment: .topLeading) {
             Text(yaniv.round).font(.system(size: 34, weight: .bold)).foregroundStyle(Color.feltInk)
         }
         .felt()

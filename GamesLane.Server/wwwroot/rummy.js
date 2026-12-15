@@ -394,7 +394,7 @@ function renderScores(game, state, view) {
     renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS, head, game.players.map((p) => {
         const item = el("li", null, el("span", "rp-start", seatLabel(state, p.seat, view),
             ...(opening && !p.opened ? [el("span", "rp-tag", t("Not opened"))] : [])),
-            el("span", "rp-end", el("span", "rp-count", `🂠 ${p.cardCount}`), el("strong", "trick-player-score", t("{n} points", { n: p.score }))));
+            el("span", "rp-end", el("span", "rp-count", tvDisplay ? t("{n} cards", { n: p.cardCount }) : `🂠 ${p.cardCount}`), el("strong", "trick-player-score", t("{n} points", { n: p.score }))));
         item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
         return item;
     }));
