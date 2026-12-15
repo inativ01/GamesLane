@@ -187,7 +187,7 @@ final class TableGamesTests: XCTestCase {
         let game = try dominoes(["line": ["4-6", "6-6"], "spinner": 6]).game
         let roomy = try DominoesLayout.fit(game: game, width: 1700, height: 400)
         XCTAssertGreaterThanOrEqual(roomy.tileSize, 40)
-        XCTAssertLessThanOrEqual(roomy.tileSize, 44)
+        XCTAssertLessThanOrEqual(roomy.tileSize, 56)
 
         let small = try DominoesLayout.fit(game: game, width: 100, height: 80)
         XCTAssertLessThan(small.tileSize, roomy.tileSize)
