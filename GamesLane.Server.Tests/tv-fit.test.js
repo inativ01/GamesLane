@@ -1,0 +1,93 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "common.js"), "utf8").replace(/\r\n/g, "\n");
+
+function functionSource(name) {
+    const start = source.indexOf(`function ${name}(`);
+    assert.notEqual(start, -1, `${name} is defined in common.js`);
+    const end = source.indexOf("\n}\n", start);
+    assert.notEqual(end, -1, `${name} has a function body`);
+    return source.slice(start, end + 2);
+}
+
+// A screen `screen` high showing `other` of masthead and a main as high as the game needs times its zoom.
+function fit(screen, other, natural) {
+    const main = {
+        style: { zoom: "" },
+        getBoundingClientRect: () => ({ height: natural * (Number(main.style.zoom) || 1) }),
+    };
+    const frames = [];
+    const context = {
+        document: {
+            querySelector: () => main,
+            documentElement: { get scrollHeight() { return other + natural * (Number(main.style.zoom) || 1); } },
+        },
+        innerHeight: screen,
+        ResizeObserver: class { observe() {} },
+        addEventListener() {},
+        requestAnimationFrame: (callback) => frames.push(callback),
+    };
+    vm.runInNewContext(`${functionSource("fitToTvScreen")}\nfitToTvScreen();`, context);
+    return Number(main.style.zoom || 1);
+}
+
+test("a game that fits the TV's screen is not zoomed", () => {
+    assert.equal(fit(540, 100, 400), 1);
+    assert.equal(fit(540, 100, 440), 1);
+});
+
+test("a game taller than the TV's screen is zoomed out until all of it fits", () => {
+    assert.ok(Math.abs(fit(540, 100, 600) - 440 / 600) < 1e-9);
+    assert.ok(Math.abs(fit(540, 280, 1000) - 260 / 1000) < 0.31 - 0.26 + 1e-9, "never below the smallest zoom");
+});
+
+class FakeElement {
+    constructor(tag) {
+        this.tag = tag;
+        this.className = "";
+        this.childNodes = [];
+        this.parent = null;
+    }
+
+    append(...nodes) {
+        for (const node of nodes) {
+            if (typeof node !== "string") {
+                node.parent?.childNodes.splice(node.parent.childNodes.indexOf(node), 1);
+                node.parent = this;
+            }
+            this.childNodes.push(node);
+        }
+    }
+}
+
+test("the TV's lobby has the game's picture and name over the players and the invite", () => {
+    const lobby = new FakeElement("div");
+    const heading = new FakeElement("div");
+    const seats = new FakeElement("ul");
+    lobby.append(heading, seats);
+    const bar = {
+        querySelector: (selector) => (selector === ".session-art" ? { src: "images/games/backgammon.svg" } : { textContent: "Backgammon" }),
+    };
+    const invite = new FakeElement("div");
+    const context = {
+        $: () => lobby,
+        document: { querySelector: () => bar, createElement: (tag) => new FakeElement(tag) },
+    };
+    vm.runInNewContext(`${functionSource("el")}\n${functionSource("setUpTvLobby")}\nsetUpTvLobby(invite);`, { ...context, invite });
+    const [title, row] = lobby.childNodes;
+    assert.equal(title.className, "tv-lobby-title");
+    assert.equal(title.childNodes[0].src, "images/games/backgammon.svg");
+    assert.equal(title.childNodes[1].childNodes[0], "Backgammon");
+    assert.equal(row.className, "tv-lobby-row");
+    const [players, shownInvite] = row.childNodes;
+    assert.equal(players.className, "tv-lobby-players");
+    assert.deepEqual(players.childNodes, [heading, seats]);
+    assert.equal(shownInvite, invite);
+    assert.equal(lobby.childNodes.length, 2);
+});

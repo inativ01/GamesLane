@@ -178,21 +178,21 @@ The Byron Knoll Classic card faces, including the joker (on the website, and cop
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-14. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-15. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 41,047 | 27,872 |
-| CSS | 7,389 | 5,997 |
+| CSS | 7,528 | 6,114 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 6,076 | 5,773 |
 | Java | 446 | 341 |
-| JavaScript | 21,373 | 18,932 |
+| JavaScript | 21,516 | 19,060 |
 | Swift | 8,972 | 7,700 |
 | TypeScript | 40 | 27 |
-| **Total** | **85,601** | **66,812** |
+| **Total** | **85,883** | **67,057** |
 
 ## Sessions and seats
 
@@ -719,7 +719,7 @@ Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv
 6. **Texts:** the TV's own texts in the user's language (otherwise the TV's), from the translations the page loads, the same as the Apple TV app's.
 7. **Screen:** kept on, through the Android app's `keepAwake` or the browser's Screen Wake Lock.
 
-**A game page on a TV** (`?display=tv`, `tvDisplay` in `common.js`): the page logs in with the TV token, enters the session as an observer and uses the requested language. TV mode removes player controls, chat and help, and uses `setUpTvInvite` for private-game invites; public-game codes remain hidden. Game-specific fitters adapt the layout to the TV. Sound is always on, and audio is set up on remote key presses. TV views do not count visits or request notifications or app screen settings.
+**A game page on a TV** (`?display=tv`, `tvDisplay` in `common.js`): the page logs in with the TV token, enters the session as an observer and uses the requested language. TV mode removes player controls, chat and help, and uses `setUpTvInvite` for private-game invites; public-game codes remain hidden. In the lobby the page has no session bar (`html.tv-lobby`): `setUpTvLobby` puts the game's picture and name over the players' panel, with the invite panel (the QR code and the code) beside it, as the Apple TV app's lobby has them. A TV cannot scroll, so `fitToTvScreen` zooms the game (`main`) out until all of it fits the screen. Game-specific fitters adapt the layout to the TV. Sound is always on, and audio is set up on remote key presses. TV views do not count visits or request notifications or app screen settings.
 
 **Platforms** (each a thin wrapper that opens `/tv.html` on the production site):
 - **Google TV / Android TV:** the Android app (see [Android app](#android-app)), in the same Play listing.

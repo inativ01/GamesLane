@@ -6941,6 +6941,11 @@ button.spit-call.urgent {
 
 /* A game page on a TV (?display=tv, in the web TV app's frame): only the session bar (the game's picture, name and code)
    and the game; nothing to tap. */
+html.tv-display,
+html.tv-display body {
+    overflow: hidden;
+}
+
 html.tv-display .masthead > .top,
 html.tv-display .session-menu-button,
 html.tv-display .masthead-toggle {
@@ -6990,9 +6995,10 @@ html.tv-display .code strong {
 }
 
 /* On a TV, a private game's code with the QR code of its invite link (see setUpTvInvite in common.js): small beside the
-   code in the session bar, and large at the top of the lobby. */
+   code in the session bar, and large beside the players in the lobby. */
 .tv-code-qr,
-.tv-invite {
+.tv-invite,
+.tv-lobby-title {
     display: none;
 }
 
@@ -7006,29 +7012,162 @@ html.tv-display .tv-code-qr {
     image-rendering: pixelated;
 }
 
-html.tv-display .tv-invite:not([hidden]) {
+/* The lobby on a TV: no session bar; the game's picture and name in the middle, and under them the players' panel with
+   the invite panel beside it. */
+html.tv-lobby .masthead {
+    display: none;
+}
+
+html.tv-lobby main {
+    max-width: none;
+    padding: 0;
+}
+
+html.tv-display #session-lobby:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.125rem;
+    margin: 0;
+    padding: 1.875rem;
+    background: none;
+    box-shadow: none;
+}
+
+html.tv-display .tv-lobby-title {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-    margin-bottom: 1rem;
+    gap: 0.875rem;
+}
+
+html.tv-display .tv-lobby-title img {
+    width: 3.75rem;
+    height: 3.75rem;
+}
+
+html.tv-display .tv-lobby-title h2 {
+    margin: 0;
+    font-size: 2.25rem;
+    font-weight: 800;
+}
+
+html.tv-display .tv-lobby-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    width: 100%;
+}
+
+html.tv-display .tv-lobby-players {
+    flex: 1;
+    min-width: 0;
+    max-width: 43.75rem;
+    padding: 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--surface-soft);
+    text-align: start;
+}
+
+html.tv-display .tv-lobby-players .lobby-head h3 {
+    font-size: 1.75rem;
+}
+
+html.tv-display .tv-lobby-players .seat-count {
+    padding: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 1.75rem;
+    font-weight: 400;
+}
+
+html.tv-display .tv-lobby-players .status {
+    margin: 0.6rem 0;
+    color: var(--link);
+    font-size: 1.5rem;
+    font-weight: 400;
+}
+
+html.tv-display .tv-lobby-players .seats {
+    grid-template-columns: repeat(auto-fill, minmax(11.875rem, 1fr));
+    gap: 0.6rem;
+    margin: 0;
+}
+
+html.tv-display .tv-lobby-players .seat {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    align-items: center;
+    column-gap: 0.7rem;
+    row-gap: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.55rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    text-align: start;
+}
+
+html.tv-display .tv-lobby-players .seat.empty {
+    background: transparent;
+    outline: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--muted);
+}
+
+html.tv-display .tv-lobby-players .seat-avatar {
+    grid-row: 1 / span 2;
+    width: 1.7rem;
+    height: 1.7rem;
+    font-size: 1.1rem;
+    line-height: 1.7rem;
+}
+
+html.tv-display .tv-lobby-players .seat-name {
+    font-size: 1.5rem;
+}
+
+html.tv-display .tv-lobby-players .seat-note {
+    font-size: 1rem;
+}
+
+html.tv-display .tv-lobby-players .actions {
+    display: none;
+}
+
+html.tv-display .tv-invite:not([hidden]) {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    width: 16.25rem;
+    padding: 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--surface-soft);
+}
+
+html.tv-display .tv-invite p {
+    margin: 0;
 }
 
 .tv-invite-qr {
-    width: min(32vh, 16rem);
-    aspect-ratio: 1;
-    padding: 0.5rem;
-    border-radius: 12px;
+    width: 10rem;
+    height: 10rem;
+    padding: 0.3rem;
+    border-radius: 6px;
     background: #fff;
     image-rendering: pixelated;
 }
 
 .tv-invite .invite-code {
-    font-size: 3.5rem;
+    color: var(--link);
+    font-size: 2.75rem;
+    letter-spacing: 0.375rem;
 }
 
 .tv-invite .hint {
-    max-width: 22rem;
+    font-size: 1.15rem;
+    text-align: center;
 }
 
 /* The web TV app (tv.html, see tv.js): the TV background picture (the Apple TV app icon's background, without text)
