@@ -126,11 +126,11 @@ public class GameHub(
     }
 
     /// <inheritdoc />
-    public async Task StopWatchOnTv()
+    public async Task StopWatchOnTv(string tvId)
     {
         if (AuthSetup.GetSavedUserId(Context.User) is { } userId)
         {
-            await tvs.StopAsync(userId);
+            await tvs.StopAsync(userId, tvId);
         }
     }
 
