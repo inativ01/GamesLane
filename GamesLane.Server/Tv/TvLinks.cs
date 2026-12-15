@@ -30,10 +30,15 @@ public record TvLink(Guid UserId, string Name, string Icon, string Language, str
 public record TvSnapshot(string TvId, string Name, IReadOnlyList<string> Connections, string Code, DateTimeOffset CodeExpiresAt, TvLink? Link);
 
 /// <summary>
-/// The result of a change to the links: the TVs to send their new status to, and the users' connections whose Watch on
-/// TV has ended.
+/// A user's connection whose Watch on TV ended on the TV <paramref name="TvId"/>.
 /// </summary>
-public record TvChange(IReadOnlyList<string> TvIds, IReadOnlyList<string> EndedConnections)
+public record TvEnd(string TvId, string ConnectionId);
+
+/// <summary>
+/// The result of a change to the links: the TVs to send their new status to, and the users' connections whose Watch on
+/// a TV has ended.
+/// </summary>
+public record TvChange(IReadOnlyList<string> TvIds, IReadOnlyList<TvEnd> Ended)
 {
     /// <summary>
     /// Nothing changed.
@@ -43,8 +48,8 @@ public record TvChange(IReadOnlyList<string> TvIds, IReadOnlyList<string> EndedC
 
 /// <summary>
 /// The TVs that are open (a TV app connected to the hub), their pairing codes, and the links between users and
-/// TVs (Watch on TV), kept in memory. A TV shows the games of one user at a time, and a user's games show on one TV at a
-/// time. A link lasts while the TV and one of the user's pages are connected; it ends once either has been gone for
+/// TVs (Watch on TV), kept in memory. A TV shows the games of one user at a time, and a user's games can show on several
+/// TVs. A link lasts while the TV and one of the user's pages are connected; it ends once either has been gone for
 /// <see cref="ReconnectWindow"/> (so it survives the user moving from page to page), or when the user stops it. Each
 /// pairing code is valid for <see cref="CodeLifetime"/>, and only once. All members are thread-safe.
 /// </summary>
@@ -72,9 +77,10 @@ public class TvLinks
     private readonly TimeProvider _timeProvider;
     private readonly Dictionary<string, Screen> _tvs = [];
     private readonly Dictionary<string, string> _codes = [];
-    private readonly Dictionary<Guid, string> _userTvs = [];
-    // Each connection's TV: the TV's own connections, and the connections of the user it shows the games of.
-    private readonly Dictionary<string, string> _connections = [];
+    // Each TV connection's TV.
+    private readonly Dictionary<string, string> _tvConnections = [];
+    // Each connection of a user whose games show on TVs: those TVs.
+    private readonly Dictionary<string, HashSet<string>> _viewerConnections = [];
 
     /// <summary>
     /// Links kept with <paramref name="timeProvider"/>'s time.
@@ -125,7 +131,7 @@ public class TvLinks
             tv.Name = name;
             tv.Connections.Add(connectionId);
             tv.OfflineSince = null;
-            _connections[connectionId] = tvId;
+            _tvConnections[connectionId] = tvId;
             return Snapshot(tvId, tv);
         }
     }
@@ -193,7 +199,7 @@ public class TvLinks
     /// <summary>
     /// Shows <paramref name="link"/>'s user's games on the TV, starting with <see cref="TvLink.SessionId"/>, for as long
     /// as the user's connection <paramref name="connectionId"/> (or another of theirs linked later) is open. Refused when
-    /// the TV is not open, or shows another user's games. A TV the user linked before is released.
+    /// the TV is not open, or shows another user's games. The user's other TVs stay linked.
     /// </summary>
     public bool TryLink(string tvId, TvLink link, string connectionId, out TvChange change, out string? error)
     {
@@ -208,62 +214,49 @@ public class TvLinks
                 return false;
             }
 
-            var ended = new List<string>();
-            var tvIds = new List<string> { tvId };
-            if (_userTvs.TryGetValue(link.UserId, out var previous) && previous != tvId)
-            {
-                ended.AddRange(Release(previous).Where(c => c != connectionId));
-                tvIds.Add(previous);
-            }
-
-            if (_connections.TryGetValue(connectionId, out var other) && other != tvId
-                && _tvs.TryGetValue(other, out var otherTv) && otherTv.Viewer is { } old)
-            {
-                old.Connections.Remove(connectionId);
-            }
-
             tv!.Viewer ??= new Viewer(link);
             tv.Viewer.Link = link;
             tv.Viewer.Connections.Add(connectionId);
             tv.Viewer.DisconnectedSince = null;
-            _userTvs[link.UserId] = tvId;
-            _connections[connectionId] = tvId;
-            change = new TvChange(tvIds, ended);
+            if (!_viewerConnections.TryGetValue(connectionId, out var linked))
+            {
+                _viewerConnections[connectionId] = linked = [];
+            }
+
+            linked.Add(tvId);
+            change = new TvChange([tvId], []);
             return true;
         }
     }
 
     /// <summary>
-    /// Stops showing the user's games on the TV they linked (any TV when <paramref name="tvId"/> is null).
+    /// Stops showing the user's games on the TV <paramref name="tvId"/> (on every TV they linked when it is null).
     /// </summary>
     public TvChange Unlink(Guid userId, string? tvId = null)
     {
         lock (_sync)
         {
-            if (!_userTvs.TryGetValue(userId, out var linked) || (tvId is not null && tvId != linked))
-            {
-                return TvChange.None;
-            }
-
-            return new TvChange([linked], Release(linked));
+            var linked = LinkedTvs(userId).Where(id => tvId is null || id == tvId).ToList();
+            return linked.Count == 0 ? TvChange.None : new TvChange(linked, [.. linked.SelectMany(Release)]);
         }
     }
 
     /// <summary>
-    /// Shows the user's games on the TV they linked, if any, with <paramref name="cards"/> and
-    /// <paramref name="cardColors"/>. Returns the TV to send its new status to.
+    /// Shows the user's games on the TVs they linked, if any, with <paramref name="cards"/> and
+    /// <paramref name="cardColors"/>. Returns the TVs to send their new status to.
     /// </summary>
     public TvChange SetCards(Guid userId, string cards, string cardColors)
     {
         lock (_sync)
         {
-            if (!_userTvs.TryGetValue(userId, out var linked) || _tvs[linked].Viewer is not { } viewer)
+            var linked = LinkedTvs(userId).ToList();
+            foreach (var id in linked)
             {
-                return TvChange.None;
+                var viewer = _tvs[id].Viewer!;
+                viewer.Link = viewer.Link with { Cards = cards, CardColors = cardColors };
             }
 
-            viewer.Link = viewer.Link with { Cards = cards, CardColors = cardColors };
-            return new TvChange([linked], []);
+            return linked.Count == 0 ? TvChange.None : new TvChange(linked, []);
         }
     }
 
@@ -274,19 +267,22 @@ public class TvLinks
     {
         lock (_sync)
         {
-            if (!_connections.Remove(connectionId, out var tvId) || !_tvs.TryGetValue(tvId, out var tv))
-            {
-                return;
-            }
-
-            if (tv.Connections.Remove(connectionId) && !tv.IsOpen)
+            if (_tvConnections.Remove(connectionId, out var tvId) && _tvs.TryGetValue(tvId, out var tv)
+                && tv.Connections.Remove(connectionId) && !tv.IsOpen)
             {
                 tv.OfflineSince = now;
             }
 
-            if (tv.Viewer is { } viewer && viewer.Connections.Remove(connectionId) && viewer.Connections.Count == 0)
+            if (_viewerConnections.Remove(connectionId, out var linked))
             {
-                viewer.DisconnectedSince = now;
+                foreach (var id in linked)
+                {
+                    if (_tvs.TryGetValue(id, out var linkedTv) && linkedTv.Viewer is { } viewer
+                        && viewer.Connections.Remove(connectionId) && viewer.Connections.Count == 0)
+                    {
+                        viewer.DisconnectedSince = now;
+                    }
+                }
             }
         }
     }
@@ -300,7 +296,7 @@ public class TvLinks
         lock (_sync)
         {
             var tvIds = new List<string>();
-            var ended = new List<string>();
+            var ended = new List<TvEnd>();
             foreach (var (tvId, tv) in _tvs.ToList())
             {
                 var tvGone = tv.OfflineSince is { } offline && now - offline >= ReconnectWindow;
@@ -325,8 +321,12 @@ public class TvLinks
         }
     }
 
+    // The TVs showing the user's games.
+    private IEnumerable<string> LinkedTvs(Guid userId) =>
+        _tvs.Where(t => t.Value.Viewer?.Link.UserId == userId).Select(t => t.Key).ToList();
+
     // Ends the TV's link; returns the user's connections that were linked.
-    private List<string> Release(string tvId)
+    private List<TvEnd> Release(string tvId)
     {
         var tv = _tvs[tvId];
         if (tv.Viewer is not { } viewer)
@@ -335,13 +335,15 @@ public class TvLinks
         }
 
         tv.Viewer = null;
-        _userTvs.Remove(viewer.Link.UserId);
         foreach (var connection in viewer.Connections)
         {
-            _connections.Remove(connection);
+            if (_viewerConnections.TryGetValue(connection, out var linked) && linked.Remove(tvId) && linked.Count == 0)
+            {
+                _viewerConnections.Remove(connection);
+            }
         }
 
-        return [.. viewer.Connections];
+        return [.. viewer.Connections.Select(c => new TvEnd(tvId, c))];
     }
 
     // The TV as it is now, with a new pairing code if it has none or it has expired.

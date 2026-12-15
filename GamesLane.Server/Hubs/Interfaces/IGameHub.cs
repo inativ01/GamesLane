@@ -35,14 +35,14 @@ public interface IGameHub
     /// Saved users only. Shows the caller's games on their paired TV <paramref name="tvId"/> (Watch on TV), in
     /// <paramref name="language"/>, starting with the session <paramref name="sessionId"/> that the page has open (null
     /// on the site's other pages). Each page calls it when it connects, so the TV follows the user from page to page.
-    /// Refused when the TV is not open or shows another user's games.
+    /// Refused when the TV is not open or shows another user's games. The caller's other TVs keep showing their games.
     /// </summary>
     Task WatchOnTv(string tvId, string? sessionId, string? language);
 
     /// <summary>
-    /// Stops showing the caller's games on a TV.
+    /// Stops showing the caller's games on their TV <paramref name="tvId"/>.
     /// </summary>
-    Task StopWatchOnTv();
+    Task StopWatchOnTv(string tvId);
 
     /// <summary>
     /// Logged-in users only. Creates a session and returns its code. The session starts with the creator's saved options

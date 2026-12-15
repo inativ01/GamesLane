@@ -28,8 +28,8 @@ public record PairedTv(string TvId, string Name, TvAvailability Status);
 
 /// <summary>
 /// The TV apps (see the developer guide): pairing TVs with saved users through the code a TV shows, and Watch on
-/// TV, which shows the games a user opens on one of their TVs, as an observer. Every change is sent to the TV as
-/// <see cref="TvUpdated"/>; the user's pages whose Watch on TV ends get <see cref="WatchOnTvEnded"/>.
+/// TV, which shows the games a user opens on their TVs, as an observer. Every change is sent to the TV as
+/// <see cref="TvUpdated"/>; the user's pages whose Watch on a TV ends get <see cref="WatchOnTvEnded"/> with the TV's ID.
 /// </summary>
 public class TvService(
     TvLinks links,
@@ -45,7 +45,7 @@ public class TvService(
     public const string TvUpdated = "TvUpdated";
 
     /// <summary>
-    /// The message a user's pages receive when their games no longer show on the TV.
+    /// The message a user's pages receive, with the TV's ID, when their games no longer show on that TV.
     /// </summary>
     public const string WatchOnTvEnded = "WatchOnTvEnded";
 
@@ -134,9 +134,9 @@ public class TvService(
     }
 
     /// <summary>
-    /// Stops showing the user's games on a TV.
+    /// Stops showing the user's games on the TV <paramref name="tvId"/>, or on every TV when it is null.
     /// </summary>
-    public Task StopAsync(Guid userId) => ApplyAsync(links.Unlink(userId));
+    public Task StopAsync(Guid userId, string? tvId = null) => ApplyAsync(links.Unlink(userId, tvId));
 
     /// <summary>
     /// Forgets a closed connection; a link whose TV or user does not come back ends later (see <see cref="ExpireAsync"/>).
@@ -154,9 +154,9 @@ public class TvService(
 
     private async Task ApplyAsync(TvChange change)
     {
-        if (change.EndedConnections.Count > 0)
+        foreach (var ended in change.Ended.GroupBy(e => e.TvId))
         {
-            await hub.Clients.Clients(change.EndedConnections).SendAsync(WatchOnTvEnded);
+            await hub.Clients.Clients([.. ended.Select(e => e.ConnectionId)]).SendAsync(WatchOnTvEnded, ended.Key);
         }
 
         await SendStatusAsync(change.TvIds);

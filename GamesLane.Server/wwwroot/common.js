@@ -380,25 +380,40 @@ const ready = accountReady.then(connect).then((ok) => {
     return ok;
 });
 
-// Watch on TV (see setUpTvs): the paired TV that shows the games this tab opens, for as long as the tab is open. Every
-// page links it again once connected, with the game it has open (a game page's session) or none, so the TV follows the
-// user from page to page. The TV is forgotten when the server refuses it or ends the link.
+// Watch on TV (see setUpTvs): the paired TVs that show the games this tab opens, for as long as the tab is open. Every
+// page links them again once connected, with the game it has open (a game page's session) or none, so the TVs follow
+// the user from page to page. A TV is forgotten when the server refuses it or ends its link.
 const WATCH_TV_KEY = "watchOnTv";
+
+function watchedTvs() {
+    try {
+        const ids = JSON.parse(sessionStorage.getItem(WATCH_TV_KEY));
+        return Array.isArray(ids) ? ids : [];
+    } catch {
+        return [];
+    }
+}
+
+function setWatchedTvs(ids) {
+    if (ids.length) sessionStorage.setItem(WATCH_TV_KEY, JSON.stringify([...new Set(ids)]));
+    else sessionStorage.removeItem(WATCH_TV_KEY);
+}
 const pageSessionId = Object.values(GAME_PAGES).includes(location.pathname) ? params.get("session")?.toUpperCase() || null : null;
 
 async function linkTv() {
-    const tvId = sessionStorage.getItem(WATCH_TV_KEY);
-    if (!tvId || connection.state !== signalR.HubConnectionState.Connected) return;
-    try {
-        await connection.invoke("WatchOnTv", tvId, pageSessionId, language.code);
-    } catch {
-        sessionStorage.removeItem(WATCH_TV_KEY);
+    if (connection.state !== signalR.HubConnectionState.Connected) return;
+    for (const tvId of watchedTvs()) {
+        try {
+            await connection.invoke("WatchOnTv", tvId, pageSessionId, language.code);
+        } catch {
+            setWatchedTvs(watchedTvs().filter((id) => id !== tvId));
+        }
     }
 }
 
 ready.then((ok) => ok && linkTv());
 addEventListener(RECONNECTED_EVENT, linkTv);
-connection.on("WatchOnTvEnded", () => sessionStorage.removeItem(WATCH_TV_KEY));
+connection.on("WatchOnTvEnded", (tvId) => setWatchedTvs(watchedTvs().filter((id) => id !== tvId)));
 
 // Anonymous visit counts (see the privacy policy, and VisitReport on the server), from the main screen and the games'
 // pages. Once a day (UTC) per browser: the visit, where it came from (a campaign's utm_source, another site, "invite"
@@ -997,8 +1012,8 @@ function openProfileDialog() {
 
 // The profile's TVs, a folded section whose title says which TV shows the user's games, or how many are paired. It
 // opens by itself while Watch on TV is on, or when the page was opened from a TV's QR code. Inside: the TVs paired with
-// the saved user, each with what it is for them now, Watch on TV (the games they open in this tab show on it; one TV at
-// a time, and a TV shows one user's games at a time) and Unpair; and pairing a TV with the code it shows (behind
+// the saved user, each with what it is for them now, Watch on TV (the games they open in this tab show on it; a TV
+// shows one user's games at a time) and Unpair; and pairing a TV with the code it shows (behind
 // "+ Pair a TV" once a TV is paired), filled in when the page was opened from the TV's QR code.
 function setUpTvs(dialog) {
     const section = dialog.querySelector("[data-tvs]");
@@ -1026,9 +1041,9 @@ function setUpTvs(dialog) {
             return;
         }
         const tvs = await response.json();
-        const watching = tvs.find((tv) => tv.status === "Watching");
-        if (!watching) sessionStorage.removeItem(WATCH_TV_KEY);
-        summary.textContent = watching ? t("Watching on {name}", { name: watching.name })
+        const watching = tvs.filter((tv) => tv.status === "Watching");
+        setWatchedTvs(watchedTvs().filter((id) => watching.some((tv) => tv.tvId === id)));
+        summary.textContent = watching.length ? t("Watching on {name}", { name: watching.map((tv) => tv.name).join(", ") })
             : tvs.length ? t("{n} paired", { n: tvs.length }) : "";
         list.replaceChildren(...tvs.map(tvItem));
         list.hidden = tvs.length === 0;
@@ -1059,10 +1074,10 @@ function setUpTvs(dialog) {
         try {
             if (on) {
                 await connection.invoke("WatchOnTv", tv.tvId, pageSessionId, language.code);
-                sessionStorage.setItem(WATCH_TV_KEY, tv.tvId);
+                setWatchedTvs([...watchedTvs(), tv.tvId]);
             } else {
-                await connection.invoke("StopWatchOnTv");
-                sessionStorage.removeItem(WATCH_TV_KEY);
+                await connection.invoke("StopWatchOnTv", tv.tvId);
+                setWatchedTvs(watchedTvs().filter((id) => id !== tv.tvId));
             }
         } catch (err) {
             error.textContent = errorText(err);

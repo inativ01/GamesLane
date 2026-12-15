@@ -249,7 +249,7 @@ With the GamesLane app on a TV, the TV shows the games you open, as someone watc
 
 - **Pairing** (with an account): open GamesLane on the TV. It shows the GamesLane name above a QR code and a code (a new one every 10 minutes, and after each use), with the names of the accounts already paired with it. Scan the QR code with your phone (it opens the GamesLane app if the phone has it, otherwise the website), or open your profile, unfold **TVs**, tap **+ Pair a TV** (once you have a TV paired), enter the code, then tap **Pair TV**. As a guest, you are first asked to log in or create an account. You can pair several TVs, and a TV can be paired with several accounts.
 - **Watch on TV:** in your profile, under **TVs**, turn on **Watch on TV** for a TV that is open (**Ready**). From then on, the games you open in this tab show on the TV too, in your language and with your card style and card colors, until you close the tab or turn Watch on TV off. Between games, the TV says it is waiting for you.
-- A TV shows one person's games at a time: while it shows yours, the others who paired it see **Showing another player's games** and cannot turn it on. Your games show on one TV at a time: turning on another TV stops the first.
+- A TV shows one person's games at a time: while it shows yours, the others who paired it see **Showing another player's games** and cannot turn it on. Your games can show on several TVs at once.
 - Watch on TV stops when the TV app, or all your GamesLane pages, have been closed for a minute.
 - **Unpair** removes a TV from your profile. A TV you have not paired again or watched on for 90 days is unpaired by itself.
 
