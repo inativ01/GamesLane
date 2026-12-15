@@ -43,6 +43,7 @@ struct CanastaView: View {
                 .padding(.horizontal, 30)
             }
             .foregroundStyle(Theme.ink)
+            .ignoresSafeArea()
         }
     }
 

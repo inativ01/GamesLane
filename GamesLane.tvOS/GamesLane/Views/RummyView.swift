@@ -55,6 +55,7 @@ struct RummyView: View {
                 .padding(.horizontal, 30)
             }
             .foregroundStyle(Theme.ink)
+            .ignoresSafeArea()
             .animation(.easeInOut(duration: 0.25), value: game)
         }
     }

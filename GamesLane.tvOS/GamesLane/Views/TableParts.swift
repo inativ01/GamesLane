@@ -26,6 +26,7 @@ struct GameScreen<Extra: View, Scores: View, Content: View>: View {
                 .padding(.horizontal, 30)
             }
             .foregroundStyle(Theme.ink)
+            .ignoresSafeArea()
         }
     }
 }
