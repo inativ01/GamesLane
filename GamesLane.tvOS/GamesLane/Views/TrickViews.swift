@@ -187,10 +187,9 @@ struct TrickTableView<Facts: View>: View {
                 Spacer(minLength: 0)
                 HStack(alignment: .bottom, spacing: 14) { player(seat); card }
             default:
-                Spacer(minLength: 0)
-                player(seat)
-                card
-                Spacer(minLength: 0)
+                card.overlay(alignment: .top) {
+                    player(seat).alignmentGuide(.top) { $0[.bottom] + 12 }
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
