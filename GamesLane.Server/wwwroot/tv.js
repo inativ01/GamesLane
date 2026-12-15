@@ -17,6 +17,9 @@ const TV_GAME_PAGES = {
     Canasta: "/canasta.html",
 };
 const RETRY_DELAYS = [0, 2000, 5000];
+// The game's page is laid out 960 pixels wide (as the Apple TV app lays out 1920 points) and scaled to the screen, so a
+// game looks the same on every TV and in every window.
+const TV_PAGE_WIDTH = 960;
 const panel = document.getElementById("tv-panel");
 const frame = document.getElementById("tv-game");
 const reconnecting = document.getElementById("tv-reconnecting");
@@ -27,6 +30,15 @@ let connected = false;
 let codeTimer = 0;
 let gameUrl = "about:blank";
 let missingSession = null;
+
+function fitFrame() {
+    const scale = window.innerWidth / TV_PAGE_WIDTH;
+    frame.style.width = `${TV_PAGE_WIDTH}px`;
+    frame.style.height = `${window.innerHeight / scale}px`;
+    frame.style.transform = `scale(${scale})`;
+}
+fitFrame();
+window.addEventListener("resize", fitFrame);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const unauthorized = (err) => /\b401\b/.test(String(err ?? ""));

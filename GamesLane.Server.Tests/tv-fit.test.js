@@ -117,3 +117,17 @@ test("a TV's lobby has no buttons: its seats have no actions and an empty seat h
     assert.match(source, /function seatActions\(state, seat\) \{\s*if \(tvDisplay\) return \[\];/);
     assert.match(source, /iconElement\(info \? info\.icon : tvDisplay \? "" : "\+", "seat-avatar"\)/);
 });
+
+test("on a TV the code and its QR code are as large as on the Apple TV, and the Hearts and Spades felt reaches the screen's bottom", () => {
+    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+    assert.match(styles, /html\.tv-display \.code span,\s*html\.tv-display \.code strong\s*\{\s*font-size: 2\.875rem;/);
+    assert.match(styles, /html\.tv-display \.tv-code-qr\s*\{[^}]*width: 5rem;[^}]*height: 5rem;/);
+    assert.match(styles, /html\.tv-display main\.hearts:has\(#game-screen:not\(\[hidden\]\)\),\s*html\.tv-display main\.spades:has\(#game-screen:not\(\[hidden\]\)\)\s*\{\s*padding-bottom: 0;/);
+});
+
+test("the web TV lays the game's page out 960 pixels wide and scales it to the window", () => {
+    const tv = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "tv.js"), "utf8");
+    assert.match(tv, /const TV_PAGE_WIDTH = 960;/);
+    assert.match(tv, /scale = window\.innerWidth \/ TV_PAGE_WIDTH/);
+    assert.match(tv, /frame\.style\.transform = `scale\(\$\{scale\}\)`/);
+});

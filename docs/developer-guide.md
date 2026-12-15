@@ -185,14 +185,14 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 41,047 | 27,872 |
-| CSS | 7,528 | 6,114 |
+| CSS | 7,535 | 6,120 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 6,076 | 5,773 |
 | Java | 446 | 341 |
-| JavaScript | 21,516 | 19,060 |
+| JavaScript | 21,542 | 19,081 |
 | Swift | 8,972 | 7,700 |
 | TypeScript | 40 | 27 |
-| **Total** | **85,883** | **67,057** |
+| **Total** | **85,916** | **67,084** |
 
 ## Sessions and seats
 
@@ -706,7 +706,7 @@ To change the simulator's server in Xcode, select the GamesLane project in the n
 
 ## Web TV app (Google TV, LG, Samsung)
 
-Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv.js`, served by the server like every page. The web TV uses the same server contract as the Apple TV app and displays each game's page as an observer. Open `/tv.html` in a desktop browser to try it.
+Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv.js`, served by the server like every page. The web TV uses the same server contract as the Apple TV app and displays each game's page as an observer, in a frame laid out 960 pixels wide and scaled to the window (the Apple TV app lays its screens out at twice those sizes), so a game looks the same on every TV and in every window. Open `/tv.html` in a desktop browser to try it.
 
 **Run as a TV:** `home.js` offers the link on sufficiently wide screens and adds a `name` query parameter using the detected device type and the model from User-Agent Client Hints when available, otherwise a platform name. Browsers do not expose the device's custom hostname. The web TV app registers new TVs with `/api/tv/register` and renames an existing `tvToken` with `/api/tv/name` before connecting. The token is kept in `localStorage`, including in the iPhone and Android apps.
 
