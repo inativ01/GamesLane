@@ -174,12 +174,14 @@ extension PlayerRow where Middle == EmptyView {
 struct PlayersTable<Rows: View>: View {
     let head: String
     let count: Int
+    /// The rows on a line: two for more than four rows, unless the page says otherwise.
+    var columns: Int? = nil
     @ViewBuilder let rows: Rows
 
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
             Text(head).font(.system(size: 29, weight: .bold))
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: count > 4 ? 2 : 1), spacing: 10) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: columns ?? (count > 4 ? 2 : 1)), spacing: 10) {
                 rows
             }
         }

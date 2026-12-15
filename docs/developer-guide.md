@@ -190,9 +190,9 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | HTML | 6,076 | 5,773 |
 | Java | 446 | 341 |
 | JavaScript | 21,352 | 18,913 |
-| Swift | 9,375 | 8,014 |
+| Swift | 9,377 | 8,015 |
 | TypeScript | 40 | 27 |
-| **Total** | **85,968** | **67,098** |
+| **Total** | **85,970** | **67,099** |
 
 ## Sessions and seats
 

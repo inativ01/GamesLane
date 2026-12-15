@@ -39,7 +39,7 @@ struct HeartsView: View {
                     }
                 }
                 .felt()
-                PlayersTable(head: hearts.head, count: game.players.count) {
+                PlayersTable(head: hearts.head, count: game.players.count, columns: 2) {
                     ForEach(game.players, id: \.seat) { player in
                         PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat) {
                             SeatLabel(seat: state.seat(player.seat), fallback: hearts.name(player.seat), texts: texts, server: server, size: 36)
@@ -95,7 +95,7 @@ struct SpadesView: View {
                     }
                 }
                 .felt()
-                PlayersTable(head: spades.head, count: game.teams.count) {
+                PlayersTable(head: spades.head, count: game.teams.count, columns: 2) {
                     ForEach(game.teams, id: \.team) { team in
                         PlayerRow(turn: game.acting.map(team.seats.contains) ?? false) {
                             Text(spades.teamNames(team.team))
@@ -119,7 +119,7 @@ struct SpadesView: View {
 /// played to the trick shown (the winner's outlined in gold); the cards are spaced across the table in the order left,
 /// top, bottom, right. The player whose turn it is is outlined, and a card just played slides in from its player's side.
 struct TrickTableView<Facts: View>: View {
-    static var cardSize: CGFloat { 56 }
+    static var cardSize: CGFloat { 60 }
 
     let trick: TrickState
     let turn: Int?
@@ -137,7 +137,7 @@ struct TrickTableView<Facts: View>: View {
             place(0, alignment: .bottom)
             place(3, alignment: .center)
         }
-        .frame(height: 3 * 3.9 * size)
+        .frame(height: 2.2 * 3.9 * size)
         .environment(\.layoutDirection, .leftToRight)
         .animation(.spring(duration: 0.45, bounce: 0.2), value: trick)
     }
