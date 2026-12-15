@@ -181,11 +181,15 @@ struct TrickTableView<Facts: View>: View {
         return VStack(spacing: 12) {
             switch alignment {
             case .top:
-                HStack(alignment: .top, spacing: 14) { card; player(seat) }
+                card.overlay(alignment: .topLeading) {
+                    player(seat).alignmentGuide(.leading) { $0[.leading] - (2.6 * size + 14) }
+                }
                 Spacer(minLength: 0)
             case .bottom:
                 Spacer(minLength: 0)
-                HStack(alignment: .bottom, spacing: 14) { player(seat); card }
+                card.overlay(alignment: .bottomLeading) {
+                    player(seat).alignmentGuide(.leading) { $0[.trailing] + 14 }
+                }
             default:
                 card.overlay(alignment: .top) {
                     player(seat).alignmentGuide(.top) { $0[.bottom] + 12 }
