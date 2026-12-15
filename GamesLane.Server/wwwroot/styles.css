@@ -2693,7 +2693,7 @@ button.morris-point:disabled {
     border-radius: inherit;
 }
 
-/* Rank and suit in block letters, in the top left and (upside down) bottom right corners. */
+/* Rank and suit in bold letters, in the top left and (upside down) bottom right corners. */
 .card-corner {
     position: absolute;
     top: 0.2em;
@@ -2702,10 +2702,10 @@ button.morris-point:disabled {
     flex-direction: column;
     align-items: center;
     gap: 0.06em;
-    font-family: "Arial Black", "Segoe UI Black", "Helvetica Neue", Arial, sans-serif;
-    font-size: 0.6em;
-    font-weight: 900;
-    letter-spacing: -0.06em;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-size: 0.55em;
+    font-weight: 700;
+    letter-spacing: -0.04em;
 }
 
 .card-corner.bottom {
@@ -2746,8 +2746,8 @@ svg.card-suit {
    asphalt with a dashed yellow centre line, and round ends. */
 .card-road {
     position: relative;
-    width: 1.8em;
-    height: 2.3em;
+    width: 1.9em;
+    height: 2.4em;
     overflow: visible;
     filter: drop-shadow(0 0.03em 0.04em rgba(0, 0, 0, 0.4));
 }
@@ -2761,10 +2761,10 @@ svg.card-suit {
     stroke-linejoin: round;
 }
 
-.card-road .road-kerb { stroke: #3a2a10; stroke-width: 14; }
-.card-road .road-rim { stroke: currentColor; stroke-width: 12; }
-.card-road .road { stroke: #1b1b1b; stroke-width: 7.5; }
-.card-road .road-line { stroke: #f5c518; stroke-width: 1.2; stroke-dasharray: 3 2.6; stroke-linecap: butt; }
+.card-road .road-kerb { stroke: #3a2a10; stroke-width: 17; }
+.card-road .road-rim { stroke: currentColor; stroke-width: 15; }
+.card-road .road { stroke: #1b1b1b; stroke-width: 9.5; }
+.card-road .road-line { stroke: #f5c518; stroke-width: 1.3; stroke-dasharray: 3 2.6; stroke-linecap: butt; }
 
 .card-road-text {
     position: relative;
@@ -2885,9 +2885,11 @@ svg.card-suit {
    top left, blue and yellow in the bottom right. */
 .card.plus-draw .joker-word {
     top: 0.2em;
-    font-size: 0.6em;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-size: 0.55em;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.06em;
+    letter-spacing: -0.04em;
     writing-mode: horizontal-tb;
 }
 

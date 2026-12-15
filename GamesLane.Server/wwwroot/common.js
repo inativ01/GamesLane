@@ -1816,26 +1816,26 @@ const SUIT_SHAPES = {
     "♠": [["path", { d: "M50 3C34 28 6 42 6 64C6 78 17 86 29 86C37 86 44 82 47 75L40 97H60L53 75C56 82 63 86 71 86C83 86 94 78 94 64C94 42 66 28 50 3Z" }]],
 };
 
-// The ranks in the middle of a card as script letters in the style of French Script, slanted to the right, without
-// swashes: the centre line of each letter in a 60 × 80 box, drawn as a road (a rim in the suit's color, black asphalt,
-// a dashed yellow centre line).
+// The ranks in the middle of a card as round script letters, slightly slanted, with curled ends and swashes (a looped
+// A, a J with a bar on top, a Q with a long tail): the centre line of each letter in a 60 × 80 box, drawn as a thick
+// road (a rim in the suit's color, black asphalt, a dashed yellow centre line).
 const ROAD_RANKS = {
-    A: "M4 74C19 50 33 22 42 6C41 28 43 52 46 74M17 48C28 44 40 46 49 42",
-    2: "M16 22C20 10 31 4 41 6C52 8 54 22 43 34C33 46 16 58 4 72C19 66 28 71 39 68",
-    3: "M17 16C25 6 42 2 48 12C52 22 39 34 27 36C41 36 51 46 44 60C37 74 14 78 4 68",
-    4: "M33 76C37 56 43 30 51 6C36 22 18 38 4 52C18 50 36 50 52 48",
-    5: "M57 6C46 8 34 8 26 8C22 18 18 28 14 38C30 30 49 34 46 52C42 70 20 78 6 70",
-    6: "M52 10C46 2 29 4 20 18C12 32 8 52 11 64C15 76 35 76 42 62C48 48 38 40 28 42C17 44 12 52 10 58",
-    7: "M14 10C26 8 46 8 61 6C45 24 28 48 17 74",
-    8: "M34 40C15 34 16 8 35 4C52 0 53 24 30 40C10 52 5 76 23 74C44 72 50 48 34 40",
-    9: "M48 22C48 8 29 4 21 16C12 28 18 40 30 38C41 36 46 28 48 22C45 44 35 66 15 74",
-    10: "M11 26C16 20 21 12 24 6C18 30 12 54 7 76M48 6C40 6 32 28 30 42C26 60 27 76 34 76C41 76 47 58 51 40C55 22 55 6 48 6Z",
-    J: "M32 10C41 4 53 4 54 8C48 32 38 58 26 70C16 80 3 76 3 64",
-    Q: "M37 6C21 6 10 28 8 42C4 60 12 72 24 72C38 72 49 56 52 40C56 22 51 6 37 6ZM20 60C27 64 34 72 45 76",
-    K: "M25 6C20 28 14 52 5 74M57 6C44 20 29 34 15 44C27 44 33 56 39 74",
+    A: "M-2 72C-2 77 4 78 6 72C16 50 28 26 40 6C40 30 42 52 46 70C48 76 52 76 54 72M6 52C8 44 18 42 26 45C34 48 40 46 48 42",
+    2: "M20 24C13 26 9 19 14 13C20 5 35 3 43 8C52 14 50 28 40 38C30 48 16 58 5 72C18 66 30 76 42 72C48 70 52 66 55 62",
+    3: "M12 20C10 12 18 6 28 5C42 3 52 12 46 24C42 32 34 35 27 36C41 36 52 45 48 58C44 72 27 78 15 74C6 71 5 63 11 62",
+    4: "M40 76C42 56 44 30 48 6C34 22 18 40 6 54C22 52 40 52 57 50",
+    5: "M56 6C46 8 36 8 27 8C24 18 21 27 18 36C34 28 52 34 50 52C48 70 29 78 15 74C6 71 5 63 11 62",
+    6: "M50 12C46 4 34 2 24 12C14 24 10 44 12 60C14 74 30 78 40 68C50 58 46 42 34 40C24 38 16 46 14 54",
+    7: "M8 18C6 10 13 6 20 9C31 12 45 10 58 6C46 22 35 40 29 56C25 66 25 72 27 76",
+    8: "M32 38C18 33 17 14 29 8C41 2 54 11 47 23C41 33 27 40 19 50C11 61 18 76 32 74C47 72 50 50 32 38",
+    9: "M48 24C48 10 32 4 22 14C14 24 18 38 30 38C40 38 46 30 48 24C48 42 42 62 30 72C22 78 12 76 10 68",
+    10: "M7 24C13 20 19 14 23 6C19 30 14 54 10 76M46 6C36 6 30 28 28 44C26 62 30 76 38 76C46 76 52 58 54 40C56 22 54 6 46 6Z",
+    J: "M14 14C24 4 42 12 58 4M44 8C42 32 38 54 30 68C24 78 10 78 6 70C4 64 10 60 16 62",
+    Q: "M34 6C18 6 8 26 8 42C8 58 16 70 28 70C42 70 52 54 52 36C52 18 46 6 34 6ZM20 58C30 62 36 74 48 76C52 77 56 74 58 70",
+    K: "M24 6C20 28 14 52 6 72C4 78 -2 77 -2 72M54 10C50 2 42 8 36 14C28 24 20 34 12 44C24 42 30 52 34 66C36 74 42 78 51 72",
     // More ranks: 0 and 1, S (Skip, a circle crossed out) and R (Reverse, two curved arrows).
-    0: "M37 6C23 6 12 28 9 44C6 62 11 76 23 76C35 76 46 58 50 40C54 22 51 6 37 6Z",
-    1: "M22 20C29 16 36 10 43 4C36 28 30 52 23 76",
+    0: "M36 6C22 6 12 28 10 44C8 62 14 76 26 76C38 76 48 58 50 40C52 22 48 6 36 6Z",
+    1: "M20 22C28 18 36 12 42 4C38 28 34 52 30 76",
     S: "M30 12C14 12 6 26 6 40C6 56 18 68 30 68C46 68 54 54 54 40C54 24 44 12 30 12ZM13 58L47 22",
     R: "M10 36C10 18 24 10 42 12M34 3L43 12L34 21M50 44C50 62 36 70 18 68M26 59L17 68L26 77",
     // A big plus sign, in straight lines.
@@ -1878,7 +1878,7 @@ function roadRank(rank) {
     const digit = WIDE_ROAD_RANKS[rank];
     const parts = boxed ? boxed.parts.map((d) => [d, 0]) : digit ? [[PLUS_ROAD, 0], [ROAD_RANKS[digit], 40]] : [[ROAD_RANKS[rank], 0]];
     const className = boxed?.className ?? (digit ? "card-road wide" : "card-road");
-    const viewBox = boxed?.viewBox ?? (digit ? "-6 -6 112 92" : "-6 -6 72 92");
+    const viewBox = boxed?.viewBox ?? (digit ? "-6 -6 112 92" : "-9 -9 78 98");
     return svgElement("svg", { class: className, viewBox, "aria-hidden": "true" },
         ...["road-kerb", "road-rim", "road", "road-line"].flatMap((layer) =>
             parts.map(([d, dx], i) => svgElement("path", {
@@ -1948,7 +1948,7 @@ function bkCardImagePath(face, colors) {
 }
 
 // A card such as "10♥", in `style` (by default the user's card style, see userSettings). GamesLane cards: rank and
-// suit in block letters in the top left and bottom right corners, and the suit's silhouette with the rank in the middle,
+// suit in bold letters in the top left and bottom right corners, and the suit's silhouette with the rank in the middle,
 // all in the suit's color. "JOKER" is a joker. In the GamesLane style only, also "0♥" to "9♥", "S♥" (Skip),
 // "R♥" (Reverse), "+2♥", "+♥" (a big plus sign) and "STAR♥" (a star in the middle and in the corners); "COLOR" is drawn
 // like the joker, and "+4" (Wild Draw Four) like it with a road "+4" in the middle and "+4"

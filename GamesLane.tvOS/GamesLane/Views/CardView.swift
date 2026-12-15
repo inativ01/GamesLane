@@ -81,11 +81,11 @@ struct CardView: View {
     }
 
     private func corner(_ rank: String, _ suit: Character, _ color: Color) -> some View {
-        let font = 0.6 * size
+        let font = 0.55 * size
         return VStack(spacing: 0.06 * font) {
             Text(CardShapes.rankLabels[rank] ?? rank)
-                .font(.system(size: font, weight: .black))
-                .kerning(-0.06 * font)
+                .font(.system(size: font, weight: .bold))
+                .kerning(-0.04 * font)
             if CardShapes.suit(suit) != nil {
                 SuitShape(suit: suit).frame(width: 0.8 * font, height: 0.8 * font)
             } else {
@@ -142,15 +142,15 @@ struct CardView: View {
         let rank = String(text.prefix(2))
         let crossed = text == "+3X"
         func word(_ colors: [Color], slash: Color) -> some View {
-            HStack(spacing: -0.06 * 0.6 * size) {
+            HStack(spacing: -0.04 * 0.55 * size) {
                 ForEach(Array(rank.enumerated()), id: \.offset) { index, letter in
-                    Text(String(letter)).font(.system(size: 0.6 * size, weight: .black)).foregroundStyle(colors[index])
+                    Text(String(letter)).font(.system(size: 0.55 * size, weight: .bold)).foregroundStyle(colors[index])
                 }
             }
             .fixedSize()
             .overlay {
                 if crossed {
-                    Capsule().fill(slash).frame(height: 0.14 * 0.6 * size).padding(.horizontal, -0.06 * size)
+                    Capsule().fill(slash).frame(height: 0.14 * 0.55 * size).padding(.horizontal, -0.06 * size)
                         .overlay(Capsule().stroke(.white, lineWidth: 0.04 * 0.6 * size))
                         .rotationEffect(.degrees(-35))
                 }
