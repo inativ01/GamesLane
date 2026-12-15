@@ -91,3 +91,11 @@ test("the TV's lobby has the game's picture and name over the players and the in
     assert.equal(shownInvite, invite);
     assert.equal(lobby.childNodes.length, 2);
 });
+
+test("on a TV the trick-taking games' players table is as wide as the felt, two players to a line", () => {
+    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+    for (const game of ["hearts", "spades"]) {
+        assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} #game-screen > :not\\(\\.rp-top\\)[^{]*\\{\\s*max-width: none;`));
+        assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} \\.rp-players[^{]*\\{\\s*grid-template-columns: repeat\\(2, minmax\\(0, 1fr\\)\\);`));
+    }
+});

@@ -6070,6 +6070,17 @@ main.spades #game-screen > :not(.rp-top) {
     margin-inline: auto;
 }
 
+/* On a TV, the players' table is as wide as the felt, with two players on each line. */
+html.tv-display main.hearts #game-screen > :not(.rp-top),
+html.tv-display main.spades #game-screen > :not(.rp-top) {
+    max-width: none;
+}
+
+html.tv-display main.hearts .rp-players,
+html.tv-display main.spades .rp-players {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 /* The table's height (--trick-height) and its cards' size (--trick-card) are set by fitTrickTable in tricks.js. The
    cards are equally spaced across it, in the order left, top, bottom, right: the left and right players' cards in the
    middle of its height, with their names above them (names-above) or beside them; the top player's card at its top,
