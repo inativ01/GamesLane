@@ -422,8 +422,8 @@ function backgammonTexts(game, state, view) {
             break;
         }
         case "Doubled":
-            status = `${about(game.turn, "You double to {n}.", "{name} doubles to {n}.", { n: game.cubeValue * 2 })} `
-                + (mine(1 - game.turn) ? `👉 ${t("Take or drop?")}` : `⏳ ${t("Waiting for {name}", { name: name(1 - game.turn) })}`);
+            status = sentences([about(game.turn, "You double to {n}", "{name} doubles to {n}", { n: game.cubeValue * 2 }),
+                mine(1 - game.turn) ? `👉 ${t("Take or drop?")}` : `⏳ ${t("Waiting for {name}", { name: name(1 - game.turn) })}`]);
             break;
         case "Moving": {
             const dice = diceText(game.dice);
@@ -433,7 +433,7 @@ function backgammonTexts(game, state, view) {
             break;
         }
         case "GameOver":
-            status = `🏁 ${t("Game {n} is over.", { n: game.gameNumber })}`;
+            status = `🏁 ${t("Game {n} is over", { n: game.gameNumber })}`;
             break;
         default:
             status = `🏆 ${about(result.seat, "You win the match {a}–{b}!", "{name} wins the match {a}–{b}!",
@@ -442,24 +442,24 @@ function backgammonTexts(game, state, view) {
 
     let message = "";
     if (game.phase === "Opening") {
-        message = openingTie(game) ? t("Both rolled {n}: roll again.", { n: game.openingDice[0] })
-            : [0, 1].filter((s) => game.openingDice[s] !== null)
-                .map((s) => about(s, "You rolled {n}.", "{name} rolled {n}.", { n: game.openingDice[s] })).join(" ");
+        message = openingTie(game) ? t("Both rolled {n}: roll again", { n: game.openingDice[0] })
+            : sentences([0, 1].filter((s) => game.openingDice[s] !== null)
+                .map((s) => about(s, "You rolled {n}", "{name} rolled {n}", { n: game.openingDice[s] })));
     } else if (result) {
         const points = pointsText(result.points);
         const loser = 1 - result.seat;
         const wins = {
-            Single: ["You win the game: {points}.", "{name} wins the game: {points}."],
-            Gammon: ["You win a gammon: {points}.", "{name} wins a gammon: {points}."],
-            Backgammon: ["You win a backgammon: {points}.", "{name} wins a backgammon: {points}."],
+            Single: ["You win the game: {points}", "{name} wins the game: {points}"],
+            Gammon: ["You win a gammon: {points}", "{name} wins a gammon: {points}"],
+            Backgammon: ["You win a backgammon: {points}", "{name} wins a backgammon: {points}"],
         }[result.kind];
         message = result.kind !== "Dropped" ? about(result.seat, ...wins, { points })
-            : mine(result.seat) && !both ? t("{name} dropped the double: you win {points}.", { name: name(loser), points })
-                : mine(loser) && !both ? t("You dropped the double: {name} wins {points}.", { name: name(result.seat), points })
-                    : t("{loser} dropped the double: {winner} wins {points}.", { loser: name(loser), winner: name(result.seat), points });
+            : mine(result.seat) && !both ? t("{name} dropped the double: you win {points}", { name: name(loser), points })
+                : mine(loser) && !both ? t("You dropped the double: {name} wins {points}", { name: name(result.seat), points })
+                    : t("{loser} dropped the double: {winner} wins {points}", { loser: name(loser), winner: name(result.seat), points });
     } else if (game.openingRoll) {
-        message = about(game.turn, "Opening roll: White {white}, Black {black}. You start.",
-            "Opening roll: White {white}, Black {black}. {name} starts.", { white: game.openingRoll[0], black: game.openingRoll[1] });
+        message = about(game.turn, "Opening roll: White {white}, Black {black}. You start",
+            "Opening roll: White {white}, Black {black}. {name} starts", { white: game.openingRoll[0], black: game.openingRoll[1] });
     }
     return { status, message };
 }

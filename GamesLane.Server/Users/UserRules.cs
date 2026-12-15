@@ -128,13 +128,13 @@ public static partial class UserRules
         var names = games ?? [];
         if (names.Any(name => !Enum.TryParse<GameType>(name, out var type) || !Enum.IsDefined(type) || type.ToString() != name))
         {
-            error = "Unknown game.";
+            error = "Unknown game";
             return false;
         }
 
         if (names.Distinct().Count() != names.Count)
         {
-            error = "Each game can be listed only once.";
+            error = "Each game can be listed only once";
             return false;
         }
 

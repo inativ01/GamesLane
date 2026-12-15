@@ -104,13 +104,13 @@ public class TvService(
     {
         if (tvId is null || !await pairings.TouchAsync(userId, tvId, timeProvider.GetUtcNow()))
         {
-            return "This TV is not paired with your account.";
+            return "This TV is not paired with your account";
         }
 
         var session = string.IsNullOrEmpty(sessionId) ? null : await store.GetAsync(sessionId);
         if (session is { IsPublic: true } && !session.IsSeated($"user:{userId}"))
         {
-            return $"No game with code {session.Id} was found. It may have ended.";
+            return $"No game with code {session.Id} was found. It may have ended";
         }
 
         var (cards, cardColors) = Cards(settings);

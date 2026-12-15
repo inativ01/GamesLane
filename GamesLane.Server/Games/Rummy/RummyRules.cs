@@ -165,7 +165,7 @@ public static class RummyOptions
     /// <summary>The game end option's value for a single round.</summary>
     public const string OneRound = "round";
 
-    private const string TimerHint = "When time runs out, your last valid play is kept; without one, the table goes back as it was and you take a card. In Classic, after drawing you discard the card you drew, or your highest card.";
+    private const string TimerHint = "When time runs out, your last valid play is kept; without one, the table goes back as it was and you take a card. In Classic, after drawing you discard the card you drew, or your highest card";
 
     private static GameOptionChoice FromStyle(string hint) => new(StyleDefault, "Style default", hint);
 
@@ -179,57 +179,57 @@ public static class RummyOptions
             "Style",
             [
                 new GameOptionChoice(nameof(RummyStyle.Tile), "Tile style",
-                    "Two decks. Rearrange the sets on the table as you like; play cards or draw one. 2–4 players."),
+                    "Two decks. Rearrange the sets on the table as you like; play cards or draw one. 2–4 players"),
                 new GameOptionChoice(nameof(RummyStyle.Classic), "Classic",
-                    "One deck. Draw from the deck or the discard pile, lay down sets and add to them, then discard. 2–6 players."),
+                    "One deck. Draw from the deck or the discard pile, lay down sets and add to them, then discard. 2–6 players"),
             ],
             nameof(RummyStyle.Tile)),
         new GameOption(
             Cards,
             "Cards per player",
             [
-                FromStyle("Tile style: 14. Classic: 10 with 2 players, 7 with 3 or 4, 6 with 5 or 6."),
+                FromStyle("Tile style: 14. Classic: 10 with 2 players, 7 with 3 or 4, 6 with 5 or 6"),
                 .. new[] { 6, 7, 10, 14 }.Select(n => new GameOptionChoice(n.ToString(), $"{n} cards")),
             ],
             StyleDefault),
         new GameOption(
             Jokers,
             "Jokers",
-            [FromStyle("Tile style: 2. Classic: none."), .. new[] { 0, 2, 4 }.Select(n => new GameOptionChoice(n.ToString(), $"{n} jokers"))],
+            [FromStyle("Tile style: 2. Classic: none"), .. new[] { 0, 2, 4 }.Select(n => new GameOptionChoice(n.ToString(), $"{n} jokers"))],
             StyleDefault),
         new GameOption(
             Opening,
             "First play",
             [
-                FromStyle("Tile style: 30 points. Classic: any."),
-                new GameOptionChoice("30", "30 points", "Each player's first play must add up to 30 points or more, from their own cards."),
-                new GameOptionChoice("50", "50 points", "Each player's first play must add up to 50 points or more, from their own cards."),
-                new GameOptionChoice("0", "Any", "Players may play any set at any time."),
+                FromStyle("Tile style: 30 points. Classic: any"),
+                new GameOptionChoice("30", "30 points", "Each player's first play must add up to 30 points or more, from their own cards"),
+                new GameOptionChoice("50", "50 points", "Each player's first play must add up to 50 points or more, from their own cards"),
+                new GameOptionChoice("0", "Any", "Players may play any set at any time"),
             ],
             StyleDefault),
         new GameOption(
             OpeningRun,
             "First meld",
             [
-                FromStyle("No run is required in either style."),
-                new GameOptionChoice("run", "At least one run", "Your first play must include a run."),
+                FromStyle("No run is required in either style"),
+                new GameOptionChoice("run", "At least one run", "Your first play must include a run"),
             ],
             StyleDefault),
         new GameOption(
             Values,
             "Card values",
             [
-                FromStyle("Tile style: J 11, Q 12, K 13. Classic: J, Q, K 10."),
-                new GameOptionChoice(nameof(RummyValues.Tile), "J 11, Q 12, K 13", "An ace 1 (14 after a king), 2 to 10 their number; a joker left in a hand 30."),
-                new GameOptionChoice(nameof(RummyValues.Classic), "J, Q, K 10", "An ace 1 (11 after a king), 2 to 10 their number; a joker left in a hand 25."),
+                FromStyle("Tile style: J 11, Q 12, K 13. Classic: J, Q, K 10"),
+                new GameOptionChoice(nameof(RummyValues.Tile), "J 11, Q 12, K 13", "An ace 1 (14 after a king), 2 to 10 their number; a joker left in a hand 30"),
+                new GameOptionChoice(nameof(RummyValues.Classic), "J, Q, K 10", "An ace 1 (11 after a king), 2 to 10 their number; a joker left in a hand 25"),
             ],
             StyleDefault),
         new GameOption(
             End,
             "Game end",
             [
-                FromStyle("Tile style and Classic: 100 points."),
-                new GameOptionChoice(OneRound, "One round", "The first to go out wins the game."),
+                FromStyle("Tile style and Classic: 100 points"),
+                new GameOptionChoice(OneRound, "One round", "The first to go out wins the game"),
                 .. new[] { 50, 100, 200 }.Select(n => new GameOptionChoice(n.ToString(), $"{n} points")),
             ],
             StyleDefault),
@@ -237,7 +237,7 @@ public static class RummyOptions
             Timer,
             "Turn timer",
             [
-                FromStyle("Tile style: 2 minutes. Classic: off."),
+                FromStyle("Tile style: 2 minutes. Classic: off"),
                 new GameOptionChoice("60", "1 minute", TimerHint),
                 new GameOptionChoice("120", "2 minutes", TimerHint),
                 new GameOptionChoice("180", "3 minutes", TimerHint),

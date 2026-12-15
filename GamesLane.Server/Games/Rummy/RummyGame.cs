@@ -158,13 +158,13 @@ public partial class RummyGame : IRummyGame
         var from = _table.FindIndex(set => set.Contains(card));
         var mustOpen = !_opened[player] && (Rules.Opening > 0 || Rules.OpeningRequiresRun);
         var mine = _turnHand.Contains(card);
-        error = Rules.HasDiscard && !HasDrawn ? "Draw a card first."
-            : !inHand && from < 0 ? "You do not have that card."
-            : target < ToHand || target >= _table.Count ? "That set is not on the table."
-            : (from >= 0 && target == from) || (target == ToHand && inHand) ? "That card is already there."
-            : !mine && (target == ToHand || Rules.HasDiscard) ? "The cards on the table stay where they are."
+        error = Rules.HasDiscard && !HasDrawn ? "Draw a card first"
+            : !inHand && from < 0 ? "You do not have that card"
+            : target < ToHand || target >= _table.Count ? "That set is not on the table"
+            : (from >= 0 && target == from) || (target == ToHand && inHand) ? "That card is already there"
+            : !mine && (target == ToHand || Rules.HasDiscard) ? "The cards on the table stay where they are"
             : mustOpen && (!mine || (target >= 0 && !_table[target].All(_turnHand.Contains)))
-                ? "Make your first play with your own cards, in new sets."
+                ? "Make your first play with your own cards, in new sets"
             : null;
         if (error is not null)
         {

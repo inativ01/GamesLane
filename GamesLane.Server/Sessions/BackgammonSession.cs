@@ -118,7 +118,7 @@ public class BackgammonSession(string id, Func<int>? rollDie = null) : GameSessi
             }
 
             var started = Game.TryNextGame(round, out var gameError);
-            error = gameError ?? (started ? null : "The next game cannot start yet.");
+            error = gameError ?? (started ? null : "The next game cannot start yet");
             return started;
         }
     }

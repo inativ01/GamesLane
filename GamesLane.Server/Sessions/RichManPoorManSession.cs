@@ -119,7 +119,7 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
     {
         var skipped = Game.TrySkip(seat, out error);
         RemoveDroppedSeats();
-        error ??= skipped ? null : "This player cannot be skipped.";
+        error ??= skipped ? null : "This player cannot be skipped";
         return skipped;
     }
 
@@ -173,7 +173,7 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
 
                 if (!game.TryNextGame(round, order, out var nextError))
                 {
-                    error = nextError ?? "The next game cannot start yet.";
+                    error = nextError ?? "The next game cannot start yet";
                     return false;
                 }
 
@@ -188,7 +188,7 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
             }
 
             var started = game.TryNextGame(round, game.Order, out var gameError);
-            error = gameError ?? (started ? null : "The next game cannot start yet.");
+            error = gameError ?? (started ? null : "The next game cannot start yet");
             return started;
         }
     }
@@ -198,10 +198,10 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
     {
         lock (Sync)
         {
-            error = IsPublic ? "A public game cannot be joined once it has started."
-                : !IsExchanging ? "You can ask to join during the card exchange, between games."
-                : _requests.Any(r => r.UserKey == userKey) ? "You have already asked to join."
-                : Game.Order.Count >= RichManPoorManRules.MaxPlayers ? "The table is full."
+            error = IsPublic ? "A public game cannot be joined once it has started"
+                : !IsExchanging ? "You can ask to join during the card exchange, between games"
+                : _requests.Any(r => r.UserKey == userKey) ? "You have already asked to join"
+                : Game.Order.Count >= RichManPoorManRules.MaxPlayers ? "The table is full"
                 : null;
             if (error is not null)
             {
@@ -219,7 +219,7 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
     {
         lock (Sync)
         {
-            error = _requests.RemoveAll(r => r.UserKey == userKey) > 0 ? null : "You have not asked to join.";
+            error = _requests.RemoveAll(r => r.UserKey == userKey) > 0 ? null : "You have not asked to join";
             return error is null;
         }
     }
@@ -237,7 +237,7 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
             var game = Game;
             if (place < 1 || place > game.Order.Count + 1)
             {
-                error = "There is no such place.";
+                error = "There is no such place";
                 return false;
             }
 
@@ -245,13 +245,13 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
             if (!IsConnected(requester))
             {
                 _requests.RemoveAt(index);
-                error = "They have left the game page.";
+                error = "They have left the game page";
                 return false;
             }
 
             if (game.Order.Count >= RichManPoorManRules.MaxPlayers || SeatUser(requester, profile) is not { } seat)
             {
-                error = "The table is full.";
+                error = "The table is full";
                 return false;
             }
 
@@ -279,7 +279,7 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
 
     /// <inheritdoc />
     protected override string? SeatingDuringGameError(int seat) =>
-        seat < 0 && _game?.Phase == RichManPoorManPhase.Exchanging ? "Ask to join: a player will choose your place." : null;
+        seat < 0 && _game?.Phase == RichManPoorManPhase.Exchanging ? "Ask to join: a player will choose your place" : null;
 
     /// <summary>
     /// Absent players are inactive in the game (see <see cref="RichManPoorManGame.SetActive"/>) until they come back or a
@@ -413,8 +413,8 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
 
         var requester = UserKeyOf(playerId);
         index = _requests.FindIndex(r => r.UserKey == requester);
-        error = !IsExchanging ? "Players can join only during the card exchange."
-            : index < 0 ? "That request is no longer open."
+        error = !IsExchanging ? "Players can join only during the card exchange"
+            : index < 0 ? "That request is no longer open"
             : null;
         return error is null;
     }
@@ -476,7 +476,7 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
         catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException or IndexOutOfRangeException)
         {
             parsed = [];
-            error = "Unknown card.";
+            error = "Unknown card";
             return false;
         }
     }

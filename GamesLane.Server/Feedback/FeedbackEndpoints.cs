@@ -58,7 +58,7 @@ public static class FeedbackEndpoints
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 loggers.CreateLogger(typeof(FeedbackEndpoints)).LogWarning(ex, "Could not create a GitHub issue for a comment.");
-                return Results.Json(new { error = "Your comment could not be sent. Try again later." }, statusCode: StatusCodes.Status502BadGateway);
+                return Results.Json(new { error = "Your comment could not be sent. Try again later" }, statusCode: StatusCodes.Status502BadGateway);
             }
         }).RequireRateLimiting(RateLimit);
     }

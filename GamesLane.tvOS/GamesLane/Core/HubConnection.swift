@@ -62,7 +62,7 @@ final class HubConnection {
     /// Calls the hub method `method` and returns its result (nil for none).
     func invoke(_ method: String, _ arguments: Any?...) async throws -> Any? {
         guard isConnected, let task else {
-            throw HubError(message: "Not connected.")
+            throw HubError(message: "Not connected")
         }
         nextId += 1
         let id = String(nextId)
@@ -74,7 +74,7 @@ final class HubConnection {
                     return
                 }
                 Task { @MainActor in
-                    self?.pending.removeValue(forKey: id)?.resume(throwing: HubError(message: "Not connected."))
+                    self?.pending.removeValue(forKey: id)?.resume(throwing: HubError(message: "Not connected"))
                 }
             }
         }
@@ -188,7 +188,7 @@ final class HubConnection {
         isConnected = false
         handshakeDone = false
         for continuation in pending.values {
-            continuation.resume(throwing: HubError(message: "Not connected."))
+            continuation.resume(throwing: HubError(message: "Not connected"))
         }
         pending.removeAll()
         if wasConnected {

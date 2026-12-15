@@ -98,17 +98,17 @@ public static class SpadesOptions
             Nil,
             "Nil",
             [
-                new GameOptionChoice(Yes, "Nil allowed", "Bid to take no trick: 100 points if you take none, otherwise 100 off."),
-                new GameOptionChoice(No, "No Nil", "Every player bids at least 1 trick."),
+                new GameOptionChoice(Yes, "Nil allowed", "Bid to take no trick: 100 points if you take none, otherwise 100 off"),
+                new GameOptionChoice(No, "No Nil", "Every player bids at least 1 trick"),
             ],
             Yes),
         new GameOption(
             BlindNil,
             "Blind Nil",
             [
-                new GameOptionChoice(No, "No Blind Nil", "Every player looks at their cards before bidding."),
+                new GameOptionChoice(No, "No Blind Nil", "Every player looks at their cards before bidding"),
                 new GameOptionChoice(Yes, "Blind Nil allowed",
-                    "Bid Nil before looking at your cards: 200 points if you take no trick, otherwise 200 off."),
+                    "Bid Nil before looking at your cards: 200 points if you take no trick, otherwise 200 off"),
             ],
             No,
             ShownWhen: new GameOptionCondition(Nil, Yes)),

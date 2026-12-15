@@ -63,23 +63,23 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
     public bool TryMeld(string userKey, int seat, int rank, IReadOnlyList<string>? cards, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(cards, out var parsed)
             ? (game.TryMeld(player, rank, parsed, out var e), e)
-            : (false, "Unknown card."), out error);
+            : (false, "Unknown card"), out error);
 
     public bool TryMeldMultiple(string userKey, int seat, IReadOnlyList<string>? cards, IReadOnlyList<int>? wildRanks,
         [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(cards, out var parsed)
             ? (game.TryMeldMultiple(player, parsed, wildRanks, out var e), e)
-            : (false, "Unknown card."), out error);
+            : (false, "Unknown card"), out error);
 
     public bool TryDiscard(string userKey, int seat, string? card, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(card, out var parsed)
             ? (game.TryDiscard(player, parsed!, out var e), e)
-            : (false, "Unknown card."), out error);
+            : (false, "Unknown card"), out error);
 
     public bool TryPlayRedThree(string userKey, int seat, string? card, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(card, out var parsed)
             ? (game.TryPlayRedThree(player, parsed!, out var e), e)
-            : (false, "Unknown card."), out error);
+            : (false, "Unknown card"), out error);
 
     public bool TryPlayRedThrees(string userKey, int seat, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => (game.TryPlayRedThrees(player, out var e), e), out error);
@@ -94,7 +94,7 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
             }
 
             var started = Game.TryNextRound(round, out var gameError);
-            error = gameError ?? (started ? null : "The next round cannot start yet.");
+            error = gameError ?? (started ? null : "The next round cannot start yet");
             return started;
         }
     }

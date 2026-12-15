@@ -91,9 +91,9 @@ public static class SpitOptions
             "Style",
             [
                 new GameOptionChoice(nameof(SpitStyle.Spit), "Spit",
-                    "Five stock piles in a row, all to see. Deal after deal, until a player has no cards left."),
+                    "Five stock piles in a row, all to see. Deal after deal, until a player has no cards left"),
                 new GameOptionChoice(nameof(SpitStyle.Speed), "Speed",
-                    "A hidden hand of five and a draw pile. The first to play all 20 cards wins."),
+                    "A hidden hand of five and a draw pile. The first to play all 20 cards wins"),
             ],
             nameof(SpitStyle.Spit)),
     ];

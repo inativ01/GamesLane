@@ -102,7 +102,7 @@ public static partial class NotificationEndpoints
 
             if (ParsePlatform(request.Platform) is not { } platform || !IsDeviceToken(request.Token, platform))
             {
-                return Results.BadRequest(new { error = "That is not a device token." });
+                return Results.BadRequest(new { error = "That is not a device token" });
             }
 
             await devices.SaveAsync(StoredToken(request.Token!, platform), platform, GameHub.GetUserKey(context.User, ""),

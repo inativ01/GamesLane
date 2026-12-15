@@ -25,23 +25,23 @@ public class UserService(
     {
         if (!UserRules.IsValidUsername(username))
         {
-            return UserResult.Fail("Choose a username of 3 to 20 letters, digits or underscores.");
+            return UserResult.Fail("Choose a username of 3 to 20 letters, digits or underscores");
         }
 
         if (!UserRules.IsValidPassword(password))
         {
-            return UserResult.Fail($"Choose a password of at least {UserRules.MinPasswordLength} characters.");
+            return UserResult.Fail($"Choose a password of at least {UserRules.MinPasswordLength} characters");
         }
 
         if (UserRules.NormalizeName(displayName) is not { } name)
         {
-            return UserResult.Fail($"Enter a display name of 1 to {UserRules.MaxNameLength} characters.");
+            return UserResult.Fail($"Enter a display name of 1 to {UserRules.MaxNameLength} characters");
         }
 
         var normalized = UserRules.NormalizeUsername(username!);
         if (await db.Users.AnyAsync(u => u.NormalizedUsername == normalized))
         {
-            return UserResult.Fail("That username is taken.");
+            return UserResult.Fail("That username is taken");
         }
 
         var now = timeProvider.GetUtcNow();
@@ -63,7 +63,7 @@ public class UserService(
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            return UserResult.Fail("That username is taken.");
+            return UserResult.Fail("That username is taken");
         }
 
         return UserResult.Ok(user);
@@ -174,17 +174,17 @@ public class UserService(
     {
         if (UserRules.NormalizeName(displayName) is not { } name)
         {
-            return UserResult.Fail($"Enter a display name of 1 to {UserRules.MaxNameLength} characters.");
+            return UserResult.Fail($"Enter a display name of 1 to {UserRules.MaxNameLength} characters");
         }
 
         if (await db.Users.FindAsync(userId) is not { } user)
         {
-            return UserResult.Fail("Your account no longer exists. Log in again.");
+            return UserResult.Fail("Your account no longer exists. Log in again");
         }
 
         if (!UserRules.IsBuiltInIcon(icon) && (icon is null || icon != await GetUploadedIconPathAsync(userId)))
         {
-            return UserResult.Fail("Choose one of the icons.");
+            return UserResult.Fail("Choose one of the icons");
         }
 
         user.DisplayName = name;
@@ -198,17 +198,17 @@ public class UserService(
     {
         if (data.Length == 0 || data.Length > UserRules.MaxIconBytes)
         {
-            return UserResult.Fail($"The picture must be smaller than {UserRules.MaxIconBytes / 1024} KB.");
+            return UserResult.Fail($"The picture must be smaller than {UserRules.MaxIconBytes / 1024} KB");
         }
 
         if (UserRules.DetectImageType(data) is not { } contentType)
         {
-            return UserResult.Fail("Upload a PNG, JPEG or WebP picture.");
+            return UserResult.Fail("Upload a PNG, JPEG or WebP picture");
         }
 
         if (await db.Users.FindAsync(userId) is not { } user)
         {
-            return UserResult.Fail("Your account no longer exists. Log in again.");
+            return UserResult.Fail("Your account no longer exists. Log in again");
         }
 
         await db.UserIcons.Where(i => i.UserId == userId).ExecuteDeleteAsync();
@@ -243,7 +243,7 @@ public class UserService(
 
         if (await db.Users.FindAsync(userId) is not { } user)
         {
-            return "Your account no longer exists. Log in again.";
+            return "Your account no longer exists. Log in again";
         }
 
         user.LikedGames = stored == "" ? null : stored;
@@ -260,17 +260,17 @@ public class UserService(
     {
         if (!UserRules.IsCardStyle(settings.Cards))
         {
-            return "Choose a card style.";
+            return "Choose a card style";
         }
 
         if (!UserRules.IsCardColors(settings.CardColors))
         {
-            return "Choose card colors.";
+            return "Choose card colors";
         }
 
         if (await db.Users.FindAsync(userId) is not { } user)
         {
-            return "Your account no longer exists. Log in again.";
+            return "Your account no longer exists. Log in again";
         }
 
         user.ChatOn = settings.Chat;

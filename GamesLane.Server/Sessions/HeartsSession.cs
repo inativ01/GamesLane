@@ -65,7 +65,7 @@ public class HeartsSession(string id, Action<Card[]>? shuffle = null) : TrickTak
     public bool TryPass(string userKey, int seat, IReadOnlyList<string>? cards, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(cards, out var parsed)
             ? (game.TryPass(player, parsed, out var e), e)
-            : (false, "Unknown card."), out error);
+            : (false, "Unknown card"), out error);
 
     /// <inheritdoc />
     protected override HeartsGame CreateGame(IReadOnlyDictionary<string, string> options) => new(Shuffle);

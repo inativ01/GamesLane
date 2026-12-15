@@ -71,15 +71,15 @@ function statusText(game, state, view) {
             : game.winners.map((side) => aboutSeat(state, view, sideSeats(game, side)[0], "You win!", "{name} wins!")).join(" ")}`;
     }
     if (game.phase === "RoundOver") {
-        return `🏁 ${t("Round {n} is over.", { n: game.roundNumber })}`;
+        return `🏁 ${t("Round {n} is over", { n: game.roundNumber })}`;
     }
     const hand = handToPlay(game, view);
     if (!hand) {
         return `⏳ ${t("Waiting for {name}", { name: trickPlayerName(state, game.turn) })}`;
     }
     const prefix = view.mySeats.length > 1 ? `${trickPlayerName(state, hand.seat)}: ` : "";
-    const action = hand.moves.length > 0 ? (chosenTargets(hand).length > 0 ? t("Choose where to play {tile}.", { tile: chosen.tile }) : t("Play a tile."))
-        : hand.canDraw ? t("You cannot play: draw a tile.") : t("You cannot play: pass.");
+    const action = hand.moves.length > 0 ? (chosenTargets(hand).length > 0 ? t("Choose where to play {tile}", { tile: chosen.tile }) : t("Play a tile"))
+        : hand.canDraw ? t("You cannot play: draw a tile") : t("You cannot play: pass");
     return `👉 ${prefix}${action}`;
 }
 
@@ -91,11 +91,11 @@ function messageText(game, state, view) {
     switch (action.kind) {
         case "Played":
             return action.points > 0
-                ? say("You played {tile} and scored {n}.", "{name} played {tile} and scored {n}.", { tile: action.tile, n: action.points })
-                : say("You played {tile}.", "{name} played {tile}.", { tile: action.tile });
-        case "Drew": return say("You drew a tile.", "{name} drew a tile.");
-        case "Passed": return say("You passed.", "{name} passed.");
-        default: return say("Your turn was skipped.", "{name}'s turn was skipped.");
+                ? say("You played {tile} and scored {n}", "{name} played {tile} and scored {n}", { tile: action.tile, n: action.points })
+                : say("You played {tile}", "{name} played {tile}", { tile: action.tile });
+        case "Drew": return say("You drew a tile", "{name} drew a tile");
+        case "Passed": return say("You passed", "{name} passed");
+        default: return say("Your turn was skipped", "{name}'s turn was skipped");
     }
 }
 

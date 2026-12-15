@@ -115,3 +115,12 @@ struct Texts {
         }
     }
 }
+
+extension Collection where Element == String {
+    /// The messages one after the other: a full stop between them, none after the last (`sentences` in common.js).
+    var sentences: String {
+        filter { !$0.isEmpty }.reduce("") { text, part in
+            text.isEmpty ? part : text + (".!?…:".contains(text.last ?? " ") ? " " : ". ") + part
+        }
+    }
+}

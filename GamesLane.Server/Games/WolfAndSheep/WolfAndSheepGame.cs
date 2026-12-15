@@ -37,19 +37,19 @@ public sealed class WolfAndSheepGame : IWolfAndSheepGame
     {
         if (IsOver)
         {
-            error = "The game is over.";
+            error = "The game is over";
             return false;
         }
 
         if (side != CurrentTurn)
         {
-            error = "It is not your turn.";
+            error = "It is not your turn";
             return false;
         }
 
         if (!Inside(fromRow, fromColumn) || !Inside(toRow, toColumn))
         {
-            error = "That square is outside the board.";
+            error = "That square is outside the board";
             return false;
         }
 
@@ -58,7 +58,7 @@ public sealed class WolfAndSheepGame : IWolfAndSheepGame
         var piece = _board[from];
         if (piece != PieceFor(side))
         {
-            error = "That is not your piece.";
+            error = "That is not your piece";
             return false;
         }
 
@@ -68,7 +68,7 @@ public sealed class WolfAndSheepGame : IWolfAndSheepGame
             || side == WolfSheepSide.Sheep && rowStep != 1
             || _board[to] != WolfSheepPiece.None)
         {
-            error = "That move is not allowed.";
+            error = "That move is not allowed";
             return false;
         }
 

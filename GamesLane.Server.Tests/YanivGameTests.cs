@@ -80,10 +80,10 @@ public class YanivGameTests
     {
         var game = Game(null, "A♣ 2♣ 3♣ 9♠ 5♥ 6♦ 7♦ 8♦ K♦ K♥ 4♠ Q♥");
 
-        AssertRefused(game.TryDiscard(1, Cards("K♥"), false, out var error), error, "It is not your turn.");
-        AssertRefused(game.TryDiscard(0, Cards("K♥"), false, out error), error, "You do not have those cards.");
+        AssertRefused(game.TryDiscard(1, Cards("K♥"), false, out var error), error, "It is not your turn");
+        AssertRefused(game.TryDiscard(0, Cards("K♥"), false, out error), error, "You do not have those cards");
         AssertRefused(game.TryDiscard(0, Cards("9♠ 5♥"), false, out error), error, YanivCards.InvalidDiscard);
-        AssertRefused(game.TryCallYaniv(0, out error), error, "You can call Yaniv only with 7 points or less.");
+        AssertRefused(game.TryCallYaniv(0, out error), error, "You can call Yaniv only with 7 points or less");
         Assert.True(game.TryDiscard(0, Cards("3♣ A♣ 2♣"), false, out error), error);
 
         Assert.Equal(["9♠", "5♥", "Q♥"], game.Hand(0).Select(c => c.ToString()));
@@ -106,7 +106,7 @@ public class YanivGameTests
         Assert.True(game.TrySkip(0, out var error), error);
         Assert.Equal((1, 5), (game.Turn, game.Hand(0).Count));
         Assert.True(game.LastTurn!.Skipped);
-        AssertRefused(game.TrySkip(0, out error), error, "It is not your turn.");
+        AssertRefused(game.TrySkip(0, out error), error, "It is not your turn");
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public class YanivGameTests
         Assert.True(game.TryCallYaniv(0, out var error), error);
         Assert.Equal((1, 0), (game.Turn, game.Caller));
         Assert.False(game.CanCallYaniv(1));
-        AssertRefused(game.TryCallYaniv(1, out error), error, "Yaniv has already been called.");
+        AssertRefused(game.TryCallYaniv(1, out error), error, "Yaniv has already been called");
 
         Assert.True(game.TryDiscard(1, Cards("K♠"), false, out error), error);
 
@@ -152,9 +152,9 @@ public class YanivGameTests
     public void After_Yaniv_a_player_can_pass_their_last_turn_and_keep_their_hand()
     {
         var game = new YanivGame(3, null, Stacked([$"{Low} K♠ K♥ K♦ K♣ Q♠ 3♣ 3♦ 3♥ 3♠ 4♣"]));
-        AssertRefused(game.TryPass(0, out var error), error, "You can pass only after Yaniv is called.");
+        AssertRefused(game.TryPass(0, out var error), error, "You can pass only after Yaniv is called");
         Assert.True(game.TryCallYaniv(0, out error), error);
-        AssertRefused(game.TryPass(2, out error), error, "It is not your turn.");
+        AssertRefused(game.TryPass(2, out error), error, "It is not your turn");
 
         Assert.True(game.TryPass(1, out error), error);
 
@@ -175,7 +175,7 @@ public class YanivGameTests
         var result = game.LastResult!;
         Assert.Equal((0, 1, true), (result.Caller, result.Winner, result.Assaf));
         Assert.Equal([7 + YanivRules.AssafPenalty, 0], game.Scores);
-        AssertRefused(game.TryNextRound(2, out var error), error, "There is no such round.");
+        AssertRefused(game.TryNextRound(2, out var error), error, "There is no such round");
         Assert.True(game.TryNextRound(1, out error), error);
         Assert.True(game.TryNextRound(1, out error), error);
         Assert.Equal((2, 1, YanivPhase.Playing, 5), (game.RoundNumber, game.Turn, game.Phase, game.Hand(0).Count));
@@ -219,7 +219,7 @@ public class YanivGameTests
         Assert.True(game.IsOut(1));
         Assert.True(game.LastResult!.Players[1].IsOut);
         Assert.Equal((YanivPhase.GameOver, 0), (game.Phase, game.Winner));
-        AssertRefused(game.TryNextRound(3, out var error), error, "The game is over.");
+        AssertRefused(game.TryNextRound(3, out var error), error, "The game is over");
     }
 
     [Fact]

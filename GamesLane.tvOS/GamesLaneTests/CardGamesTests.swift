@@ -30,7 +30,7 @@ final class CardGamesTests: XCTestCase {
             return XCTFail("Expected Canasta")
         }
         XCTAssertEqual(CanastaTexts(game: takingGame, state: labels.state, texts: .english).status,
-                       "⏳ Ben is taking the discard pile.")
+                       "⏳ Ben is taking the discard pile")
         XCTAssertNil(game.takingDiscardSeat)
         XCTAssertEqual(labels.info, "Round 2 · Stock: 57 · Discard pile: 4 · Classic (Traditional) Canasta · 5000 points")
         XCTAssertTrue(game.discardFrozen)
@@ -46,10 +46,10 @@ final class CardGamesTests: XCTestCase {
             return XCTFail("Expected Canasta")
         }
         XCTAssertEqual(round.lastResult?.points, [300, -20])
-        XCTAssertEqual(CanastaTexts(game: round, state: labels.state, texts: .english).status, "🏁 Round 2 is over.")
+        XCTAssertEqual(CanastaTexts(game: round, state: labels.state, texts: .english).status, "🏁 Round 2 is over")
         let roundLabels = CanastaTexts(game: round, state: labels.state, texts: .english)
         XCTAssertNil(labels.shownResult)
-        XCTAssertEqual(roundLabels.resultTags(round.teams[0]), ["Concealed out: 200 bonus points."])
+        XCTAssertEqual(roundLabels.resultTags(round.teams[0]), ["Concealed out: 200 bonus points"])
         XCTAssertEqual(roundLabels.resultTags(round.teams[1]), [])
         XCTAssertEqual(roundLabels.resultPoints(round.teams[0]), "+300 · 500 points")
         XCTAssertEqual(roundLabels.resultPoints(round.teams[1]), "-20 · -20 points")
@@ -60,7 +60,7 @@ final class CardGamesTests: XCTestCase {
         }
         XCTAssertEqual(CanastaTexts(game: finished, state: labels.state, texts: .english).status, "🏆 Ada's team wins!")
         XCTAssertEqual(CanastaTexts(game: finished, state: labels.state, texts: .english).resultTags(finished.teams[0]),
-                       ["Concealed out: 200 bonus points.", "🏆 Winner"])
+                       ["Concealed out: 200 bonus points", "🏆 Winner"])
         var nextRound = over
         nextRound["phase"] = "Playing"
         nextRound["roundNumber"] = 3
@@ -139,7 +139,7 @@ final class CardGamesTests: XCTestCase {
         XCTAssertEqual(playing.pileCards?.cards, ["9♥", "9♣"])
         XCTAssertEqual(playing.pileCards?.faded, false)
         let last = try rich(["currentThrow": NSNull(), "lastThrow": ["seat": 1, "cards": ["A♠"]], "lastRoundWinner": 1])
-        XCTAssertEqual(last.pileText, "Ben won the round.")
+        XCTAssertEqual(last.pileText, "Ben won the round")
         XCTAssertEqual(last.pileCards?.faded, true)
         var player = playing.game.players[0]
         XCTAssertNil(playing.call(player))
@@ -155,7 +155,7 @@ final class CardGamesTests: XCTestCase {
 
     func testRichManPoorManAfterAGame() throws {
         let over = try rich(["phase": "GameOver", "ranking": [2, 0, 1, 3]])
-        XCTAssertEqual(over.status, "🏁 Game 2 is over.")
+        XCTAssertEqual(over.status, "🏁 Game 2 is over")
         XCTAssertEqual(over.pileText, "The next game's places:")
         XCTAssertEqual(over.ranked, [2, 0, 1, 3])
         XCTAssertNil(over.fewPlayersNote)
@@ -201,15 +201,15 @@ final class CardGamesTests: XCTestCase {
     func testFinalCardStatusAndMessageWithMarkedColors() throws {
         let texts = try finalCard()
         XCTAssertEqual(texts.status, "⏳ Waiting for Ben")
-        XCTAssertEqual(FinalCardTexts.parts(texts.message).map(\.text), ["Ada played ", "Red ♥\u{FE0E} 7", "."])
-        XCTAssertEqual(FinalCardTexts.parts(texts.message).map(\.color), [nil, "Red", nil])
+        XCTAssertEqual(FinalCardTexts.parts(texts.message).map(\.text), ["Ada played ", "Red ♥\u{FE0E} 7"])
+        XCTAssertEqual(FinalCardTexts.parts(texts.message).map(\.color), [nil, "Red"])
         let chose = try finalCard(["events": [["seat": 0, "kind": "Played", "card": "W", "count": 0, "color": "Blue", "bySeat": NSNull()]]])
-        XCTAssertEqual(FinalCardTexts.parts(chose.message).map(\.text), ["Ada played Change Color and chose ", "Blue ♠\u{FE0E}", "."])
+        XCTAssertEqual(FinalCardTexts.parts(chose.message).map(\.text), ["Ada played Change Color and chose ", "Blue ♠\u{FE0E}"])
         let caught = try finalCard(["events": [["seat": 1, "kind": "Caught", "card": NSNull(), "count": 2, "color": NSNull(), "bySeat": 0]]])
-        XCTAssertEqual(caught.message, "Ada caught Ben without Final Card: Ben must draw 2 cards.")
+        XCTAssertEqual(caught.message, "Ada caught Ben without Final Card: Ben must draw 2 cards")
         XCTAssertEqual(try finalCard(["phase": "GameOver", "winner": 0]).status, "🏆 Ada wins!")
         XCTAssertEqual(try finalCard(["phase": "HandOver", "lastResult": ["seat": 1, "points": 30]]).status,
-                       "🏁 Ben wins hand 1 and scores 30 points.")
+                       "🏁 Ben wins hand 1 and scores 30 points")
         XCTAssertEqual(try finalCard().sides.right.map(\.seat), [0, 1])
     }
 
@@ -231,12 +231,12 @@ final class CardGamesTests: XCTestCase {
 
     func testYanivStatusMessageAndRound() throws {
         XCTAssertEqual(try yaniv().status, "⏳ Waiting for Ben")
-        XCTAssertEqual(try yaniv().message, "Ada discarded 5♦ and took Joker.")
+        XCTAssertEqual(try yaniv().message, "Ada discarded 5♦ and took Joker")
         XCTAssertEqual(try yaniv(["caller": 0]).message, "Ada discarded 5♦ and took Joker. Ada called Yaniv!")
         XCTAssertEqual(try yaniv().round, "Round 3 · To 200 points")
         let assaf: [String: Any] = ["phase": "RoundOver", "lastResult": ["callerSeat": 0, "winnerSeat": 1, "assaf": true, "players": []]]
-        XCTAssertEqual(try yaniv(assaf).status, "🏁 Assaf! Ben has the lowest hand and wins round 3.")
+        XCTAssertEqual(try yaniv(assaf).status, "🏁 Assaf! Ben has the lowest hand and wins round 3")
         let called: [String: Any] = ["phase": "RoundOver", "lastResult": ["callerSeat": 0, "winnerSeat": 0, "assaf": false, "players": []]]
-        XCTAssertEqual(try yaniv(called).status, "🏁 Ada called Yaniv and wins round 3.")
+        XCTAssertEqual(try yaniv(called).status, "🏁 Ada called Yaniv and wins round 3")
     }
 }

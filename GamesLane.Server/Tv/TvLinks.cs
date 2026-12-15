@@ -206,8 +206,8 @@ public class TvLinks
         lock (_sync)
         {
             change = TvChange.None;
-            error = !_tvs.TryGetValue(tvId, out var tv) || !tv.IsOpen ? "This TV is not open. Open GamesLane on the TV first."
-                : tv.Viewer is { } viewer && viewer.Link.UserId != link.UserId ? "This TV is showing another player's games."
+            error = !_tvs.TryGetValue(tvId, out var tv) || !tv.IsOpen ? "This TV is not open. Open GamesLane on the TV first"
+                : tv.Viewer is { } viewer && viewer.Link.UserId != link.UserId ? "This TV is showing another player's games"
                 : null;
             if (error is not null)
             {

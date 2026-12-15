@@ -49,7 +49,7 @@ function t(text, values = {}) {
 }
 
 // A text from the server (an error message, or a game option's name) in the chosen language. A translation with
-// varying parts, e.g. "At least {n} players must be seated.", also matches the server's text with any value in them.
+// varying parts, e.g. "At least {n} players must be seated", also matches the server's text with any value in them.
 // Keys that are mostly varying parts (e.g. "{color}: {dice}") are left out, so they do not match unrelated texts.
 let serverPatterns = null;
 

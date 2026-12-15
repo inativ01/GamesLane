@@ -97,7 +97,7 @@ public class FinalCardSession(string id, Action<FinalCardCard[]>? shuffle = null
     public bool TryPlay(string userKey, int seat, string? card, FinalCardColor? color, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => FinalCardCard.TryParse(card, out var parsed)
             ? (game.TryPlay(player, parsed, color, out var e), e)
-            : (false, "Unknown card."), out error);
+            : (false, "Unknown card"), out error);
 
     /// <inheritdoc />
     public bool TryDraw(string userKey, int seat, [NotNullWhen(false)] out string? error) =>
@@ -130,7 +130,7 @@ public class FinalCardSession(string id, Action<FinalCardCard[]>? shuffle = null
             }
 
             var started = Game.TryNextHand(round, out var gameError);
-            error = gameError ?? (started ? null : "The next hand cannot start yet.");
+            error = gameError ?? (started ? null : "The next hand cannot start yet");
             return started;
         }
     }

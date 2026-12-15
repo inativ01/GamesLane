@@ -57,7 +57,7 @@ function slotElement(cards) {
         return cardElement(cards?.[0]);
     }
     const slot = el("span", "card-slot", ...cards.map(cardElement));
-    slot.title = t("These cards replaced a joker: each hand uses one of them.");
+    slot.title = t("These cards replaced a joker: each hand uses one of them");
     return slot;
 }
 
@@ -288,8 +288,8 @@ function decisionPanel(game, state, view, decision) {
     const panel = el("div", "decision");
     if (!decision.isOpen) {
         panel.append(el("span", "hint", t(decision.choice === "Rank" || decision.choice === "Ranking"
-            ? "Decided just before the strongest hand is revealed."
-            : "Can be decided during the betting.")));
+            ? "Decided just before the strongest hand is revealed"
+            : "Can be decided during the betting")));
         return panel;
     }
 
@@ -345,8 +345,8 @@ function decisionPanel(game, state, view, decision) {
     panel.append(row);
     if (!mine.length) {
         panel.append(el("span", "hint", t(view.isPlayer
-            ? "You can see the strongest hand, so the other players decide this."
-            : "The players decide this.")));
+            ? "You can see the strongest hand, so the other players decide this"
+            : "The players decide this")));
     }
     return panel;
 }
@@ -429,8 +429,8 @@ function myHand(game, state, view, hand) {
         box.append(el("div", "joker-panel",
             el("strong", "joker-panel-title", `🃏 ${t("You have a joker: replace it")}`),
             el("p", "joker-panel-text", t(hasJoker
-                ? "Keep the other card, or swap this joker for two more cards."
-                : "Choose one of these two cards to take the joker's place. The other is discarded.")),
+                ? "Keep the other card, or swap this joker for two more cards"
+                : "Choose one of these two cards to take the joker's place. The other is discarded")),
             offer));
     }
 
@@ -441,7 +441,7 @@ function myHand(game, state, view, hand) {
                 `🔄 ${t("{card}: you have new pocket cards", { card: translateServerText(redrawCardName(game)) })}`),
             el("p", "redraw-panel-text",
                 t("Your old cards are gone. Your white chip "), ...voidWhiteChip(game),
-                t("no longer says anything about your hand. The stage can't end until you confirm.")),
+                t("no longer says anything about your hand. The stage can't end until you confirm")),
             button(t("Got it"), "", () => call("ConfirmRedraw", view.sessionId, seat).catch(() => {}))));
     }
 
@@ -455,7 +455,7 @@ function myHand(game, state, view, hand) {
         select.addEventListener("change", () => { showTo[seat] = Number(select.value); });
         box.append(el("p", "hint step", t("Informant: choose who sees it, then tap the card to show them. "), select));
     } else if (step === "Discard") {
-        box.append(el("p", "hint step", t("Tap the card to discard. The stage can't end until you do.")));
+        box.append(el("p", "hint step", t("Tap the card to discard. The stage can't end until you do")));
     }
 
     if (passing) {
@@ -463,8 +463,8 @@ function myHand(game, state, view, hand) {
         const next = order[(order.indexOf(seat) + 1) % order.length];
         const name = state.seats[next]?.name ?? "";
         box.append(el("p", "hint", hand.passingCard
-            ? t("You pass {card} to {name}. Tap another card to change it.", { card: hand.passingCard, name })
-            : t("Tap the card you want to pass to {name}.", { name })));
+            ? t("You pass {card} to {name}. Tap another card to change it", { card: hand.passingCard, name })
+            : t("Tap the card you want to pass to {name}", { name })));
     }
 
     if (!betting) {
@@ -500,7 +500,7 @@ function myHand(game, state, view, hand) {
 
     box.append(chips);
     if (game.lockedChips.length) {
-        box.append(el("p", "hint", `🔒 ${t("Locked: whoever takes it first keeps it.")}`));
+        box.append(el("p", "hint", `🔒 ${t("Locked: whoever takes it first keeps it")}`));
     }
     return box;
 }
@@ -518,7 +518,7 @@ function myActions(game, state, view) {
             () => call("ConfirmSeen", view.sessionId, seats[0]).catch(() => {}));
         seen.disabled = done;
         return el("div", null,
-            el("p", "hint", t("Remember your cards: once everyone has seen theirs, all pocket cards are shuffled and dealt again.")),
+            el("p", "hint", t("Remember your cards: once everyone has seen theirs, all pocket cards are shuffled and dealt again")),
             el("div", "my-hand-actions", seen));
     }
     return null;

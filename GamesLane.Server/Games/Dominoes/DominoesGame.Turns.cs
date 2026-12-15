@@ -10,9 +10,9 @@ public partial class DominoesGame
             return false;
         }
 
-        error = !Rules.Draws ? "In Block, a player who cannot play passes."
-            : Moves(player).Count > 0 ? "You can play a tile."
-            : _boneyard.Count == 0 ? "The boneyard is empty."
+        error = !Rules.Draws ? "In Block, a player who cannot play passes"
+            : Moves(player).Count > 0 ? "You can play a tile"
+            : _boneyard.Count == 0 ? "The boneyard is empty"
             : null;
         if (error is not null)
         {
@@ -37,8 +37,8 @@ public partial class DominoesGame
             return false;
         }
 
-        error = Moves(player).Count > 0 ? "You can play a tile."
-            : CanDraw(player) ? "Draw a tile first."
+        error = Moves(player).Count > 0 ? "You can play a tile"
+            : CanDraw(player) ? "Draw a tile first"
             : null;
         if (error is not null)
         {
@@ -65,9 +65,9 @@ public partial class DominoesGame
     public bool TryNextRound(int round, out string? error)
     {
         error = round < RoundNumber ? null
-            : round > RoundNumber ? "There is no such round."
-            : Phase == DominoesPhase.GameOver ? "The game is over."
-            : Phase != DominoesPhase.RoundOver ? "This round is not finished yet."
+            : round > RoundNumber ? "There is no such round"
+            : Phase == DominoesPhase.GameOver ? "The game is over"
+            : Phase != DominoesPhase.RoundOver ? "This round is not finished yet"
             : null;
         if (error is not null || round < RoundNumber)
         {

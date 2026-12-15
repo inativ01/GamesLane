@@ -343,35 +343,35 @@ function statusText(game, state, view, celebrating = false) {
         return `🏆 ${about(state, view, game.winner, "You win!", "{name} wins!")}`;
     }
     if (game.phase === "Choosing") {
-        if (celebrating) return `🏆 ${about(state, view, game.chooser, "You played all your stock cards first.", "{name} played all their stock cards first.")}`;
-        return mine(game.chooser) ? `👉 ${t("Take a centre pile.")}` : `⏳ ${t("{name} chooses a centre pile.", { name: playerName(state, game.chooser) })}`;
+        if (celebrating) return `🏆 ${about(state, view, game.chooser, "You played all your stock cards first", "{name} played all their stock cards first")}`;
+        return mine(game.chooser) ? `👉 ${t("Take a centre pile")}` : `⏳ ${t("{name} chooses a centre pile", { name: playerName(state, game.chooser) })}`;
     }
     if (game.phase === "Countdown") {
         return `⏳ ${t("Get ready…")}`;
     }
     const toCall = waiting.some(mine);
     if (game.phase === "Ready") {
-        if (toCall) return `👉 ${t(game.style === "Speed" ? "Tap Flip! when you are ready." : "Tap Spit! when you are ready.")}`;
+        if (toCall) return `👉 ${t(game.style === "Speed" ? "Tap Flip! when you are ready" : "Tap Spit! when you are ready")}`;
         return `⏳ ${t("Waiting for {name}", { name: waiting.map((seat) => playerName(state, seat)).join(", ") })}`;
     }
     if (game.stuck) {
         if (toCall) return `👉 ${t(game.style === "Speed" ? "Nobody can play. Tap Flip!" : "Nobody can play. Tap Spit!")}`;
-        return view.isPlayer ? `⏳ ${t("Waiting for {name}", { name: waiting.map((seat) => playerName(state, seat)).join(", ") })}` : t("Nobody can play.");
+        return view.isPlayer ? `⏳ ${t("Waiting for {name}", { name: waiting.map((seat) => playerName(state, seat)).join(", ") })}` : t("Nobody can play");
     }
-    return view.isPlayer ? `👉 ${t("Play a card one rank above or below a centre card, as fast as you can.")}` : `⚡ ${t("Both players play at once.")}`;
+    return view.isPlayer ? `👉 ${t("Play a card one rank above or below a centre card, as fast as you can")}` : `⚡ ${t("Both players play at once")}`;
 }
 
 // How the last Spit deal ended, while the next one is about to start.
 function messageText(game, state, view) {
     const deal = game.lastDeal;
     if (!deal || (game.phase !== "Ready" && game.phase !== "Over")) return "";
-    const parts = [deal.blocked ? t("Nobody could play, and no spit cards were left.")
-        : about(state, view, deal.firstOut, "You played all your stock cards first.", "{name} played all their stock cards first.")];
+    const parts = [deal.blocked ? t("Nobody could play, and no spit cards were left")
+        : about(state, view, deal.firstOut, "You played all your stock cards first", "{name} played all their stock cards first")];
     if (game.phase === "Ready") {
-        parts.push(...deal.players.map((p) => about(state, view, p.seat, "You now have {n} cards.", "{name} now has {n} cards.", { n: p.cards })));
-        if (game.onePile !== null) parts.push(t("This deal has one centre pile."));
+        parts.push(...deal.players.map((p) => about(state, view, p.seat, "You now have {n} cards", "{name} now has {n} cards", { n: p.cards })));
+        if (game.onePile !== null) parts.push(t("This deal has one centre pile"));
     }
-    return parts.join(" ");
+    return sentences(parts);
 }
 
 // The countdown, once both players have called: a big 3, 2, 1 in the middle of the screen, a rising beep each
@@ -516,7 +516,7 @@ const spit = startSessionPage("Spit", (game, state, view) => {
     const choosing = game.phase === "Choosing" && view.isMe(game.chooser) && !celebrating;
     $("spit-centre").replaceChildren(centreElement(game, choosing));
     $("spit-near").replaceChildren(sideElement(game, state, view, near, true));
-    const message = choosing ? t("Choose one of the centre piles.") : messageText(game, state, view);
+    const message = choosing ? t("Choose one of the centre piles") : messageText(game, state, view);
     $("spit-message").textContent = message;
     $("spit-message").hidden = !message;
     $("spit-message").classList.toggle("choosing", choosing);

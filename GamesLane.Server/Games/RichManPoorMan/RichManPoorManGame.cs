@@ -28,7 +28,7 @@ public class RichManPoorManGame : IRichManPoorManGame
         RichManPoorManRules.CheckPlayers(order.Count);
         if (order.Distinct().Count() != order.Count)
         {
-            throw new ArgumentException("Each player can play only once.", nameof(order));
+            throw new ArgumentException("Each player can play only once", nameof(order));
         }
 
         _random = random ?? Random.Shared;
@@ -135,12 +135,12 @@ public class RichManPoorManGame : IRichManPoorManGame
         }
 
         var hand = Player(player).Hand;
-        error = cards.Count == 0 ? "Choose the cards to throw."
-            : cards.Any(c => c.Rank != cards[0].Rank) ? "Throw cards of one number only."
-            : !Holds(hand, cards) ? "You do not have those cards."
+        error = cards.Count == 0 ? "Choose the cards to throw"
+            : cards.Any(c => c.Rank != cards[0].Rank) ? "Throw cards of one number only"
+            : !Holds(hand, cards) ? "You do not have those cards"
             : CurrentThrow is { } current && cards.Count != current.Count
-                ? current.Count == 1 ? "Throw exactly 1 card." : $"Throw exactly {current.Count} cards."
-            : CurrentThrow is { } beat && cards[0].Rank <= beat.Rank ? "Throw a higher number than the cards on the table."
+                ? current.Count == 1 ? "Throw exactly 1 card" : $"Throw exactly {current.Count} cards"
+            : CurrentThrow is { } beat && cards[0].Rank <= beat.Rank ? "Throw a higher number than the cards on the table"
             : null;
         if (error is not null)
         {
@@ -194,7 +194,7 @@ public class RichManPoorManGame : IRichManPoorManGame
 
         if (CurrentThrow is null)
         {
-            error = "You start this round: throw cards of one number.";
+            error = "You start this round: throw cards of one number";
             return false;
         }
 
@@ -233,13 +233,13 @@ public class RichManPoorManGame : IRichManPoorManGame
         var count = ExchangeCount(player);
         var given = RichManPoorManRules.Sorted(cards).ToArray();
         var state = Player(player);
-        error = Phase != RichManPoorManPhase.Exchanging ? "The cards are not being exchanged now."
-            : count == 0 ? "You do not exchange cards in this game."
-            : state.Gift is not null ? "You have already given your cards."
-            : given.Length != count ? count == 1 ? "Give exactly 1 card." : $"Give exactly {count} cards."
-            : !Holds(state.Hand, given) ? "You do not have those cards."
+        error = Phase != RichManPoorManPhase.Exchanging ? "The cards are not being exchanged now"
+            : count == 0 ? "You do not exchange cards in this game"
+            : state.Gift is not null ? "You have already given your cards"
+            : given.Length != count ? count == 1 ? "Give exactly 1 card" : $"Give exactly {count} cards"
+            : !Holds(state.Hand, given) ? "You do not have those cards"
             : RequiredGift(player) is { } required && !required.Select(c => c.Rank).SequenceEqual(given.Select(c => c.Rank))
-                ? "You must give your highest cards."
+                ? "You must give your highest cards"
             : null;
         if (error is not null)
         {
@@ -268,10 +268,10 @@ public class RichManPoorManGame : IRichManPoorManGame
             return true;
         }
 
-        error = Phase != RichManPoorManPhase.GameOver ? "This game is not over yet."
-            : order.Count < RichManPoorManRules.MinPlayers ? $"At least {RichManPoorManRules.MinPlayers} players are needed for the exchange."
-            : order.Count > RichManPoorManRules.MaxPlayers ? $"At most {RichManPoorManRules.MaxPlayers} players can play."
-            : order.Distinct().Count() != order.Count ? "Each player can play only once."
+        error = Phase != RichManPoorManPhase.GameOver ? "This game is not over yet"
+            : order.Count < RichManPoorManRules.MinPlayers ? $"At least {RichManPoorManRules.MinPlayers} players are needed for the exchange"
+            : order.Count > RichManPoorManRules.MaxPlayers ? $"At most {RichManPoorManRules.MaxPlayers} players can play"
+            : order.Distinct().Count() != order.Count ? "Each player can play only once"
             : null;
         if (error is not null)
         {
@@ -290,10 +290,10 @@ public class RichManPoorManGame : IRichManPoorManGame
     /// <inheritdoc />
     public bool TryAddPlayer(int player, int place, out string? error)
     {
-        error = Phase != RichManPoorManPhase.Exchanging ? "Players can join only during the exchange."
-            : _players.ContainsKey(player) ? "That player is already playing."
-            : _order.Count >= RichManPoorManRules.MaxPlayers ? "The table is full."
-            : place < 0 || place > _order.Count ? "There is no such place."
+        error = Phase != RichManPoorManPhase.Exchanging ? "Players can join only during the exchange"
+            : _players.ContainsKey(player) ? "That player is already playing"
+            : _order.Count >= RichManPoorManRules.MaxPlayers ? "The table is full"
+            : place < 0 || place > _order.Count ? "There is no such place"
             : null;
         if (error is not null)
         {
@@ -308,9 +308,9 @@ public class RichManPoorManGame : IRichManPoorManGame
     /// <inheritdoc />
     public bool TryRemovePlayer(int player, out string? error)
     {
-        error = Phase != RichManPoorManPhase.Exchanging ? "Players can be dropped only during the exchange."
-            : !_players.ContainsKey(player) ? "That player is not playing."
-            : _order.Count <= RichManPoorManRules.MinPlayers ? $"At least {RichManPoorManRules.MinPlayers} players are needed for the exchange."
+        error = Phase != RichManPoorManPhase.Exchanging ? "Players can be dropped only during the exchange"
+            : !_players.ContainsKey(player) ? "That player is not playing"
+            : _order.Count <= RichManPoorManRules.MinPlayers ? $"At least {RichManPoorManRules.MinPlayers} players are needed for the exchange"
             : null;
         if (error is not null)
         {
@@ -562,9 +562,9 @@ public class RichManPoorManGame : IRichManPoorManGame
     private bool TryCheckTurn(int player, out string? error)
     {
         Player(player);
-        error = Phase == RichManPoorManPhase.Exchanging ? "Wait until the cards have been exchanged."
-            : Phase == RichManPoorManPhase.GameOver ? "The game is over."
-            : player != Turn ? "It is not your turn."
+        error = Phase == RichManPoorManPhase.Exchanging ? "Wait until the cards have been exchanged"
+            : Phase == RichManPoorManPhase.GameOver ? "The game is over"
+            : player != Turn ? "It is not your turn"
             : null;
         return error is null;
     }

@@ -96,9 +96,9 @@ public static class YanivOptions
             End,
             "Game end",
             [
-                new GameOptionChoice(nameof(YanivEndMode.OneRound), "One round", "The winner of the round wins the game."),
+                new GameOptionChoice(nameof(YanivEndMode.OneRound), "One round", "The winner of the round wins the game"),
                 new GameOptionChoice(nameof(YanivEndMode.Score), "Score target",
-                    "Round after round, each player gains their hand score. Above the target, a player is out; the last player left wins."),
+                    "Round after round, each player gains their hand score. Above the target, a player is out; the last player left wins"),
             ],
             nameof(YanivEndMode.Score)),
         new GameOption(
@@ -112,8 +112,8 @@ public static class YanivOptions
             "Bonus",
             [
                 new GameOptionChoice("Yes", "Bonus",
-                    "Landing exactly on half the target or on the target takes 50 points off."),
-                new GameOptionChoice("No", "No bonus", "Points only go up."),
+                    "Landing exactly on half the target or on the target takes 50 points off"),
+                new GameOptionChoice("No", "No bonus", "Points only go up"),
             ],
             "Yes",
             ShownWhen: new GameOptionCondition(End, nameof(YanivEndMode.Score))),
