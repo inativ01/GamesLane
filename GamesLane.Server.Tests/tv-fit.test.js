@@ -132,3 +132,8 @@ test("the web TV lays the game's page out 960 pixels wide and scales it to the w
     assert.match(tv, /scale = window\.innerWidth \/ TV_PAGE_WIDTH/);
     assert.match(tv, /frame\.style\.transform = `scale\(\$\{scale\}\)`/);
 });
+
+test("on a TV an empty seat in the lobby is as white as a taken one", () => {
+    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+    assert.match(styles, /html\.tv-display \.tv-lobby-players \.seat\.empty\s*\{\s*background: var\(--surface\);/);
+});
