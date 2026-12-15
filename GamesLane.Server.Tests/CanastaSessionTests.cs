@@ -48,7 +48,7 @@ public class CanastaSessionTests
         var lobby = session.GetPublicState();
         Assert.Equal((4, 4), (lobby.MinSeats, lobby.MaxSeats));
         Assert.False(session.TryNewGame(Alice, 0, out var error));
-        Assert.Equal("At least 4 players must be seated.", error);
+        Assert.Equal("At least 4 players must be seated", error);
 
         var options = new Dictionary<string, string>
         {

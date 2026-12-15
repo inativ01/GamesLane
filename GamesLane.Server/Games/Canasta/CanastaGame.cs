@@ -77,7 +77,7 @@ public partial class CanastaGame
     private bool _pickupUndoOpened;
     private bool _pickupUndoFrozen;
 
-    private const string TakingDiscardError = "Meld the top card of the discard pile, or undo.";
+    private const string TakingDiscardError = "Meld the top card of the discard pile, or undo";
 
     public CanastaGame(int players, CanastaRules? rules = null, Action<CanastaCard[]>? shuffle = null)
     {
@@ -196,7 +196,7 @@ public partial class CanastaGame
 
         if (_hasDrawn)
         {
-            error = IsTakingDiscard ? TakingDiscardError : "You already drew this turn.";
+            error = IsTakingDiscard ? TakingDiscardError : "You already drew this turn";
             return false;
         }
 
@@ -204,7 +204,7 @@ public partial class CanastaGame
         {
             if (MustTakeDiscard(player))
             {
-                error = "The stock is empty: take the discard pile.";
+                error = "The stock is empty: take the discard pile";
                 return false;
             }
 
@@ -249,7 +249,7 @@ public partial class CanastaGame
 
         if (!IsThree(card) || !_hands[player].Contains(card))
         {
-            error = "Choose a red three from your hand.";
+            error = "Choose a red three from your hand";
             return false;
         }
 
@@ -273,7 +273,7 @@ public partial class CanastaGame
 
         if (!_hands[player].Any(IsThree))
         {
-            error = "Choose a red three from your hand.";
+            error = "Choose a red three from your hand";
             return false;
         }
 
@@ -317,19 +317,19 @@ public partial class CanastaGame
 
         if (_hasDrawn)
         {
-            error = IsTakingDiscard ? "You are already taking the discard pile." : "You already drew this turn.";
+            error = IsTakingDiscard ? "You are already taking the discard pile" : "You already drew this turn";
             return false;
         }
 
         if (Discard is not { } top)
         {
-            error = "The discard pile is empty.";
+            error = "The discard pile is empty";
             return false;
         }
 
         if (!CanMeldTop(top))
         {
-            error = "The top card of the discard pile cannot be melded.";
+            error = "The top card of the discard pile cannot be melded";
             return false;
         }
 
@@ -360,7 +360,7 @@ public partial class CanastaGame
         error = TurnError(player);
         if (error is null && _pickupTop is null)
         {
-            error = "You are not taking the discard pile.";
+            error = "You are not taking the discard pile";
         }
 
         if (error is not null)
@@ -430,11 +430,11 @@ public partial class CanastaGame
 
         if (IsModern && !_opened[team])
         {
-            return "Open with cards from your hand before melding the top card of the discard pile.";
+            return "Open with cards from your hand before melding the top card of the discard pile";
         }
 
         return _pickupNeedsPair && withTop.Count(card => card != top && !IsWild(card)) < 2
-            ? "Meld the top card of the discard pile with a natural pair of its rank from your hand."
+            ? "Meld the top card of the discard pile with a natural pair of its rank from your hand"
             : null;
     }
 
@@ -454,13 +454,13 @@ public partial class CanastaGame
 
         if (Players != 4 || !_hasDrawn || IsTakingDiscard)
         {
-            error = "You cannot ask to go out now.";
+            error = "You cannot ask to go out now";
             return false;
         }
 
         if (IsModern ? _goOutAskedThisHand : _goOutAskedThisTurn)
         {
-            error = IsModern ? "You already asked your partner this hand." : "You already asked your partner this turn.";
+            error = IsModern ? "You already asked your partner this hand" : "You already asked your partner this turn";
             return false;
         }
 
@@ -474,9 +474,9 @@ public partial class CanastaGame
 
     public bool TryAnswerGoOut(int player, bool approve, out string? error)
     {
-        error = Phase == CanastaPhase.GameOver ? "The game is over."
-            : Phase != CanastaPhase.Playing ? "The round is over."
-            : GoOutRequest?.Partner != player ? "No partner request is waiting for your answer."
+        error = Phase == CanastaPhase.GameOver ? "The game is over"
+            : Phase != CanastaPhase.Playing ? "The round is over"
+            : GoOutRequest?.Partner != player ? "No partner request is waiting for your answer"
             : null;
         if (error is not null)
         {
@@ -512,14 +512,14 @@ public partial class CanastaGame
 
         if (!_hasDrawn)
         {
-            error = "Draw a card before melding.";
+            error = "Draw a card before melding";
             return false;
         }
 
         if (rank is < 3 or > Card.Ace || cards.Count == 0 || cards.Distinct().Count() != cards.Count
             || !cards.All(_hands[player].Contains))
         {
-            error = "Choose cards from your hand for a valid meld.";
+            error = "Choose cards from your hand for a valid meld";
             return false;
         }
 
@@ -529,13 +529,13 @@ public partial class CanastaGame
             if (cards.Count is < 3 or > 4 || cards.Any(c => !c.IsBlackThree)
                 || _hands[player].Except(cards).Any() || IsTakingDiscard)
             {
-                error = "Black threes can only be melded when going out.";
+                error = "Black threes can only be melded when going out";
                 return false;
             }
 
             if (_melds[team].Count(m => m.Cards.Count >= 7) < CanastasNeeded)
             {
-                error = "You need a canasta before going out.";
+                error = "You need a canasta before going out";
                 return false;
             }
 
@@ -570,7 +570,7 @@ public partial class CanastaGame
                     : (meld.Cards.Count + cards.Count >= 7 && meld.Cards.Count < 7 ? 1 : 0)) >= CanastasNeeded;
             if (completesHand && !canGoOutAfterMeld)
             {
-                error = "You need a canasta before going out.";
+                error = "You need a canasta before going out";
                 return false;
             }
 
@@ -581,14 +581,14 @@ public partial class CanastaGame
 
             if (handCount - cards.Count == 1 && !CanDiscardLast(player, canastasAfter: CanastasAfter(team, meld, cards.Count)))
             {
-                error = "You cannot meld down to one card unless you can go out.";
+                error = "You cannot meld down to one card unless you can go out";
                 return false;
             }
 
             var opens = _opened[team] || initialPoints >= InitialMeldRequirement(_scores[team]) || canGoOutAfterMeld;
             if (!opens)
             {
-                error = "Your first meld does not meet the minimum points.";
+                error = "Your first meld does not meet the minimum points";
                 return false;
             }
 
@@ -632,7 +632,7 @@ public partial class CanastaGame
 
         if (!_hasDrawn)
         {
-            error = "Draw a card before melding.";
+            error = "Draw a card before melding";
             return false;
         }
 
@@ -641,7 +641,7 @@ public partial class CanastaGame
         if (cards.Count == 0 || cards.Distinct().Count() != cards.Count || !cards.All(_hands[player].Contains)
             || wildRanks.Count != wilds.Length || wildRanks.Any(rank => rank is < 4 or > Card.Ace))
         {
-            error = "Choose cards from your hand for a valid meld.";
+            error = "Choose cards from your hand for a valid meld";
             return false;
         }
 
@@ -666,7 +666,7 @@ public partial class CanastaGame
             {
                 if (group.Count is < 3 or > 4 || group.Any(card => !card.IsBlackThree) || !completesHand)
                 {
-                    error = "Black threes can only be melded when going out.";
+                    error = "Black threes can only be melded when going out";
                     return false;
                 }
             }
@@ -700,7 +700,7 @@ public partial class CanastaGame
         var canGoOut = completesHand && canastas >= CanastasNeeded;
         if (completesHand && !canGoOut)
         {
-            error = "You need a canasta before going out.";
+            error = "You need a canasta before going out";
             return false;
         }
         if (completesHand && !HasGoOutPermission(player, out error))
@@ -709,13 +709,13 @@ public partial class CanastaGame
         }
         if (handCount - cards.Count == 1 && !CanDiscardLast(player, canastas))
         {
-            error = "You cannot meld down to one card unless you can go out.";
+            error = "You cannot meld down to one card unless you can go out";
             return false;
         }
         var opens = _opened[team] || cards.Sum(CardValue) >= InitialMeldRequirement(_scores[team]) || canGoOut;
         if (!opens)
         {
-            error = "Your first meld does not meet the minimum points.";
+            error = "Your first meld does not meet the minimum points";
             return false;
         }
 
@@ -753,7 +753,7 @@ public partial class CanastaGame
             || naturalCards.Length + (meld?.Cards.Count ?? 0) < 2
             || meld is null && cards.Count < 3
             || (meld?.Cards.Count(IsWild) ?? 0) + wildCount > 3
-            ? "A meld needs at least two matching cards and no more than three wild cards."
+            ? "A meld needs at least two matching cards and no more than three wild cards"
             : null;
     }
 
@@ -797,7 +797,7 @@ public partial class CanastaGame
 
         if (!_hasDrawn)
         {
-            error = "Draw before discarding.";
+            error = "Draw before discarding";
             return false;
         }
 
@@ -819,7 +819,7 @@ public partial class CanastaGame
         if (_hands[player].Count == 1
             && _melds[TeamOf(player)].Count(m => m.Cards.Count >= 7) < CanastasNeeded)
         {
-            error = IsModern ? "You need two canastas before going out." : "You need a canasta before going out.";
+            error = IsModern ? "You need two canastas before going out" : "You need a canasta before going out";
             return false;
         }
 
@@ -830,7 +830,7 @@ public partial class CanastaGame
 
         if (!_hands[player].Remove(card))
         {
-            error = "You do not have that card.";
+            error = "You do not have that card";
             return false;
         }
 
@@ -850,9 +850,9 @@ public partial class CanastaGame
 
     public bool TryNextRound(int round, out string? error)
     {
-        error = Phase == CanastaPhase.GameOver ? "The game is over."
-            : Phase != CanastaPhase.RoundOver ? "The round is still in progress."
-            : round != RoundNumber ? "The next round cannot start yet."
+        error = Phase == CanastaPhase.GameOver ? "The game is over"
+            : Phase != CanastaPhase.RoundOver ? "The round is still in progress"
+            : round != RoundNumber ? "The next round cannot start yet"
             : null;
         if (error is not null)
         {
@@ -874,11 +874,11 @@ public partial class CanastaGame
 
     private int CanastasNeeded => IsModern || Players == 2 ? 2 : 1;
 
-    private string? TurnError(int player) => Phase == CanastaPhase.GameOver ? "The game is over."
-        : Phase != CanastaPhase.Playing ? "The round is over."
-        : player < 0 || player >= Players ? "Unknown player."
-        : player != Turn ? "It is not your turn."
-        : GoOutRequest?.Player == player ? "Wait for your partner's answer."
+    private string? TurnError(int player) => Phase == CanastaPhase.GameOver ? "The game is over"
+        : Phase != CanastaPhase.Playing ? "The round is over"
+        : player < 0 || player >= Players ? "Unknown player"
+        : player != Turn ? "It is not your turn"
+        : GoOutRequest?.Player == player ? "Wait for your partner's answer"
         : null;
 
     private static bool IsWild(CanastaCard card) => card.IsJoker || card.Card.Rank == 2;
@@ -886,13 +886,13 @@ public partial class CanastaGame
     private bool HasRedThree(int player) => _hands[player].Count(IsThree) > KeepableThrees(player);
 
     private string? RedThreeError(int player) =>
-        HasRedThree(player) ? "Play your red threes before continuing." : null;
+        HasRedThree(player) ? "Play your red threes before continuing" : null;
 
     private bool HasGoOutPermission(int player, out string? error)
     {
         error = IsModern && !_goOutAskedThisTurn || Players == 2 || _goOutApprovedThisTurn ? null
-            : _goOutAskedThisTurn ? "Your partner did not approve going out."
-            : "Ask your partner before going out.";
+            : _goOutAskedThisTurn ? "Your partner did not approve going out"
+            : "Ask your partner before going out";
         return error is null;
     }
 

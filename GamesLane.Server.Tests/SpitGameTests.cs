@@ -54,17 +54,17 @@ public class SpitGameTests
     {
         var game = Unshuffled();
         Assert.False(game.TryPlay(0, C("2♣"), 0, out var error));
-        Assert.Equal("Call Spit to start.", error);
+        Assert.Equal("Call Spit to start", error);
 
         Assert.True(game.TryCall(0, Now, out _));
         Assert.Equal(SpitPhase.Ready, game.Phase);
         Assert.False(game.TryCall(0, Now, out error));
-        Assert.Equal("Waiting for the other player.", error);
+        Assert.Equal("Waiting for the other player", error);
         Assert.True(game.TryCall(1, Now.AddSeconds(1), out _));
         Assert.Equal(SpitPhase.Countdown, game.Phase);
         Assert.Equal(Now.AddSeconds(4), game.FlipAt);
         Assert.False(game.TryPlay(0, C("2♣"), 0, out error));
-        Assert.Equal("Wait for the cards to turn up.", error);
+        Assert.Equal("Wait for the cards to turn up", error);
 
         Assert.False(game.Update(Now.AddSeconds(3.9)));
         Assert.True(game.Update(Now.AddSeconds(4)));
@@ -82,7 +82,7 @@ public class SpitGameTests
         Assert.False(game.IsStuck);
 
         Assert.False(game.TryCall(0, Now, out var error));
-        Assert.Equal("A card can still be played.", error);
+        Assert.Equal("A card can still be played", error);
         Assert.False(game.HasCalled(0));
     }
 
@@ -93,11 +93,11 @@ public class SpitGameTests
         Start(game);
 
         Assert.False(game.TryPlay(0, C("J♣"), 0, out var error));
-        Assert.Equal("Play a card one rank above or below the top card.", error);
+        Assert.Equal("Play a card one rank above or below the top card", error);
         Assert.False(game.TryPlay(0, C("9♣"), 0, out error));
-        Assert.Equal("That card is not on top of your stock piles.", error);
+        Assert.Equal("That card is not on top of your stock piles", error);
         Assert.False(game.TryPlay(0, C("2♥"), 1, out error));
-        Assert.Equal("That card is not on top of your stock piles.", error);
+        Assert.Equal("That card is not on top of your stock piles", error);
 
         Assert.True(game.TryPlay(0, C("2♣"), 1, out error), error);
         Assert.Equal("2♣", game.Centre(1)[^1].ToString());
@@ -109,16 +109,16 @@ public class SpitGameTests
         Assert.Equal((4, 0), (game.Stock(0, 4).Count, game.FaceUp(0, 4)));
         Assert.True(game.CanPlay(0));
         Assert.False(game.TryPlay(0, C("2♦"), 1, out error));
-        Assert.Equal("That card is not on top of your stock piles.", error);
+        Assert.Equal("That card is not on top of your stock piles", error);
         Assert.False(game.TryMove(0, 4, 0, out error));
-        Assert.Equal("Turn the card face up first.", error);
+        Assert.Equal("Turn the card face up first", error);
 
         Assert.True(game.TryTurnUp(0, 4, out error), error);
         Assert.Equal(["2♦"], game.Stock(0, 4).TakeLast(game.FaceUp(0, 4)).Select(c => c.ToString()));
         Assert.False(game.TryTurnUp(0, 4, out error));
-        Assert.Equal("That card is already face up.", error);
+        Assert.Equal("That card is already face up", error);
         Assert.False(game.TryTurnUp(0, 0, out error));
-        Assert.Equal("Choose one of your stock piles.", error);
+        Assert.Equal("Choose one of your stock piles", error);
     }
 
     [Fact]
@@ -129,13 +129,13 @@ public class SpitGameTests
         game.TryPlay(0, C("2♣"), 1, out _);
 
         Assert.False(game.TryMove(0, 1, 2, out var error));
-        Assert.Equal("Move a card to an empty place or onto a card of the same rank.", error);
+        Assert.Equal("Move a card to an empty place or onto a card of the same rank", error);
         Assert.True(game.TryMove(0, 3, 0, out error), error);
         Assert.Equal(["A♣"], game.Stock(0, 0).Select(c => c.ToString()));
         Assert.Equal("Q♣", game.Stock(0, 3)[^1].ToString());
         Assert.Equal(0, game.FaceUp(0, 3));
         Assert.False(game.TryMove(0, 1, 3, out error));
-        Assert.Equal("Move a card to an empty place or onto a card of the same rank.", error);
+        Assert.Equal("Move a card to an empty place or onto a card of the same rank", error);
         Assert.Equal(26 - 1 - 1, game.CardCount(0));
     }
 
@@ -146,12 +146,12 @@ public class SpitGameTests
         Assert.Equal(["2♣", "3♣", "4♣", "5♣", "6♣"], game.Hand(0).Select(c => c.ToString()));
         Assert.Equal((15, 6, 6), (game.DrawCount(0), game.SideCount(0), game.SideCount(1)));
         Assert.False(game.TryMove(0, 0, 1, out var error));
-        Assert.Equal("Speed has no stock piles.", error);
+        Assert.Equal("Speed has no stock piles", error);
 
         Start(game);
         Assert.Equal(("8♠", "A♠"), (game.Centre(0)[^1].ToString(), game.Centre(1)[^1].ToString()));
         Assert.False(game.TryPlay(0, C("9♦"), 0, out error));
-        Assert.Equal("You do not have that card.", error);
+        Assert.Equal("You do not have that card", error);
         Assert.True(game.TryPlay(0, C("2♣"), 1, out error), error);
         Assert.Equal(["3♣", "4♣", "5♣", "6♣", "8♦"], game.Hand(0).Select(c => c.ToString()));
         Assert.Equal((14, 19), (game.DrawCount(0), game.CardCount(0)));
@@ -179,7 +179,7 @@ public class SpitGameTests
                 var (pile, spit) = (game.Centre(smaller).Count, game.SpitCount(chooser));
                 var stock = Enumerable.Range(0, 5).Sum(i => game.Stock(chooser, i).Count);
                 Assert.False(game.TryTakePile(1 - chooser, smaller, out var error));
-                Assert.Equal("The other player chooses a pile.", error);
+                Assert.Equal("The other player chooses a pile", error);
                 Assert.True(game.TryTakePile(chooser, smaller, out error), error);
                 Assert.Equal(smaller, game.LastDeal!.Taken[chooser]);
                 Assert.Equal(pile + spit + stock, game.LastDeal.Cards[chooser]);
@@ -284,6 +284,6 @@ public class SpitGameTests
         Assert.Equal(["8♠", "A♠"], state.Piles.Select(p => p.Top));
         Assert.True(session.TryPlay("user:alice", 0, "2♣", 1, out error), error);
         Assert.False(session.TryPlay("user:alice", 0, "JOKER", 1, out error));
-        Assert.Equal("Unknown card.", error);
+        Assert.Equal("Unknown card", error);
     }
 }

@@ -96,7 +96,7 @@ public class FiveDiceGame : IFiveDiceGame
 
         if (RollsUsed == RollsPerTurn)
         {
-            error = "You have no rolls left. Choose a box to score.";
+            error = "You have no rolls left. Choose a box to score";
             return false;
         }
 
@@ -121,9 +121,9 @@ public class FiveDiceGame : IFiveDiceGame
             return false;
         }
 
-        error = die is < 0 or >= DiceCount ? "There is no such die."
-            : RollsUsed == 0 ? "Roll the dice first."
-            : RollsUsed == RollsPerTurn ? "You have no rolls left. Choose a box to score."
+        error = die is < 0 or >= DiceCount ? "There is no such die"
+            : RollsUsed == 0 ? "Roll the dice first"
+            : RollsUsed == RollsPerTurn ? "You have no rolls left. Choose a box to score"
             : null;
         if (error is not null)
         {
@@ -143,7 +143,7 @@ public class FiveDiceGame : IFiveDiceGame
         }
 
         var card = _scorecards[player];
-        error = RollsUsed == 0 ? "Roll the dice first." : FiveDiceScoring.ScoreError(card, _dice, category);
+        error = RollsUsed == 0 ? "Roll the dice first" : FiveDiceScoring.ScoreError(card, _dice, category);
         if (error is not null)
         {
             return false;
@@ -186,7 +186,7 @@ public class FiveDiceGame : IFiveDiceGame
     {
         ArgumentOutOfRangeException.ThrowIfNegative(player);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, Players);
-        error = IsOver ? "The game is over." : player != Turn ? "It is not your turn." : null;
+        error = IsOver ? "The game is over" : player != Turn ? "It is not your turn" : null;
         return error is null;
     }
 }

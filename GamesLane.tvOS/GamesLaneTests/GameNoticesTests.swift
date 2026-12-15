@@ -52,7 +52,7 @@ final class GameNoticesTests: XCTestCase {
         value["phase"] = "RoundOver"
         value["lastResult"] = ["callerSeat": 0, "winnerSeat": 1, "assaf": true, "players": []]
         let effects = notices.notice(try TestSession.game("Yaniv", value), state, .english)
-        XCTAssertEqual(effects.first, .banner(Banner(title: "Assaf!", text: "Ben has the lowest hand and wins round 1.", kind: .assaf), sound: .assaf, after: 1.2))
+        XCTAssertEqual(effects.first, .banner(Banner(title: "Assaf!", text: "Ben has the lowest hand and wins round 1", kind: .assaf), sound: .assaf, after: 1.2))
         XCTAssertTrue(effects.contains(.celebrate))
     }
 

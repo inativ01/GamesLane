@@ -134,9 +134,9 @@ public partial class DominoesGame
     {
         ArgumentOutOfRangeException.ThrowIfNegative(player);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, Players);
-        error = Phase == DominoesPhase.GameOver ? "The game is over."
-            : Phase == DominoesPhase.RoundOver ? "This round is over."
-            : player != Turn ? "It is not your turn."
+        error = Phase == DominoesPhase.GameOver ? "The game is over"
+            : Phase == DominoesPhase.RoundOver ? "This round is over"
+            : player != Turn ? "It is not your turn"
             : null;
         return error is null;
     }

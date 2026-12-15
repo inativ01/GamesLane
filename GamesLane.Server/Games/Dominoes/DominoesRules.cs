@@ -121,10 +121,10 @@ public static class DominoesOptions
             "Style",
             [
                 new GameOptionChoice(nameof(DominoesStyle.Draw), "Draw",
-                    "Match an end of the line. Can't play? Draw from the boneyard until you can."),
-                new GameOptionChoice(nameof(DominoesStyle.Block), "Block", "Match an end of the line. Can't play? Pass."),
+                    "Match an end of the line. Can't play? Draw from the boneyard until you can"),
+                new GameOptionChoice(nameof(DominoesStyle.Block), "Block", "Match an end of the line. Can't play? Pass"),
                 new GameOptionChoice(nameof(DominoesStyle.AllFives), "All Fives",
-                    "As Draw, and when the open ends add up to 5, 10, 15 … you score them."),
+                    "As Draw, and when the open ends add up to 5, 10, 15 … you score them"),
             ],
             nameof(DominoesStyle.Draw)),
         new GameOption(
@@ -149,7 +149,7 @@ public static class DominoesOptions
             "Teams",
             [
                 new GameOptionChoice("No", "Every player for themselves"),
-                new GameOptionChoice("Yes", "Partners", "With 4 players: two teams, partners sitting across."),
+                new GameOptionChoice("Yes", "Partners", "With 4 players: two teams, partners sitting across"),
             ],
             "No",
             ShownWhen: WhenLine),

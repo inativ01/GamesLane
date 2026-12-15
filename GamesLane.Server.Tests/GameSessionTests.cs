@@ -134,7 +134,7 @@ public class GameSessionTests
         var session = new TicTacToeSession("ABC123");
 
         Assert.False(session.TryTakeSeat(Alice, AliceProfile, "conn-a", seat, out var error));
-        Assert.Equal("There is no such seat.", error);
+        Assert.Equal("There is no such seat", error);
     }
 
     [Fact]
@@ -143,9 +143,9 @@ public class GameSessionTests
         var session = Seated(new TicTacToeSession("ABC123"));
 
         Assert.False(session.TryTakeSeat(Carol, CarolProfile, "conn-c", 0, out var error));
-        Assert.Equal("That seat is taken.", error);
+        Assert.Equal("That seat is taken", error);
         Assert.False(session.TryTakeSeat(Alice, AliceProfile, "conn-a", 0, out error));
-        Assert.Equal("You are already in this seat.", error);
+        Assert.Equal("You are already in this seat", error);
     }
 
     [Fact]
@@ -178,11 +178,11 @@ public class GameSessionTests
         Assert.True(session.TryMoveSeat(Alice, 0, 3, out error), error);
         Assert.Equal([null, null, "Bob", "Alice"], session.GetPublicState().Seats.Select(s => s?.Name));
         Assert.False(session.TryMoveSeat(Alice, 3, 2, out error));
-        Assert.Equal("That seat is taken.", error);
+        Assert.Equal("That seat is taken", error);
         Assert.False(session.TryMoveSeat(Alice, 2, 1, out error));
-        Assert.Equal("That is not your seat.", error);
+        Assert.Equal("That is not your seat", error);
         Assert.False(session.TryMoveSeat(Alice, 3, 4, out error));
-        Assert.Equal("There is no such seat.", error);
+        Assert.Equal("There is no such seat", error);
 
         // Leaving a seat does not move the others up, and the game keeps everyone where they sat.
         Assert.True(session.TryLeaveSeat(Bob, 2, out error), error);
@@ -193,7 +193,7 @@ public class GameSessionTests
         Assert.True(session.TryNewGame(Alice, 0, out error), error);
         Assert.Equal(["Bob", "Carol", "Dan", "Alice"], session.GetPublicState().Seats.Select(s => s?.Name));
         Assert.False(session.TryMoveSeat(Alice, 3, 0, out error));
-        Assert.Equal("Seats can be changed only in the lobby.", error);
+        Assert.Equal("Seats can be changed only in the lobby", error);
     }
 
     [Fact]
@@ -202,12 +202,12 @@ public class GameSessionTests
         var heist = PokerHeist();
         heist.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out _);
         Assert.False(heist.TryMoveSeat(Alice, 0, 1, out var error));
-        Assert.Equal("This game has no seats to choose.", error);
+        Assert.Equal("This game has no seats to choose", error);
 
         var hearts = Public(new HeartsSession("ABC123", _ => { }));
         hearts.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out _);
         Assert.False(hearts.TryMoveSeat(Alice, 0, 1, out error));
-        Assert.Equal("Public games are joined from the main screen.", error);
+        Assert.Equal("Public games are joined from the main screen", error);
     }
 
     [Fact]
@@ -235,7 +235,7 @@ public class GameSessionTests
         Assert.True(session.Disconnect("conn-a", Now));
         Assert.Equal(SeatStatus.Reconnecting, session.GetPublicState().Seats[1]!.Status);
         Assert.False(session.TryTakeNextSeat(Carol, CarolProfile, "conn-c", out var error));
-        Assert.Equal("All seats are taken.", error);
+        Assert.Equal("All seats are taken", error);
         Assert.False(session.UpdateAwaySeats(Now.AddSeconds(59)));
 
         Assert.True(session.UpdateAwaySeats(Now.Add(GameSession.ReconnectWindow)));
@@ -252,7 +252,7 @@ public class GameSessionTests
         session.TryTakeNextSeat(Carol, CarolProfile, "conn-c", out _);
 
         Assert.False(session.TryLeaveSeat(Bob, 0, out var error));
-        Assert.Equal("That is not your seat.", error);
+        Assert.Equal("That is not your seat", error);
         Assert.True(session.TryLeaveSeat(Alice, 0, out _));
         Assert.Equal(["Bob", "Carol", null], session.GetPublicState().Seats.Take(3).Select(s => s?.Name));
 
@@ -292,7 +292,7 @@ public class GameSessionTests
         Assert.Equal(playerId, session.Enter(NewAlice, NewAliceProfile, "conn-a2"));
         Assert.Equal(SeatStatus.Present, session.GetPublicState().Seats[0]!.Status);
         Assert.False(session.TryMove(Alice, 0, 4, out var error));
-        Assert.Equal("Only players in this game can make moves.", error);
+        Assert.Equal("Only players in this game can make moves", error);
         Assert.True(session.TryMove(NewAlice, 0, 4, out error), error);
     }
 
@@ -347,10 +347,10 @@ public class GameSessionTests
         Assert.Equal(state.Seats[0]!.PlayerId, state.HostPlayerId);
 
         Assert.False(session.TrySetOptions(Bob, null, out var error));
-        Assert.Equal("Only the game's creator can change the options.", error);
+        Assert.Equal("Only the game's creator can change the options", error);
         Assert.True(session.TrySetOptions(Alice, null, out error), error);
         Assert.False(session.TryNewGame(Bob, 0, out error));
-        Assert.Equal("Only the game's creator can start the game.", error);
+        Assert.Equal("Only the game's creator can start the game", error);
         Assert.True(session.TryNewGame(Alice, 0, out error), error);
     }
 
@@ -391,7 +391,7 @@ public class GameSessionTests
         Assert.False(session.HasSeatOffer(Carol));
 
         Assert.False(session.TryTakeNextSeat(Carol, CarolProfile, "conn-c", out var error));
-        Assert.Equal("A public game cannot be joined once it has started.", error);
+        Assert.Equal("A public game cannot be joined once it has started", error);
     }
 
     [Fact]
@@ -403,7 +403,7 @@ public class GameSessionTests
 
         var state = session.GetPublicState();
         Assert.Equal(SessionPhase.Lobby, state.Phase);
-        Assert.Equal("Bob left the game.", state.Notice);
+        Assert.Equal("Bob left the game", state.Notice);
         Assert.Equal(["Alice"], state.Seats.OfType<SeatInfo>().Select(s => s.Name));
         Assert.True(session.IsOpenToJoin);
     }
@@ -413,7 +413,7 @@ public class GameSessionTests
     {
         var session = PublicTicTacToe();
         session.LeaveAllSeats(Alice);
-        Assert.Equal("Alice left the game.", session.GetPublicState().Notice);
+        Assert.Equal("Alice left the game", session.GetPublicState().Notice);
 
         session.TryTakeNextSeat(Carol, CarolProfile, "conn-c", out _);
         var state = session.GetPublicState();
@@ -460,7 +460,7 @@ public class GameSessionTests
         session.MakePublic();
 
         Assert.False(session.TryRequestSeat(Players[6], new PlayerProfile("P6", "🐙"), out var error));
-        Assert.Equal("A public game cannot be joined once it has started.", error);
+        Assert.Equal("A public game cannot be joined once it has started", error);
     }
 
     // A public Tic-tac-toe game created by Alice and joined by Bob, so it has started.
@@ -487,7 +487,7 @@ public class GameSessionTests
         session.TryTakeSeat(Alice, AliceProfile, "conn-a", 0, out _);
 
         Assert.False(session.TryNewGame(Alice, 0, out var error));
-        Assert.Equal("At least 2 players must be seated.", error);
+        Assert.Equal("At least 2 players must be seated", error);
     }
 
     [Fact]
@@ -496,7 +496,7 @@ public class GameSessionTests
         var session = Seated(new TicTacToeSession("ABC123"));
 
         Assert.False(session.TryNewGame(Carol, 0, out var error));
-        Assert.Equal("Only seated players can do that.", error);
+        Assert.Equal("Only seated players can do that", error);
         Assert.Equal(SessionPhase.Lobby, session.GetPublicState().Phase);
     }
 
@@ -520,17 +520,17 @@ public class GameSessionTests
     {
         var session = Started(new TicTacToeSession("ABC123"));
         Assert.False(session.TryTakeSeat(Carol, CarolProfile, "conn-c", 0, out var error));
-        Assert.Equal("That seat is taken.", error);
+        Assert.Equal("That seat is taken", error);
         session.Disconnect("conn-b", Now);
 
         Assert.False(session.TryTakeSeat(Carol, CarolProfile, "conn-c", 1, out error));
-        Assert.Equal("Only a user opening the game without a seat can take a disconnected player's seat.", error);
+        Assert.Equal("Only a user opening the game without a seat can take a disconnected player's seat", error);
         Assert.False(session.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out error));
-        Assert.Equal("Only a user opening the game without a seat can take a disconnected player's seat.", error);
+        Assert.Equal("Only a user opening the game without a seat can take a disconnected player's seat", error);
 
         var heist = StartedPokerHeist();
         Assert.False(heist.TryTakeSeat("user:dan", new PlayerProfile("Dan", "🐻"), "conn-d", 3, out error));
-        Assert.Equal("The game has already started. You can watch it.", error);
+        Assert.Equal("The game has already started. You can watch it", error);
     }
 
     [Fact]
@@ -581,7 +581,7 @@ public class GameSessionTests
         Assert.True(session.DeclineSeatOffer(Eve));
         Assert.False(session.HasSeatOffer(Eve));
         Assert.False(session.TryTakeSeat(Eve, new PlayerProfile("Eve", "🦉"), "conn-e", 1, out var error));
-        Assert.Equal("Only a user opening the game without a seat can take a disconnected player's seat.", error);
+        Assert.Equal("Only a user opening the game without a seat can take a disconnected player's seat", error);
         session.Enter(Eve, new PlayerProfile("Eve", "🦉"), "conn-e2");
         Assert.True(session.HasSeatOffer(Eve));
 
@@ -603,12 +603,12 @@ public class GameSessionTests
         Assert.True(session.HasSeatOffer("user:dan"));
         Assert.Equal([1, 2], session.GetPublicState().AbsentSeats);
         Assert.False(session.TryTakeSeat("user:dan", new PlayerProfile("Dan", "🐻"), "conn-d", 0, out var error));
-        Assert.Equal("That seat is taken.", error);
+        Assert.Equal("That seat is taken", error);
 
         session.Enter(Bob, BobProfile, "conn-b2");
         Assert.Equal([2], session.GetPublicState().AbsentSeats);
         Assert.False(session.TryTakeSeat("user:dan", new PlayerProfile("Dan", "🐻"), "conn-d", 1, out error));
-        Assert.Equal("That seat is taken.", error);
+        Assert.Equal("That seat is taken", error);
         session.Enter(Carol, CarolProfile, "conn-c2");
         Assert.Empty(session.GetPublicState().AbsentSeats);
     }
@@ -628,12 +628,12 @@ public class GameSessionTests
         Assert.Empty(state.WaitingSeats);
         Assert.True(session.TryMove(Alice, 0, 0, out var error), error);
         Assert.False(session.TryMove(Alice, 0, 1, out error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
 
         state = session.GetPublicState();
         AssertWaiting(session, [1], canSkip: false);
         Assert.False(session.TrySkipPlayer(Alice, 1, out error));
-        Assert.Equal("This player cannot be skipped. You can end the game.", error);
+        Assert.Equal("This player cannot be skipped. You can end the game", error);
         Assert.True(session.TryEndGame(Alice, out error), error);
     }
 
@@ -731,7 +731,7 @@ public class GameSessionTests
         session.TryLeaveSeat(Bob, 1, out _);
 
         Assert.False(session.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out var error));
-        Assert.Equal("Only a user opening the game without a seat can take a disconnected player's seat.", error);
+        Assert.Equal("Only a user opening the game without a seat can take a disconnected player's seat", error);
         session.Enter(Alice, AliceProfile, "conn-a2");
         Assert.False(session.HasSeatOffer(Alice));
         session.Enter(Bob, BobProfile, "conn-b2");
@@ -761,7 +761,7 @@ public class GameSessionTests
         session.TryMove(Alice, 0, 0, out _);
         session.TryLeaveSeat(Alice, 0, out _);
         Assert.False(session.TryEndGame(Carol, out var error));
-        Assert.Equal("Only seated players can do that.", error);
+        Assert.Equal("Only seated players can do that", error);
 
         Assert.True(session.TryEndGame(Bob, out error), error);
 
@@ -771,7 +771,7 @@ public class GameSessionTests
         // Tic-tac-toe's seats are X and O: Bob keeps O.
         Assert.Equal([null, "Bob"], state.Seats.Select(s => s?.Name));
         Assert.False(session.TryEndGame(Bob, out error));
-        Assert.Equal("There is no game in progress to end.", error);
+        Assert.Equal("There is no game in progress to end", error);
         Assert.True(session.TryTakeNextSeat(Carol, CarolProfile, "conn-c", out _));
         Assert.True(session.TryNewGame(Carol, 1, out error), error);
         Assert.Equal(2, session.GetPublicState().GameNumber);
@@ -822,7 +822,7 @@ public class GameSessionTests
         var session = Started(new EndableSession("ABC123"));
 
         Assert.False(session.TryNewGame(Alice, 1, out var error));
-        Assert.Equal("The game is not over yet.", error);
+        Assert.Equal("The game is not over yet", error);
 
         session.End();
         Assert.Equal(SessionPhase.Over, session.GetPublicState().Phase);
@@ -852,7 +852,7 @@ public class GameSessionTests
         var session = Started(new EndableSession("ABC123"));
 
         Assert.False(session.TryReturnToLobby(Alice, out var error));
-        Assert.Equal("The game is not over yet.", error);
+        Assert.Equal("The game is not over yet", error);
 
         session.End();
         Assert.True(session.TryReturnToLobby(Bob, out _));
@@ -1025,7 +1025,7 @@ public class GameSessionTests
         var session = Seated(new TicTacToeSession("ABC123"));
 
         Assert.False(session.TrySendChat(Alice, AliceProfile, text, Now, out _, out var error));
-        Assert.Equal("Write a message of 1 to 300 characters.", error);
+        Assert.Equal("Write a message of 1 to 300 characters", error);
         Assert.Empty(session.GetChat());
     }
 
@@ -1036,10 +1036,10 @@ public class GameSessionTests
 
         Assert.True(session.TrySendChat(Alice, AliceProfile, new string('a', GameSession.MaxChatLength), Now, out _, out _));
         Assert.False(session.TrySendChat(Alice, AliceProfile, new string('a', GameSession.MaxChatLength + 1), Now, out _, out var tooLong));
-        Assert.Equal("Write a message of 1 to 300 characters.", tooLong);
+        Assert.Equal("Write a message of 1 to 300 characters", tooLong);
 
         Assert.False(session.TrySendChat(Carol, CarolProfile, "Hi", Now, out _, out var notOpen));
-        Assert.Equal("Open the game to chat.", notOpen);
+        Assert.Equal("Open the game to chat", notOpen);
         session.Disconnect("conn-a", Now);
         Assert.False(session.TrySendChat(Alice, AliceProfile, "Hi", Now, out _, out _));
     }
@@ -1050,7 +1050,7 @@ public class GameSessionTests
         var session = PublicTicTacToe();
 
         Assert.False(session.TrySendChat(Alice, AliceProfile, "Hi", Now, out _, out var error));
-        Assert.Equal("Public games have no chat.", error);
+        Assert.Equal("Public games have no chat", error);
         Assert.Empty(session.GetChat());
     }
 
@@ -1191,7 +1191,7 @@ public class GameSessionTests
         var session = Started(new TicTacToeSession("ABC123"));
 
         Assert.False(session.TryMove(Bob, 1, 0, out var error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
         Assert.True(session.TryMove(Alice, 0, 0, out _));
         Assert.True(session.TryMove(Bob, 1, 4, out _));
 
@@ -1206,9 +1206,9 @@ public class GameSessionTests
         var session = Started(new TicTacToeSession("ABC123"));
 
         Assert.False(session.TryMove(Bob, 0, 0, out var error));
-        Assert.Equal("Only players in this game can make moves.", error);
+        Assert.Equal("Only players in this game can make moves", error);
         Assert.False(session.TryMove(Carol, 0, 0, out error));
-        Assert.Equal("Only players in this game can make moves.", error);
+        Assert.Equal("Only players in this game can make moves", error);
     }
 
     [Fact]
@@ -1218,7 +1218,7 @@ public class GameSessionTests
 
         Assert.Equal(Mark.X, session.GetState().Winner);
         Assert.False(session.TryMove(Bob, 1, 5, out var error));
-        Assert.Equal("The game is over.", error);
+        Assert.Equal("The game is over", error);
     }
 
     [Fact]
@@ -1237,7 +1237,7 @@ public class GameSessionTests
         Assert.Equal(Mark.O, state.CurrentTurn);
         Assert.Equal([1, 0], state.Scores);
         Assert.False(session.TryMove(Alice, 0, 0, out error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
         Assert.True(session.TryMove(Bob, 1, 0, out error), error);
     }
 
@@ -1274,7 +1274,7 @@ public class GameSessionTests
         session.TryMove(Alice, 0, 0, out _);
 
         Assert.False(session.TryNextRound(Alice, 1, out var error));
-        Assert.Equal("This round is not finished yet.", error);
+        Assert.Equal("This round is not finished yet", error);
         Assert.False(session.TryNextRound(Carol, 1, out _));
         Assert.Equal(1, session.GetState().Round);
     }
@@ -1333,7 +1333,7 @@ public class GameSessionTests
         var session = Seated(new TicTacToeSession("ABC123"));
 
         Assert.False(session.TryMove(Alice, 0, 0, out var error));
-        Assert.Equal("The game is not in progress.", error);
+        Assert.Equal("The game is not in progress", error);
 
         session.TryNewGame(Alice, 0, out _);
         Assert.True(session.TryMove(Alice, 0, 0, out error), error);
@@ -1380,7 +1380,7 @@ public class GameSessionTests
         var state = session.GetPublicState();
         Assert.Equal((3, 8), (state.MinSeats, state.MaxSeats));
         Assert.False(session.TryNewGame(Alice, 0, out var error));
-        Assert.Equal("At least 3 players must be seated.", error);
+        Assert.Equal("At least 3 players must be seated", error);
     }
 
     [Fact]
@@ -1448,7 +1448,7 @@ public class GameSessionTests
         var session = StartedPokerHeist();
 
         Assert.False(session.TryTakeChip(Bob, 0, 1, out var error));
-        Assert.Equal("Only players in this game can make moves.", error);
+        Assert.Equal("Only players in this game can make moves", error);
         Assert.True(session.TryTakeChip(Alice, 0, 1, out error), error);
         Assert.Equal(1, HeistState(session).Chips[0][0]);
     }
@@ -1551,9 +1551,9 @@ public class GameSessionTests
         Assert.Null(state.OpeningRoll);
         Assert.Contains(new BackgammonMoveState(13, 7), state.LegalMoves);
         Assert.False(session.TryMove(Bob, 0, 13, 7, out error));
-        Assert.Equal("Only players in this game can make moves.", error);
+        Assert.Equal("Only players in this game can make moves", error);
         Assert.False(session.TryMove(Bob, 1, 13, 7, out error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
 
         Assert.True(session.TryMove(Alice, 0, 13, 7, out error), error);
         Assert.True(session.TryMove(Alice, 0, 8, 7, out error), error);
@@ -1611,9 +1611,9 @@ public class GameSessionTests
     {
         var session = Started(new FiveDiceSession("ABC123", Dice(6, 6, 2, 6, 3, 6, 1)));
         Assert.False(session.TryRoll(Bob, 1, out var error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
         Assert.False(session.TryRoll(Bob, 0, out error));
-        Assert.Equal("Only players in this game can make moves.", error);
+        Assert.Equal("Only players in this game can make moves", error);
 
         Assert.True(session.TryRoll(Alice, 0, out error), error);
         Assert.True(session.TryHold(Alice, 0, 0, true, out error), error);
@@ -1674,7 +1674,7 @@ public class GameSessionTests
     {
         var session = Started(new FinalCardSession("ABC123", UnshuffledFinalCard));
         Assert.False(session.TryPlay(Bob, 0, "R1", null, out var error));
-        Assert.Equal("Only players in this game can make moves.", error);
+        Assert.Equal("Only players in this game can make moves", error);
 
         var hand = Assert.IsType<FinalCardPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
         Assert.Equal(0, hand.Seat);
@@ -1682,7 +1682,7 @@ public class GameSessionTests
         Assert.Equal(["R0", "R1", "R2", "R3"], hand.Playable);
         Assert.Empty(Assert.IsType<FinalCardPrivateState>(session.GetPrivateState(Bob)).Hands.Single().Playable);
         Assert.False(session.TryPlay(Alice, 0, "XX", null, out error));
-        Assert.Equal("Unknown card.", error);
+        Assert.Equal("Unknown card", error);
 
         Assert.True(session.TryPlay(Alice, 0, "R1", null, out error), error);
         var state = FinalCard(session);
@@ -1690,9 +1690,9 @@ public class GameSessionTests
         Assert.Equal([6, 7], state.Players.Select(p => p.CardCount));
         Assert.Equal(new FinalCardEventState(0, FinalCardEventKind.Played, "R1", 0, null, null), state.Events.Single());
         Assert.False(session.TryCallFinalCard(Bob, 1, out error));
-        Assert.Equal("Nobody to catch.", error);
+        Assert.Equal("Nobody to catch", error);
         Assert.False(session.TryNextRound(Alice, 1, out error));
-        Assert.Equal("This hand is not finished yet.", error);
+        Assert.Equal("This hand is not finished yet", error);
     }
 
     [Fact]
@@ -1756,9 +1756,9 @@ public class GameSessionTests
     {
         var session = Started(new YanivSession("ABC123", UnshuffledYaniv));
         Assert.False(session.TryDiscard(Bob, 0, ["2♣"], false, out var error));
-        Assert.Equal("Only players in this game can make moves.", error);
+        Assert.Equal("Only players in this game can make moves", error);
         Assert.False(session.TryDiscard(Alice, 0, ["XX"], false, out error));
-        Assert.Equal("Unknown card.", error);
+        Assert.Equal("Unknown card", error);
 
         var hand = Assert.IsType<YanivPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
         Assert.Equal((0, 20, false), (hand.Seat, hand.HandScore, hand.CanCallYaniv));
@@ -1774,7 +1774,7 @@ public class GameSessionTests
         Assert.True(session.TryDiscard(Bob, 1, ["7♣"], true, out error), error);
         Assert.Equal("4♣", Yaniv(session).LastTurn!.Taken);
         Assert.False(session.TryNextRound(Alice, 1, out error));
-        Assert.Equal("This round is not finished yet.", error);
+        Assert.Equal("This round is not finished yet", error);
     }
 
     [Fact]
@@ -1831,7 +1831,7 @@ public class GameSessionTests
         }
 
         Assert.False(session.TryNewGame(Players[0], 0, out var error));
-        Assert.Equal("At least 4 players must be seated.", error);
+        Assert.Equal("At least 4 players must be seated", error);
         Sit(session, 3);
         Assert.True(session.TryNewGame(Players[0], 0, out error), error);
 
@@ -1839,9 +1839,9 @@ public class GameSessionTests
         Assert.Equal((0, 1, 13), (hand.Seat, hand.PassTo, hand.Cards.Count));
         Assert.Null(hand.Passed);
         Assert.False(session.TryPass(Players[1], 0, ["2♣", "3♣", "4♣"], out error));
-        Assert.Equal("Only players in this game can make moves.", error);
+        Assert.Equal("Only players in this game can make moves", error);
         Assert.False(session.TryPass(Players[0], 0, ["2♣", "XX", "4♣"], out error));
-        Assert.Equal("Unknown card.", error);
+        Assert.Equal("Unknown card", error);
         for (var seat = 0; seat < 4; seat++)
         {
             var cards = Assert.IsType<HeartsPrivateState>(session.GetPrivateState(Players[seat])).Hands.Single().Cards.Take(3).ToArray();
@@ -1855,7 +1855,7 @@ public class GameSessionTests
         Assert.True(session.TryPlayCard(Players[1], 1, "2♣", out error), error);
         Assert.Equal([new TrickCardState(1, "2♣")], Hearts(session).Trick.Cards);
         Assert.False(session.TryNextRound(Players[0], 1, out error));
-        Assert.Equal("This hand is not finished yet.", error);
+        Assert.Equal("This hand is not finished yet", error);
     }
 
     [Fact]
@@ -1879,7 +1879,7 @@ public class GameSessionTests
 
         AssertWaiting(session, [2], canSkip: false);
         Assert.False(session.TrySkipPlayer(Players[0], 2, out var skipError));
-        Assert.Equal("This player cannot be skipped. You can end the game.", skipError);
+        Assert.Equal("This player cannot be skipped. You can end the game", skipError);
     }
 
     [Fact]
@@ -1939,7 +1939,7 @@ public class GameSessionTests
         Assert.Equal((SpadesPhase.Bidding, 3, 0, 1), (state.Phase, state.Dealer, state.Bidder, state.Shuffles));
         Assert.Equal([[0, 2], [1, 3]], state.Teams.Select(t => t.Seats));
         Assert.False(session.TryBid(Players[1], 1, 3, false, out var error));
-        Assert.Equal("It is not your turn to bid.", error);
+        Assert.Equal("It is not your turn to bid", error);
 
         foreach (var (seat, bid) in new[] { (0, 4), (1, 0), (2, 5), (3, 2) })
         {
@@ -1996,7 +1996,7 @@ public class GameSessionTests
         }
 
         Assert.False(session.TryTakeNextSeat(Players[4], new PlayerProfile("P4", "🙂"), "conn-4", out var error));
-        Assert.Equal("All seats are taken.", error);
+        Assert.Equal("All seats are taken", error);
         Assert.True(session.TrySetOptions(Players[0], new Dictionary<string, string>
         {
             [DominoesOptions.Style] = "Block",
@@ -2005,7 +2005,7 @@ public class GameSessionTests
         Assert.Equal(8, session.GetPublicState().MaxSeats);
         Sit(session, 4);
         Assert.False(session.TrySetOptions(Players[0], null, out error));
-        Assert.Equal("With these options, at most 4 players can play.", error);
+        Assert.Equal("With these options, at most 4 players can play", error);
     }
 
     [Fact]
@@ -2018,14 +2018,14 @@ public class GameSessionTests
         Assert.Equal(["1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-2"], hand.Tiles);
         Assert.Equal(7, hand.Moves.Count);
         Assert.False(session.TryPlayTile(Bob, 1, "9-x", 0, out var error));
-        Assert.Equal("Unknown tile.", error);
+        Assert.Equal("Unknown tile", error);
         Assert.False(session.TryPlayTile(Bob, 1, "2-2", 5, out error));
-        Assert.Equal("That tile does not match there.", error);
+        Assert.Equal("That tile does not match there", error);
 
         Assert.True(session.TryPlayTile(Bob, 1, "2-2", 0, out error), error);
         Assert.Equal(["2-2"], Dominoes(session).Line);
         Assert.Equal(4, Dominoes(session).OpenEndSum);
-        Assert.Equal([new DominoesMoveState("0-2", 0), new DominoesMoveState("0-2", 1)],
+        Assert.Equal([new DominoesMoveState("0-2", 0)],
             Assert.IsType<DominoesPrivateState>(session.GetPrivateState(Alice)).Hands.Single().Moves);
 
         session.Disconnect("conn-a", Now);
@@ -2054,9 +2054,9 @@ public class GameSessionTests
         var state = Rummy(session);
         Assert.Equal((RummyStyle.Tile, 0, 78, 30, 120, (int?)100), (state.Style, state.Turn, state.Deck, state.Opening, state.TurnSeconds, state.Target));
         Assert.False(session.TryMoveCard(Bob, 1, "3♦#1", -1, out var error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
         Assert.False(session.TryMoveCard(Alice, 0, "Z9", -1, out error));
-        Assert.Equal("Unknown card.", error);
+        Assert.Equal("Unknown card", error);
 
         foreach (var (card, target) in new[] { ("J♣#1", -1), ("K♣#1", 0), ("Q♣#1", 0) })
         {
@@ -2080,7 +2080,7 @@ public class GameSessionTests
         session.Disconnect("conn-b", Now);
         AssertWaiting(session, [1], canSkip: false);
         Assert.False(session.TrySkipPlayer(Alice, 1, out error));
-        Assert.Equal("This player cannot be skipped. You can end the game.", error);
+        Assert.Equal("This player cannot be skipped. You can end the game", error);
         Assert.Equal((1, RummyActionKind.Played), (Rummy(session).Turn, Rummy(session).LastAction!.Kind));
     }
 
@@ -2122,7 +2122,7 @@ public class GameSessionTests
         hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
         Assert.Equal("9♦#1", hand.DrawnCard);
         Assert.False(session.TryDiscard(Alice, 0, "9♦#1", out error));
-        Assert.Equal("You cannot discard the card you took from the discard pile.", error);
+        Assert.Equal("You cannot discard the card you took from the discard pile", error);
         Assert.True(session.TryDiscard(Alice, 0, "2♣#1", out error), error);
         Assert.Equal((1, "2♣#1"), (Rummy(session).Turn, Rummy(session).Discard));
         Assert.Equal("9♦#1", Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single().DrawnCard);
@@ -2194,7 +2194,7 @@ public class GameSessionTests
         var hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
         Assert.Equal((true, 0, false), (Rummy(session).Changed, Rummy(session).Played.Count, hand.CanEndTurn));
         Assert.False(session.TryEndTurn(Alice, 0, out error));
-        Assert.Equal("Play at least one card from your hand, or draw a card.", error);
+        Assert.Equal("Play at least one card from your hand, or draw a card", error);
 
         Assert.True(session.TryMoveCard(Alice, 0, "10♣#1", 0, out error), error);
         hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
@@ -2236,7 +2236,7 @@ public class GameSessionTests
     {
         var session = RichManPoorMan(3);
         Assert.False(session.TryNewGame(Players[0], 0, out var error));
-        Assert.Equal("At least 4 players must be seated.", error);
+        Assert.Equal("At least 4 players must be seated", error);
         Sit(session, 3);
         Sit(session, 4);
         Sit(session, 5);
@@ -2260,9 +2260,9 @@ public class GameSessionTests
         var hand = Assert.IsType<RichManPoorManPrivateState>(session.GetPrivateState(Players[6])).Hands.Single();
         Assert.Equal((5, 13), (hand.Seat, hand.Cards.Count));
         Assert.False(session.TryTakeNextSeat(Players[7], new PlayerProfile("P7", "🙂"), "conn-7", out error));
-        Assert.Equal("The game has already started. You can watch it.", error);
+        Assert.Equal("The game has already started. You can watch it", error);
         Assert.False(session.TryThrow(Players[4], 4, ["XX"], out error));
-        Assert.Equal("Unknown card.", error);
+        Assert.Equal("Unknown card", error);
     }
 
     [Fact]
@@ -2283,7 +2283,7 @@ public class GameSessionTests
 
         session.Disconnect("conn-3b", Now);
         Assert.False(session.TrySkipPlayer("user:someone", 3, out error));
-        Assert.Equal("Only players in this game can do that.", error);
+        Assert.Equal("Only players in this game can do that", error);
         Assert.True(session.TrySkipPlayer(Players[1], 3, out error), error);
         Assert.Equal(2, Rmpm(session).Turn);
     }
@@ -2324,7 +2324,7 @@ public class GameSessionTests
         Assert.DoesNotContain(state.Players, p => p.Seat == 4);
         Assert.Equal([2, 1, 1, 2], state.Players.Select(p => p.ExchangeCount));
         Assert.False(session.TryTakeNextSeat(Players[7], new PlayerProfile("P7", "🙂"), "conn-7", out error));
-        Assert.Equal("Ask to join: a player will choose your place.", error);
+        Assert.Equal("Ask to join: a player will choose your place", error);
 
         Assert.True(session.TryLeaveSeat(Players[3], 3, out error), error);
         Assert.Equal(SessionPhase.Lobby, session.GetPublicState().Phase);
@@ -2397,7 +2397,7 @@ public class GameSessionTests
         Assert.Equal(RichManPoorManPhase.Exchanging, Rmpm(session).Phase);
         AssertWaiting(session, [away], canSkip: false);
         Assert.False(session.TrySkipPlayer(Players[0], away, out error));
-        Assert.Equal("This player cannot be skipped. You can end the game.", error);
+        Assert.Equal("This player cannot be skipped. You can end the game", error);
         session.Enter(Players[away], new PlayerProfile($"P{away}", "🙂"), $"conn-{away}b");
         Assert.True(Rmpm(session).Players.Single(p => p.Seat == away).IsActive);
         Give(session, Players[away], away);
@@ -2434,7 +2434,7 @@ public class GameSessionTests
         session.Enter(Players[6], new PlayerProfile("P6", "🐙"), "conn-6");
         session.Enter(Players[7], new PlayerProfile("P7", "🐼"), "conn-7");
         Assert.False(session.TryRequestSeat(Players[6], new PlayerProfile("P6", "🐙"), out var error));
-        Assert.Equal("You can ask to join during the card exchange, between games.", error);
+        Assert.Equal("You can ask to join during the card exchange, between games", error);
         PlayOut(session);
         session.TryNextRound(Players[0], 1, out _);
 
@@ -2443,7 +2443,7 @@ public class GameSessionTests
         var requests = Rmpm(session).JoinRequests;
         Assert.Equal(["P6", "P7"], requests.Select(r => r.Name));
         Assert.False(session.TryAcceptSeat(Players[8], requests[0].PlayerId, 1, out error));
-        Assert.Equal("Only players in this game can do that.", error);
+        Assert.Equal("Only players in this game can do that", error);
         Assert.True(session.TryDeclineSeat(Players[1], requests[1].PlayerId, out error), error);
 
         Assert.True(session.TryAcceptSeat(Players[1], requests[0].PlayerId, 1, out error), error);
@@ -2582,15 +2582,15 @@ public class GameSessionTests
         Seated(session);
 
         Assert.False(session.TryTakeNextSeat(Carol, CarolProfile, "conn-c", out error));
-        Assert.Equal("All seats are taken.", error);
+        Assert.Equal("All seats are taken", error);
         Assert.False(session.TryTakeSeat(Carol, CarolProfile, "conn-c", 2, out error));
-        Assert.Equal("All seats are taken.", error);
+        Assert.Equal("All seats are taken", error);
 
         Assert.True(session.TrySetOptions(Alice, null, out error), error);
         Assert.True(session.TryTakeNextSeat(Carol, CarolProfile, "conn-c", out error), error);
         Assert.Equal(4, session.GetPublicState().MaxSeats);
         Assert.False(session.TrySetOptions(Alice, OneRound, out error));
-        Assert.Equal("With these options, at most 2 players can play.", error);
+        Assert.Equal("With these options, at most 2 players can play", error);
     }
 
     [Fact]

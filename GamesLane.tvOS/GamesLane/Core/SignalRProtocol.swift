@@ -47,7 +47,7 @@ enum SignalRProtocol {
     /// The handshake's answer: nil if the server accepted it, otherwise its error.
     static func handshakeError(_ text: String) -> String? {
         guard let object = jsonObject(text) else {
-            return "The server's answer could not be read."
+            return "The server's answer could not be read"
         }
         return object["error"] as? String
     }

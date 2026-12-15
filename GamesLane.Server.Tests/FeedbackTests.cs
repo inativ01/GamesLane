@@ -55,7 +55,7 @@ public class FeedbackTests
     public void Empty_comments_are_refused(string? text)
     {
         Assert.False(FeedbackRules.TryCreateIssue(new FeedbackRequest(FeedbackType.Other, text, false, null, null), null, out _, out var error));
-        Assert.Equal("Write a comment of 1 to 2000 characters.", error);
+        Assert.Equal("Write a comment of 1 to 2000 characters", error);
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class FeedbackTests
         var tooLong = new FeedbackRequest(FeedbackType.Other, new string('a', FeedbackRules.MaxLength + 1), false, null, null);
         Assert.False(FeedbackRules.TryCreateIssue(tooLong, null, out _, out _));
         Assert.False(FeedbackRules.TryCreateIssue(new FeedbackRequest((FeedbackType)7, "Hi", false, null, null), null, out _, out var kind));
-        Assert.Equal("Choose the kind of comment.", kind);
+        Assert.Equal("Choose the kind of comment", kind);
 
         var longest = new FeedbackRequest(FeedbackType.Other, new string('b', FeedbackRules.MaxLength), false, null, null);
         Assert.True(FeedbackRules.TryCreateIssue(longest, null, out var issue, out _));

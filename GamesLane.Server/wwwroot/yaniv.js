@@ -88,9 +88,9 @@ function statusText(game, state, view) {
     if (!hand) {
         return `⏳ ${t("Waiting for {name}", { name: playerName(state, game.turn) })}`;
     }
-    const action = game.caller !== null ? t("Last turn: choose cards to discard, then take a card from a pile, or call Assaf.")
-        : hand.canCallYaniv ? t("Choose cards to discard, then take a card from a pile, or call Yaniv.")
-            : t("Choose cards to discard, then take a card from a pile.");
+    const action = game.caller !== null ? t("Last turn: choose cards to discard, then take a card from a pile, or call Assaf")
+        : hand.canCallYaniv ? t("Choose cards to discard, then take a card from a pile, or call Yaniv")
+            : t("Choose cards to discard, then take a card from a pile");
     return `👉 ${view.mySeats.length > 1 ? `${playerName(state, hand.seat)}: ` : ""}${action}`;
 }
 
@@ -99,8 +99,8 @@ function roundText(game, state, view) {
     const result = game.lastResult;
     const n = game.roundNumber;
     return result.assaf
-        ? `${t("Assaf!")} ${about(state, view, result.winnerSeat, "You have the lowest hand and win round {n}.", "{name} has the lowest hand and wins round {n}.", { n })}`
-        : about(state, view, result.callerSeat, "You called Yaniv and win round {n}.", "{name} called Yaniv and wins round {n}.", { n });
+        ? `${t("Assaf!")} ${about(state, view, result.winnerSeat, "You have the lowest hand and win round {n}", "{name} has the lowest hand and wins round {n}", { n })}`
+        : about(state, view, result.callerSeat, "You called Yaniv and win round {n}", "{name} called Yaniv and wins round {n}", { n });
 }
 
 // What happened in the last turn, and the Yaniv call, in sentences.
@@ -109,20 +109,20 @@ function messageText(game, state, view) {
     const say = (seat, you, other, values) => about(state, view, seat, you, other, values);
     const parts = [];
     if (turn?.skipped) {
-        parts.push(say(turn.seat, "Your turn was skipped.", "{name}'s turn was skipped."));
+        parts.push(say(turn.seat, "Your turn was skipped", "{name}'s turn was skipped"));
     } else if (turn?.passed) {
-        parts.push(say(turn.seat, "You called Assaf.", "{name} called Assaf."));
+        parts.push(say(turn.seat, "You called Assaf", "{name} called Assaf"));
     } else if (turn?.tookOpen) {
-        parts.push(say(turn.seat, "You discarded {cards} and took {card}.", "{name} discarded {cards} and took {card}.",
+        parts.push(say(turn.seat, "You discarded {cards} and took {card}", "{name} discarded {cards} and took {card}",
             { cards: cardsText(turn.cards), card: cardText(turn.taken) }));
     } else if (turn) {
-        parts.push(say(turn.seat, "You discarded {cards} and took a card from the closed pile.",
-            "{name} discarded {cards} and took a card from the closed pile.", { cards: cardsText(turn.cards) }));
+        parts.push(say(turn.seat, "You discarded {cards} and took a card from the closed pile",
+            "{name} discarded {cards} and took a card from the closed pile", { cards: cardsText(turn.cards) }));
     }
     if (game.caller !== null && game.phase === "Playing") {
         parts.push(say(game.caller, "You called Yaniv!", "{name} called Yaniv!"));
     }
-    return parts.join(" ");
+    return sentences(parts);
 }
 
 // The piles: the closed pile (face down, with its count), the open pile's top card, and next to it the cards chosen to
@@ -144,11 +144,11 @@ function renderPiles(game, view) {
         t("Closed pile: {n} cards", { n: game.closedPile }));
     const top = game.openTop ? cardElement(game.openTop) : el("span", "card yaniv-no-card");
     const open = pile(top, t("Open pile"), true,
-        Boolean(ordered && game.openTop), game.openTop ? t("Take {card}", { card: cardText(game.openTop) }) : t("The open pile is empty."));
+        Boolean(ordered && game.openTop), game.openTop ? t("Take {card}", { card: cardText(game.openTop) }) : t("The open pile is empty"));
     const staged = el("div", "yaniv-staged", ...(ordered ?? picks).map((c) => cardElement(c)));
     staged.hidden = picks.length === 0;
     staged.classList.toggle("invalid", picks.length > 0 && !ordered);
-    staged.title = ordered ? t("To discard") : t("These cards cannot be discarded together.");
+    staged.title = ordered ? t("To discard") : t("These cards cannot be discarded together");
     const from = discarded.at > -Infinity ? seatSpot(view, discarded.seat, "yaniv-hands", "yaniv-players") : null;
     $("yaniv-piles").replaceChildren(closed, open, staged);
     const age = animationAge(discarded.at, 450);
@@ -179,8 +179,8 @@ function noticeTurn(game, state, view) {
     const assaf = game.phase !== "Playing" && game.lastResult?.assaf;
     if (view.changed("assaf", [state.gameNumber, game.roundNumber, assaf]) && assaf) {
         const result = game.lastResult;
-        setTimeout(() => showBanner(t("Assaf!"), about(state, view, result.winnerSeat, "You have the lowest hand and win round {n}.",
-            "{name} has the lowest hand and wins round {n}.", { n: game.roundNumber }), "assaf", "assaf"), 1200);
+        setTimeout(() => showBanner(t("Assaf!"), about(state, view, result.winnerSeat, "You have the lowest hand and win round {n}",
+            "{name} has the lowest hand and wins round {n}", { n: game.roundNumber }), "assaf", "assaf"), 1200);
     }
 }
 

@@ -139,12 +139,12 @@ struct GameNotices {
                 let finalCard = FinalCardTexts(game: game, state: state, texts: texts)
                 let called = game.events.first { $0.kind == "CalledFinalCard" }
                 if let called {
-                    effects.append(.banner(Banner(title: "🛡 " + texts.t("Final Card!"), text: texts.t("{name} is protected.", ["name": finalCard.name(called.seat)]),
+                    effects.append(.banner(Banner(title: "🛡 " + texts.t("Final Card!"), text: texts.t("{name} is protected", ["name": finalCard.name(called.seat)]),
                                                   kind: .protect), sound: .protect))
                 }
                 let caught = game.events.filter { $0.kind == "Caught" }
                 if !caught.isEmpty {
-                    let text = FinalCardTexts.parts(caught.map(finalCard.eventText).joined(separator: " ")).map(\.text).joined()
+                    let text = FinalCardTexts.parts(caught.map(finalCard.eventText).sentences).map(\.text).joined()
                     effects.append(.banner(Banner(title: "🚨 " + texts.t("Caught!"), text: text, kind: .caught), sound: .caught, after: called == nil ? 0 : 1.8))
                 }
             }

@@ -12,7 +12,7 @@ public partial class RummyGame
 
         if (_history is not [.., var last])
         {
-            error = "Nothing to undo.";
+            error = "Nothing to undo";
             return false;
         }
 
@@ -32,7 +32,7 @@ public partial class RummyGame
 
         if (!CanUndo)
         {
-            error = "Nothing to undo.";
+            error = "Nothing to undo";
             return false;
         }
 
@@ -48,10 +48,10 @@ public partial class RummyGame
             return false;
         }
 
-        error = !Rules.HasDiscard && fromDiscard ? "There is no discard pile in Tile style."
-            : Rules.HasDiscard && HasDrawn ? "You have already drawn this turn."
-            : !Rules.HasDiscard && HasChanges ? "Undo your changes before drawing a card."
-            : fromDiscard && _discards.Count == 0 ? "The discard pile is empty."
+        error = !Rules.HasDiscard && fromDiscard ? "There is no discard pile in Tile style"
+            : Rules.HasDiscard && HasDrawn ? "You have already drawn this turn"
+            : !Rules.HasDiscard && HasChanges ? "Undo your changes before drawing a card"
+            : fromDiscard && _discards.Count == 0 ? "The discard pile is empty"
             : null;
         if (error is not null)
         {
@@ -94,10 +94,10 @@ public partial class RummyGame
             return false;
         }
 
-        error = !Rules.HasDiscard ? "There is no discard pile in Tile style."
-            : !HasDrawn ? "Draw a card first."
-            : !_hands[player].Contains(card) ? "You do not have that card."
-            : _tookDiscard && card == _drawn && _hands[player].Count > 1 ? "You cannot discard the card you took from the discard pile."
+        error = !Rules.HasDiscard ? "There is no discard pile in Tile style"
+            : !HasDrawn ? "Draw a card first"
+            : !_hands[player].Contains(card) ? "You do not have that card"
+            : _tookDiscard && card == _drawn && _hands[player].Count > 1 ? "You cannot discard the card you took from the discard pile"
             : TableError(player);
         if (error is not null)
         {
@@ -119,9 +119,9 @@ public partial class RummyGame
             return false;
         }
 
-        error = Rules.HasDiscard && !HasDrawn ? "Draw a card first."
-            : Rules.HasDiscard && _hands[player].Count > 0 ? "Discard a card to end your turn."
-            : !Rules.HasDiscard && Played.Count == 0 ? "Play at least one card from your hand, or draw a card."
+        error = Rules.HasDiscard && !HasDrawn ? "Draw a card first"
+            : Rules.HasDiscard && _hands[player].Count > 0 ? "Discard a card to end your turn"
+            : !Rules.HasDiscard && Played.Count == 0 ? "Play at least one card from your hand, or draw a card"
             : TableError(player);
         if (error is not null)
         {
@@ -184,9 +184,9 @@ public partial class RummyGame
     public bool TryNextRound(int round, out string? error)
     {
         error = round < RoundNumber ? null
-            : round > RoundNumber ? "There is no such round."
-            : Phase == RummyPhase.GameOver ? "The game is over."
-            : Phase != RummyPhase.RoundOver ? "This round is not finished yet."
+            : round > RoundNumber ? "There is no such round"
+            : Phase == RummyPhase.GameOver ? "The game is over"
+            : Phase != RummyPhase.RoundOver ? "This round is not finished yet"
             : null;
         if (error is not null || round < RoundNumber)
         {
@@ -205,10 +205,10 @@ public partial class RummyGame
     {
         var played = Played.ToHashSet();
         return _table.Any(set => !RummyCards.TryArrange(set, Rules.Values, out _, out _))
-            ? "Every set needs 3 or more cards: a run of one suit in a row, or a group of one rank in different suits."
-        : !_opened[player] && played.Count > 0 && DraftValue < Rules.Opening ? $"Your first play must add up to at least {Rules.Opening} points."
+            ? "Every set needs 3 or more cards: a run of one suit in a row, or a group of one rank in different suits"
+        : !_opened[player] && played.Count > 0 && DraftValue < Rules.Opening ? $"Your first play must add up to at least {Rules.Opening} points"
         : !_opened[player] && played.Count > 0 && Rules.OpeningRequiresRun
-            && !_table.Any(set => set.All(played.Contains) && RummyCards.IsRun(set)) ? "Your first play must include a run."
+            && !_table.Any(set => set.All(played.Contains) && RummyCards.IsRun(set)) ? "Your first play must include a run"
         : null;
     }
 

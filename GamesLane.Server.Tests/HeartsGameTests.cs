@@ -22,12 +22,12 @@ public class HeartsGameTests
     {
         var game = Unshuffled();
         Assert.Equal((HeartsPhase.Passing, HeartsPass.Left), (game.Phase, game.Pass));
-        AssertRefused(game.TryPass(0, Cards("2♣ 3♣"), out var error), error, "Choose 3 cards to pass.");
-        AssertRefused(game.TryPass(0, Cards("2♣ 3♣ 2♦"), out error), error, "You do not have those cards.");
-        AssertRefused(game.TryPlay(0, Card("2♣"), out error), error, "Wait until it is time to play a card.");
+        AssertRefused(game.TryPass(0, Cards("2♣ 3♣"), out var error), error, "Choose 3 cards to pass");
+        AssertRefused(game.TryPass(0, Cards("2♣ 3♣ 2♦"), out error), error, "You do not have those cards");
+        AssertRefused(game.TryPlay(0, Card("2♣"), out error), error, "Wait until it is time to play a card");
 
         Assert.True(game.TryPass(0, Cards("2♣ 3♣ 4♣"), out error), error);
-        AssertRefused(game.TryPass(0, Cards("5♣ 6♣ 7♣"), out error), error, "You have already passed your cards.");
+        AssertRefused(game.TryPass(0, Cards("5♣ 6♣ 7♣"), out error), error, "You have already passed your cards");
         Assert.Equal([1, 2, 3], game.AwaitedPlayers);
         Assert.Equal(13, game.Hand(0).Count);
 
@@ -45,18 +45,18 @@ public class HeartsGameTests
         PassLowest(game);
         // Player 0: 5♣ to A♣ and 2♥ 3♥ 4♥; 1: 2♣ 3♣ 4♣ and the diamonds from 5; 2: 2♦ 3♦ 4♦ and the spades from 5;
         // 3: 2♠ 3♠ 4♠ and the hearts from 5.
-        AssertRefused(game.TryPlay(1, Card("3♣"), out var error), error, "Lead the 2♣.");
+        AssertRefused(game.TryPlay(1, Card("3♣"), out var error), error, "Lead the 2♣");
         Assert.True(game.TryPlay(1, Card("2♣"), out error), error);
-        AssertRefused(game.TryPlay(2, Card("Q♠"), out error), error, "No points on the first trick: play another card.");
+        AssertRefused(game.TryPlay(2, Card("Q♠"), out error), error, "No points on the first trick: play another card");
         Assert.DoesNotContain(Card("Q♠"), game.Playable(2));
         Assert.True(game.TryPlay(2, Card("2♦"), out error), error);
-        AssertRefused(game.TryPlay(3, Card("5♥"), out error), error, "No points on the first trick: play another card.");
+        AssertRefused(game.TryPlay(3, Card("5♥"), out error), error, "No points on the first trick: play another card");
         Assert.True(game.TryPlay(3, Card("2♠"), out error), error);
-        AssertRefused(game.TryPlay(0, Card("2♥"), out error), error, "You must follow suit.");
+        AssertRefused(game.TryPlay(0, Card("2♥"), out error), error, "You must follow suit");
         Assert.True(game.TryPlay(0, Card("5♣"), out error), error);
 
         Assert.Equal(0, game.Turn);
-        AssertRefused(game.TryPlay(0, Card("2♥"), out error), error, "Hearts are not broken yet.");
+        AssertRefused(game.TryPlay(0, Card("2♥"), out error), error, "Hearts are not broken yet");
         Assert.False(game.HeartsBroken);
         Assert.True(game.TryPlay(0, Card("6♣"), out error), error);
         Assert.True(game.TryPlay(1, Card("3♣"), out error), error);
@@ -100,8 +100,8 @@ public class HeartsGameTests
 
         Assert.True(game.Scores.Max() >= HeartsRules.Target);
         Assert.Equal(Enumerable.Range(0, 4).Where(p => game.Scores[p] == game.Scores.Min()), game.Winners);
-        AssertRefused(game.TryNextHand(game.HandNumber, out var error), error, "The game is over.");
-        AssertRefused(game.TryPlay(game.Turn, game.Hand(game.Turn).FirstOrDefault(), out error), error, "The game is over.");
+        AssertRefused(game.TryNextHand(game.HandNumber, out var error), error, "The game is over");
+        AssertRefused(game.TryPlay(game.Turn, game.Hand(game.Turn).FirstOrDefault(), out error), error, "The game is over");
     }
 
     // Each player passes their first 3 cards, if they have not passed yet.

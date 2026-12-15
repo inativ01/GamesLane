@@ -46,7 +46,7 @@ public abstract class TrickTakingSession<TGame>(string id, Action<Card[]>? shuff
     public bool TryPlayCard(string userKey, int seat, string? card, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(card is null ? null : [card], out var parsed) && parsed.Length == 1
             ? (game.TryPlay(player, parsed[0], out var e), e)
-            : (false, "Unknown card."), out error);
+            : (false, "Unknown card"), out error);
 
     /// <inheritdoc />
     public bool TryNextRound(string userKey, int round, [NotNullWhen(false)] out string? error)
@@ -59,7 +59,7 @@ public abstract class TrickTakingSession<TGame>(string id, Action<Card[]>? shuff
             }
 
             var started = Game.TryNextHand(round, out var gameError);
-            error = gameError ?? (started ? null : "The next hand cannot start yet.");
+            error = gameError ?? (started ? null : "The next hand cannot start yet");
             return started;
         }
     }
@@ -126,7 +126,7 @@ public abstract class TrickTakingSession<TGame>(string id, Action<Card[]>? shuff
             (var done, error) = action(Game, PlayerOf(seat));
             if (!done)
             {
-                error ??= "Something went wrong.";
+                error ??= "Something went wrong";
             }
 
             return done;

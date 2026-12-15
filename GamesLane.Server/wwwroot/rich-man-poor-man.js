@@ -17,8 +17,8 @@ const TWO_ROWS_FROM = 8;
 
 // The hint to beat the throw on the table, by its number of cards: its group up to 4 cards, then the number.
 const BEAT_HINTS = {
-    1: "Throw a single card higher than '{card}', or pass.", 2: "Throw a pair of cards higher than '{card}', or pass.",
-    3: "Throw a triple of cards higher than '{card}', or pass.", 4: "Throw a quadruple of cards higher than '{card}', or pass.",
+    1: "Throw a single card higher than '{card}', or pass", 2: "Throw a pair of cards higher than '{card}', or pass",
+    3: "Throw a triple of cards higher than '{card}', or pass", 4: "Throw a quadruple of cards higher than '{card}', or pass",
 };
 
 // The cards chosen in a hand: the seat, and the positions of the chosen cards in its hand (which comes sorted).
@@ -81,13 +81,13 @@ function handHint(game, state, hand) {
     const me = placeOf(game, hand.seat);
     const partner = hand.partnerSeat !== null ? playerName(state, hand.partnerSeat) : "";
     if (game.phase === "Exchanging") {
-        return me.exchangeCount === 0 ? t("You do not exchange cards in this game.")
-            : hand.gift ? t("Your cards are given. Everyone gets their new cards once all have given.")
-                : hand.requiredGift ? t("Give your {n} highest cards to {name}.", { n: hand.requiredGift.length, name: partner })
-                    : t("Choose {n} cards to give to {name}.", { n: me.exchangeCount, name: partner });
+        return me.exchangeCount === 0 ? t("You do not exchange cards in this game")
+            : hand.gift ? t("Your cards are given. Everyone gets their new cards once all have given")
+                : hand.requiredGift ? t("Give your {n} highest cards to {name}", { n: hand.requiredGift.length, name: partner })
+                    : t("Choose {n} cards to give to {name}", { n: me.exchangeCount, name: partner });
     }
     if (me.finished !== null) {
-        return t(hand.cards.length ? "You are the last player: place {n} for the next game." : "You emptied your hand: place {n} for the next game.",
+        return t(hand.cards.length ? "You are the last player: place {n} for the next game" : "You emptied your hand: place {n} for the next game",
             { n: me.finished });
     }
     if (game.phase !== "Playing") {
@@ -97,8 +97,8 @@ function handHint(game, state, hand) {
         return t("Waiting for {name}", { name: playerName(state, game.turn) });
     }
     const current = game.currentThrow;
-    return !current ? t("You start this round: tap one or more cards of the same value to place on the table.")
-        : t(BEAT_HINTS[current.cards.length] ?? "Throw {n} cards higher than '{card}', or pass.",
+    return !current ? t("You start this round: tap one or more cards of the same value to place on the table")
+        : t(BEAT_HINTS[current.cards.length] ?? "Throw {n} cards higher than '{card}', or pass",
             { n: current.cards.length, card: current.cards[0].slice(0, -1) });
 }
 
@@ -196,13 +196,13 @@ function about(state, view, seat, you, other, values = {}) {
 // The status bar: for a player, what their hand does now (the hand that must act, if they hold several, named); for
 // observers, the exchange's progress or whose turn it is. After a game, that it is over.
 function statusText(game, state, view) {
-    const over = game.phase === "GameOver" ? `🏁 ${t("Game {n} is over.", { n: game.gameNumber })}` : "";
+    const over = game.phase === "GameOver" ? `🏁 ${t("Game {n} is over", { n: game.gameNumber })}` : "";
     const hands = myHands(view).filter((h) => placeOf(game, h.seat));
     if (hands.length > 0) {
         const hand = hands.find((h) => mustAct(game, h)) ?? hands[0];
         const name = hands.length > 1 ? `${playerName(state, hand.seat)}: ` : "";
         const hint = handHint(game, state, hand);
-        return [over, hint && `${mustAct(game, hand) ? "👉" : "⏳"} ${name}${hint}`].filter(Boolean).join(" ");
+        return sentences([over, hint && `${mustAct(game, hand) ? "👉" : "⏳"} ${name}${hint}`]);
     }
     if (game.phase === "Exchanging") {
         const givers = game.players.filter((p) => p.exchangeCount > 0);
@@ -214,7 +214,7 @@ function statusText(game, state, view) {
 // The middle of the table: the throw to beat, or the last throw (faded) and who won its round. After a game, the ranking.
 function pile(game, state, view) {
     if (game.phase === "Exchanging") {
-        return [el("p", "hint", t("The pairs are exchanging cards. Nobody gets new cards until all have given."))];
+        return [el("p", "hint", t("The pairs are exchanging cards. Nobody gets new cards until all have given"))];
     }
     if (game.phase === "GameOver") {
         const left = game.players.filter((p) => !state.seats[p.seat]).length;
@@ -223,7 +223,7 @@ function pile(game, state, view) {
         return [
             ...(ranked.length ? [el("p", "rp-pile-who", t("The next game's places:")),
                 el("ol", "rp-ranking", ...ranked.map((seat) => el("li", null, seatLabel(state, seat, view))))] : []),
-            ...(staying < MIN_PLAYERS ? [el("p", "hint", t("Fewer than 4 players are left: Next game goes back to the lobby."))] : []),
+            ...(staying < MIN_PLAYERS ? [el("p", "hint", t("Fewer than 4 players are left: Next game goes back to the lobby"))] : []),
         ];
     }
     const current = game.currentThrow;
@@ -235,11 +235,11 @@ function pile(game, state, view) {
     }
     if (game.lastThrow && game.lastRoundWinner !== null) {
         return [
-            el("p", "rp-pile-who", about(state, view, game.lastRoundWinner, "You won the round.", "{name} won the round.")),
+            el("p", "rp-pile-who", about(state, view, game.lastRoundWinner, "You won the round", "{name} won the round")),
             cardRow(game.lastThrow.cards, "rp-pile-cards faded"),
         ];
     }
-    return [el("p", "hint", t("No cards on the table yet."))];
+    return [el("p", "hint", t("No cards on the table yet"))];
 }
 
 // A player in the list: place, name, cards left (or, once their hand is empty, their finishing place), and their last
@@ -308,14 +308,14 @@ function joinPanel(game, state, view) {
     if (requests.some((r) => r.playerId === view.playerId)) {
         const cancel = el("button", "secondary small", t("Cancel"));
         cancel.addEventListener("click", () => send("CancelSeatRequest"));
-        return [el("p", "hint", t("You asked to join. Waiting for a player to accept you."), " ", cancel)];
+        return [el("p", "hint", t("You asked to join. Waiting for a player to accept you"), " ", cancel)];
     }
     if (game.players.length >= 12) {
         return null;
     }
     const ask = el("button", null, t("Ask to join"));
     ask.addEventListener("click", () => send("RequestSeat"));
-    return [el("p", "hint", t("The next game can take new players.")), ask];
+    return [el("p", "hint", t("The next game can take new players")), ask];
 }
 
 // Reading the throws aloud, on a shared screen, in the page's language: a single card by its value (e.g. "A single
@@ -376,8 +376,8 @@ function updateSpeech(game, view) {
     button.textContent = on ? t("🔊 Reading throws aloud") : t("🔇 Read throws aloud");
     button.setAttribute("aria-pressed", String(on));
     button.title = button.hidden ? ""
-        : !soundOn ? t("Sound is off in your profile.")
-            : missingVoice() ? t("This device has no voice for this language, so the throws are read in English. On Windows, add one in Settings > Time & language > Speech.")
+        : !soundOn ? t("Sound is off in your profile")
+            : missingVoice() ? t("This device has no voice for this language, so the throws are read in English. On Windows, add one in Settings > Time & language > Speech")
                 : "";
     const isNew = heardThrows !== null && game.throws > heardThrows;
     heardThrows = game.throws;
@@ -392,7 +392,7 @@ $("rp-speech").addEventListener("click", () => {
     const on = localStorage.getItem(SPEECH_KEY) !== "on";
     localStorage.setItem(SPEECH_KEY, on ? "on" : "off");
     if (on) {
-        speak("The throws will be read aloud.");
+        speak("The throws will be read aloud");
     }
     rich.refresh();
 });

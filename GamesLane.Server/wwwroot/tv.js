@@ -97,7 +97,7 @@ function render() {
         const pairUrl = `${location.origin}/pair/${encodeURIComponent(status.code)}`;
         const qr = Object.assign(node("img", "tv-qr"), { src: `/api/tv/qr?text=${encodeURIComponent(pairUrl)}`, alt: "" });
         const lines = [
-            node("p", "tv-message", say("Scan the QR code with your phone, or enter this code in your GamesLane profile.")),
+            node("p", "tv-message", say("Scan the QR code with your phone, or enter this code in your GamesLane profile")),
             node("p", "tv-code", status.code),
             node("p", "tv-muted", location.host),
         ];

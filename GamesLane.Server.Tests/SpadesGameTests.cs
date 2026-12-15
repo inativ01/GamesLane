@@ -14,26 +14,26 @@ public class SpadesGameTests
         var game = Unshuffled();
         Assert.Equal((SpadesPhase.Bidding, 3, 0), (game.Phase, game.Dealer, game.Bidder));
         Assert.Equal([0], game.AwaitedPlayers);
-        AssertRefused(game.TryBid(1, 3, false, out var error), error, "It is not your turn to bid.");
-        AssertRefused(game.TryBid(0, 14, false, out error), error, "Bid 1 to 13 tricks.");
-        AssertRefused(game.TryPlay(0, Card("2♣"), out error), error, "Wait until it is time to play a card.");
+        AssertRefused(game.TryBid(1, 3, false, out var error), error, "It is not your turn to bid");
+        AssertRefused(game.TryBid(0, 14, false, out error), error, "Bid 1 to 13 tricks");
+        AssertRefused(game.TryPlay(0, Card("2♣"), out error), error, "Wait until it is time to play a card");
 
         Bid(game, 1, 1, 13, 0);
         Assert.Equal((SpadesPhase.Playing, 0), (game.Phase, game.Turn));
         Assert.Equal(new SpadesBid(0), game.BidOf(3));
-        AssertRefused(game.TryBid(0, 3, false, out error), error, "The bidding is over.");
+        AssertRefused(game.TryBid(0, 3, false, out error), error, "The bidding is over");
     }
 
     [Fact]
     public void Without_the_nil_option_every_player_bids_at_least_one_and_blind_nil_needs_its_option()
     {
         var game = Unshuffled(new SpadesRules(Nil: false));
-        AssertRefused(game.TryBid(0, 0, false, out var error), error, "Bid 1 to 13 tricks.");
-        AssertRefused(game.TryBid(0, 0, true, out error), error, "Bid 1 to 13 tricks.");
+        AssertRefused(game.TryBid(0, 0, false, out var error), error, "Bid 1 to 13 tricks");
+        AssertRefused(game.TryBid(0, 0, true, out error), error, "Bid 1 to 13 tricks");
 
         game = Unshuffled();
         Assert.All(Enumerable.Range(0, 4), p => Assert.True(game.HasLooked(p)));
-        AssertRefused(game.TryBid(0, 0, true, out error), error, "Only Nil can be bid blind.");
+        AssertRefused(game.TryBid(0, 0, true, out error), error, "Only Nil can be bid blind");
     }
 
     [Fact]
@@ -41,13 +41,13 @@ public class SpadesGameTests
     {
         var game = Unshuffled(new SpadesRules(BlindNil: true));
         Assert.All(Enumerable.Range(0, 4), p => Assert.False(game.HasLooked(p)));
-        AssertRefused(game.TryBid(0, 3, true, out var error), error, "Only Nil can be bid blind.");
+        AssertRefused(game.TryBid(0, 3, true, out var error), error, "Only Nil can be bid blind");
         Assert.True(game.TryBid(0, 0, true, out error), error);
         Assert.True(game.HasLooked(0));
 
         Assert.True(game.TryLook(1, out error), error);
         Assert.True(game.TryLook(1, out error), error);
-        AssertRefused(game.TryBid(1, 0, true, out error), error, "You have looked at your cards: Blind Nil is no longer possible.");
+        AssertRefused(game.TryBid(1, 0, true, out error), error, "You have looked at your cards: Blind Nil is no longer possible");
     }
 
     [Fact]

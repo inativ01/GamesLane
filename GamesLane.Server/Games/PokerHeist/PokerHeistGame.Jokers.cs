@@ -34,13 +34,13 @@ public partial class PokerHeistGame
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, PlayerCount);
         if (_jokerOffers[player] is not { } offer)
         {
-            error = "You have no joker to swap.";
+            error = "You have no joker to swap";
             return false;
         }
 
         if (index is < 0 or > 1)
         {
-            error = "Pick one of the two cards.";
+            error = "Pick one of the two cards";
             return false;
         }
 

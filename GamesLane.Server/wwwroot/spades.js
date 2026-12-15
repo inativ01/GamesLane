@@ -31,17 +31,17 @@ function statusText(game, state, view) {
         return `🏆 ${myTeam(game, view) === game.winner ? t("Your team wins!") : t("{name} win!", { name: teamNames(state, game.teams[game.winner]) })}`;
     }
     if (game.phase === "HandOver") {
-        return `🏁 ${t("Hand {n} is over.", { n: game.handNumber })}`;
+        return `🏁 ${t("Hand {n} is over", { n: game.handNumber })}`;
     }
     const prefix = (hand) => (view.mySeats.length > 1 ? `${trickPlayerName(state, hand.seat)}: ` : "");
     if (game.phase === "Bidding") {
         const hand = myHands(game, view).find((h) => h.seat === game.bidder);
         return hand
-            ? `👉 ${prefix(hand)}${t(hand.looked ? "Bid the tricks you expect to take." : "Bid Blind Nil, or look at your cards.")}`
-            : `⏳ ${t("Waiting for {name} to bid.", { name: trickPlayerName(state, game.bidder) })}`;
+            ? `👉 ${prefix(hand)}${t(hand.looked ? "Bid the tricks you expect to take" : "Bid Blind Nil, or look at your cards")}`
+            : `⏳ ${t("Waiting for {name} to bid", { name: trickPlayerName(state, game.bidder) })}`;
     }
     const hand = myHands(game, view).find((h) => h.seat === game.turn);
-    return hand ? `👉 ${prefix(hand)}${t("Play a card.")}` : `⏳ ${t("Waiting for {name}", { name: trickPlayerName(state, game.turn) })}`;
+    return hand ? `👉 ${prefix(hand)}${t("Play a card")}` : `⏳ ${t("Waiting for {name}", { name: trickPlayerName(state, game.turn) })}`;
 }
 
 // After a hand: each team's bid and tricks, the points it gained, its score and bags, with its Nil bids and any bag penalty.

@@ -67,7 +67,7 @@ public class CanastaModernAmericanTests
         Assert.True(game.TryDraw(0, out var error), error);
 
         Assert.False(game.TryMeldMultiple(0, Hand("A♣ A♦ A♥ K♣ K♦ K♥"), null, out error));
-        Assert.Equal("Your first meld does not meet the minimum points.", error);
+        Assert.Equal("Your first meld does not meet the minimum points", error);
         Assert.True(game.TryMeldMultiple(0, Hand("A♣ A♦ A♥ K♣ K♦ K♥ Q♣ Q♦ Q♥ J♣ J♦ J♥"), null, out error), error);
         Assert.True(game.HasMelded(0));
         Assert.Equal(4, game.TeamMelds(0).Count);
@@ -82,7 +82,7 @@ public class CanastaModernAmericanTests
         Assert.True(game.TryMeldMultiple(0, Hand("A♣ A♦ A♥ K♣ K♦ K♥ Q♣ Q♦ Q♥ J♣ J♦ J♥"), null, out error), error);
 
         Assert.False(game.TryMeldMultiple(0, Hand("2♣"), [13], out error));
-        Assert.Equal("Wild cards can only join a meld that already has five natural cards.", error);
+        Assert.Equal("Wild cards can only join a meld that already has five natural cards", error);
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class CanastaModernAmericanTests
             "9♦", "4♦");
         Assert.True(two.CanPlayRedThree(0));
         Assert.False(two.TryDraw(0, out error));
-        Assert.Equal("Play your red threes before continuing.", error);
+        Assert.Equal("Play your red threes before continuing", error);
         Assert.True(two.TryPlayRedThrees(0, out error), error);
         Assert.Equal([CanastaCard.Parse("3♣#1"), CanastaCard.Parse("3♦#1")], two.RedThrees(0));
         Assert.Equal(13, two.Hand(0).Count);
@@ -112,7 +112,7 @@ public class CanastaModernAmericanTests
         Assert.True(game.TryDraw(0, out var error), error);
 
         Assert.False(game.TryDiscard(0, Hand("A♣")[0], out error));
-        Assert.Equal("You cannot discard that card on an empty discard pile.", error);
+        Assert.Equal("You cannot discard that card on an empty discard pile", error);
         Assert.True(game.TryDiscard(0, Hand("9♦")[0], out error), error);
     }
 
@@ -141,10 +141,10 @@ public class CanastaModernAmericanTests
         Assert.Contains(top, game.Hand(0));
         Assert.Equal(pileBefore - 1, game.FaceDownCount);
         Assert.False(game.TryDraw(0, out error));
-        Assert.Equal("Meld the top card of the discard pile, or undo.", error);
+        Assert.Equal("Meld the top card of the discard pile, or undo", error);
 
         Assert.False(game.TryMeldMultiple(0, [top, .. Hand("K♠ K♠")], null, out error));
-        Assert.Equal("Open with cards from your hand before melding the top card of the discard pile.", error);
+        Assert.Equal("Open with cards from your hand before melding the top card of the discard pile", error);
         Assert.True(game.TryMeldMultiple(0, Hand("JOKER JOKER JOKER"), null, out error), error);
         Assert.True(game.IsTakingDiscard);
         Assert.True(game.TryMeldMultiple(0, [top, .. Hand("K♠ K♠")], null, out error), error);

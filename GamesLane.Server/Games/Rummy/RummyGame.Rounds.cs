@@ -156,9 +156,9 @@ public partial class RummyGame
     {
         ArgumentOutOfRangeException.ThrowIfNegative(player);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, Players);
-        error = Phase == RummyPhase.GameOver ? "The game is over."
-            : Phase == RummyPhase.RoundOver ? "This round is over."
-            : player != Turn ? "It is not your turn."
+        error = Phase == RummyPhase.GameOver ? "The game is over"
+            : Phase == RummyPhase.RoundOver ? "This round is over"
+            : player != Turn ? "It is not your turn"
             : null;
         return error is null;
     }

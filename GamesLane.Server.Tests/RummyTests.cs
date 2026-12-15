@@ -84,7 +84,7 @@ public class RummyGameTests
         var rules = new RummyRules(Opening: 0, OpeningRequiresRun: true);
         var group = Game(rules, "10C 10D 10S", "2C");
         Play(group, 0, "10C 10D 10S");
-        AssertRefused(group.TryEndTurn(0, out var error), error, "Your first play must include a run.");
+        AssertRefused(group.TryEndTurn(0, out var error), error, "Your first play must include a run");
 
         var run = Game(rules, "10H JH QH", "2C");
         Play(run, 0, "10H JH QH");
@@ -112,24 +112,24 @@ public class RummyGameTests
     public void Tile_style_first_play_comes_from_the_players_own_cards_and_reaches_the_opening()
     {
         var game = Game(new(), "10H JH QH 10S", "10C 10D JOKER KH");
-        AssertRefused(game.TryMove(1, C("10C"), RummyGame.NewSet, out var error), error, "It is not your turn.");
+        AssertRefused(game.TryMove(1, C("10C"), RummyGame.NewSet, out var error), error, "It is not your turn");
         Play(game, 0, "10H JH");
         AssertRefused(game.TryEndTurn(0, out error), error,
-            "Every set needs 3 or more cards: a run of one suit in a row, or a group of one rank in different suits.");
+            "Every set needs 3 or more cards: a run of one suit in a row, or a group of one rank in different suits");
         Assert.True(game.TryMove(0, C("QH"), 0, out error), error);
         Assert.Equal((33, 3), (game.DraftValue, game.Played.Count));
         Assert.True(game.TryEndTurn(0, out error), error);
         Assert.Equal((1, true, 11), (game.Turn, game.HasOpened(0), game.Hand(0).Count));
 
-        AssertRefused(game.TryMove(1, C("KH"), 0, out error), error, "Make your first play with your own cards, in new sets.");
-        AssertRefused(game.TryMove(1, C("10H"), RummyGame.NewSet, out error), error, "Make your first play with your own cards, in new sets.");
+        AssertRefused(game.TryMove(1, C("KH"), 0, out error), error, "Make your first play with your own cards, in new sets");
+        AssertRefused(game.TryMove(1, C("10H"), RummyGame.NewSet, out error), error, "Make your first play with your own cards, in new sets");
         Play(game, 1, "10C 10D JOKER");
         Assert.True(game.TryEndTurn(1, out error), error);
         AssertTable(game, "10H JH QH", "10C 10D JOKER");
 
         var strict = Game(new(Opening: 50), "10H JH QH", "2C");
         Play(strict, 0, "10H JH QH");
-        AssertRefused(strict.TryEndTurn(0, out error), error, "Your first play must add up to at least 50 points.");
+        AssertRefused(strict.TryEndTurn(0, out error), error, "Your first play must add up to at least 50 points");
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public class RummyGameTests
         Assert.True(game.TryEndTurn(1, out error), error);
 
         Assert.True(game.TryMove(0, C("10S"), 1, out error), error);
-        AssertRefused(game.TryMove(0, C("JOKER"), RummyGame.ToHand, out error), error, "The cards on the table stay where they are.");
+        AssertRefused(game.TryMove(0, C("JOKER"), RummyGame.ToHand, out error), error, "The cards on the table stay where they are");
         Assert.True(game.TryMove(0, C("JOKER"), RummyGame.NewSet, out error), error);
         Assert.True(game.TryMove(0, C("JOKER"), 0, out error), error);
         AssertTable(game, "10H JH QH JOKER", "10C 10D 10S");
@@ -151,8 +151,8 @@ public class RummyGameTests
         AssertTable(game, "10H JH QH", "10C 10D 10S", "JOKER");
         Assert.True(game.TryReset(0, out error), error);
         Assert.Equal((false, false), (game.HasChanges, game.CanUndo));
-        AssertRefused(game.TryUndo(0, out error), error, "Nothing to undo.");
-        AssertRefused(game.TryDraw(0, fromDiscard: true, out error), error, "There is no discard pile in Tile style.");
+        AssertRefused(game.TryUndo(0, out error), error, "Nothing to undo");
+        AssertRefused(game.TryDraw(0, fromDiscard: true, out error), error, "There is no discard pile in Tile style");
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public class RummyGameTests
         var game = Game(new(), "10H JH QH", "2C");
         var deck = game.DeckCount;
         Assert.True(game.TryMove(0, C("10H"), RummyGame.NewSet, out var error), error);
-        AssertRefused(game.TryDraw(0, false, out error), error, "Undo your changes before drawing a card.");
+        AssertRefused(game.TryDraw(0, false, out error), error, "Undo your changes before drawing a card");
         Assert.True(game.TryReset(0, out error), error);
         Assert.True(game.TryDraw(0, false, out error), error);
         Assert.Equal((15, deck - 1, new RummyAction(0, RummyActionKind.Drew, 1)), (game.Hand(0).Count, game.DeckCount, game.LastAction));
@@ -246,20 +246,20 @@ public class RummyGameTests
     {
         var game = Game(Classic, "AC 2C 3C 4C 5C 6C 7C 8C 9C 10C", "2H");
         Assert.Equal([C("JC")], game.Discards);
-        AssertRefused(game.TryMove(0, C("AC"), RummyGame.NewSet, out var error), error, "Draw a card first.");
-        AssertRefused(game.TryDiscard(0, C("AC"), out error), error, "Draw a card first.");
+        AssertRefused(game.TryMove(0, C("AC"), RummyGame.NewSet, out var error), error, "Draw a card first");
+        AssertRefused(game.TryDiscard(0, C("AC"), out error), error, "Draw a card first");
         Assert.True(game.TryDraw(0, fromDiscard: true, out error), error);
         Assert.Equal((C("JC"), 11), (game.TookDiscard, game.Hand(0).Count));
-        AssertRefused(game.TryDraw(0, false, out error), error, "You have already drawn this turn.");
-        AssertRefused(game.TryDiscard(0, C("JC"), out error), error, "You cannot discard the card you took from the discard pile.");
+        AssertRefused(game.TryDraw(0, false, out error), error, "You have already drawn this turn");
+        AssertRefused(game.TryDiscard(0, C("JC"), out error), error, "You cannot discard the card you took from the discard pile");
         Play(game, 0, "AC 2C 3C");
-        AssertRefused(game.TryEndTurn(0, out error), error, "Discard a card to end your turn.");
+        AssertRefused(game.TryEndTurn(0, out error), error, "Discard a card to end your turn");
         Assert.True(game.TryDiscard(0, C("4C"), out error), error);
         Assert.Equal(new RummyAction(0, RummyActionKind.Discarded, 3, C("4C")), game.LastAction);
         Assert.Equal((C("4C"), 1, 7, true), (game.Discards[^1], game.Turn, game.Hand(0).Count, game.HasOpened(0)));
 
         Assert.True(game.TryDraw(1, false, out error), error);
-        AssertRefused(game.TryMove(1, C("AC"), RummyGame.NewSet, out error), error, "The cards on the table stay where they are.");
+        AssertRefused(game.TryMove(1, C("AC"), RummyGame.NewSet, out error), error, "The cards on the table stay where they are");
         Assert.True(game.TryDiscard(1, C("QC"), out error), error);
 
         Assert.True(game.TryDraw(0, false, out error), error);

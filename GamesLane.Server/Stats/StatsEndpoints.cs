@@ -105,7 +105,7 @@ public static class StatsEndpoints
     private static bool TryGetDays(int? days, out int count, out IResult error)
     {
         count = days ?? GamePlayStats.DefaultDays;
-        error = Results.BadRequest(new { error = $"Choose 1 to {GamePlayStats.MaxDays} days." });
+        error = Results.BadRequest(new { error = $"Choose 1 to {GamePlayStats.MaxDays} days" });
         return count is >= 1 and <= GamePlayStats.MaxDays;
     }
 }

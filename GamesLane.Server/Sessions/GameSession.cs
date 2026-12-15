@@ -285,7 +285,7 @@ public abstract class GameSession : IGameSession
     /// </summary>
     protected virtual bool TrySkipAwaited(int seat, [NotNullWhen(false)] out string? error)
     {
-        error = "This player cannot be skipped. You can end the game.";
+        error = "This player cannot be skipped. You can end the game";
         return false;
     }
 
@@ -617,7 +617,7 @@ public abstract class GameSession : IGameSession
         {
             if (!IsInGame(userKey, out error) || !HasUnfinishedGame)
             {
-                error ??= "The game is not in progress.";
+                error ??= "The game is not in progress";
                 return false;
             }
 
@@ -628,7 +628,7 @@ public abstract class GameSession : IGameSession
 
             if (!CanSkipAwaited)
             {
-                error = "This player cannot be skipped. You can end the game.";
+                error = "This player cannot be skipped. You can end the game";
                 return false;
             }
 
@@ -797,22 +797,22 @@ public abstract class GameSession : IGameSession
         {
             if (seat < 0 || seat >= MaxSeats)
             {
-                error = "There is no such seat.";
+                error = "There is no such seat";
                 return false;
             }
 
             if (_seats[seat]?.UserKey == userKey)
             {
-                error = "You are already in this seat.";
+                error = "You are already in this seat";
                 return false;
             }
 
-            error = _isPublic && _onGameScreen ? "A public game cannot be joined once it has started."
-                : Phase == SessionPhase.Over ? "The game is over. Wait for the next game to take a seat."
-                : !HasUnfinishedGame ? (seat >= SeatLimit ? "All seats are taken." : _seats[seat] is null ? null : "That seat is taken.")
-                : !_gameSeats.Contains(seat) ? "The game has already started. You can watch it."
-                : !IsAbsent(seat) ? "That seat is taken."
-                : !IsOfferedASeat(userKey) ? "Only a user opening the game without a seat can take a disconnected player's seat."
+            error = _isPublic && _onGameScreen ? "A public game cannot be joined once it has started"
+                : Phase == SessionPhase.Over ? "The game is over. Wait for the next game to take a seat"
+                : !HasUnfinishedGame ? (seat >= SeatLimit ? "All seats are taken" : _seats[seat] is null ? null : "That seat is taken")
+                : !_gameSeats.Contains(seat) ? "The game has already started. You can watch it"
+                : !IsAbsent(seat) ? "That seat is taken"
+                : !IsOfferedASeat(userKey) ? "Only a user opening the game without a seat can take a disconnected player's seat"
                 : SeatingDuringGameError(seat);
             if (error is not null)
             {
@@ -857,10 +857,10 @@ public abstract class GameSession : IGameSession
                 : Enumerable.Range(0, SeatLimit).Where(s => _seats[s] is null).DefaultIfEmpty(-1).First();
             if (seat < 0)
             {
-                error = Phase == SessionPhase.Over ? "The game is over. Wait for the next game to take a seat."
+                error = Phase == SessionPhase.Over ? "The game is over. Wait for the next game to take a seat"
                     : HasUnfinishedGame ? AbsentGameSeats().DefaultIfEmpty(-1).Select(SeatingDuringGameError)
-                        .FirstOrDefault(e => e is not null) ?? "The game has already started. You can watch it."
-                    : "All seats are taken.";
+                        .FirstOrDefault(e => e is not null) ?? "The game has already started. You can watch it"
+                    : "All seats are taken";
                 return false;
             }
 
@@ -876,12 +876,12 @@ public abstract class GameSession : IGameSession
     {
         lock (Sync)
         {
-            error = _isPublic ? "Public games are joined from the main screen."
-                : _onGameScreen ? "Seats can be changed only in the lobby."
-                : SeatNames.Count == 0 ? "This game has no seats to choose."
-                : from < 0 || from >= MaxSeats || _seats[from]?.UserKey != userKey ? "That is not your seat."
-                : to < 0 || to >= SeatLimit ? "There is no such seat."
-                : _seats[to] is not null ? "That seat is taken."
+            error = _isPublic ? "Public games are joined from the main screen"
+                : _onGameScreen ? "Seats can be changed only in the lobby"
+                : SeatNames.Count == 0 ? "This game has no seats to choose"
+                : from < 0 || from >= MaxSeats || _seats[from]?.UserKey != userKey ? "That is not your seat"
+                : to < 0 || to >= SeatLimit ? "There is no such seat"
+                : _seats[to] is not null ? "That seat is taken"
                 : null;
             if (error is not null)
             {
@@ -905,7 +905,7 @@ public abstract class GameSession : IGameSession
         {
             if (seat < 0 || seat >= MaxSeats || _seats[seat]?.UserKey != userKey)
             {
-                error = "That is not your seat.";
+                error = "That is not your seat";
                 return false;
             }
 
@@ -955,13 +955,13 @@ public abstract class GameSession : IGameSession
 
             if (HasUnfinishedGame)
             {
-                error = "The game is not over yet.";
+                error = "The game is not over yet";
                 return false;
             }
 
             if (_isPublic && !_onGameScreen && userKey != _host)
             {
-                error = "Only the game's creator can start the game.";
+                error = "Only the game's creator can start the game";
                 return false;
             }
 
@@ -983,7 +983,7 @@ public abstract class GameSession : IGameSession
         var minSeats = MinSeatsFor(_options);
         if (seats.Length < minSeats)
         {
-            error = $"At least {minSeats} players must be seated.";
+            error = $"At least {minSeats} players must be seated";
             return false;
         }
 
@@ -1007,13 +1007,13 @@ public abstract class GameSession : IGameSession
         {
             if (Phase != SessionPhase.Lobby)
             {
-                error = "Options can only be changed in the lobby.";
+                error = "Options can only be changed in the lobby";
                 return false;
             }
 
             if (_isPublic && userKey != _host)
             {
-                error = "Only the game's creator can change the options.";
+                error = "Only the game's creator can change the options";
                 return false;
             }
 
@@ -1025,7 +1025,7 @@ public abstract class GameSession : IGameSession
             var limit = SeatLimitFor(normalized);
             if (OccupiedSeats().Count() > limit)
             {
-                error = $"With these options, at most {limit} players can play.";
+                error = $"With these options, at most {limit} players can play";
                 return false;
             }
 
@@ -1067,7 +1067,7 @@ public abstract class GameSession : IGameSession
 
             if (!HasUnfinishedGame)
             {
-                error = "There is no game in progress to end.";
+                error = "There is no game in progress to end";
                 return false;
             }
 
@@ -1091,7 +1091,7 @@ public abstract class GameSession : IGameSession
 
             if (!IsGameOver)
             {
-                error = "The game is not over yet.";
+                error = "The game is not over yet";
                 return false;
             }
 
@@ -1148,19 +1148,19 @@ public abstract class GameSession : IGameSession
             text = string.Join(' ', (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
             if (text.Length is 0 or > MaxChatLength)
             {
-                error = $"Write a message of 1 to {MaxChatLength} characters.";
+                error = $"Write a message of 1 to {MaxChatLength} characters";
                 return false;
             }
 
             if (_isPublic)
             {
-                error = "Public games have no chat.";
+                error = "Public games have no chat";
                 return false;
             }
 
             if (!IsConnected(userKey))
             {
-                error = "Open the game to chat.";
+                error = "Open the game to chat";
                 return false;
             }
 
@@ -1244,13 +1244,13 @@ public abstract class GameSession : IGameSession
     {
         if (!HasUnfinishedGame)
         {
-            error = "The game is not in progress.";
+            error = "The game is not in progress";
             return false;
         }
 
         if (seat < 0 || seat >= MaxSeats || _seats[seat]?.UserKey != userKey || !_gameSeats.Contains(seat))
         {
-            error = "Only players in this game can make moves.";
+            error = "Only players in this game can make moves";
             return false;
         }
 
@@ -1264,7 +1264,7 @@ public abstract class GameSession : IGameSession
     protected bool IsInGame(string userKey, [NotNullWhen(false)] out string? error)
     {
         var inGame = _onGameScreen && _gameSeats.Any(s => _seats[s]?.UserKey == userKey);
-        error = inGame ? null : "Only players in this game can do that.";
+        error = inGame ? null : "Only players in this game can do that";
         return inGame;
     }
 
@@ -1354,7 +1354,7 @@ public abstract class GameSession : IGameSession
     /// </summary>
     private bool TryRequireSeated(string userKey, out string? error)
     {
-        error = HoldsSeat(userKey) ? null : "Only seated players can do that.";
+        error = HoldsSeat(userKey) ? null : "Only seated players can do that";
         return error is null;
     }
 
@@ -1406,7 +1406,7 @@ public abstract class GameSession : IGameSession
     /// </summary>
     private void EndGameAfterLeaving(string name)
     {
-        _notice = $"{name} left the game.";
+        _notice = $"{name} left the game";
         EndGameInLobby();
     }
 

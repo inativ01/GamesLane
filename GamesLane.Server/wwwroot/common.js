@@ -371,7 +371,7 @@ async function connect() {
             console.warn("Could not connect to the server; retrying.", err);
         }
     }
-    showConnectionError(t("Could not connect to the server. Reload the page to try again."));
+    showConnectionError(t("Could not connect to the server. Reload the page to try again"));
     return false;
 }
 
@@ -524,7 +524,7 @@ async function withBusyButton(button, text, action) {
 // HubException messages arrive as "An unexpected error occurred invoking '...' on the server. HubException: <message>"
 function errorText(err) {
     const match = /HubException: (.*)$/.exec(err?.message ?? "");
-    return match ? translateServerText(match[1]) : t("Something went wrong.");
+    return match ? translateServerText(match[1]) : t("Something went wrong");
 }
 
 // How long a game page waits for the server to give up the user's seats before going back to the main screen anyway.
@@ -572,7 +572,7 @@ async function completeExternalSignIn() {
         isNewExternalUser = result.isNew;
         sessionStorage.setItem(PROFILE_AFTER_RELOAD_KEY, "1");
     } else {
-        showError(t("Sign-in did not complete. Please try again."));
+        showError(t("Sign-in did not complete. Please try again"));
     }
 }
 
@@ -618,12 +618,12 @@ async function signInInApp(provider) {
         const url = `${location.origin}/auth/signin/${provider.toLowerCase()}?app=true&challenge=${hash}`;
         result = new URL((await appPlugin.signIn({ url, callback: `${location.origin}/auth/app-return` })).url);
     } catch (err) {
-        if (err?.code !== "CANCELLED") showError(t("Sign-in did not complete. Please try again."));
+        if (err?.code !== "CANCELLED") showError(t("Sign-in did not complete. Please try again"));
         return false;
     }
     const code = result.searchParams.get("code");
     if (!code) {
-        showError(t("Sign-in did not complete. Please try again."));
+        showError(t("Sign-in did not complete. Please try again"));
         return false;
     }
     finishSignInInApp("app", code, verifier);
@@ -639,7 +639,7 @@ async function signInWithAppleInApp() {
         finishSignInInApp("apple", result.identityToken, secret, result.name ?? "", result.authorizationCode ?? "");
         return true;
     } catch (err) {
-        if (err?.code !== "CANCELLED") showError(t("Sign-in did not complete. Please try again."));
+        if (err?.code !== "CANCELLED") showError(t("Sign-in did not complete. Please try again"));
         return false;
     }
 }
@@ -732,8 +732,8 @@ async function submitAccount(url, body, errorElement, { changesUser = false, reo
     }
     const result = await response?.json().catch(() => null);
     errorElement.textContent = response?.status === 429
-        ? t("Too many attempts. Wait a minute and try again.")
-        : translateServerText(result?.error) ?? t(response ? "Something went wrong." : "Could not reach the server. Check your connection and try again.");
+        ? t("Too many attempts. Wait a minute and try again")
+        : translateServerText(result?.error) ?? t(response ? "Something went wrong" : "Could not reach the server. Check your connection and try again");
     return false;
 }
 
@@ -794,8 +794,8 @@ function openProfileDialog() {
         </div>
         ${isGuest ? `
         <section class="profile-guest">
-            <p class="hint">${t("Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device.")}</p>
-            ${pairingTv ? `<p class="hint">${t("Log in or create an account to pair the TV.")}</p>` : ""}
+            <p class="hint">${t("Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device")}</p>
+            ${pairingTv ? `<p class="hint">${t("Log in or create an account to pair the TV")}</p>` : ""}
             <button type="button" class="secondary" data-show-login aria-expanded="false">${t("Log in or create account")}</button>
             <div class="profile-account" hidden>
                 <div class="tabs" role="tablist">
@@ -810,9 +810,9 @@ function openProfileDialog() {
                 </form>
                 <form data-panel="register">
                     <label>${t("Username")} <input name="username" maxlength="20" autocomplete="username" required pattern="[A-Za-z0-9_]{3,20}"></label>
-                    <p class="hint">${t("3 to 20 letters, digits or underscores. You log in with it; others see your display name.")}</p>
+                    <p class="hint">${t("3 to 20 letters, digits or underscores. You log in with it; others see your display name")}</p>
                     <label>${t("Password")} <input name="password" type="password" minlength="8" maxlength="100" autocomplete="new-password" required></label>
-                    <p class="hint">${t("At least 8 characters. It cannot be reset, so keep it safe.")}</p>
+                    <p class="hint">${t("At least 8 characters. It cannot be reset, so keep it safe")}</p>
                     <p class="error" role="alert"></p>
                     <div class="actions"><button type="submit">${t("Create account")}</button></div>
                 </form>
@@ -820,7 +820,7 @@ function openProfileDialog() {
             </div>
         </section>` : ""}
         <form data-profile>
-            <p class="hint" data-welcome hidden>${t("Welcome! Choose how other players see you.")}</p>
+            <p class="hint" data-welcome hidden>${t("Welcome! Choose how other players see you")}</p>
             <div class="profile-card">
                 <button type="button" class="profile-avatar" data-edit-icon aria-expanded="false" title="${t("Change icon")}" aria-label="${t("Change icon")}">
                     <span class="profile-avatar-icon"></span><span class="profile-edit-badge" aria-hidden="true">✎</span>
@@ -869,9 +869,9 @@ function openProfileDialog() {
         <details class="profile-fold profile-tvs" data-tvs>
             <summary><h3>${t("TVs")}</h3><span class="tv-summary" data-tv-summary></span></summary>
             <div class="profile-section">
-                <p class="hint">${t("Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it.")}</p>
+                <p class="hint">${t("Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it")}</p>
                 <ul class="tv-list" data-tv-list hidden></ul>
-                <p class="hint" data-tv-empty hidden>${t("No TVs paired yet.")}</p>
+                <p class="hint" data-tv-empty hidden>${t("No TVs paired yet")}</p>
                 <button type="button" class="secondary small tv-show-pair" data-show-pair hidden>+ ${t("Pair a TV")}</button>
                 <form class="tv-pair" data-tv-pair hidden>
                     <label>${t("TV code")} <input name="code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
@@ -974,7 +974,7 @@ function openProfileDialog() {
             form.elements.sound.checked = previous.sound;
             form.elements.cards.value = previous.cards;
             form.elements.cardColors.value = previous.cardColors;
-            preferencesError.textContent = t("Something went wrong.");
+            preferencesError.textContent = t("Something went wrong");
         }
         showCardPreviews();
         preferences.forEach((input) => { input.disabled = false; });
@@ -999,7 +999,7 @@ function openProfileDialog() {
         // The server gives the user's seats to the new guest it logs in, so the page only reloads.
         const deleteAccount = dialog.querySelector("[data-delete-account]");
         deleteAccount.addEventListener("click", () => {
-            if (!confirm(t("Delete your account? Your profile, uploaded picture, saved game options and saved games are deleted for good. You keep playing as a new guest."))) {
+            if (!confirm(t("Delete your account? Your profile, uploaded picture, saved game options and saved games are deleted for good. You keep playing as a new guest"))) {
                 return;
             }
             withBusyButton(deleteAccount, t("Deleting account…"), () => submitAccount("/auth/delete", {}, error));
@@ -1036,7 +1036,7 @@ function setUpTvs(dialog) {
     async function show() {
         const response = await authFetch("/api/tv").catch(() => null);
         if (!response?.ok) {
-            error.textContent = t("Something went wrong.");
+            error.textContent = t("Something went wrong");
             section.open = true;
             return;
         }
@@ -1089,7 +1089,7 @@ function setUpTvs(dialog) {
         if (!confirm(t("Unpair {name}?", { name: tv.name }))) return;
         error.textContent = "";
         const response = await authFetch(`/api/tv/${encodeURIComponent(tv.tvId)}`, { method: "DELETE" }).catch(() => null);
-        if (!response?.ok) error.textContent = t("Something went wrong.");
+        if (!response?.ok) error.textContent = t("Something went wrong");
         await show();
     }
 
@@ -1102,7 +1102,7 @@ function setUpTvs(dialog) {
             const response = await postJson("/api/tv/pair", { code: form.elements.code.value }).catch(() => null);
             if (!response?.ok) {
                 const body = await response?.json().catch(() => null);
-                error.textContent = body?.error ? translateServerText(body.error) : t("Something went wrong.");
+                error.textContent = body?.error ? translateServerText(body.error) : t("Something went wrong");
                 return false;
             }
             sessionStorage.removeItem(PENDING_TV_KEY);
@@ -1132,20 +1132,20 @@ function openFeedbackDialog() {
     const dialog = createDialog(`
         <form data-feedback-form>
             <h2>${t("Send feedback")}</h2>
-            <p class="hint">${t("Tell us about a problem, or share an idea.")}</p>
+            <p class="hint">${t("Tell us about a problem, or share an idea")}</p>
             <fieldset class="option inline">
                 <legend>${t("Kind of comment")}</legend>
                 ${types.map((type, i) => `<label class="option-choice"><input type="radio" name="type" value="${type}"${i === 0 ? " checked" : ""}><span class="option-text"><strong>${t(type)}</strong></span></label>`).join("")}
             </fieldset>
             <label>${t("Your comment")} <textarea name="text" rows="5" maxlength="${FEEDBACK_MAX_LENGTH}" required></textarea></label>
             <label class="check"><input type="checkbox" name="includeName"> <span data-name></span></label>
-            <p class="hint">${t("Comments are posted publicly on GitHub, so do not include personal details such as your email or phone number.")}</p>
+            <p class="hint">${t("Comments are posted publicly on GitHub, so do not include personal details such as your email or phone number")}</p>
             <p class="error" role="alert"></p>
             <div class="actions"><button type="submit">${t("Send comment")}</button><button type="button" class="secondary" data-close>${t("Cancel")}</button></div>
         </form>
         <div data-thanks hidden>
             <h2>${t("Thank you!")}</h2>
-            <p>${t("Your comment was posted.")} <a data-issue target="_blank" rel="noopener">${t("See it on GitHub")}</a></p>
+            <p>${t("Your comment was posted")} <a data-issue target="_blank" rel="noopener">${t("See it on GitHub")}</a></p>
             <div class="actions"><button type="button" data-close>${t("Close")}</button></div>
         </div>`);
     const form = dialog.querySelector("[data-feedback-form]");
@@ -1170,8 +1170,8 @@ function openFeedbackDialog() {
                 return;
             }
             error.textContent = response?.status === 429
-                ? t("You have sent several comments. Try again in an hour.")
-                : translateServerText(result?.error) ?? t(response ? "Something went wrong." : "Could not reach the server. Check your connection and try again.");
+                ? t("You have sent several comments. Try again in an hour")
+                : translateServerText(result?.error) ?? t(response ? "Something went wrong" : "Could not reach the server. Check your connection and try again");
         });
     });
     dialog.addEventListener("close", () => dialog.remove());
@@ -1275,7 +1275,7 @@ async function uploadIcon(file, errorElement) {
         canvas.getContext("2d").drawImage(image, (image.width - size) / 2, (image.height - size) / 2, size, size, 0, 0, 128, 128);
         blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.85));
     } catch {
-        errorElement.textContent = t("That file could not be read as a picture.");
+        errorElement.textContent = t("That file could not be read as a picture");
         return false;
     }
 
@@ -1286,7 +1286,7 @@ async function uploadIcon(file, errorElement) {
         return true;
     }
     const result = await response?.json().catch(() => null);
-    errorElement.textContent = translateServerText(result?.error) ?? t("The picture could not be uploaded.");
+    errorElement.textContent = translateServerText(result?.error) ?? t("The picture could not be uploaded");
     return false;
 }
 
@@ -1316,7 +1316,7 @@ function openInviteDialog(sessionId, joinUrl) {
         <h2>${t("Invite friends")}</h2>
         <img class="invite-qr" src="/api/tv/qr?text=${encodeURIComponent(joinUrl)}" alt="">
         <p class="invite-code"></p>
-        <p class="hint">${t("Scan the QR code to join, or enter the code on the GamesLane main screen.")}</p>
+        <p class="hint">${t("Scan the QR code to join, or enter the code on the GamesLane main screen")}</p>
         <div class="actions"><button type="button" class="secondary" data-close>${t("Close")}</button></div>`);
     dialog.classList.add("invite-dialog");
     dialog.querySelector(".invite-code").textContent = sessionId;
@@ -1326,7 +1326,7 @@ function openInviteDialog(sessionId, joinUrl) {
         send.type = "button";
         send.addEventListener("click", () => navigator.share({ title: t("Join my GamesLane game"), url: joinUrl }).catch(() => {}));
     } else {
-        send = copyButton(joinUrl, t("Copy link"), t("Could not copy. Select the link and copy it manually."));
+        send = copyButton(joinUrl, t("Copy link"), t("Could not copy. Select the link and copy it manually"));
     }
     dialog.querySelector(".actions").prepend(send);
     dialog.addEventListener("close", () => dialog.remove());
@@ -1347,7 +1347,7 @@ function setUpTvInvite(sessionId, joinUrl) {
     const src = `/api/tv/qr?text=${encodeURIComponent(joinUrl)}`;
     $("session-code").closest(".code").prepend(Object.assign(el("img", "tv-code-qr"), { src, alt: "" }));
     const invite = el("div", "tv-invite", Object.assign(el("img", "tv-invite-qr"), { src, alt: "" }),
-        el("p", "invite-code", sessionId), el("p", "hint", t("Scan the QR code to join, or enter the code on the GamesLane main screen.")));
+        el("p", "invite-code", sessionId), el("p", "hint", t("Scan the QR code to join, or enter the code on the GamesLane main screen")));
     invite.id = "tv-invite";
     invite.hidden = true;
     setUpTvLobby(invite);
@@ -1395,7 +1395,7 @@ function startHelp() {
     button.setAttribute("aria-label", t("Help"));
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-expanded", "false");
-    const tip = el("button", "help-tip", t(section === "main-screen" ? "New here? Tap ? for help." : "New to this game? Tap ? for how to play."));
+    const tip = el("button", "help-tip", t(section === "main-screen" ? "New here? Tap ? for help" : "New to this game? Tap ? for how to play"));
     tip.type = "button";
     tip.hidden = true;
     (document.querySelector(".top .language") ?? $("account")).before(el("div", "help", button, tip));
@@ -1439,7 +1439,7 @@ function startHelp() {
         })
         .catch(() => {
             loading = null;
-            body.replaceChildren(el("p", "error", t("Could not load the help. Check your connection and try again.")));
+            body.replaceChildren(el("p", "error", t("Could not load the help. Check your connection and try again")));
             return false;
         });
 
@@ -2089,6 +2089,11 @@ function seatName(state, seat, view) {
     return info.name + (view.isMe(seat) ? ` ${t("(you)")}` : "") + (info.status === "Away" ? ` ${t("(away)")}` : "");
 }
 
+// Messages one after the other: a full stop between them, none after the last.
+function sentences(parts) {
+    return parts.filter(Boolean).reduce((text, part) => (text ? `${text}${/[.!?…:]$/.test(text) ? " " : ". "}${part}` : part), "");
+}
+
 // A seat's title: its name with the chosen options (state.seatNames, e.g. "North"), otherwise "Seat 2".
 function seatTitle(state, seat) {
     const name = state?.seatNames?.[seat];
@@ -2256,7 +2261,7 @@ function startChat(sessionId, view) {
             box.disabled = true;
             if (!(await saveSettings({ ...userSettings(), [key]: box.checked }))) {
                 box.checked = !box.checked;
-                showError(t("Something went wrong."));
+                showError(t("Something went wrong"));
             }
             box.disabled = false;
         });
@@ -2562,7 +2567,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         button.addEventListener("click", () => {
             if (state.canSkipWaiting) {
                 act("SkipPlayer", seats[0]);
-            } else if (confirm(t("End the game? Its progress is lost, and everyone goes back to the lobby."))) {
+            } else if (confirm(t("End the game? Its progress is lost, and everyone goes back to the lobby"))) {
                 act("EndGame");
             }
         });
@@ -2577,8 +2582,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             el("h2", null, t("Waiting for {name}", { name: seats.map((seat) => holderName(state, seat)).join(", ") }),
                 reconnectingSpinner(t("Away"))),
             el("p", "hint", t(state.canSkipWaiting
-                ? "This player is disconnected. Wait for them to come back, or skip their turn."
-                : "This player is disconnected. Wait for them to come back, or end the game.")),
+                ? "This player is disconnected. Wait for them to come back, or skip their turn"
+                : "This player is disconnected. Wait for them to come back, or end the game")),
             el("div", "actions center", ...actions));
         if (!waiting.open) waiting.showModal();
     }
@@ -2613,7 +2618,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         watch.addEventListener("click", declineSeatOffer);
         offer.replaceChildren(
             el("h2", null, t("Join this game?")),
-            el("p", "hint", t("These players are disconnected. Take one of their seats to play on in their place, or watch the game.")),
+            el("p", "hint", t("These players are disconnected. Take one of their seats to play on in their place, or watch the game")),
             el("ul", "seat-offer-list", ...seats.map((seat) => {
                 const take = el("button", "small", t("Take this seat"));
                 take.type = "button";
@@ -2838,7 +2843,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         form.querySelector(".option-list").disabled = !canChange;
         form.querySelector('[type="submit"]').hidden = !canChange;
         if (!canChange) {
-            note.textContent = t("The game's creator chooses the options.");
+            note.textContent = t("The game's creator chooses the options");
         }
 
         // One group per option: radio buttons for a choice, tick boxes for a set. Choices without hints sit in one row.
@@ -2899,7 +2904,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         };
         form.addEventListener("change", showApplicable);
         const url = `/api/options/${state.gameType}`;
-        const unreachable = t("Could not reach the server. Check your connection and try again.");
+        const unreachable = t("Could not reach the server. Check your connection and try again");
         fill(state.options);
 
         form.querySelector("[data-save]").addEventListener("click", (event) => withBusyButton(event.currentTarget, t("Saving…"), async () => {
@@ -2908,22 +2913,22 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                 method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(chosen()),
             }).catch(() => null);
             if (response?.ok) {
-                note.textContent = t("Saved. New games you start will use these options.");
+                note.textContent = t("Saved. New games you start will use these options");
             } else {
                 error.textContent = translateServerText((await response?.json().catch(() => null))?.error)
-                    ?? (response ? t("Something went wrong.") : unreachable);
+                    ?? (response ? t("Something went wrong") : unreachable);
             }
         }));
         form.querySelector("[data-load]").addEventListener("click", (event) => withBusyButton(event.currentTarget, t("Loading…"), async () => {
             note.textContent = error.textContent = "";
             const response = await authFetch(url).catch(() => null);
             if (!response?.ok) {
-                error.textContent = response ? t("Something went wrong.") : unreachable;
+                error.textContent = response ? t("Something went wrong") : unreachable;
                 return;
             }
             const result = await response.json();
             fill(result.options);
-            note.textContent = t(result.saved ? "Your preferences are loaded. Press Apply to use them." : "You have no saved preferences yet.");
+            note.textContent = t(result.saved ? "Your preferences are loaded. Press Apply to use them" : "You have no saved preferences yet");
         }));
         form.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -2948,11 +2953,11 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         if (state.isPublic) {
             const host = state.seats.find((s) => s && s.playerId === state.hostPlayerId);
             const more = nextSeat(state) >= 0;
-            return isHost(state) ? t(more ? "Start now, or wait for more players to join." : "Ready to start.")
-                : more ? t("Waiting for more players to join, or for {name} to start the game.", { name: host?.name ?? "" })
-                    : t("Waiting for {name} to start the game.", { name: host?.name ?? "" });
+            return isHost(state) ? t(more ? "Start now, or wait for more players to join" : "Ready to start")
+                : more ? t("Waiting for more players to join, or for {name} to start the game", { name: host?.name ?? "" })
+                    : t("Waiting for {name} to start the game", { name: host?.name ?? "" });
         }
-        return t("Ready to start.");
+        return t("Ready to start");
     }
 
     // Whether this user creates the public game: they alone choose its options and start it.
@@ -2998,7 +3003,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         updateWaiting(state);
         updateSeatOffer(state);
         if (inLobby) {
-            $("lobby-status").textContent = [translateServerText(state.notice), lobbyStatus(state, taken)].filter(Boolean).join(" ");
+            $("lobby-status").textContent = sentences([translateServerText(state.notice), lobbyStatus(state, taken)]);
             $("seat-count").textContent = `${taken} / ${state.maxSeats}`;
             // With named seats, every seat the options allow, so users choose theirs; otherwise the next empty one only.
             const next = state.isPublic ? -1 : nextSeat(state);
@@ -3093,7 +3098,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
 
     endGame.addEventListener("click", () => {
         showMenu(false);
-        if (confirm(t("End the game? Its progress is lost, and everyone goes back to the lobby."))) {
+        if (confirm(t("End the game? Its progress is lost, and everyone goes back to the lobby"))) {
             act("EndGame");
         }
     });
@@ -3160,8 +3165,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         cancel.addEventListener("click", () => dialog.close());
         dialog.replaceChildren(
             el("h2", null, t("Save game")),
-            el("p", "hint", t("Choose a saved game to replace with this one.")),
-            ...(rows.length ? [el("ul", "saved-list", ...rows)] : [el("p", "hint", t("None of your saved games can be replaced."))]),
+            el("p", "hint", t("Choose a saved game to replace with this one")),
+            ...(rows.length ? [el("ul", "saved-list", ...rows)] : [el("p", "hint", t("None of your saved games can be replaced"))]),
             el("div", "actions center", leave, cancel));
     }
 
@@ -3187,7 +3192,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             try {
                 await call("SaveGame", sessionId);
             } catch (error) {
-                if (errorText(error) === t("You reached your saved games limit. Please delete one of your existing saved games to save a new one.")) {
+                if (errorText(error) === t("You reached your saved games limit. Please delete one of your existing saved games to save a new one")) {
                     try {
                         saved = await call("SavedGames");
                     } catch {
@@ -3203,7 +3208,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                         showReplaceSavedGameDialog(dialog, link, saved);
                         return false;
                     }
-                    showError(t("You reached your saved games limit. Please delete one of your existing saved games to save a new one."));
+                    showError(t("You reached your saved games limit. Please delete one of your existing saved games to save a new one"));
                 }
                 return false;
             }

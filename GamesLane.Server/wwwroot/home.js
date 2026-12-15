@@ -11,11 +11,11 @@ function goToSession(gameType, sessionId) {
 async function findSession(code) {
     const response = await fetch(`/api/sessions/${encodeURIComponent(code)}`).catch(() => null);
     if (response?.status === 404) {
-        showError(t("No game with code {code} was found.", { code: code.toUpperCase() }));
+        showError(t("No game with code {code} was found", { code: code.toUpperCase() }));
         return null;
     }
     if (!response?.ok) {
-        showError(t(response ? "Something went wrong." : "Could not reach the server. Check your connection and try again."));
+        showError(t(response ? "Something went wrong" : "Could not reach the server. Check your connection and try again"));
         return null;
     }
     return response.json();
@@ -58,7 +58,7 @@ async function joinPublicGame(gameType) {
             <button type="button" data-create-new>${t("Create a new game")}</button>
             <button type="button" class="secondary" data-close>${t("Back to the main menu")}</button>
         </div>`);
-    dialog.querySelector("p").textContent = t("No public {game} game is waiting for players right now.", { game: gameTitle(gameType) });
+    dialog.querySelector("p").textContent = t("No public {game} game is waiting for players right now", { game: gameTitle(gameType) });
     let creating = false;
     dialog.querySelector("[data-create-new]").addEventListener("click", () => {
         creating = true;
@@ -202,7 +202,7 @@ async function toggleLike(heart, gameType) {
     if (!response?.ok) {
         likedGames = before;
         showLike(heart, gameType);
-        showError(translateServerText(result?.error) ?? t("Your liked games could not be saved."));
+        showError(translateServerText(result?.error) ?? t("Your liked games could not be saved"));
         return;
     }
     if (Array.isArray(result?.gameOrder)) {
@@ -253,14 +253,14 @@ function showSavedGames(games, limit, waitingIds) {
     $("saved-list").replaceChildren(...games.map((game) => {
         const details = game.canOpen
             ? [t(waitingIds.has(game.sessionId) ? "Waiting for you" : SAVED_PHASES[game.phase]), game.players.join(", ")]
-            : [t("This game can no longer be opened (GamesLane was updated).")];
+            : [t("This game can no longer be opened (GamesLane was updated)")];
         const info = el("span", "saved-info",
             el("strong", null, `${game.gameType ? gameTitle(game.gameType) : ""} · ${game.sessionId}`),
             el("span", "saved-details", details.filter(Boolean).join(" · ")));
         if (game.daysLeft) {
             info.append(el("span", "saved-expiry", game.daysLeft === 1
-                ? t("This game will be deleted in 1 day.")
-                : t("This game will be deleted in {days} days.", { days: game.daysLeft })));
+                ? t("This game will be deleted in 1 day")
+                : t("This game will be deleted in {days} days", { days: game.daysLeft })));
         }
         const row = el("li", "saved-game", info);
         if (game.canOpen) {
@@ -338,7 +338,7 @@ $("join-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const code = $("code").value.trim();
     if (!code) {
-        showError(t("Enter a game code."));
+        showError(t("Enter a game code"));
         return;
     }
     showBusy(t("Finding the game…"));
@@ -368,9 +368,9 @@ function showAppleInstallSteps() {
     const dialog = createDialog(`
         <h2>${t("Install GamesLane")}</h2>
         <ol class="install-steps">
-            <li>${t("Tap the Share button (the square with an arrow).")}</li>
-            <li>${t("Scroll down and tap Add to Home Screen.")}</li>
-            <li>${t("Tap Add.")}</li>
+            <li>${t("Tap the Share button (the square with an arrow)")}</li>
+            <li>${t("Scroll down and tap Add to Home Screen")}</li>
+            <li>${t("Tap Add")}</li>
         </ol>
         <div class="actions"><button type="button" data-close>${t("Got it")}</button></div>`);
     dialog.addEventListener("close", () => dialog.remove());
@@ -467,11 +467,11 @@ if (params.get("session")) {
     $("code").value = params.get("session");
 }
 if (params.get("notfound")) {
-    showError(t("No game with code {code} was found. It may have ended.", { code: params.get("session") ?? "" }));
+    showError(t("No game with code {code} was found. It may have ended", { code: params.get("session") ?? "" }));
 }
 if (params.get("signin") === "failed") {
-    showError(t("Sign-in did not complete. Please try again."));
+    showError(t("Sign-in did not complete. Please try again"));
 }
 if (params.get("left")) {
-    showError(t("You are no longer in this game."));
+    showError(t("You are no longer in this game"));
 }

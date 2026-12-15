@@ -133,9 +133,9 @@ public static class RichManPoorManOptions
             FirstGame,
             "First game",
             [
-                new GameOptionChoice(NoExchange, "No exchange", "The first game is played without an exchange; the player with the most 2s starts."),
+                new GameOptionChoice(NoExchange, "No exchange", "The first game is played without an exchange; the player with the most 2s starts"),
                 new GameOptionChoice(Exchange, "Exchange by current standings",
-                    "The seats are the places: seat 1 is the rich man and the last seat the poor man. The pairs exchange cards before the first game, and the poorest player starts."),
+                    "The seats are the places: seat 1 is the rich man and the last seat the poor man. The pairs exchange cards before the first game, and the poorest player starts"),
             ],
             NoExchange),
     ];

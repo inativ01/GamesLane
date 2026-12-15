@@ -153,7 +153,7 @@ public class GameOptionsTests
 
         Assert.Equal(PokerHeistMode.Advanced, Assert.IsType<PokerHeistState>(session.GetPublicState().Game).Mode);
         Assert.False(session.TrySetOptions(Alice, new Dictionary<string, string>(), out var error));
-        Assert.Equal("Options can only be changed in the lobby.", error);
+        Assert.Equal("Options can only be changed in the lobby", error);
     }
 
     [Fact]

@@ -51,7 +51,7 @@ public class CanastaGameTests
         Assert.Empty(game.RedThrees(0));
         Assert.True(game.CanPlayRedThree(0));
         Assert.False(game.TryDraw(0, out var error));
-        Assert.Equal("Play your red threes before continuing.", error);
+        Assert.Equal("Play your red threes before continuing", error);
         Assert.True(game.TryPlayRedThree(0, redThree, out error), error);
 
         Assert.Equal([redThree], game.RedThrees(0));
@@ -73,7 +73,7 @@ public class CanastaGameTests
         Assert.Empty(game.RedThrees(0));
         Assert.True(game.CanPlayRedThree(0));
         Assert.False(game.TryDiscard(0, redThree, out error));
-        Assert.Equal("Play your red threes before continuing.", error);
+        Assert.Equal("Play your red threes before continuing", error);
         Assert.True(game.TryPlayRedThree(0, redThree, out error), error);
 
         Assert.Equal([redThree], game.RedThrees(0));
@@ -91,7 +91,7 @@ public class CanastaGameTests
         var stock = game.DeckCount;
 
         Assert.False(game.TryPlayRedThrees(1, out var error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
         Assert.True(game.TryPlayRedThrees(0, out error), error);
 
         Assert.Equal(3, game.RedThrees(0).Count);
@@ -101,7 +101,7 @@ public class CanastaGameTests
         Assert.Contains(CanastaCard.Parse("7♥#1"), game.Hand(0));
         Assert.Contains(CanastaCard.Parse("8♥#1"), game.Hand(0));
         Assert.False(game.TryPlayRedThrees(0, out error));
-        Assert.Equal("Choose a red three from your hand.", error);
+        Assert.Equal("Choose a red three from your hand", error);
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public class CanastaGameTests
 
         Assert.Equal(45, cards.Sum(CanastaGame.CardValue));
         Assert.False(game.TryMeldMultiple(0, cards, null, out error));
-        Assert.Equal("Your first meld does not meet the minimum points.", error);
+        Assert.Equal("Your first meld does not meet the minimum points", error);
         Assert.Empty(game.TeamMelds(0));
         Assert.All(cards, card => Assert.Contains(card, game.Hand(0)));
 
@@ -158,7 +158,7 @@ public class CanastaGameTests
         var cards = Cards("6♣ 6♦ 2♦ K♣ K♦ JOKER");
 
         Assert.False(game.TryMeldMultiple(0, cards, [6], out error));
-        Assert.Equal("Choose cards from your hand for a valid meld.", error);
+        Assert.Equal("Choose cards from your hand for a valid meld", error);
         Assert.False(game.TryMeldMultiple(0, cards, [6, 6], out error));
         Assert.Empty(game.TeamMelds(0));
         Assert.True(game.TryMeldMultiple(0, cards, [6, 13], out error), error);
@@ -207,7 +207,7 @@ public class CanastaGameTests
         var cards = game.Hand(0).ToArray();
 
         Assert.False(game.TryMeldMultiple(0, cards, null, out error));
-        Assert.Equal("You need a canasta before going out.", error);
+        Assert.Equal("You need a canasta before going out", error);
         Assert.Empty(game.TeamMelds(0));
         Assert.Equal(cards, game.Hand(0));
     }
@@ -225,7 +225,7 @@ public class CanastaGameTests
         var top = game.TakingDiscardCard!;
 
         Assert.False(game.TryMeld(0, Card.Ace, [top], out error));
-        Assert.Equal("Meld the top card of the discard pile with a natural pair of its rank from your hand.", error);
+        Assert.Equal("Meld the top card of the discard pile with a natural pair of its rank from your hand", error);
         Assert.True(game.TryUndoTakingDiscard(0, out error), error);
         Assert.True(game.DiscardFrozen);
         Assert.Equal(top, game.Discard);
@@ -263,7 +263,7 @@ public class CanastaGameTests
 
         Assert.Equal(3, meldGame.Hand(0).Count);
         Assert.False(meldGame.TryMeld(0, 11, meldGame.Hand(0).ToArray(), out error));
-        Assert.Equal("You need a canasta before going out.", error);
+        Assert.Equal("You need a canasta before going out", error);
 
         var discardGame = PreparedGame(
             ["A♣#1", "A♦#1", "A♥#1", "K♣#1", "K♦#1", "K♥#1", "K♠#1", "Q♣#1", "Q♦#1", "Q♥#1", "Q♠#1"],
@@ -275,7 +275,7 @@ public class CanastaGameTests
         }
 
         Assert.False(discardGame.TryMeld(0, 12, discardGame.Hand(0).Where(card => card.Card.Rank == 12).ToArray(), out error));
-        Assert.Equal("You cannot meld down to one card unless you can go out.", error);
+        Assert.Equal("You cannot meld down to one card unless you can go out", error);
         Assert.Equal(5, discardGame.Hand(0).Count);
     }
 
@@ -286,14 +286,14 @@ public class CanastaGameTests
         SetUpGoOut(declinedGame, out var error);
 
         Assert.False(declinedGame.TryMeld(0, 13, declinedGame.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), out error));
-        Assert.Equal("You cannot meld down to one card unless you can go out.", error);
+        Assert.Equal("You cannot meld down to one card unless you can go out", error);
         Assert.True(declinedGame.TryAskToGoOut(0, out error), error);
         Assert.True(declinedGame.CanAnswerGoOut(2));
         Assert.False(declinedGame.TryDraw(0, out error));
-        Assert.Equal("Wait for your partner's answer.", error);
+        Assert.Equal("Wait for your partner's answer", error);
         Assert.True(declinedGame.TryAnswerGoOut(2, approve: false, out error), error);
         Assert.False(declinedGame.TryMeld(0, 13, declinedGame.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), out error));
-        Assert.Equal("You cannot meld down to one card unless you can go out.", error);
+        Assert.Equal("You cannot meld down to one card unless you can go out", error);
         Assert.Equal(5, declinedGame.Hand(0).Count);
 
         var approvedGame = PreparedGoOutGame();
@@ -351,15 +351,15 @@ public class CanastaGameTests
         Assert.Equal(faceDown, game.FaceDownCount);
         var hand = game.Hand(0).ToArray();
         Assert.False(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank == 7).ToArray(), null, out error));
-        Assert.Equal("Your first meld does not meet the minimum points.", error);
+        Assert.Equal("Your first meld does not meet the minimum points", error);
         Assert.False(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank is 7 or 13).ToArray(), null, out error));
-        Assert.Equal("Your first meld does not meet the minimum points.", error);
+        Assert.Equal("Your first meld does not meet the minimum points", error);
         Assert.Equal(hand, game.Hand(0));
         Assert.Empty(game.TeamMelds(0));
         Assert.False(game.HasMelded(0));
         Assert.True(game.IsTakingDiscard);
         Assert.False(game.TryDiscard(0, game.Hand(0).First(card => card.Card.Rank == 12), out error));
-        Assert.Equal("Meld the top card of the discard pile, or undo.", error);
+        Assert.Equal("Meld the top card of the discard pile, or undo", error);
 
         Assert.True(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank is 7 or 13 or Card.Ace).ToArray(), null, out error), error);
 
@@ -395,7 +395,7 @@ public class CanastaGameTests
 
         Assert.True(game.TryTakeDiscard(0, out var error), error);
         Assert.False(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank == 7).ToArray(), null, out error));
-        Assert.Equal("Your first meld does not meet the minimum points.", error);
+        Assert.Equal("Your first meld does not meet the minimum points", error);
         Assert.Empty(game.TeamMelds(0));
         Assert.False(game.HasMelded(0));
         Assert.True(game.IsTakingDiscard);
@@ -435,7 +435,7 @@ public class CanastaGameTests
 
         Assert.False(game.CanTakeDiscard(0));
         Assert.False(game.TryTakeDiscard(0, out var error));
-        Assert.Equal("The top card of the discard pile cannot be melded.", error);
+        Assert.Equal("The top card of the discard pile cannot be melded", error);
     }
 
     [Fact]
@@ -460,7 +460,7 @@ public class CanastaGameTests
         Assert.True(game.TryTakeDiscard(0, out error), error);
         Assert.Equal(1, game.FaceDownCount);
         Assert.False(game.TryMeld(0, 10, Cards("10♠ 10♣ 10♦"), out error));
-        Assert.Equal("You cannot meld down to one card unless you can go out.", error);
+        Assert.Equal("You cannot meld down to one card unless you can go out", error);
         Assert.True(game.TryUndoTakingDiscard(0, out error), error);
         Assert.True(game.TryDraw(0, out error), error);
     }

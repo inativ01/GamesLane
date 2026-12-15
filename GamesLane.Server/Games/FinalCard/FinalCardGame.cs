@@ -178,9 +178,9 @@ public class FinalCardGame : IFinalCardGame
         var hand = _hands[player];
         var index = hand.IndexOf(card);
         var choosesColor = ChoosesColor(card);
-        error = index < 0 ? "You do not have that card."
-            : DrawnCard is { } drawn && card != drawn ? "You can play only the card you drew, or keep it."
-            : choosesColor && color is null or FinalCardColor.Wild ? "Choose the color to play."
+        error = index < 0 ? "You do not have that card"
+            : DrawnCard is { } drawn && card != drawn ? "You can play only the card you drew, or keep it"
+            : choosesColor && color is null or FinalCardColor.Wild ? "Choose the color to play"
             : null;
         if (error is not null || !CanPlay(player, card, out error))
         {
@@ -247,7 +247,7 @@ public class FinalCardGame : IFinalCardGame
 
         if (_starColor is null)
         {
-            error = "There is no Star to close.";
+            error = "There is no Star to close";
             return false;
         }
 
@@ -277,8 +277,8 @@ public class FinalCardGame : IFinalCardGame
             return false;
         }
 
-        error = DrawnCard is not null ? "You have already drawn. Play the card you drew, or keep it."
-            : _starColor is not null ? "Close the Star first."
+        error = DrawnCard is not null ? "You have already drawn. Play the card you drew, or keep it"
+            : _starColor is not null ? "Close the Star first"
             : null;
         if (error is not null)
         {
@@ -349,7 +349,7 @@ public class FinalCardGame : IFinalCardGame
 
         if (DrawnCard is null)
         {
-            error = "Draw a card first.";
+            error = "Draw a card first";
             return false;
         }
 
@@ -371,7 +371,7 @@ public class FinalCardGame : IFinalCardGame
 
         if (_challengeable is not { } offender)
         {
-            error = "There is no Change Color +4 to challenge.";
+            error = "There is no Change Color +4 to challenge";
             return false;
         }
 
@@ -401,8 +401,8 @@ public class FinalCardGame : IFinalCardGame
         var protects = Phase == FinalCardPhase.Playing && !_calledFinalCard[player] && _penaltyCards[player] == 0
             && (_hands[player].Count == 1 || (Turn == player && _hands[player].Count == 2 && Playable(player).Count > 0));
         var caught = Enumerable.Range(0, Players).Where(p => p != player && CanBeCaught(p)).ToList();
-        error = Phase != FinalCardPhase.Playing ? "This hand is over."
-            : !protects && caught.Count == 0 ? "Nobody to catch."
+        error = Phase != FinalCardPhase.Playing ? "This hand is over"
+            : !protects && caught.Count == 0 ? "Nobody to catch"
             : null;
         if (error is not null)
         {
@@ -428,8 +428,8 @@ public class FinalCardGame : IFinalCardGame
     public bool TryNextHand(int hand, out string? error)
     {
         error = hand < HandNumber ? null
-            : hand > HandNumber ? "There is no such hand."
-            : Phase != FinalCardPhase.HandOver ? "This hand is not finished yet."
+            : hand > HandNumber ? "There is no such hand"
+            : Phase != FinalCardPhase.HandOver ? "This hand is not finished yet"
             : null;
         if (error is not null || hand < HandNumber)
         {
@@ -526,19 +526,19 @@ public class FinalCardGame : IFinalCardGame
     {
         error = Rules.IsIsraeli && _threeBy is { } by
             ? (card.Value == FinalCardValue.BreakThree && player != by) || (card.Value == FinalCardValue.Crown && player == Turn) ? null
-                : "Answer the +3 with a +3 Breaker or a Crown, or draw 3 cards."
+                : "Answer the +3 with a +3 Breaker or a Crown, or draw 3 cards"
             : Rules.IsIsraeli && PendingDraw > 0
-                ? card.Value is FinalCardValue.DrawTwo or FinalCardValue.Crown ? null : "Answer with a +2 or a Crown, or draw the cards."
+                ? card.Value is FinalCardValue.DrawTwo or FinalCardValue.Crown ? null : "Answer with a +2 or a Crown, or draw the cards"
             : PendingDraw > 0
-                ? Rules.CanStack(card, TopCard) ? null : "Answer with a draw card you can stack, or draw the cards."
+                ? Rules.CanStack(card, TopCard) ? null : "Answer with a draw card you can stack, or draw the cards"
             : _starColor is { } run
                 ? card.Color == run || (card.IsWild && card.Value != FinalCardValue.BreakThree) ? null
-                    : "Play a card of the Star's color, or close the Star."
+                    : "Play a card of the Star's color, or close the Star"
             : card.Value == FinalCardValue.WildDrawFour && Rules.WildDrawFour == FinalCardWildDrawFour.NoColor
                 && _hands[player].Any(c => c.Color == Color)
-                ? "You can play a Change Color +4 only when you have no card of the color to play."
+                ? "You can play a Change Color +4 only when you have no card of the color to play"
             : AnyCard || card.IsWild || card.Color == Color || (!_leading.IsWild && card.Value == _leading.Value) ? null
-            : "That card does not match the color or the symbol on the pile.";
+            : "That card does not match the color or the symbol on the pile";
         return error is null;
     }
 
@@ -781,9 +781,9 @@ public class FinalCardGame : IFinalCardGame
     private bool TryCheckBreaker(int player, out string? error)
     {
         CheckPlayer(player);
-        error = Phase == FinalCardPhase.GameOver ? "The game is over."
-            : Phase == FinalCardPhase.HandOver ? "This hand is over."
-            : _penaltyCards[player] > 0 ? "Draw your penalty cards first."
+        error = Phase == FinalCardPhase.GameOver ? "The game is over"
+            : Phase == FinalCardPhase.HandOver ? "This hand is over"
+            : _penaltyCards[player] > 0 ? "Draw your penalty cards first"
             : null;
         return error is null;
     }
@@ -794,11 +794,11 @@ public class FinalCardGame : IFinalCardGame
     private bool TryCheckTurn(int player, out string? error)
     {
         CheckPlayer(player);
-        error = Phase == FinalCardPhase.GameOver ? "The game is over."
-            : Phase == FinalCardPhase.HandOver ? "This hand is over."
-            : _penaltyCards[player] > 0 ? "Draw your penalty cards first."
-            : player != Turn ? "It is not your turn."
-            : IsWaitingForPenalty ? "Wait until the penalty cards are drawn."
+        error = Phase == FinalCardPhase.GameOver ? "The game is over"
+            : Phase == FinalCardPhase.HandOver ? "This hand is over"
+            : _penaltyCards[player] > 0 ? "Draw your penalty cards first"
+            : player != Turn ? "It is not your turn"
+            : IsWaitingForPenalty ? "Wait until the penalty cards are drawn"
             : null;
         return error is null;
     }
