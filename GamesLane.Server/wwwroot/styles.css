@@ -6750,6 +6750,16 @@ main.spit {
     font-weight: 700;
 }
 
+/* Texts inside the tables that keep their cards left to right follow the language's direction. */
+[dir="rtl"] .spit-head,
+[dir="rtl"] .spit-count,
+[dir="rtl"] .final-card-pile-label,
+[dir="rtl"] .yaniv-pile-label,
+[dir="rtl"] .canasta-pile-label,
+[dir="rtl"] .canasta-meld strong {
+    direction: rtl;
+}
+
 .spit-tally {
     opacity: 0.85;
     font-weight: 400;
