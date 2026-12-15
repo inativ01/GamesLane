@@ -109,7 +109,8 @@ test("on a TV the names above the left and right players' cards are centered ove
 test("on a TV the game's name and code are lighter, and the QR code has no padding of its own", () => {
     const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
     assert.match(styles, /html\.tv-display \.session-name\s*\{[^}]*font-weight: 750;/);
-    assert.match(styles, /html\.tv-display \.code strong\s*\{\s*font-weight: 650;/);
+    assert.match(styles, /html\.tv-display \.session-name\s*\{\s*font-size: 3\.75rem;/);
+    assert.match(styles, /html\.tv-display \.code strong\s*\{\s*font-size: 3\.5rem;\s*font-weight: 650;/);
     assert.match(styles, /html\.tv-display \.tv-code-qr\s*\{[^}]*padding: 0;/);
 });
 
@@ -120,8 +121,9 @@ test("a TV's lobby has no buttons: its seats have no actions and an empty seat h
 
 test("on a TV the code and its QR code are as large as on the Apple TV, and the Hearts and Spades felt reaches the screen's bottom", () => {
     const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
-    assert.match(styles, /html\.tv-display \.code span,\s*html\.tv-display \.code strong\s*\{\s*font-size: 2\.875rem;/);
-    assert.match(styles, /html\.tv-display \.tv-code-qr\s*\{[^}]*width: 5rem;[^}]*height: 5rem;/);
+    assert.match(styles, /html\.tv-display \.code span,\s*html\.tv-display \.code strong\s*\{\s*font-size: 2\.5rem;/);
+    assert.match(styles, /html\.tv-display \.code strong\s*\{\s*font-size: 3\.5rem;/);
+    assert.match(styles, /html\.tv-display \.tv-code-qr\s*\{[^}]*width: 6rem;[^}]*height: 6rem;/);
     assert.match(styles, /html\.tv-display main\.hearts:has\(#game-screen:not\(\[hidden\]\)\),\s*html\.tv-display main\.spades:has\(#game-screen:not\(\[hidden\]\)\)\s*\{\s*padding-bottom: 0;/);
 });
 
