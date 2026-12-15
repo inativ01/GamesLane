@@ -5,6 +5,10 @@ import SwiftUI
 /// `content` (`width` wide) scaled down to fit the room left.
 struct GameScreen<Extra: View, Scores: View, Content: View>: View {
     static var width: CGFloat { 1860 }
+    /// The gap between a column at the screen's start and the rest, and the column's width: a quarter of the screen's
+    /// (`.rp-table` of the trick-taking games in styles.css, on a TV).
+    static var columnSpacing: CGFloat { 24 }
+    static var sideWidth: CGFloat { (width - columnSpacing) / 4 }
 
     let state: SessionState
     let texts: Texts
@@ -142,15 +146,30 @@ struct PlayerRow<Start: View, Middle: View, End: View>: View {
     var turn = false
     var faded = false
     var background = Color.white.opacity(0.92)
+    /// Whether `middle` and `end` are on a line under `start`, for a narrow table.
+    var stacked = false
     @ViewBuilder let start: Start
     @ViewBuilder let middle: Middle
     @ViewBuilder let end: End
 
     var body: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 12) { start }.frame(maxWidth: .infinity, alignment: .leading)
-            middle
-            HStack(spacing: 14) { end }.frame(maxWidth: .infinity, alignment: .trailing)
+        Group {
+            if stacked {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 12) { start }
+                    HStack(spacing: 12) {
+                        middle
+                        HStack(spacing: 14) { end }.frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 12) {
+                    HStack(spacing: 12) { start }.frame(maxWidth: .infinity, alignment: .leading)
+                    middle
+                    HStack(spacing: 14) { end }.frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
         }
         .font(.system(size: 29))
         .lineLimit(1)
@@ -164,8 +183,8 @@ struct PlayerRow<Start: View, Middle: View, End: View>: View {
 }
 
 extension PlayerRow where Middle == EmptyView {
-    init(turn: Bool = false, faded: Bool = false, @ViewBuilder start: () -> Start, @ViewBuilder end: () -> End) {
-        self.init(turn: turn, faded: faded, start: start, middle: { EmptyView() }, end: end)
+    init(turn: Bool = false, faded: Bool = false, stacked: Bool = false, @ViewBuilder start: () -> Start, @ViewBuilder end: () -> End) {
+        self.init(turn: turn, faded: faded, stacked: stacked, start: start, middle: { EmptyView() }, end: end)
     }
 }
 

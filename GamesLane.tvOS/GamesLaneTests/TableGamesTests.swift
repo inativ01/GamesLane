@@ -26,6 +26,14 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(StatusText.clean("Waiting for Ada (X)"), "Waiting for Ada (X)")
     }
 
+    func testTrickTableCardsFillTheTableUpToTheLimits() {
+        let size = TrickTableView<EmptyView>.cardSize(in:)
+        XCTAssertEqual(size(CGSize(width: 1377, height: 700)), 1377 / 8 / 2.6, accuracy: 0.001)
+        XCTAssertEqual(size(CGSize(width: 3000, height: 260)), 260 / 3.9, accuracy: 0.001, "as high as the height allows")
+        XCTAssertEqual(size(CGSize(width: 3000, height: 2000)), TrickTableView<EmptyView>.largestCardSize)
+        XCTAssertEqual(size(CGSize(width: 3000, height: 100)), TrickTableView<EmptyView>.smallestCardSize)
+    }
+
     private let four = ["Ada", "Ben", "Cleo", "Dan"]
 
     private func trick(_ cards: [(Int, String)], winner: Int? = nil) -> [String: Any] {
