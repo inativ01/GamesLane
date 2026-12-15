@@ -7032,7 +7032,7 @@ html.tv-display .session-art {
 }
 
 html.tv-display .session-name {
-    font-size: 3.75rem;
+    font-size: 4rem;
     font-weight: 750;
 }
 
@@ -7048,11 +7048,10 @@ html.tv-display button.code {
 
 html.tv-display .code span,
 html.tv-display .code strong {
-    font-size: 2.5rem;
+    font-size: 4rem;
 }
 
 html.tv-display .code strong {
-    font-size: 3.5rem;
     font-weight: 650;
 }
 
@@ -7066,8 +7065,8 @@ html.tv-display .code strong {
 
 html.tv-display .tv-code-qr {
     display: block;
-    width: 6rem;
-    height: 6rem;
+    width: 6.4rem;
+    height: 6.4rem;
     padding: 0;
     border-radius: 6px;
     background: #fff;
