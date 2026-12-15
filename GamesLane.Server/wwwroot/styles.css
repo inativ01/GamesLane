@@ -7028,6 +7028,7 @@ html.tv-display .session-art {
 
 html.tv-display .session-name {
     font-size: 4rem;
+    font-weight: 750;
 }
 
 html.tv-display button.code {
@@ -7045,6 +7046,10 @@ html.tv-display .code strong {
     font-size: 4rem;
 }
 
+html.tv-display .code strong {
+    font-weight: 650;
+}
+
 /* On a TV, a private game's code with the QR code of its invite link (see setUpTvInvite in common.js): small beside the
    code in the session bar, and large beside the players in the lobby. */
 .tv-code-qr,
@@ -7057,7 +7062,7 @@ html.tv-display .tv-code-qr {
     display: block;
     width: 6.4rem;
     height: 6.4rem;
-    padding: 0.3rem;
+    padding: 0;
     border-radius: 6px;
     background: #fff;
     image-rendering: pixelated;
@@ -7099,7 +7104,7 @@ html.tv-display .tv-lobby-title img {
 html.tv-display .tv-lobby-title h2 {
     margin: 0;
     font-size: 2.25rem;
-    font-weight: 800;
+    font-weight: 750;
 }
 
 html.tv-display .tv-lobby-row {

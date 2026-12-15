@@ -105,3 +105,10 @@ test("on a TV the names above the left and right players' cards are centered ove
     const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
     assert.match(styles, /html\.tv-display \.trick-table\.names-above \.trick-place:is\(\.trick-left, \.trick-right\) \.trick-player\s*\{[^}]*left: 50%;[^}]*transform: translateX\(-50%\);/);
 });
+
+test("on a TV the game's name and code are lighter, and the QR code has no padding of its own", () => {
+    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+    assert.match(styles, /html\.tv-display \.session-name\s*\{[^}]*font-weight: 750;/);
+    assert.match(styles, /html\.tv-display \.code strong\s*\{\s*font-weight: 650;/);
+    assert.match(styles, /html\.tv-display \.tv-code-qr\s*\{[^}]*padding: 0;/);
+});
