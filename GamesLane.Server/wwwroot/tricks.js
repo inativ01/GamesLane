@@ -28,7 +28,7 @@ function shownTrick(game) {
 // Between tricks, who won the last one; otherwise "".
 function lastTrickText(game, state, view) {
     return game.trick.cards.length === 0 && game.lastTrick
-        ? aboutSeat(state, view, game.lastTrick.winnerSeat, "You won the trick.", "{name} won the trick.")
+        ? aboutSeat(state, view, game.lastTrick.winnerSeat, "You won the trick", "{name} won the trick")
         : "";
 }
 

@@ -20,7 +20,7 @@ public partial class CanastaGame
 
     private const int MeldLimit = 7;
     private const string MeldShapeError =
-        "A meld needs at least three cards, with at least two natural cards, and no more than two wild cards.";
+        "A meld needs at least three cards, with at least two natural cards, and no more than two wild cards";
 
     private bool _goOutAskedThisHand;
     private CanastaSpecialHand? _special;
@@ -90,13 +90,13 @@ public partial class CanastaGame
         if (cards.Count == 0 || cards.Distinct().Count() != cards.Count || !cards.All(hand.Contains)
             || cards.Any(c => c.Card.Rank == 3))
         {
-            error = "Choose cards from your hand for a valid meld.";
+            error = "Choose cards from your hand for a valid meld";
             return false;
         }
 
         if (!_hasDrawn)
         {
-            error = "Draw a card before melding.";
+            error = "Draw a card before melding";
             return false;
         }
 
@@ -104,7 +104,7 @@ public partial class CanastaGame
         var wilds = cards.Where(IsWild).ToList();
         if (singleRank is { } single && groups.Keys.Any(rank => rank != single))
         {
-            error = "Choose cards from your hand for a valid meld.";
+            error = "Choose cards from your hand for a valid meld";
             return false;
         }
 
@@ -116,7 +116,7 @@ public partial class CanastaGame
         if (targets.Count != wilds.Count
             || targets.Any(rank => rank == WildRank ? naturalRanks > 0 || targets.Any(other => other != WildRank) : rank is < 4 or > Card.Ace))
         {
-            error = "Choose cards from your hand for a valid meld.";
+            error = "Choose cards from your hand for a valid meld";
             return false;
         }
 
@@ -150,13 +150,13 @@ public partial class CanastaGame
             var pure = groups.Any(kv => kv.Value.Count >= 3 && kv.Value.All(c => IsWild(c) == (kv.Key == WildRank)));
             if (!splash && !pure)
             {
-                error = "Your first meld needs three natural cards of one rank, or three wild cards.";
+                error = "Your first meld needs three natural cards of one rank, or three wild cards";
                 return false;
             }
 
             if (!splash && cards.Sum(CardValue) < ModernMinimum(_scores[team]))
             {
-                error = "Your first meld does not meet the minimum points.";
+                error = "Your first meld does not meet the minimum points";
                 return false;
             }
         }
@@ -166,13 +166,13 @@ public partial class CanastaGame
         var remaining = HandCountAfterPickup(player) - cards.Count;
         if (remaining == 0)
         {
-            error = "Keep a card to discard when you go out.";
+            error = "Keep a card to discard when you go out";
             return false;
         }
 
         if (remaining == 1 && !CanDiscardLast(player, canastas))
         {
-            error = "You cannot meld down to one card unless you can go out.";
+            error = "You cannot meld down to one card unless you can go out";
             return false;
         }
 
@@ -197,17 +197,17 @@ public partial class CanastaGame
     {
         if ((existing?.Cards.Count ?? 0) + group.Count > MeldLimit)
         {
-            return "A meld can never contain more than seven cards.";
+            return "A meld can never contain more than seven cards";
         }
 
         if (rank == WildRank)
         {
-            return (existing?.Cards.Count ?? 0) + group.Count < 3 ? "A wild-card meld needs at least three wild cards." : null;
+            return (existing?.Cards.Count ?? 0) + group.Count < 3 ? "A wild-card meld needs at least three wild cards" : null;
         }
 
         if (IsDeadRank(rank))
         {
-            return "That rank is closed: a natural canasta of it is complete.";
+            return "That rank is closed: a natural canasta of it is complete";
         }
 
         var wilds = group.Count(IsWild);
@@ -216,19 +216,19 @@ public partial class CanastaGame
         {
             if (rank == 7 || rank == Card.Ace && existing is not null && !existing.Cards.Any(IsWild))
             {
-                return "Sevens never take wild cards, and a pure ace meld stays pure.";
+                return "Sevens never take wild cards, and a pure ace meld stays pure";
             }
 
             if (_melds[team].Any(m => m.Rank == WildRank && m.Cards.Count < MeldLimit))
             {
-                return "Finish your wild-card meld before adding wild cards to other melds.";
+                return "Finish your wild-card meld before adding wild cards to other melds";
             }
 
             if (existing is null)
             {
                 if (!initial)
                 {
-                    return "Wild cards can only join a meld that already has five natural cards.";
+                    return "Wild cards can only join a meld that already has five natural cards";
                 }
 
                 if (naturals < 2 || wilds > 2)
@@ -238,7 +238,7 @@ public partial class CanastaGame
             }
             else if (existing.Cards.Count(c => !IsWild(c)) < 5 || existing.Cards.Count(IsWild) + wilds > 2)
             {
-                return "Wild cards can only join a meld that already has five natural cards.";
+                return "Wild cards can only join a meld that already has five natural cards";
             }
         }
 
@@ -250,12 +250,12 @@ public partial class CanastaGame
         var hand = _hands[player];
         if (card.Card.Rank == 3)
         {
-            return "Threes can never be discarded.";
+            return "Threes can never be discarded";
         }
 
         if (IsWild(card))
         {
-            return hand.Count == 1 || hand.All(IsWild) ? null : "A wild card can only be the last card you discard when going out.";
+            return hand.Count == 1 || hand.All(IsWild) ? null : "A wild card can only be the last card you discard when going out";
         }
 
         if (_discardPile.Count == 0)
@@ -264,7 +264,7 @@ public partial class CanastaGame
             if ((card.Card.Rank is 7 or Card.Ace) && others.Any(c => c.Card.Rank is not (7 or Card.Ace))
                 || IsDeadRank(card.Card.Rank) && others.Any(c => !IsDeadRank(c.Card.Rank)))
             {
-                return "You cannot discard that card on an empty discard pile.";
+                return "You cannot discard that card on an empty discard pile";
             }
         }
 
@@ -276,11 +276,11 @@ public partial class CanastaGame
         error = TurnError(player) ?? RedThreeError(player);
         if (error is null && !IsModern)
         {
-            error = "Special hands are only played in Modern American Canasta.";
+            error = "Special hands are only played in Modern American Canasta";
         }
         else if (error is null && !_hasDrawn)
         {
-            error = "Draw a card first.";
+            error = "Draw a card first";
         }
         else if (error is null && IsTakingDiscard)
         {
@@ -288,11 +288,11 @@ public partial class CanastaGame
         }
         else if (error is null && _melds[TeamOf(player)].Count > 0)
         {
-            error = "A special hand is only allowed before your team has melded.";
+            error = "A special hand is only allowed before your team has melded";
         }
         else if (error is null && AnalyzeSpecialHand(_hands[player]) is not { } kind)
         {
-            error = "Your hand is not a special hand.";
+            error = "Your hand is not a special hand";
         }
         else if (error is null)
         {

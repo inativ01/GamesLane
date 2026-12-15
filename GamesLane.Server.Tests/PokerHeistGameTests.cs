@@ -119,7 +119,7 @@ public class PokerHeistGameTests
         Assert.True(game.TryReturnChip(0, out _));
         Assert.Equal([1, 2, 3], game.MiddleChips);
         Assert.False(game.TryReturnChip(0, out var error));
-        Assert.Equal("You have no chip to return.", error);
+        Assert.Equal("You have no chip to return", error);
     }
 
     [Theory]
@@ -128,7 +128,7 @@ public class PokerHeistGameTests
     public void Rejects_chips_that_do_not_exist(int chip)
     {
         Assert.False(NewGame().TryTakeChip(0, chip, out var error));
-        Assert.Equal("Chips are numbered 1 to 3.", error);
+        Assert.Equal("Chips are numbered 1 to 3", error);
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public class PokerHeistGameTests
         game.TryTakeChip(0, 1, out _);
         game.TryTakeChip(1, 2, out _);
         Assert.False(game.TrySetReady(0, true, out var error));
-        Assert.Equal("Wait until everyone has a chip.", error);
+        Assert.Equal("Wait until everyone has a chip", error);
 
         game.TryTakeChip(2, 3, out _);
         Assert.True(game.TrySetReady(0, true, out _));
@@ -244,7 +244,7 @@ public class PokerHeistGameTests
         PlayAllStages(game, [1, 2, 3]);
 
         Assert.False(game.TryTakeChip(0, 2, out var error));
-        Assert.Equal("The betting is over for this heist.", error);
+        Assert.Equal("The betting is over for this heist", error);
     }
 
     // Heists and the end of the game
@@ -255,7 +255,7 @@ public class PokerHeistGameTests
         var game = NewGame();
         PlayAllStages(game, [1, 2, 3]);
         Assert.False(game.TryNextHeist(1, out var error));
-        Assert.Equal("The heist is not over yet.", error);
+        Assert.Equal("The heist is not over yet", error);
         RevealAll(game);
 
         Assert.Equal(1, game.Shuffles);
@@ -288,7 +288,7 @@ public class PokerHeistGameTests
         Assert.Equal((0, 3), (lost.Vaults, lost.Alarms));
         Assert.True(won.IsOver && lost.IsOver);
         Assert.False(won.TryNextHeist(3, out var error));
-        Assert.Equal("The game is over.", error);
+        Assert.Equal("The game is over", error);
     }
 
     // Challenge and specialist cards
@@ -448,9 +448,9 @@ public class PokerHeistGameTests
 
         Assert.Equal([1], game.LockedChips);
         Assert.False(game.TryTakeChip(1, 1, out var error));
-        Assert.Equal("That chip is locked: whoever took it first keeps it.", error);
+        Assert.Equal("That chip is locked: whoever took it first keeps it", error);
         Assert.False(game.TryReturnChip(0, out error));
-        Assert.Equal("Your chip is locked: you keep it for this stage.", error);
+        Assert.Equal("Your chip is locked: you keep it for this stage", error);
         Assert.False(game.TryTakeChip(0, 2, out _));
 
         game.TryTakeChip(1, 2, out _);
@@ -578,7 +578,7 @@ public class PokerHeistGameTests
 
         Assert.Equal(PokerHeistPhase.Preparing, game.Phase);
         Assert.False(game.TryTakeChip(0, 2, out var error));
-        Assert.Equal("The betting starts once everyone has done the specialist card's step.", error);
+        Assert.Equal("The betting starts once everyone has done the specialist card's step", error);
 
         Assert.True(game.TryPassCard(0, 1, out _));
         Assert.True(game.TryPassCard(0, 0, out _));
@@ -623,11 +623,11 @@ public class PokerHeistGameTests
         var game = WithSpecialist(PokerHeistCards.GetawayDriver);
 
         Assert.False(game.TryAgree(0, PokerHeistCards.GetawayDriver, true, out var error));
-        Assert.Equal("Complete the proposal first.", error);
+        Assert.Equal("Complete the proposal first", error);
         Assert.False(game.TryPropose(0, PokerHeistCards.GetawayDriver, null, null, out error));
-        Assert.Equal("Choose a player.", error);
+        Assert.Equal("Choose a player", error);
         Assert.False(game.TryPropose(0, PokerHeistCards.GetawayDriver, 1, "9", out error));
-        Assert.Equal("This card does not choose a value.", error);
+        Assert.Equal("This card does not choose a value", error);
 
         Assert.True(game.TryPropose(0, PokerHeistCards.GetawayDriver, 1, null, out _));
         game.TryAgree(0, PokerHeistCards.GetawayDriver, true, out _);
@@ -639,7 +639,7 @@ public class PokerHeistGameTests
         Assert.True(game.Decisions[0].IsDone);
         Assert.Equal(new PokerHeistResult(2, PokerHeistCards.GetawayDriver, "Pair"), Assert.Single(game.Results));
         Assert.False(game.TryPropose(0, PokerHeistCards.GetawayDriver, 0, null, out error));
-        Assert.Equal("That cannot be decided now.", error);
+        Assert.Equal("That cannot be decided now", error);
     }
 
     [Theory]
@@ -688,7 +688,7 @@ public class PokerHeistGameTests
 
         Assert.Equal(PokerHeistStep.ShowCard, game.PendingStep);
         Assert.False(game.TryShowCard(0, 1, 0, out var error));
-        Assert.Equal("Choose another player to show the card to.", error);
+        Assert.Equal("Choose another player to show the card to", error);
         Assert.True(game.TryShowCard(0, 1, 2, out _));
 
         Assert.Equal((0, 2), game.ShownBetween);
@@ -727,9 +727,9 @@ public class PokerHeistGameTests
         game.TryRevealNext(1, out _);
 
         Assert.False(game.TryRevealNext(2, out var error));
-        Assert.Equal("First agree on the guess about the strongest hand.", error);
+        Assert.Equal("First agree on the guess about the strongest hand", error);
         Assert.False(game.TryPropose(2, scan, null, guess, out error));
-        Assert.Equal("You do not take part in this decision.", error);
+        Assert.Equal("You do not take part in this decision", error);
         Assert.True(game.TryPropose(0, scan, null, guess, out error), error);
         Assert.True(game.TryAgree(0, scan, true, out _));
         Assert.True(game.TryAgree(1, scan, true, out _));
@@ -791,7 +791,7 @@ public class PokerHeistGameTests
 
         Assert.Equal([0], Assert.Single(game.Decisions).Voters);
         Assert.False(game.TryAgree(1, PokerHeistCards.RetinaScan, true, out var error));
-        Assert.Equal("You do not take part in this decision.", error);
+        Assert.Equal("You do not take part in this decision", error);
         Assert.True(game.TryPropose(0, PokerHeistCards.RetinaScan, null, "K", out _));
         Assert.True(game.TryAgree(0, PokerHeistCards.RetinaScan, true, out _));
         Assert.True(Assert.Single(game.Decisions).IsDone);
@@ -948,9 +948,9 @@ public class PokerHeistGameTests
         Assert.Equal(Cards("AS AD"), game.JokerOffer(0));
         Assert.True(game.IsPrepared(1));
         Assert.False(game.TryTakeChip(1, 1, out var error));
-        Assert.Equal("The betting starts once every joker has been swapped.", error);
+        Assert.Equal("The betting starts once every joker has been swapped", error);
         Assert.False(game.TryChooseJokerCard(1, 0, out error));
-        Assert.Equal("You have no joker to swap.", error);
+        Assert.Equal("You have no joker to swap", error);
 
         Assert.True(game.TryChooseJokerCard(0, 1, out _));
         Assert.Equal(Cards("AD 3C"), game.HoleCards(0));
@@ -1005,7 +1005,7 @@ public class PokerHeistGameTests
 
         Assert.Equal(Cards("AS AD"), game.JokerOffer(0));
         Assert.False(game.TryDiscard(0, 0, out var error));
-        Assert.Equal("First swap your joker.", error);
+        Assert.Equal("First swap your joker", error);
         PlayStage(game, [1, 2, 3]);
         Assert.Equal(0, game.Stage);
 

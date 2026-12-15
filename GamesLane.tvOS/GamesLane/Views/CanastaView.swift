@@ -117,7 +117,7 @@ struct CanastaView: View {
             .lineLimit(1)
             .frame(height: CanastaTexts.teamHeadHeight)
             if items.isEmpty {
-                Text(texts.t("No melds yet.")).font(.system(size: 32))
+                Text(texts.t("No melds yet")).font(.system(size: 32))
             } else {
                 FlowLayout(spacing: CanastaTexts.meldSpacing, centered: true) {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, item in

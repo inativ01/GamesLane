@@ -76,7 +76,7 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
     public bool TryLook(int player, out string? error)
     {
         CheckPlayer(player);
-        error = Phase != SpadesPhase.Bidding ? "The bidding is over." : null;
+        error = Phase != SpadesPhase.Bidding ? "The bidding is over" : null;
         if (error is null && !_looked[player])
         {
             _looked[player] = true;
@@ -90,13 +90,13 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
     public bool TryBid(int player, int tricks, bool blind, out string? error)
     {
         CheckPlayer(player);
-        error = Phase == SpadesPhase.GameOver ? "The game is over."
-            : Phase != SpadesPhase.Bidding ? "The bidding is over."
-            : player != Bidder ? "It is not your turn to bid."
-            : tricks is < 0 or > HandSize ? $"Bid 1 to {HandSize} tricks."
-            : tricks == 0 && !Rules.Nil ? $"Bid 1 to {HandSize} tricks."
-            : blind && (tricks != 0 || !Rules.BlindNil) ? "Only Nil can be bid blind."
-            : blind && _looked[player] ? "You have looked at your cards: Blind Nil is no longer possible."
+        error = Phase == SpadesPhase.GameOver ? "The game is over"
+            : Phase != SpadesPhase.Bidding ? "The bidding is over"
+            : player != Bidder ? "It is not your turn to bid"
+            : tricks is < 0 or > HandSize ? $"Bid 1 to {HandSize} tricks"
+            : tricks == 0 && !Rules.Nil ? $"Bid 1 to {HandSize} tricks"
+            : blind && (tricks != 0 || !Rules.BlindNil) ? "Only Nil can be bid blind"
+            : blind && _looked[player] ? "You have looked at your cards: Blind Nil is no longer possible"
             : null;
         if (error is not null)
         {
@@ -119,7 +119,7 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
     /// <inheritdoc />
     protected override string? RuleError(int player, Card card) =>
         Trick.Count == 0 && card.Suit == Suit.Spades && !SpadesBroken && Hand(player).Any(c => c.Suit != Suit.Spades)
-            ? "Spades are not broken yet."
+            ? "Spades are not broken yet"
             : null;
 
     /// <inheritdoc />

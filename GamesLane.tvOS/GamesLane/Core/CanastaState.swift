@@ -175,7 +175,7 @@ struct CanastaTexts {
         let out = result.outSeat.map(team.seats.contains) ?? false
         var tags: [String] = []
         if out && result.concealed {
-            tags.append(texts.t("Concealed out: 200 bonus points."))
+            tags.append(texts.t("Concealed out: 200 bonus points"))
         }
         if out, let special = result.specialHand {
             tags.append(texts.t("Special hand: {hand}", ["hand": texts.t(Self.specialHands[special] ?? special)]))
@@ -203,10 +203,10 @@ struct CanastaTexts {
                 ? texts.t("{name} wins!", ["name": name(winner)])
                 : texts.t("{name}'s team wins!", ["name": name(winner)]))
         case "RoundOver":
-            return "🏁 " + texts.t("Round {n} is over.", ["n": game.roundNumber])
+            return "🏁 " + texts.t("Round {n} is over", ["n": game.roundNumber])
         default:
             if let taking = game.takingDiscardSeat {
-                return "⏳ " + texts.t("{name} is taking the discard pile.", ["name": name(taking)])
+                return "⏳ " + texts.t("{name} is taking the discard pile", ["name": name(taking)])
             }
             return "⏳ " + texts.t("Waiting for {name}", ["name": name(game.turn)])
         }

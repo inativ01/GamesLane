@@ -93,7 +93,7 @@ public static class AccountEndpoints
 
             if (AuthSetup.ReadToken(context, request.PreviousToken) is not { } previous || AuthSetup.GetUserId(previous) is null)
             {
-                return Error("Your previous login has expired.");
+                return Error("Your previous login has expired");
             }
 
             await TransferSeatsAsync(store, hub, notifier, previous, context.User, timeProvider.GetUtcNow());
@@ -134,7 +134,7 @@ public static class AccountEndpoints
         app.MapPost("/auth/login", async (LoginRequest request, HttpContext context, IUserService users) =>
             await users.LogInAsync(request.Username, request.Password) is { } user
                 ? Token(context, Saved(user, AuthSetup.RegisteredKind))
-                : Error("The username or password is not correct."))
+                : Error("The username or password is not correct"))
             .RequireRateLimiting(AuthSetup.LoginRateLimit);
 
         app.MapPost("/auth/profile", async (ProfileRequest request, HttpContext context, IUserService users) =>
@@ -152,12 +152,12 @@ public static class AccountEndpoints
 
             if (UserRules.NormalizeName(request.Name) is not { } name)
             {
-                return Error($"Enter a name of 1 to {UserRules.MaxNameLength} characters.");
+                return Error($"Enter a name of 1 to {UserRules.MaxNameLength} characters");
             }
 
             if (!UserRules.IsBuiltInIcon(request.Icon))
             {
-                return Error("Choose one of the icons.");
+                return Error("Choose one of the icons");
             }
 
             return Token(context, AuthSetup.CreateUser(AuthSetup.GetUserId(context.User)!, name, request.Icon, kind));
@@ -172,7 +172,7 @@ public static class AccountEndpoints
 
             if (await ReadBodyAsync(context.Request, UserRules.MaxIconBytes) is not { } data)
             {
-                return Error($"The picture must be smaller than {UserRules.MaxIconBytes / 1024} KB.");
+                return Error($"The picture must be smaller than {UserRules.MaxIconBytes / 1024} KB");
             }
 
             var result = await users.SetUploadedIconAsync(id, data);
@@ -343,7 +343,7 @@ public static class AccountEndpoints
     /// <summary>
     /// Responds with a 400 error and a message to show.
     /// </summary>
-    private static IResult Error(string? message) => Results.BadRequest(new { error = message ?? "Something went wrong." });
+    private static IResult Error(string? message) => Results.BadRequest(new { error = message ?? "Something went wrong" });
 
     /// <summary>
     /// The request body, or null if it is larger than <paramref name="maxBytes"/>.

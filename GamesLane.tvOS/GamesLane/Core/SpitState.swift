@@ -83,10 +83,10 @@ struct SpitTexts {
         let waiting = game.players.filter { !$0.called }.map { name($0.seat) }.joined(separator: ", ")
         switch game.phase {
         case "Over": return "🏆 " + texts.t("{name} wins!", ["name": name(game.winner)])
-        case "Choosing": return "⏳ " + texts.t("{name} chooses a centre pile.", ["name": name(game.chooser)])
+        case "Choosing": return "⏳ " + texts.t("{name} chooses a centre pile", ["name": name(game.chooser)])
         case "Countdown": return "⏳ " + texts.t("Get ready…")
         case "Ready": return "⏳ " + texts.t("Waiting for {name}", ["name": waiting])
-        default: return game.stuck ? texts.t("Nobody can play.") : "⚡ " + texts.t("Both players play at once.")
+        default: return game.stuck ? texts.t("Nobody can play") : "⚡ " + texts.t("Both players play at once")
         }
     }
 
@@ -95,15 +95,15 @@ struct SpitTexts {
         guard let deal = game.lastDeal, game.phase == "Ready" || game.phase == "Over" else {
             return ""
         }
-        var parts = [deal.blocked ? texts.t("Nobody could play, and no spit cards were left.")
-            : texts.t("{name} played all their stock cards first.", ["name": name(deal.firstOut)])]
+        var parts = [deal.blocked ? texts.t("Nobody could play, and no spit cards were left")
+            : texts.t("{name} played all their stock cards first", ["name": name(deal.firstOut)])]
         if game.phase == "Ready" {
-            parts += deal.players.map { texts.t("{name} now has {n} cards.", ["name": name($0.seat), "n": $0.cards]) }
+            parts += deal.players.map { texts.t("{name} now has {n} cards", ["name": name($0.seat), "n": $0.cards]) }
             if game.onePile != nil {
-                parts.append(texts.t("This deal has one centre pile."))
+                parts.append(texts.t("This deal has one centre pile"))
             }
         }
-        return parts.joined(separator: " ")
+        return parts.sentences
     }
 
     /// Whether a player's call shows by their name: once they have called, until the cards turn up.

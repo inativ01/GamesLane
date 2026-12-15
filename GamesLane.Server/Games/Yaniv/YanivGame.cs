@@ -112,10 +112,10 @@ public class YanivGame : IYanivGame
         }
 
         var hand = _hands[player];
-        error = cards.Count == 0 ? "Choose the cards to discard."
-            : !Holds(hand, cards) ? "You do not have those cards."
+        error = cards.Count == 0 ? "Choose the cards to discard"
+            : !Holds(hand, cards) ? "You do not have those cards"
             : !YanivCards.TryArrange(cards, out _) ? YanivCards.InvalidDiscard
-            : takeOpen && _open.Count == 0 ? "The open pile is empty. Take a card from the closed pile."
+            : takeOpen && _open.Count == 0 ? "The open pile is empty. Take a card from the closed pile"
             : null;
         if (error is not null)
         {
@@ -155,8 +155,8 @@ public class YanivGame : IYanivGame
             return false;
         }
 
-        error = Caller is not null ? "Yaniv has already been called."
-            : HandScore(player) > YanivRules.YanivLimit ? $"You can call Yaniv only with {YanivRules.YanivLimit} points or less."
+        error = Caller is not null ? "Yaniv has already been called"
+            : HandScore(player) > YanivRules.YanivLimit ? $"You can call Yaniv only with {YanivRules.YanivLimit} points or less"
             : null;
         if (error is not null)
         {
@@ -199,7 +199,7 @@ public class YanivGame : IYanivGame
 
         if (Caller is null)
         {
-            error = "You can pass only after Yaniv is called.";
+            error = "You can pass only after Yaniv is called";
             return false;
         }
 
@@ -213,9 +213,9 @@ public class YanivGame : IYanivGame
     public bool TryNextRound(int round, out string? error)
     {
         error = round < RoundNumber ? null
-            : round > RoundNumber ? "There is no such round."
-            : Phase == YanivPhase.GameOver ? "The game is over."
-            : Phase != YanivPhase.RoundOver ? "This round is not finished yet."
+            : round > RoundNumber ? "There is no such round"
+            : Phase == YanivPhase.GameOver ? "The game is over"
+            : Phase != YanivPhase.RoundOver ? "This round is not finished yet"
             : null;
         if (error is not null || round < RoundNumber)
         {
@@ -377,9 +377,9 @@ public class YanivGame : IYanivGame
     {
         ArgumentOutOfRangeException.ThrowIfNegative(player);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, Players);
-        error = Phase == YanivPhase.GameOver ? "The game is over."
-            : Phase == YanivPhase.RoundOver ? "This round is over."
-            : player != Turn ? "It is not your turn."
+        error = Phase == YanivPhase.GameOver ? "The game is over"
+            : Phase == YanivPhase.RoundOver ? "This round is over"
+            : player != Turn ? "It is not your turn"
             : null;
         return error is null;
     }

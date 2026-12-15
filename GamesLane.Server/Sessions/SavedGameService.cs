@@ -36,7 +36,7 @@ public class SavedGameService(ISessionRepository repository, IGameSessionStore s
     /// The error when the user already has their limit of saved games that can be opened.
     /// </summary>
     public const string LimitReached =
-        "You reached your saved games limit. Please delete one of your existing saved games to save a new one.";
+        "You reached your saved games limit. Please delete one of your existing saved games to save a new one";
 
     /// <summary>
     /// The user's saved games, most recently active first, and their limit.
@@ -71,7 +71,7 @@ public class SavedGameService(ISessionRepository repository, IGameSessionStore s
     {
         if (session.IsPublic)
         {
-            return "Only private games can be saved.";
+            return "Only private games can be saved";
         }
 
         var id = session.Id.ToUpperInvariant();
@@ -86,7 +86,7 @@ public class SavedGameService(ISessionRepository repository, IGameSessionStore s
             return LimitReached;
         }
 
-        return await repository.AddSavedGameAsync(userId, id, timeProvider.GetUtcNow()) ? null : "The game could not be saved.";
+        return await repository.AddSavedGameAsync(userId, id, timeProvider.GetUtcNow()) ? null : "The game could not be saved";
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public class SavedGameService(ISessionRepository repository, IGameSessionStore s
     {
         if (session.IsPublic)
         {
-            return "Only private games can be saved.";
+            return "Only private games can be saved";
         }
 
         var replacedId = replacedSessionId.ToUpperInvariant();
@@ -109,12 +109,12 @@ public class SavedGameService(ISessionRepository repository, IGameSessionStore s
         var saved = await GetAsync(userId);
         if (!saved.Games.Any(g => g.SessionId == replacedId && g.CanOpen))
         {
-            return "The selected game could not be replaced.";
+            return "The selected game could not be replaced";
         }
 
         return await repository.ReplaceSavedGameAsync(userId, replacedId, id, timeProvider.GetUtcNow())
             ? null
-            : "The selected game could not be replaced.";
+            : "The selected game could not be replaced";
     }
 
     /// <summary>

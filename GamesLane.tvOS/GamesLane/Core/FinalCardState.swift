@@ -139,7 +139,7 @@ struct FinalCardTexts {
                 : texts.t("{name} wins!", ["name": name(game.winner)]))
         }
         if game.phase == "HandOver", let result = game.lastResult {
-            return "🏁 " + texts.t("{name} wins hand {n} and scores {points} points.",
+            return "🏁 " + texts.t("{name} wins hand {n} and scores {points} points",
                                    ["name": name(result.seat), "n": game.handNumber, "points": result.points])
         }
         if game.waitingForPenalty {
@@ -153,27 +153,27 @@ struct FinalCardTexts {
         let values: [String: Any] = ["name": name(event.seat), "n": event.count, "by": name(event.bySeat),
                                      "card": event.card.map(markedCardName) ?? "", "color": event.color.map(markedColor) ?? ""]
         switch event.kind {
-        case "TurnedUp": return texts.t("{card} is turned up.", values)
-        case "Played": return texts.t(event.color == nil ? "{name} played {card}." : "{name} played {card} and chose {color}.", values)
+        case "TurnedUp": return texts.t("{card} is turned up", values)
+        case "Played": return texts.t(event.color == nil ? "{name} played {card}" : "{name} played {card} and chose {color}", values)
         case "Drew":
-            return event.count == 0 ? texts.t("There are no cards left to draw.")
-                : texts.t(event.count == 1 ? "{name} drew a card." : "{name} drew {n} cards.", values)
-        case "Penalty": return texts.t("{name} must draw {n} cards.", values)
-        case "Skipped": return texts.t("{name} misses a turn.", values)
-        case "Passed": return texts.t("{name} kept the card.", values)
+            return event.count == 0 ? texts.t("There are no cards left to draw")
+                : texts.t(event.count == 1 ? "{name} drew a card" : "{name} drew {n} cards", values)
+        case "Penalty": return texts.t("{name} must draw {n} cards", values)
+        case "Skipped": return texts.t("{name} misses a turn", values)
+        case "Passed": return texts.t("{name} kept the card", values)
         case "CalledFinalCard": return texts.t("{name} called Final Card!", values)
-        case "ClosedStar": return texts.t("{name} closed the Star.", values)
-        case "Caught": return texts.t("{by} caught {name} without Final Card: {name} must draw {n} cards.", values)
-        case "ChallengeWon": return texts.t("{name} challenged the Change Color +4 and was right: {by} draws {n} cards.", values)
-        case "ChallengeLost": return texts.t("{name} challenged the Change Color +4 and was wrong: {name} draws {n} cards.", values)
-        case "NewCards": return texts.t("{name} played all their cards and got {n} new ones.", values)
+        case "ClosedStar": return texts.t("{name} closed the Star", values)
+        case "Caught": return texts.t("{by} caught {name} without Final Card: {name} must draw {n} cards", values)
+        case "ChallengeWon": return texts.t("{name} challenged the Change Color +4 and was right: {by} draws {n} cards", values)
+        case "ChallengeLost": return texts.t("{name} challenged the Change Color +4 and was wrong: {name} draws {n} cards", values)
+        case "NewCards": return texts.t("{name} played all their cards and got {n} new ones", values)
         case "Finished": return game.end == "Pyramid" ? texts.t("{name} finished in place {n}!", values) : ""
         default: return ""
         }
     }
 
     var message: String {
-        game.events.map(eventText).filter { !$0.isEmpty }.joined(separator: " ")
+        game.events.map(eventText).sentences
     }
 
     /// The other players beside the piles: up to 5 on the right; with more, split evenly between the left and the right.

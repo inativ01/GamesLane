@@ -83,8 +83,8 @@ public static class BackgammonOptions
             "Doubling cube",
             [
                 new GameOptionChoice("Yes", "With the cube",
-                    "Before rolling, a player may offer to double the game's value; the other player takes it or gives up the game. Crawford rule included."),
-                new GameOptionChoice("No", "Without the cube", "Every game is worth 1, 2 (gammon) or 3 (backgammon) points."),
+                    "Before rolling, a player may offer to double the game's value; the other player takes it or gives up the game. Crawford rule included"),
+                new GameOptionChoice("No", "Without the cube", "Every game is worth 1, 2 (gammon) or 3 (backgammon) points"),
             ],
             "Yes"),
     ];

@@ -22,6 +22,7 @@ How to work on GamesLane. The [README](README.md) describes the project, and the
 ## Texts and languages
 
 - Every text users see goes through the translations (`t()` in the pages, `Texts` in the Apple TV app) and is translated in every file in `wwwroot/lang/` (`TranslationsTests` checks this).
+- Messages users see do not end with a full stop (translations included).
 - Hebrew is right to left; cards, codes and numbers stay left to right.
 
 ## TVs

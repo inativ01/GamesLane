@@ -5,13 +5,13 @@
 // page saying so, in the device's language, with a button to try again.
 
 const OFFLINE_TEXTS = {
-    en: { title: "You are offline", text: "GamesLane needs an internet connection.", retry: "Try again" },
-    he: { title: "אין חיבור לאינטרנט", text: "GamesLane צריך חיבור לאינטרנט.", retry: "לנסות שוב", rtl: true },
-    es: { title: "Sin conexión", text: "GamesLane necesita conexión a internet.", retry: "Intentar de nuevo" },
-    fr: { title: "Pas de connexion", text: "GamesLane a besoin d'une connexion internet.", retry: "Réessayer" },
-    pt: { title: "Sem conexão", text: "O GamesLane precisa de conexão com a internet.", retry: "Tentar de novo" },
-    "zh-CN": { title: "您已离线", text: "GamesLane 需要连接互联网。", retry: "重试" },
-    "zh-TW": { title: "您已離線", text: "GamesLane 需要連上網際網路。", retry: "重試" },
+    en: { title: "You are offline", text: "GamesLane needs an internet connection", retry: "Try again" },
+    he: { title: "אין חיבור לאינטרנט", text: "GamesLane צריך חיבור לאינטרנט", retry: "לנסות שוב", rtl: true },
+    es: { title: "Sin conexión", text: "GamesLane necesita conexión a internet", retry: "Intentar de nuevo" },
+    fr: { title: "Pas de connexion", text: "GamesLane a besoin d'une connexion internet", retry: "Réessayer" },
+    pt: { title: "Sem conexão", text: "O GamesLane precisa de conexão com a internet", retry: "Tentar de novo" },
+    "zh-CN": { title: "您已离线", text: "GamesLane 需要连接互联网", retry: "重试" },
+    "zh-TW": { title: "您已離線", text: "GamesLane 需要連上網際網路", retry: "重試" },
 };
 
 // The texts for the device's first language that has them, chosen as languageCode in i18n.js does (the user's choice

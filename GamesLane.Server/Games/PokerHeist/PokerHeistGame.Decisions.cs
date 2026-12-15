@@ -52,12 +52,12 @@ public partial class PokerHeistGame
         var choice = decision.Card.Choice;
         var needsPlayer = choice is PokerHeistChoice.Player or PokerHeistChoice.PlayerAndRank;
         var needsValue = choice is not PokerHeistChoice.Player;
-        var valueError = choice == PokerHeistChoice.Ranking ? "Choose a hand ranking." : "Choose a card value.";
-        error = target is not null && !needsPlayer ? "This card does not choose a player."
-            : value is not null && !needsValue ? "This card does not choose a value."
-            : target is { } t && (t < 0 || t >= PlayerCount) ? "Choose a player."
+        var valueError = choice == PokerHeistChoice.Ranking ? "Choose a hand ranking" : "Choose a card value";
+        error = target is not null && !needsPlayer ? "This card does not choose a player"
+            : value is not null && !needsValue ? "This card does not choose a value"
+            : target is { } t && (t < 0 || t >= PlayerCount) ? "Choose a player"
             : value is not null && !PokerHeistValues.IsValid(choice, value) ? valueError
-            : target is null && value is null ? (needsPlayer ? "Choose a player." : valueError)
+            : target is null && value is null ? (needsPlayer ? "Choose a player" : valueError)
             : null;
         if (error is not null)
         {
@@ -80,7 +80,7 @@ public partial class PokerHeistGame
 
         if (!decision.Proposed)
         {
-            error = "Complete the proposal first.";
+            error = "Complete the proposal first";
             return false;
         }
 
@@ -110,7 +110,7 @@ public partial class PokerHeistGame
 
         if (to < 0 || to >= PlayerCount || to == player)
         {
-            error = "Choose another player to show the card to.";
+            error = "Choose another player to show the card to";
             return false;
         }
 
@@ -248,8 +248,8 @@ public partial class PokerHeistGame
         ArgumentOutOfRangeException.ThrowIfNegative(player);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, PlayerCount);
         decision = _decisions.GetValueOrDefault(card)!;
-        error = decision is null || !IsOpen(decision) ? "That cannot be decided now."
-            : !Voters(decision).Contains(player) ? "You do not take part in this decision."
+        error = decision is null || !IsOpen(decision) ? "That cannot be decided now"
+            : !Voters(decision).Contains(player) ? "You do not take part in this decision"
             : null;
         return error is null;
     }
@@ -303,9 +303,9 @@ public partial class PokerHeistGame
 
     private bool TryCheckStep(int player, PokerHeistStep step, int cardIndex, out string? error)
     {
-        error = PendingPlayer != player || PendingStep != step ? "That is not possible now."
-            : _jokerOffers[player] is not null ? "First swap your joker."
-            : cardIndex < 0 || cardIndex >= _holeCards[player].Length ? "Pick one of your cards."
+        error = PendingPlayer != player || PendingStep != step ? "That is not possible now"
+            : _jokerOffers[player] is not null ? "First swap your joker"
+            : cardIndex < 0 || cardIndex >= _holeCards[player].Length ? "Pick one of your cards"
             : null;
         return error is null;
     }

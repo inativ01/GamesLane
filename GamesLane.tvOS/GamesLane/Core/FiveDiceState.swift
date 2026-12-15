@@ -75,20 +75,20 @@ struct FiveDiceTexts {
         }
         let best = game.players.first { $0.seat == game.winners.first }?.total ?? 0
         if game.players.count == 1 {
-            return "🏆 " + texts.t("Game over: {n} points.", ["n": best])
+            return "🏆 " + texts.t("Game over: {n} points", ["n": best])
         }
         if game.winners.count == 1 {
             return "🏆 " + texts.t("{name} wins with {n} points!", ["name": name(game.winners[0]), "n": best])
         }
-        return "🤝 " + texts.t("A tie at {n} points: {names}.", ["n": best, "names": game.winners.map(name).joined(separator: ", ")])
+        return "🤝 " + texts.t("A tie at {n} points: {names}", ["n": best, "names": game.winners.map(name).joined(separator: ", ")])
     }
 
     var message: String {
         guard let last = game.lastTurn else {
             return ""
         }
-        let scored = texts.t("{name} scored {points} in {box}.", ["name": name(last.seat), "points": last.points, "box": boxName(last.category)])
-        return last.bonus ? "\(scored) \(texts.t("5 Dice bonus: +100!"))" : scored
+        let scored = texts.t("{name} scored {points} in {box}", ["name": name(last.seat), "points": last.points, "box": boxName(last.category)])
+        return last.bonus ? [scored, texts.t("5 Dice bonus: +100!")].sentences : scored
     }
 
     var round: String {

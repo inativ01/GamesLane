@@ -53,12 +53,12 @@ public class RichManPoorManGameTests
         var game = new RichManPoorManGame(Six, RankSorted);
         Throw(game, 0, "2S", "2H");
 
-        Assert.Equal("It is not your turn.", Refused(game, 4, "QS", "QH"));
-        Assert.Equal("Throw exactly 2 cards.", Refused(game, 5, "KS"));
-        Assert.Equal("Throw cards of one number only.", Refused(game, 5, "KS", "AS"));
-        Assert.Equal("You do not have those cards.", Refused(game, 5, "2S", "2D"));
+        Assert.Equal("It is not your turn", Refused(game, 4, "QS", "QH"));
+        Assert.Equal("Throw exactly 2 cards", Refused(game, 5, "KS"));
+        Assert.Equal("Throw cards of one number only", Refused(game, 5, "KS", "AS"));
+        Assert.Equal("You do not have those cards", Refused(game, 5, "2S", "2D"));
         Throw(game, 5, "KS", "KH");
-        Assert.Equal("Throw a higher number than the cards on the table.", Refused(game, 4, "QS", "QH"));
+        Assert.Equal("Throw a higher number than the cards on the table", Refused(game, 4, "QS", "QH"));
         Assert.Equal(11, game.Hand(5).Count);
     }
 
@@ -84,7 +84,7 @@ public class RichManPoorManGameTests
         Assert.Equal(5, game.Turn);
         Assert.Equal(5, game.LastRoundWinner);
         Assert.False(game.TryPass(5, out var startError));
-        Assert.Equal("You start this round: throw cards of one number.", startError);
+        Assert.Equal("You start this round: throw cards of one number", startError);
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public class RichManPoorManGameTests
         Assert.True(game.HasPassed(5));
         Assert.Equal(4, game.Turn);
         Assert.False(game.TrySkip(5, out error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
         Pass(game, 4, 3, 2, 1);
         Assert.Equal(0, game.LastRoundWinner);
         Assert.Equal(0, game.Turn);
@@ -164,7 +164,7 @@ public class RichManPoorManGameTests
         Assert.Equal([0], game.Ranking);
         Assert.Equal([0], game.Order);
         Assert.Equal([0], game.NextOrder);
-        Assert.Equal("The game is over.", Refused(game, 0, "2S"));
+        Assert.Equal("The game is over", Refused(game, 0, "2S"));
     }
 
     [Fact]
@@ -195,7 +195,7 @@ public class RichManPoorManGameTests
         Assert.Equal([0, 5, 4, 3, 2, 1], game.Order);
         Assert.Equal([3, 2, 1, 1, 2, 3], game.Order.Select(game.ExchangeCount));
         Assert.Equal([1, 2, 3, 4, 5, 0], game.Order.Select(p => game.ExchangePartner(p)!.Value));
-        Assert.Equal("Wait until the cards have been exchanged.", Refused(game, 1, "AS"));
+        Assert.Equal("Wait until the cards have been exchanged", Refused(game, 1, "AS"));
     }
 
     [Fact]
@@ -206,13 +206,13 @@ public class RichManPoorManGameTests
         Assert.Null(game.RequiredGift(0));
 
         Assert.False(game.TryGive(1, Cards("QH", "AS", "AH"), out var error));
-        Assert.Equal("You must give your highest cards.", error);
+        Assert.Equal("You must give your highest cards", error);
         Assert.False(game.TryGive(0, Cards("2S"), out error));
-        Assert.Equal("Give exactly 3 cards.", error);
+        Assert.Equal("Give exactly 3 cards", error);
         Give(game, 1, "AS", "AH", "AD");
         Give(game, 0, "2S", "2H", "2D");
         Assert.Equal(13, game.Hand(0).Count(c => c.Rank <= 4));
-        Assert.Equal("You have already given your cards.", GiveError(game, 0, "2C", "2S", "2H"));
+        Assert.Equal("You have already given your cards", GiveError(game, 0, "2C", "2S", "2H"));
 
         foreach (var player in new[] { 5, 4, 3, 2 })
         {
@@ -262,9 +262,9 @@ public class RichManPoorManGameTests
         Assert.True(game.TryRemovePlayer(4, out error), error);
         Assert.Equal([2, 1, 1, 2], game.Order.Select(game.ExchangeCount));
         Assert.False(game.TryRemovePlayer(3, out error));
-        Assert.Equal("At least 4 players are needed for the exchange.", error);
+        Assert.Equal("At least 4 players are needed for the exchange", error);
         Assert.False(game.TryAddPlayer(0, 0, out error));
-        Assert.Equal("That player is already playing.", error);
+        Assert.Equal("That player is already playing", error);
     }
 
     [Fact]
@@ -272,7 +272,7 @@ public class RichManPoorManGameTests
     {
         var game = new RichManPoorManGame(Six, RankSorted);
         Assert.False(game.TryNextGame(1, Six, out var error));
-        Assert.Equal("This game is not over yet.", error);
+        Assert.Equal("This game is not over yet", error);
         Assert.Equal(1, game.Shuffles);
 
         var exchanging = Exchanging(Six);
@@ -300,7 +300,7 @@ public class RichManPoorManGameTests
         Assert.Equal(RichManPoorManPhase.GameOver, game.Phase);
         Assert.Equal([0, 3, 2, 1], game.Ranking);
         Assert.NotEmpty(game.Hand(1));
-        Assert.Equal("The game is over.", Refused(game, 1, Text(game.Hand(1).Take(1))));
+        Assert.Equal("The game is over", Refused(game, 1, Text(game.Hand(1).Take(1))));
         Assert.True(game.TryNextGame(1, game.NextOrder, out var error), error);
         Assert.Equal([2, 1, 1, 2], game.Order.Select(game.ExchangeCount));
     }

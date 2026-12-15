@@ -165,7 +165,7 @@ async function loadActivity(days) {
     const response = await authFetch(`/api/admin/activity?days=${days}`).catch(() => null);
     if (!response?.ok) {
         $("activity-report").hidden = true;
-        $("activity-status").textContent = response?.status === 404 ? "This page is only for admins." : "Could not load the activity. Try again.";
+        $("activity-status").textContent = response?.status === 404 ? "This page is only for admins" : "Could not load the activity. Try again";
         return;
     }
     activity = await response.json();
@@ -181,9 +181,9 @@ async function load(days) {
     if (!response?.ok) {
         $("admin-report").hidden = true;
         $("activity-panel").hidden = true;
-        $("admin-status").textContent = response?.status === 404 ? "This page is only for admins."
-            : response?.status === 400 ? (await response.json().catch(() => null))?.error ?? "Choose 1 to 365 days."
-                : "Could not reach the server. Try again.";
+        $("admin-status").textContent = response?.status === 404 ? "This page is only for admins"
+            : response?.status === 400 ? (await response.json().catch(() => null))?.error ?? "Choose 1 to 365 days"
+                : "Could not reach the server. Try again";
         return;
     }
     report = await response.json();

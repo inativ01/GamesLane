@@ -98,7 +98,7 @@ struct RummyTexts {
         case "GameOver":
             return "🏆 " + game.winners.map { texts.t("{name} wins!", ["name": seatName($0)]) }.joined(separator: " ")
         case "RoundOver":
-            return "🏁 " + texts.t("Round {n} is over.", ["n": game.roundNumber])
+            return "🏁 " + texts.t("Round {n} is over", ["n": game.roundNumber])
         default:
             return "⏳ " + texts.t("Waiting for {name}", ["name": seatName(game.turn)])
         }
@@ -115,27 +115,27 @@ struct RummyTexts {
             return texts.t("{name} is changing the table…", ["name": name])
         }
         if game.hasDrawn {
-            return game.tookDiscard.map { texts.t("{name} took {card} from the discard pile.", ["name": name, "card": cardName($0)]) }
-                ?? texts.t("{name} drew a card.", ["name": name])
+            return game.tookDiscard.map { texts.t("{name} took {card} from the discard pile", ["name": name, "card": cardName($0)]) }
+                ?? texts.t("{name} drew a card", ["name": name])
         }
         guard let action = game.lastAction else {
             return nil
         }
         let values: [String: Any] = ["name": seatName(action.seat), "n": action.cards, "card": action.discard.map(cardName) ?? ""]
         switch action.kind {
-        case "Played": return texts.t("{name} played {n} cards.", values)
-        case "Drew": return texts.t("{name} drew a card.", values)
-        case "Passed": return texts.t("{name} passed.", values)
+        case "Played": return texts.t("{name} played {n} cards", values)
+        case "Drew": return texts.t("{name} drew a card", values)
+        case "Passed": return texts.t("{name} passed", values)
         case "Discarded":
-            return texts.t(action.cards > 0 ? "{name} played {n} cards and discarded {card}." : "{name} discarded {card}.", values)
+            return texts.t(action.cards > 0 ? "{name} played {n} cards and discarded {card}" : "{name} discarded {card}", values)
         case "TimedOut":
-            let key = action.cards > 0 && action.discard != nil ? "{name}'s time ran out: they played {n} cards and discarded {card}."
-                : action.cards > 0 ? "{name}'s time ran out: they played {n} cards."
-                : action.discard != nil ? "{name}'s time ran out: they discarded {card}."
-                : (action.drawn ?? 0) > 0 ? "{name}'s time ran out: they drew a card."
-                : "{name}'s time ran out."
+            let key = action.cards > 0 && action.discard != nil ? "{name}'s time ran out: they played {n} cards and discarded {card}"
+                : action.cards > 0 ? "{name}'s time ran out: they played {n} cards"
+                : action.discard != nil ? "{name}'s time ran out: they discarded {card}"
+                : (action.drawn ?? 0) > 0 ? "{name}'s time ran out: they drew a card"
+                : "{name}'s time ran out"
             return texts.t(key, values)
-        default: return texts.t("{name}'s turn was skipped.", values)
+        default: return texts.t("{name}'s turn was skipped", values)
         }
     }
 

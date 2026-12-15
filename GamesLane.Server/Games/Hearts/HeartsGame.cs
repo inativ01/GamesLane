@@ -67,11 +67,11 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
         ArgumentOutOfRangeException.ThrowIfNegative(player);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, PlayerCount);
         var hand = Hand(player);
-        error = Phase == HeartsPhase.GameOver ? "The game is over."
-            : Phase != HeartsPhase.Passing ? "The cards are not being passed now."
-            : _passed[player] is not null ? "You have already passed your cards."
-            : cards.Count != HeartsRules.PassCount || cards.Distinct().Count() != cards.Count ? $"Choose {HeartsRules.PassCount} cards to pass."
-            : !cards.All(hand.Contains) ? "You do not have those cards."
+        error = Phase == HeartsPhase.GameOver ? "The game is over"
+            : Phase != HeartsPhase.Passing ? "The cards are not being passed now"
+            : _passed[player] is not null ? "You have already passed your cards"
+            : cards.Count != HeartsRules.PassCount || cards.Distinct().Count() != cards.Count ? $"Choose {HeartsRules.PassCount} cards to pass"
+            : !cards.All(hand.Contains) ? "You do not have those cards"
             : null;
         if (error is not null)
         {
@@ -95,13 +95,13 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
         var firstTrick = TricksWon.Sum() == 0;
         if (Trick.Count == 0)
         {
-            return firstTrick && card != HeartsRules.TwoOfClubs ? "Lead the 2♣."
-                : card.Suit == Suit.Hearts && !HeartsBroken && hand.Any(c => c.Suit != Suit.Hearts) ? "Hearts are not broken yet."
+            return firstTrick && card != HeartsRules.TwoOfClubs ? "Lead the 2♣"
+                : card.Suit == Suit.Hearts && !HeartsBroken && hand.Any(c => c.Suit != Suit.Hearts) ? "Hearts are not broken yet"
                 : null;
         }
 
         return firstTrick && HeartsRules.Points(card) > 0 && hand.Any(c => HeartsRules.Points(c) == 0)
-            ? "No points on the first trick: play another card."
+            ? "No points on the first trick: play another card"
             : null;
     }
 

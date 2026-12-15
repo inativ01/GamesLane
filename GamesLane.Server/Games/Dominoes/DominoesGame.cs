@@ -122,8 +122,8 @@ public partial class DominoesGame : IDominoesGame
             return false;
         }
 
-        error = !_hands[player].Contains(tile) ? "You do not have that tile."
-            : !Moves(player).Contains(new DominoesMove(tile, target)) ? "That tile does not match there."
+        error = !_hands[player].Contains(tile) ? "You do not have that tile"
+            : !Moves(player).Contains(new DominoesMove(tile, target)) ? "That tile does not match there"
             : null;
         if (error is not null)
         {

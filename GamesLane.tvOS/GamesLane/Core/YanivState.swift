@@ -79,11 +79,11 @@ struct YanivTexts {
             return ""
         }
         return result.assaf ? "\(texts.t("Assaf!")) \(assafText)"
-            : texts.t("{name} called Yaniv and wins round {n}.", ["name": name(result.callerSeat), "n": game.roundNumber])
+            : texts.t("{name} called Yaniv and wins round {n}", ["name": name(result.callerSeat), "n": game.roundNumber])
     }
 
     var assafText: String {
-        texts.t("{name} has the lowest hand and wins round {n}.", ["name": name(game.lastResult?.winnerSeat), "n": game.roundNumber])
+        texts.t("{name} has the lowest hand and wins round {n}", ["name": name(game.lastResult?.winnerSeat), "n": game.roundNumber])
     }
 
     var callText: String {
@@ -95,15 +95,15 @@ struct YanivTexts {
         if let turn = game.lastTurn {
             let values: [String: Any] = ["name": name(turn.seat), "cards": turn.cards.map(cardText).joined(separator: " "),
                                          "card": turn.taken.map(cardText) ?? ""]
-            parts.append(turn.skipped ? texts.t("{name}'s turn was skipped.", values)
-                : turn.passed ? texts.t("{name} called Assaf.", values)
-                : turn.tookOpen ? texts.t("{name} discarded {cards} and took {card}.", values)
-                : texts.t("{name} discarded {cards} and took a card from the closed pile.", values))
+            parts.append(turn.skipped ? texts.t("{name}'s turn was skipped", values)
+                : turn.passed ? texts.t("{name} called Assaf", values)
+                : turn.tookOpen ? texts.t("{name} discarded {cards} and took {card}", values)
+                : texts.t("{name} discarded {cards} and took a card from the closed pile", values))
         }
         if game.caller != nil && game.phase == "Playing" {
             parts.append(callText)
         }
-        return parts.joined(separator: " ")
+        return parts.sentences
     }
 
     var round: String {

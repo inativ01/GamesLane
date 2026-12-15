@@ -47,7 +47,7 @@ enum TvAccount {
         request.httpBody = try JSONEncoder().encode(["name": name])
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            throw HubError(message: "The TV could not be registered.")
+            throw HubError(message: "The TV could not be registered")
         }
         let registration = try JSONDecoder().decode(Registration.self, from: data)
         save(registration.accessToken, for: server)

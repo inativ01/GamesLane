@@ -77,7 +77,7 @@ public class IdentityTests
 
         var error = await Assert.ThrowsAsync<HubException>(() => hub.EnterSession(session.Id));
 
-        Assert.Equal("No game with code ABC123 was found. It may have ended.", error.Message);
+        Assert.Equal("No game with code ABC123 was found. It may have ended", error.Message);
         Assert.Equal(0, session.GetPublicState().ObserverCount);
     }
 
@@ -443,14 +443,14 @@ public class IdentityTests
     }
 
     [Fact]
-    public void A_tv_shows_one_users_games_at_a_time_and_a_users_games_show_on_one_tv_at_a_time()
+    public void A_tv_shows_one_users_games_at_a_time_and_a_users_games_can_show_on_several_tvs()
     {
         var links = new TvLinks(new TestTime { Now = TvStart });
         links.ConnectTv("tv:1", "Living Room", "tv1");
         links.ConnectTv("tv:2", "Kitchen", "tv2");
         Assert.Equal(TvAvailability.Offline, links.AvailabilityFor("tv:3", SavedId));
         Assert.False(links.TryLink("tv:3", Viewer(SavedId), "ada", out _, out var error));
-        Assert.Equal("This TV is not open. Open GamesLane on the TV first.", error);
+        Assert.Equal("This TV is not open. Open GamesLane on the TV first", error);
 
         Assert.True(links.TryLink("tv:1", Viewer(SavedId, "ABC123"), "ada", out var change, out error), error);
         Assert.Equal(["tv:1"], change.TvIds);
@@ -459,17 +459,29 @@ public class IdentityTests
         Assert.Equal(TvAvailability.InUse, links.AvailabilityFor("tv:1", OtherId));
         Assert.Equal(TvAvailability.Available, links.AvailabilityFor("tv:2", OtherId));
         Assert.False(links.TryLink("tv:1", Viewer(OtherId), "ben", out _, out error));
-        Assert.Equal("This TV is showing another player's games.", error);
+        Assert.Equal("This TV is showing another player's games", error);
 
-        Assert.True(links.TryLink("tv:2", Viewer(SavedId), "ada-tab2", out change, out error), error);
-        Assert.Equal(["tv:2", "tv:1"], change.TvIds);
-        Assert.Equal(["ada"], change.EndedConnections);
+        Assert.True(links.TryLink("tv:2", Viewer(SavedId), "ada", out change, out error), error);
+        Assert.Equal(["tv:2"], change.TvIds);
+        Assert.Empty(change.Ended);
+        Assert.NotNull(links.Find("tv:1")!.Link);
+        Assert.Equal(TvAvailability.Watching, links.AvailabilityFor("tv:1", SavedId));
+        Assert.Equal(TvAvailability.Watching, links.AvailabilityFor("tv:2", SavedId));
+
+        // Stopping one TV leaves the other showing the user's games; the connection stays linked to it.
+        change = links.Unlink(SavedId, "tv:1");
+        Assert.Equal(["tv:1"], change.TvIds);
+        Assert.Equal([new TvEnd("tv:1", "ada")], change.Ended);
         Assert.Null(links.Find("tv:1")!.Link);
         Assert.Equal(TvAvailability.Available, links.AvailabilityFor("tv:1", OtherId));
+        Assert.Same(TvChange.None, links.Unlink(SavedId, "tv:1"));
 
+        Assert.True(links.TryLink("tv:1", Viewer(SavedId), "ada-tab2", out _, out error), error);
+        Assert.Equal(["tv:1", "tv:2"], links.SetCards(SavedId, UserSettings.ClassicCards, UserSettings.BlackRed).TvIds.Order());
+        Assert.Equal(UserSettings.ClassicCards, links.Find("tv:2")!.Link!.Cards);
         change = links.Unlink(SavedId);
-        Assert.Equal(["tv:2"], change.TvIds);
-        Assert.Equal(["ada-tab2"], change.EndedConnections);
+        Assert.Equal(["tv:1", "tv:2"], change.TvIds.Order());
+        Assert.Equivalent(new[] { new TvEnd("tv:1", "ada-tab2"), new TvEnd("tv:2", "ada") }, change.Ended);
         Assert.Same(TvChange.None, links.Unlink(SavedId));
     }
 
@@ -491,7 +503,7 @@ public class IdentityTests
         var texts = new NotificationTexts(new Dictionary<string, IReadOnlyDictionary<string, string>> { ["he"] = new Dictionary<string, string>() });
         var tvs = new TvService(links, pairings, new OneSessionStore(session), hub, texts, time);
 
-        Assert.Equal("No game with code ABC123 was found. It may have ended.",
+        Assert.Equal("No game with code ABC123 was found. It may have ended",
             await tvs.WatchAsync(OtherId, new("Ben", "🐼"), "en", "tv:1", session.Id, "ben"));
         Assert.Null(links.Find("tv:1")!.Link);
 
@@ -542,7 +554,7 @@ public class IdentityTests
         links.Disconnect("tv1", time.Now);
         Assert.Equal(TvAvailability.Offline, links.AvailabilityFor("tv:1", SavedId));
         time.Now += TvLinks.ReconnectWindow;
-        Assert.Equal(["page3"], links.Expire(time.Now).EndedConnections);
+        Assert.Equal([new TvEnd("tv:1", "page3")], links.Expire(time.Now).Ended);
         Assert.Null(links.Find("tv:1"));
         Assert.False(links.TryLink("tv:1", Viewer(SavedId), "page3", out _, out _));
     }
@@ -567,7 +579,7 @@ public class IdentityTests
         Assert.Equal([new PairedTv("tv:1", "Living Room", TvAvailability.Available)], await tvs.ListAsync(SavedId));
 
         var ada = new PlayerProfile("Ada", "🦊");
-        Assert.Equal("This TV is not paired with your account.", await tvs.WatchAsync(OtherId, new("Ben", "🐼"), "he", "tv:1", null, "ben"));
+        Assert.Equal("This TV is not paired with your account", await tvs.WatchAsync(OtherId, new("Ben", "🐼"), "he", "tv:1", null, "ben"));
         time.Now += TimeSpan.FromDays(1);
         Assert.Null(await tvs.WatchAsync(SavedId, ada, "he", "tv:1", "abc123", "ada"));
         Assert.Equal(new TvViewer("Ada", "🦊", "he", "ABC123", GameType.TicTacToe), ((TvStatus)hub.Sent[^1].Args[0]!).Viewer);
@@ -578,7 +590,8 @@ public class IdentityTests
 
         await tvs.UnpairAsync(SavedId, "tv:1");
         Assert.Empty(await tvs.ListAsync(SavedId));
-        Assert.Contains(hub.Sent, s => s.Method == TvService.WatchOnTvEnded && s.Connections.SequenceEqual(["ada"]));
+        Assert.Contains(hub.Sent, s => s.Method == TvService.WatchOnTvEnded && s.Connections.SequenceEqual(["ada"])
+            && (string)s.Args[0]! == "tv:1");
         var last = (TvStatus)hub.Sent[^1].Args[0]!;
         Assert.Null(last.Viewer);
         Assert.Empty(last.PairedWith);

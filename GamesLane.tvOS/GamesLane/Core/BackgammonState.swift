@@ -109,11 +109,11 @@ struct BackgammonTexts {
         case "Rolling":
             return waiting("\(name(game.turn)) (\(colorName(game.turn)))")
         case "Doubled":
-            return texts.t("{name} doubles to {n}.", ["name": name(game.turn), "n": game.cubeValue * 2]) + " " + waiting(name(1 - game.turn))
+            return [texts.t("{name} doubles to {n}", ["name": name(game.turn), "n": game.cubeValue * 2]), waiting(name(1 - game.turn))].sentences
         case "Moving":
             return waiting("\(name(game.turn)) (\(colorName(game.turn)))") + ": " + game.dice.map(String.init).joined(separator: "-")
         case "GameOver":
-            return "🏁 " + texts.t("Game {n} is over.", ["n": game.gameNumber])
+            return "🏁 " + texts.t("Game {n} is over", ["n": game.gameNumber])
         default:
             guard let result = game.result else {
                 return ""
@@ -126,24 +126,24 @@ struct BackgammonTexts {
     var message: String {
         if game.phase == "Opening" {
             if game.isOpeningTie {
-                return texts.t("Both rolled {n}: roll again.", ["n": game.openingDice[0] ?? 0])
+                return texts.t("Both rolled {n}: roll again", ["n": game.openingDice[0] ?? 0])
             }
-            return [0, 1].compactMap { seat in game.openingDice[seat].map { texts.t("{name} rolled {n}.", ["name": name(seat), "n": $0]) } }
-                .joined(separator: " ")
+            return [0, 1].compactMap { seat in game.openingDice[seat].map { texts.t("{name} rolled {n}", ["name": name(seat), "n": $0]) } }
+                .sentences
         }
         if let result = game.result {
             let points = pointsText(result.points)
             switch result.kind {
-            case "Gammon": return texts.t("{name} wins a gammon: {points}.", ["name": name(result.seat), "points": points])
-            case "Backgammon": return texts.t("{name} wins a backgammon: {points}.", ["name": name(result.seat), "points": points])
+            case "Gammon": return texts.t("{name} wins a gammon: {points}", ["name": name(result.seat), "points": points])
+            case "Backgammon": return texts.t("{name} wins a backgammon: {points}", ["name": name(result.seat), "points": points])
             case "Dropped":
-                return texts.t("{loser} dropped the double: {winner} wins {points}.",
+                return texts.t("{loser} dropped the double: {winner} wins {points}",
                                ["loser": name(1 - result.seat), "winner": name(result.seat), "points": points])
-            default: return texts.t("{name} wins the game: {points}.", ["name": name(result.seat), "points": points])
+            default: return texts.t("{name} wins the game: {points}", ["name": name(result.seat), "points": points])
             }
         }
         if let roll = game.openingRoll, roll.count == 2 {
-            return texts.t("Opening roll: White {white}, Black {black}. {name} starts.", ["white": roll[0], "black": roll[1], "name": name(game.turn)])
+            return texts.t("Opening roll: White {white}, Black {black}. {name} starts", ["white": roll[0], "black": roll[1], "name": name(game.turn)])
         }
         return ""
     }

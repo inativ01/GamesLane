@@ -60,7 +60,7 @@ final class TableGamesTests: XCTestCase {
         let between = try hearts()
         XCTAssertEqual(between.game.shownTrick.cards.count, 4)
         XCTAssertEqual(between.game.shownTrick.winnerSeat, 2)
-        XCTAssertEqual(between.message, "Cleo won the trick.")
+        XCTAssertEqual(between.message, "Cleo won the trick")
         XCTAssertEqual(between.status, "⏳ Waiting for Cleo")
         XCTAssertEqual(between.head, "Hand 2 · To 100 points")
         let playing = try hearts(["trick": trick([(2, "Q♠")])])
@@ -68,8 +68,8 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(playing.message, "")
         XCTAssertTrue(playing.game.queenPlayed)
         XCTAssertFalse(between.game.queenPlayed)
-        XCTAssertEqual(try hearts(["pass": "Hold", "lastTrick": NSNull()]).message, "No passing in this hand.")
-        XCTAssertEqual(try hearts(["phase": "Passing"]).status, "⏳ Waiting for the others to pass their cards.")
+        XCTAssertEqual(try hearts(["pass": "Hold", "lastTrick": NSNull()]).message, "No passing in this hand")
+        XCTAssertEqual(try hearts(["phase": "Passing"]).status, "⏳ Waiting for the others to pass their cards")
         XCTAssertEqual(try hearts(["phase": "GameOver", "winners": [1, 3]]).status, "🏆 Ben wins! Dan wins!")
         XCTAssertEqual(between.points(HeartsState.ResultPlayer(seat: 0, points: 26, score: 52)), "+26 · 52 points")
     }
@@ -94,7 +94,7 @@ final class TableGamesTests: XCTestCase {
 
     func testSpadesBidsTeamsAndResults() throws {
         let bidding = try spades()
-        XCTAssertEqual(bidding.status, "⏳ Waiting for Cleo to bid.")
+        XCTAssertEqual(bidding.status, "⏳ Waiting for Cleo to bid")
         XCTAssertEqual(bidding.game.acting, 2)
         XCTAssertEqual(bidding.teamNames(0), "Ada & Cleo")
         XCTAssertEqual(bidding.facts(3).map(\.text), ["Dealer", "…"])
@@ -138,7 +138,7 @@ final class TableGamesTests: XCTestCase {
     func testDominoesTextsAndResult() throws {
         let playing = try dominoes()
         XCTAssertEqual(playing.status, "⏳ Waiting for Ada")
-        XCTAssertEqual(playing.message, "Ben played 5-1.")
+        XCTAssertEqual(playing.message, "Ben played 5-1")
         XCTAssertEqual(playing.head, "Round 2 · To 100 points · Boneyard: 14")
         XCTAssertEqual(DominoesState.ends("12-3"), [12, 3])
         XCTAssertEqual(playing.game.board.tiles.first?.rotation, 90)
@@ -219,15 +219,15 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(ready.callWord, "Spit!")
         XCTAssertTrue(ready.showsCall(ready.game.players[0]))
         XCTAssertFalse(ready.showsCall(ready.game.players[1]))
-        XCTAssertEqual(ready.message, "Ada played all their stock cards first. Ada now has 30 cards. Ben now has 22 cards.")
+        XCTAssertEqual(ready.message, "Ada played all their stock cards first. Ada now has 30 cards. Ben now has 22 cards")
         XCTAssertEqual(try spit(["style": "Speed"]).callWord, "Flip!")
-        XCTAssertEqual(try spit(["phase": "Playing"]).status, "⚡ Both players play at once.")
-        XCTAssertEqual(try spit(["phase": "Playing", "stuck": true]).status, "Nobody can play.")
+        XCTAssertEqual(try spit(["phase": "Playing"]).status, "⚡ Both players play at once")
+        XCTAssertEqual(try spit(["phase": "Playing", "stuck": true]).status, "Nobody can play")
         XCTAssertEqual(try spit(["phase": "Countdown"]).status, "⏳ Get ready…")
         XCTAssertEqual(try spit(["phase": "Over", "winner": 1]).status, "🏆 Ben wins!")
         let onePile = try spit(["onePile": 0])
         XCTAssertTrue(onePile.showsPile(0))
         XCTAssertFalse(onePile.showsPile(1))
-        XCTAssertTrue(onePile.message.hasSuffix("This deal has one centre pile."))
+        XCTAssertTrue(onePile.message.hasSuffix("This deal has one centre pile"))
     }
 }

@@ -102,7 +102,7 @@ struct PairingView: View {
                     QRCodeView(text: ServerAddress.pairingURL(server, code: status.code).absoluteString)
                         .frame(width: 300, height: 300)
                     VStack(alignment: .leading, spacing: 18) {
-                        Text(texts.t("Scan the QR code with your phone, or enter this code in your GamesLane profile."))
+                        Text(texts.t("Scan the QR code with your phone, or enter this code in your GamesLane profile"))
                             .font(.title3)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(status.code)

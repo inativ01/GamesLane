@@ -69,7 +69,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
 - **Coming back:** a game that has started is saved, and you can come back to it up to 6 hours after everyone has left. The main screen offers your games in progress, with **Return** and **Leave**.
 - <a id="saved-games"></a>**Saved games** (with an account): to keep a private game longer, tap **Save game** in its ☰ menu, in the lobby, during a game or after it, whether you have a seat or watch. It then appears on the main screen, under **Saved games**, with its game, code, state (**In the lobby**, **Game in progress**, **Game over**, or **Waiting for you** when it is in progress and you still have a seat in it), players, **Open game** and **Remove**. A saved game in progress that waits for you appears only there, not among the games in progress.
-  - You can keep 2 saved games; the panel shows how many you use (for example "1 of 2"). Saving a third says "You reached your saved games limit. Please delete one of your existing saved games to save a new one."
+  - You can keep 2 saved games; the panel shows how many you use (for example "1 of 2"). Saving a third says "You reached your saved games limit. Please delete one of your existing saved games to save a new one"
   - A saved game is kept until 90 days pass without play in it. In its last 30 days, the panel says in how many days it will be deleted.
   - Saving keeps the game, not your seat: going back to the main screen still gives up your seats, as usual. Open the game to sit again or watch.
   - **Remove** (or **Remove from saved games** in the game's ☰ menu) takes it off your list. Once nobody keeps it saved, it is deleted as usual, 6 hours after its last activity.
@@ -249,7 +249,7 @@ With the GamesLane app on a TV, the TV shows the games you open, as someone watc
 
 - **Pairing** (with an account): open GamesLane on the TV. It shows the GamesLane name above a QR code and a code (a new one every 10 minutes, and after each use), with the names of the accounts already paired with it. Scan the QR code with your phone (it opens the GamesLane app if the phone has it, otherwise the website), or open your profile, unfold **TVs**, tap **+ Pair a TV** (once you have a TV paired), enter the code, then tap **Pair TV**. As a guest, you are first asked to log in or create an account. You can pair several TVs, and a TV can be paired with several accounts.
 - **Watch on TV:** in your profile, under **TVs**, turn on **Watch on TV** for a TV that is open (**Ready**). From then on, the games you open in this tab show on the TV too, in your language and with your card style and card colors, until you close the tab or turn Watch on TV off. Between games, the TV says it is waiting for you.
-- A TV shows one person's games at a time: while it shows yours, the others who paired it see **Showing another player's games** and cannot turn it on. Your games show on one TV at a time: turning on another TV stops the first.
+- A TV shows one person's games at a time: while it shows yours, the others who paired it see **Showing another player's games** and cannot turn it on. Your games can show on several TVs at once.
 - Watch on TV stops when the TV app, or all your GamesLane pages, have been closed for a minute.
 - **Unpair** removes a TV from your profile. A TV you have not paired again or watched on for 90 days is unpaired by itself.
 

@@ -264,17 +264,17 @@ public class DominoesGameTests
     {
         var game = Game(new(DominoesStyle.Draw), "0-0 0-1 0-2 0-3 0-4 0-5 0-6", "6-6 1-1 1-2 1-3 1-4 1-5 1-6");
         Assert.Equal((1, 7, 14), (game.Turn, game.Hand(0).Count, game.BoneyardCount));
-        AssertRefused(game.TryPlay(0, Tile.Parse("0-6"), 0, out var error), error, "It is not your turn.");
-        AssertRefused(game.TryPlay(1, Tile.Parse("2-2"), 0, out error), error, "You do not have that tile.");
+        AssertRefused(game.TryPlay(0, Tile.Parse("0-6"), 0, out var error), error, "It is not your turn");
+        AssertRefused(game.TryPlay(1, Tile.Parse("2-2"), 0, out error), error, "You do not have that tile");
 
         Assert.True(game.TryPlay(1, Tile.Parse("6-6"), 0, out error), error);
-        Assert.Equal([new DominoesMove(Tile.Parse("0-6"), 0), new DominoesMove(Tile.Parse("0-6"), 1)], game.Moves(0));
-        AssertRefused(game.TryPlay(0, Tile.Parse("0-1"), 1, out error), error, "That tile does not match there.");
-        Assert.True(game.TryPlay(0, Tile.Parse("0-6"), 1, out error), error);
-        Assert.True(game.TryPlay(1, Tile.Parse("1-6"), 0, out error), error);
+        Assert.Equal([new DominoesMove(Tile.Parse("0-6"), 0)], game.Moves(0));
+        AssertRefused(game.TryPlay(0, Tile.Parse("0-1"), 0, out error), error, "That tile does not match there");
+        Assert.True(game.TryPlay(0, Tile.Parse("0-6"), 0, out error), error);
+        Assert.True(game.TryPlay(1, Tile.Parse("1-6"), 1, out error), error);
 
-        Assert.Equal(["1-6", "6-6", "6-0"], game.Line.Select(t => t.ToString()));
-        Assert.Equal(new DominoesAction(1, DominoesActionKind.Played, Tile.Parse("1-6"), 0), game.LastAction);
+        Assert.Equal(["0-6", "6-6", "6-1"], game.Line.Select(t => t.ToString()));
+        Assert.Equal(new DominoesAction(1, DominoesActionKind.Played, Tile.Parse("1-6"), 1), game.LastAction);
     }
 
     [Fact]
@@ -284,12 +284,12 @@ public class DominoesGameTests
         Assert.True(game.TryPlay(0, Tile.Parse("6-6"), 0, out var error), error);
 
         Assert.True(game.CanDraw(1));
-        AssertRefused(game.TryPass(1, out error), error, "Draw a tile first.");
+        AssertRefused(game.TryPass(1, out error), error, "Draw a tile first");
         Assert.True(game.TryDraw(1, out error), error);
         Assert.True(game.CanDraw(1));
         Assert.True(game.TryDraw(1, out error), error);
         Assert.Equal([Tile.Parse("0-6")], game.Moves(1).Select(m => m.Tile).Distinct());
-        AssertRefused(game.TryDraw(1, out error), error, "You can play a tile.");
+        AssertRefused(game.TryDraw(1, out error), error, "You can play a tile");
         Assert.Equal(12, game.BoneyardCount);
     }
 
@@ -298,7 +298,7 @@ public class DominoesGameTests
     {
         var game = Game(new(DominoesStyle.Block), "6-6 0-6 0-0 0-1 0-2 0-3 0-4", "5-5 4-4 3-3 2-2 1-1 1-2 1-3");
         Assert.True(game.TryPlay(0, Tile.Parse("6-6"), 0, out var error), error);
-        AssertRefused(game.TryDraw(1, out error), error, "In Block, a player who cannot play passes.");
+        AssertRefused(game.TryDraw(1, out error), error, "In Block, a player who cannot play passes");
         Assert.True(game.TryPass(1, out error), error);
         Assert.Equal(0, game.Turn);
 

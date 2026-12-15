@@ -98,7 +98,7 @@ struct RummyView: View {
     @ViewBuilder
     private func table(_ rummy: RummyTexts, size: CGFloat) -> some View {
         if game.table.isEmpty {
-            Text(texts.t("No sets on the table yet.")).font(.system(size: 32)).foregroundStyle(.white.opacity(0.8))
+            Text(texts.t("No sets on the table yet")).font(.system(size: 32)).foregroundStyle(.white.opacity(0.8))
                 .padding(.vertical, 19)
         } else {
             let marked = rummy.marked

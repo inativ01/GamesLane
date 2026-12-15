@@ -214,8 +214,8 @@ test("the chooser's status announces the win before asking for a pile", () => {
     });
     const game = choosingGame();
     const view = { isMe: (seat) => seat === 1 };
-    assert.equal(statusText(game, {}, view, true), "🏆 You played all your stock cards first.");
-    assert.equal(statusText(game, {}, view, false), "👉 Take a centre pile.");
+    assert.equal(statusText(game, {}, view, true), "🏆 You played all your stock cards first");
+    assert.equal(statusText(game, {}, view, false), "👉 Take a centre pile");
 });
 
 test("centre piles cannot be chosen until the celebration finishes", () => {

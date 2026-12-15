@@ -109,7 +109,7 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
         {
             if (!TryParse(tile, out var parsed))
             {
-                return (false, "Unknown tile.");
+                return (false, "Unknown tile");
             }
 
             return game.TryPlay(player, parsed, target, out var e)
@@ -136,7 +136,7 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
             }
 
             var started = Game.TryNextRound(round, out var gameError);
-            error = gameError ?? (started ? null : "The next round cannot start yet.");
+            error = gameError ?? (started ? null : "The next round cannot start yet");
             return started;
         }
     }
@@ -159,7 +159,7 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
     protected override bool TrySkipAwaited(int seat, [NotNullWhen(false)] out string? error)
     {
         var skipped = Game.TrySkip(PlayerOf(seat), out error);
-        error ??= skipped ? null : "This player cannot be skipped.";
+        error ??= skipped ? null : "This player cannot be skipped";
         return skipped;
     }
 
@@ -246,7 +246,7 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
             (var done, error) = action(Game, PlayerOf(seat));
             if (!done)
             {
-                error ??= "Something went wrong.";
+                error ??= "Something went wrong";
             }
 
             return done;

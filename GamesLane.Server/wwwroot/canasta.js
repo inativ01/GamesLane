@@ -402,7 +402,7 @@ function renderPlayers(game, state, view) {
                 el("span", "canasta-meld-cards", ...team.redThrees.map((card) => canastaCardElement(card)))));
         }
         for (const meld of canastaMeldOrder(team.melds)) melds.append(canastaMeldElement(meld));
-        if (!team.melds.length && !team.redThrees.length) melds.append(el("p", "canasta-empty", t("No melds yet.")));
+        if (!team.melds.length && !team.redThrees.length) melds.append(el("p", "canasta-empty", t("No melds yet")));
         section.append(melds);
         return section;
     }));
@@ -558,7 +558,7 @@ function renderResult(game, state, view) {
         return {
             who: team.seats.map((seat) => seatLabel(state, seat, view)),
             tags: [
-                ...(out && result.concealed ? [[t("Concealed out: 200 bonus points."), "finished"]] : []),
+                ...(out && result.concealed ? [[t("Concealed out: 200 bonus points"), "finished"]] : []),
                 ...(out && result.specialHand ? [[t("Special hand: {hand}", { hand: t(CANASTA_SPECIAL_HANDS[result.specialHand]) }), "finished"]] : []),
                 ...(team.seats.some((seat) => game.winners.includes(seat)) ? [[`🏆 ${t("Winner")}`, "finished"]] : []),
             ],
@@ -576,22 +576,22 @@ function renderStatus(game, state, view) {
             ? aboutSeat(state, view, seat, "You win!", "{name} wins!")
             : aboutSeat(state, view, seat, "Your team wins!", "{name}'s team wins!")}`;
     } else if (game.phase === "RoundOver") {
-        $("status").textContent = `🏁 ${t("Round {n} is over.", { n: game.roundNumber })}`;
+        $("status").textContent = `🏁 ${t("Round {n} is over", { n: game.roundNumber })}`;
     } else if (answeringPartner) {
-        $("status").textContent = `👉 ${t("Your partner asks for permission to go out.")}`;
+        $("status").textContent = `👉 ${t("Your partner asks for permission to go out")}`;
     } else if (waitingForPartner) {
-        $("status").textContent = `⏳ ${t("Waiting for your partner's answer.")}`;
+        $("status").textContent = `⏳ ${t("Waiting for your partner's answer")}`;
     } else if (handToAct(game, view)?.canPlayRedThree) {
-        $("status").textContent = `👉 ${t("Play your red threes before continuing.")}`;
+        $("status").textContent = `👉 ${t("Play your red threes before continuing")}`;
     } else if (handToAct(game, view)?.canUndoTakingDiscard) {
-        $("status").textContent = `👉 ${t("Meld the top card of the discard pile, or undo.")}`;
+        $("status").textContent = `👉 ${t("Meld the top card of the discard pile, or undo")}`;
     } else if (game.takingDiscardSeat != null && !view.isMe(game.takingDiscardSeat)) {
-        $("status").textContent = `⏳ ${t("{name} is taking the discard pile.", { name: trickPlayerName(state, game.takingDiscardSeat) })}`;
+        $("status").textContent = `⏳ ${t("{name} is taking the discard pile", { name: trickPlayerName(state, game.takingDiscardSeat) })}`;
     } else if (view.isMe(game.turn)) {
         const hand = handToAct(game, view);
         $("status").textContent = hand?.canDraw || hand?.canTakeDiscard
-            ? `👉 ${t("Draw from the stock or take the discard pile.")}`
-            : `👉 ${t("Meld cards or discard one to end your turn.")}`;
+            ? `👉 ${t("Draw from the stock or take the discard pile")}`
+            : `👉 ${t("Meld cards or discard one to end your turn")}`;
     } else {
         $("status").textContent = `⏳ ${t("Waiting for {name}", { name: trickPlayerName(state, game.turn) })}`;
     }
@@ -623,7 +623,7 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     if (view.changed("action", [state.gameNumber, game.roundNumber, game.actions])) {
         playGameSound("card");
         if (game.lastAction?.kind === "DrewTurnCard") {
-            showBanner(t("Turn card!"), t("8 cards are left in the stock."), "small", "card");
+            showBanner(t("Turn card!"), t("8 cards are left in the stock"), "small", "card");
         }
     }
     if (game.phase === "GameOver" && view.mySeats.some((seat) => game.winners.includes(seat))) {

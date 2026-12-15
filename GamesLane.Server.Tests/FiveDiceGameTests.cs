@@ -52,9 +52,9 @@ public class FiveDiceGameTests
     {
         var (game, cup) = Solo();
         Assert.False(game.TryHold(0, 0, true, out var error));
-        Assert.Equal("Roll the dice first.", error);
+        Assert.Equal("Roll the dice first", error);
         Assert.False(game.TryScore(0, FiveDiceCategory.Chance, out error));
-        Assert.Equal("Roll the dice first.", error);
+        Assert.Equal("Roll the dice first", error);
         Assert.All(game.PossibleScores, Assert.Null);
 
         cup.Add(6, 2, 6, 3, 1);
@@ -62,7 +62,7 @@ public class FiveDiceGameTests
         Assert.True(game.TryHold(0, 0, true, out error), error);
         Assert.True(game.TryHold(0, 2, true, out error), error);
         Assert.False(game.TryHold(0, 5, true, out error));
-        Assert.Equal("There is no such die.", error);
+        Assert.Equal("There is no such die", error);
 
         cup.Add(6, 4, 4);
         Assert.True(game.TryRoll(0, out error), error);
@@ -74,9 +74,9 @@ public class FiveDiceGameTests
         Assert.Equal((3, 3), (game.RollsUsed, game.Rolls));
 
         Assert.False(game.TryRoll(0, out error));
-        Assert.Equal("You have no rolls left. Choose a box to score.", error);
+        Assert.Equal("You have no rolls left. Choose a box to score", error);
         Assert.False(game.TryHold(0, 1, true, out error));
-        Assert.Equal("You have no rolls left. Choose a box to score.", error);
+        Assert.Equal("You have no rolls left. Choose a box to score", error);
         Assert.Equal(50, game.PossibleScores[(int)FiveDiceCategory.FiveDice]);
         Assert.Equal(30, game.PossibleScores[(int)FiveDiceCategory.Sixes]);
     }
@@ -88,7 +88,7 @@ public class FiveDiceGameTests
         var game = new FiveDiceGame(2, cup.Roll);
         cup.Add(1, 2, 3, 4, 6);
         Assert.False(game.TryRoll(1, out var error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
         Assert.True(game.TryRoll(0, out error), error);
         Assert.True(game.TryHold(0, 0, true, out error), error);
         Assert.True(game.TryScore(0, FiveDiceCategory.SmallStraight, out error), error);
@@ -106,7 +106,7 @@ public class FiveDiceGameTests
         cup.Add(1, 1, 1, 1, 2);
         game.TryRoll(0, out _);
         Assert.False(game.TryScore(0, FiveDiceCategory.SmallStraight, out error));
-        Assert.Equal("That box is already filled.", error);
+        Assert.Equal("That box is already filled", error);
         Assert.Null(game.PossibleScores[(int)FiveDiceCategory.SmallStraight]);
     }
 
@@ -122,7 +122,7 @@ public class FiveDiceGameTests
         game.TryRoll(0, out _);
         Assert.Equal([null, null, null, null, 25, null, null, null, null, null, null, null, null], game.PossibleScores);
         Assert.False(game.TryScore(0, FiveDiceCategory.FullHouse, out var error));
-        Assert.Equal("This five of a kind must be scored in the upper box of its number.", error);
+        Assert.Equal("This five of a kind must be scored in the upper box of its number", error);
         Assert.True(game.TryScore(0, FiveDiceCategory.Fives, out error), error);
         Assert.True(game.LastTurn!.Bonus);
 
@@ -130,7 +130,7 @@ public class FiveDiceGameTests
         game.TryRoll(0, out _);
         Assert.Equal([null, null, null, null, null, null, 25, 25, 25, 30, 40, null, 25], game.PossibleScores);
         Assert.False(game.TryScore(0, FiveDiceCategory.Ones, out error));
-        Assert.Equal("This five of a kind must be scored in an open lower box.", error);
+        Assert.Equal("This five of a kind must be scored in an open lower box", error);
         Assert.True(game.TryScore(0, FiveDiceCategory.LargeStraight, out error), error);
 
         var card = game.Scorecards[0];
@@ -194,7 +194,7 @@ public class FiveDiceGameTests
         Assert.Equal([0, 1], game.Winners);
         Assert.All(game.PossibleScores, Assert.Null);
         Assert.False(game.TryRoll(0, out var error));
-        Assert.Equal("The game is over.", error);
+        Assert.Equal("The game is over", error);
 
         var solo = Solo();
         foreach (var category in Enum.GetValues<FiveDiceCategory>())

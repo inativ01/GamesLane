@@ -74,7 +74,7 @@ public class GameHub(
             var tvId = AuthSetup.GetKind(Context.User) == AuthSetup.TvKind ? AuthSetup.GetUserId(Context.User) : null;
             if (tvId is null || !tvs.IsWatchingSession(tvId, session.Id, Context.ConnectionId))
             {
-                throw new HubException($"No game with code {session.Id} was found. It may have ended.");
+                throw new HubException($"No game with code {session.Id} was found. It may have ended");
             }
         }
 
@@ -114,10 +114,10 @@ public class GameHub(
     {
         if (AuthSetup.GetSavedUserId(Context.User) is not { } userId)
         {
-            throw new HubException("Create an account or sign in to watch your games on a TV.");
+            throw new HubException("Create an account or sign in to watch your games on a TV");
         }
 
-        var profile = RequireProfile("Create an account or sign in to watch your games on a TV.");
+        var profile = RequireProfile("Create an account or sign in to watch your games on a TV");
         var settings = await users.GetSettingsAsync(userId);
         if (await tvs.WatchAsync(userId, profile, language, tvId, sessionId, Context.ConnectionId, settings) is { } error)
         {
@@ -126,11 +126,11 @@ public class GameHub(
     }
 
     /// <inheritdoc />
-    public async Task StopWatchOnTv()
+    public async Task StopWatchOnTv(string tvId)
     {
         if (AuthSetup.GetSavedUserId(Context.User) is { } userId)
         {
-            await tvs.StopAsync(userId);
+            await tvs.StopAsync(userId, tvId);
         }
     }
 
@@ -157,10 +157,10 @@ public class GameHub(
     /// <inheritdoc />
     public async Task<string> CreateSession(GameType gameType, bool isPublic)
     {
-        var profile = RequireProfile("Log in to start a game.");
+        var profile = RequireProfile("Log in to start a game");
         if (!Enum.IsDefined(gameType) || !await CanStart(gameType))
         {
-            throw new HubException("Unknown game type.");
+            throw new HubException("Unknown game type");
         }
 
         IReadOnlyDictionary<string, string>? options = null;
@@ -194,10 +194,10 @@ public class GameHub(
     /// <inheritdoc />
     public async Task<string?> JoinPublicGame(GameType gameType)
     {
-        var profile = RequireProfile("Log in to join a game.");
+        var profile = RequireProfile("Log in to join a game");
         if (!Enum.IsDefined(gameType) || !await CanStart(gameType))
         {
-            throw new HubException("Unknown game type.");
+            throw new HubException("Unknown game type");
         }
 
         var candidates = store.All.Where(s => s.Type == gameType && s.IsOpenToJoin).ToList();
@@ -249,7 +249,7 @@ public class GameHub(
     {
         if (AuthSetup.GetSavedUserId(Context.User) is not { } userId)
         {
-            throw new HubException("Create an account or sign in to save games.");
+            throw new HubException("Create an account or sign in to save games");
         }
 
         var session = await GetSession(sessionId);
@@ -264,7 +264,7 @@ public class GameHub(
     {
         if (AuthSetup.GetSavedUserId(Context.User) is not { } userId)
         {
-            throw new HubException("Create an account or sign in to save games.");
+            throw new HubException("Create an account or sign in to save games");
         }
 
         var session = await GetSession(sessionId);
@@ -299,11 +299,11 @@ public class GameHub(
     // first seat of all is the creator's.
     private async Task TakePrivateSeat(string sessionId, Func<IGameSession, PlayerProfile, (bool, string?)> take)
     {
-        var profile = RequireProfile("Log in to take a seat.");
+        var profile = RequireProfile("Log in to take a seat");
         var session = await GetSession(sessionId);
         if (session.IsPublic)
         {
-            throw new HubException("Public games are joined from the main screen.");
+            throw new HubException("Public games are joined from the main screen");
         }
 
         var joinsOthers = session.HasSeatedPlayers && !session.IsSeated(UserKey);
@@ -321,7 +321,7 @@ public class GameHub(
     /// <inheritdoc />
     public async Task TakeOfferedSeat(string sessionId, int seat)
     {
-        var profile = RequireProfile("Log in to take a seat.");
+        var profile = RequireProfile("Log in to take a seat");
         await Act(sessionId, (IGameSession s, out string? error) => s.TryTakeSeat(UserKey, profile, Context.ConnectionId, seat, out error));
     }
 
@@ -379,7 +379,7 @@ public class GameHub(
     /// <inheritdoc />
     public async Task SendChatMessage(string sessionId, string text)
     {
-        var profile = RequireProfile("Log in to chat.");
+        var profile = RequireProfile("Log in to chat");
         var session = await GetSession(sessionId);
         if (!session.TrySendChat(UserKey, profile, text, timeProvider.GetUtcNow(), out var message, out var error))
         {
@@ -506,7 +506,7 @@ public class GameHub(
     /// <inheritdoc />
     public Task RequestSeat(string sessionId)
     {
-        var profile = RequireProfile("Log in to ask to join.");
+        var profile = RequireProfile("Log in to ask to join");
         return Act(sessionId, (IRichManPoorManSession s, out string? error) => s.TryRequestSeat(UserKey, profile, out error));
     }
 
@@ -762,7 +762,7 @@ public class GameHub(
     /// </summary>
     private async Task Act<T>(string sessionId, SessionAction<T> action) where T : class, IGameSession
     {
-        var session = await GetSession(sessionId) as T ?? throw new HubException("That action is not available in this game.");
+        var session = await GetSession(sessionId) as T ?? throw new HubException("That action is not available in this game");
         if (!action(session, out var error))
         {
             throw new HubException(error);
@@ -776,7 +776,7 @@ public class GameHub(
     /// </summary>
     private async Task<IGameSession> GetSession(string sessionId) =>
         await store.GetAsync(sessionId)
-        ?? throw new HubException($"No game with code {sessionId.ToUpperInvariant()} was found. It may have ended.");
+        ?? throw new HubException($"No game with code {sessionId.ToUpperInvariant()} was found. It may have ended");
 
     /// <summary>
     /// Sends the session's public state to everyone in the session, and saves it.

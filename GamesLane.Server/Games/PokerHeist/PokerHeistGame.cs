@@ -215,13 +215,13 @@ public partial class PokerHeistGame : IPokerHeistGame
 
         if (chip < 1 || chip > PlayerCount)
         {
-            error = $"Chips are numbered 1 to {PlayerCount}.";
+            error = $"Chips are numbered 1 to {PlayerCount}";
             return false;
         }
 
         if (_chips[Stage, player] == chip)
         {
-            error = "You already have that chip.";
+            error = "You already have that chip";
             return false;
         }
 
@@ -233,7 +233,7 @@ public partial class PokerHeistGame : IPokerHeistGame
 
         if (IsLocked(Stage, chip) && Enumerable.Range(0, PlayerCount).Any(p => _chips[Stage, p] == chip))
         {
-            error = "That chip is locked: whoever took it first keeps it.";
+            error = "That chip is locked: whoever took it first keeps it";
             return false;
         }
 
@@ -260,7 +260,7 @@ public partial class PokerHeistGame : IPokerHeistGame
 
         if (_chips[Stage, player] is not { } chip)
         {
-            error = "You have no chip to return.";
+            error = "You have no chip to return";
             return false;
         }
 
@@ -287,7 +287,7 @@ public partial class PokerHeistGame : IPokerHeistGame
         // their players.
         if (ready && MiddleChips.Count > 0)
         {
-            error = "Wait until everyone has a chip.";
+            error = "Wait until everyone has a chip";
             return false;
         }
 
@@ -314,7 +314,7 @@ public partial class PokerHeistGame : IPokerHeistGame
 
         if (cardIndex < 0 || cardIndex >= _holeCards[player].Length)
         {
-            error = "Pick one of your cards.";
+            error = "Pick one of your cards";
             return false;
         }
 
@@ -370,7 +370,7 @@ public partial class PokerHeistGame : IPokerHeistGame
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, PlayerCount);
         if (RedrawnPlayer != player || IsRedrawConfirmed)
         {
-            error = "That is not possible now.";
+            error = "That is not possible now";
             return false;
         }
 
@@ -395,13 +395,13 @@ public partial class PokerHeistGame : IPokerHeistGame
 
         if (Phase != PokerHeistPhase.Reveal)
         {
-            error = "There is no hand to reveal now.";
+            error = "There is no hand to reveal now";
             return false;
         }
 
         if (AwaitsScan)
         {
-            error = "First agree on the guess about the strongest hand.";
+            error = "First agree on the guess about the strongest hand";
             return false;
         }
 
@@ -433,13 +433,13 @@ public partial class PokerHeistGame : IPokerHeistGame
 
         if (Phase != PokerHeistPhase.HeistOver)
         {
-            error = "The heist is not over yet.";
+            error = "The heist is not over yet";
             return false;
         }
 
         if (IsOver)
         {
-            error = "The game is over.";
+            error = "The game is over";
             return false;
         }
 
@@ -450,7 +450,7 @@ public partial class PokerHeistGame : IPokerHeistGame
         return true;
     }
 
-    private const string LockedOwnChip = "Your chip is locked: you keep it for this stage.";
+    private const string LockedOwnChip = "Your chip is locked: you keep it for this stage";
 
     /// <summary>
     /// Whether the betting stage can end: everyone is ready, no chosen player has a step or a joker waiting, and a player
@@ -536,9 +536,9 @@ public partial class PokerHeistGame : IPokerHeistGame
         error = Phase switch
         {
             PokerHeistPhase.Betting => null,
-            PokerHeistPhase.Preparing when PreparingCard == JokersStep => "The betting starts once every joker has been swapped.",
-            PokerHeistPhase.Preparing => "The betting starts once everyone has done the specialist card's step.",
-            _ => "The betting is over for this heist.",
+            PokerHeistPhase.Preparing when PreparingCard == JokersStep => "The betting starts once every joker has been swapped",
+            PokerHeistPhase.Preparing => "The betting starts once everyone has done the specialist card's step",
+            _ => "The betting is over for this heist",
         };
         return error is null;
     }
@@ -550,7 +550,7 @@ public partial class PokerHeistGame : IPokerHeistGame
     {
         ArgumentOutOfRangeException.ThrowIfNegative(player);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, PlayerCount);
-        error = Phase == PokerHeistPhase.Preparing && PreparingCard == card ? null : "That is not possible now.";
+        error = Phase == PokerHeistPhase.Preparing && PreparingCard == card ? null : "That is not possible now";
         return error is null;
     }
 
