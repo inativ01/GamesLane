@@ -35,7 +35,7 @@ The pages have no build step. The `.js` page tests are not run by `dotnet test`,
 - **Changing an English message on the server:** change its key in every file in `GamesLane.Server/wwwroot/lang/`. `TranslationsTests` checks that every translation exists.
 - **Changing a saved session's fields:** saves made by the old code stop loading (`SessionSnapshot.Version`). See the developer guide's [Sessions and seats](docs/developer-guide.md#sessions-and-seats).
 - **Help pages:** change `help.html` and every `help.<code>.html` together, with the same sections.
-- **Source-size table:** recalculate it in the developer guide whenever tracked implementation or test source changes (see AGENTS.md).
+- **Source-size table:** the developer guide's table has its own rules (see [Documents](AGENTS.md#documents) in AGENTS.md).
 
 ## Gotchas
 
