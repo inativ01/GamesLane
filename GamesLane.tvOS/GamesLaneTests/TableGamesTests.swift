@@ -20,6 +20,12 @@ final class TableGamesTests: XCTestCase {
         XCTAssertGreaterThan(withKeyWidth, withoutKeyWidth + code.textSize / 2)
     }
 
+    func testStatusBarLeavesOutThePointerAndHourglass() {
+        XCTAssertEqual(StatusText.clean("👉 Your turn"), "Your turn")
+        XCTAssertEqual(StatusText.clean("⏳ Waiting for Ada"), "Waiting for Ada")
+        XCTAssertEqual(StatusText.clean("Waiting for Ada (X)"), "Waiting for Ada (X)")
+    }
+
     private let four = ["Ada", "Ben", "Cleo", "Dan"]
 
     private func trick(_ cards: [(Int, String)], winner: Int? = nil) -> [String: Any] {

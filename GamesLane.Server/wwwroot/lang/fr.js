@@ -1232,7 +1232,6 @@ TRANSLATIONS.fr = {
     "Concealed out: 200 bonus points.": "Sortie cachée : bonus de 200 points.",
     "Draw from the stock or take the discard pile.": "Pioche ou prends la défausse.",
     "Meld cards or discard one to end your turn.": "Pose des cartes ou défausse-en une pour terminer ton tour.",
-    "Round {round} · Stock: {stock} · Discard pile: {discard}": "Manche {round} · Pioche : {stock} · Défausse : {discard}",
     "Your first meld does not meet the minimum points.": "Ta première combinaison n'atteint pas le minimum de points.",
     "Draw a card before melding.": "Pioche une carte avant de poser une combinaison.",
     "Choose cards from your hand for a valid meld.": "Choisis des cartes de ta main pour former une combinaison valide.",

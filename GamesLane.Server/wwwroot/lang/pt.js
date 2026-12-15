@@ -1233,7 +1233,6 @@ TRANSLATIONS.pt = {
     "Concealed out: 200 bonus points.": "Batida fechada: bônus de 200 pontos.",
     "Draw from the stock or take the discard pile.": "Compre do monte ou pegue o monte de descarte.",
     "Meld cards or discard one to end your turn.": "Baixe cartas ou descarte uma para encerrar sua vez.",
-    "Round {round} · Stock: {stock} · Discard pile: {discard}": "Rodada {round} · Monte: {stock} · Descartes: {discard}",
     "Your first meld does not meet the minimum points.": "Sua primeira combinação não atinge a pontuação mínima.",
     "Draw a card before melding.": "Compre uma carta antes de baixar uma combinação.",
     "Choose cards from your hand for a valid meld.": "Escolha cartas da sua mão para formar uma combinação válida.",

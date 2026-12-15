@@ -15,9 +15,7 @@ struct SpitView: View {
 
     var body: some View {
         let spit = SpitTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(spit.status)) {
-            EmptyView()
-        } content: {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(spit.status))) {
             VStack(spacing: 22) {
                 if let far = game.far {
                     side(spit, far, near: false)

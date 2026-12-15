@@ -11,9 +11,7 @@ struct HeartsView: View {
 
     var body: some View {
         let hearts = HeartsTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(hearts.status)) {
-            EmptyView()
-        } content: {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(hearts.status))) {
             VStack(spacing: 22) {
                 VStack(spacing: 16) {
                     TrickTableView(trick: game.shownTrick, turn: game.phase == "Playing" ? game.turn : nil, state: state, texts: texts,
@@ -73,9 +71,7 @@ struct SpadesView: View {
 
     var body: some View {
         let spades = SpadesTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(spades.status)) {
-            EmptyView()
-        } content: {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(spades.status))) {
             VStack(spacing: 22) {
                 VStack(spacing: 16) {
                     TrickTableView(trick: game.shownTrick, turn: game.acting, state: state, texts: texts, server: server, name: spades.name) { seat in

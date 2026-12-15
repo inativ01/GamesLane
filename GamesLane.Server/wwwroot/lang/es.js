@@ -1232,7 +1232,6 @@ TRANSLATIONS.es = {
     "Concealed out: 200 bonus points.": "Salida oculta: 200 puntos de bonificación.",
     "Draw from the stock or take the discard pile.": "Roba del mazo o toma el montón de descartes.",
     "Meld cards or discard one to end your turn.": "Baja cartas o descarta una para terminar tu turno.",
-    "Round {round} · Stock: {stock} · Discard pile: {discard}": "Ronda {round} · Mazo: {stock} · Descartes: {discard}",
     "Your first meld does not meet the minimum points.": "Tu primera combinación no alcanza el mínimo de puntos.",
     "Draw a card before melding.": "Roba una carta antes de bajar combinaciones.",
     "Choose cards from your hand for a valid meld.": "Elige cartas de tu mano para formar una combinación válida.",

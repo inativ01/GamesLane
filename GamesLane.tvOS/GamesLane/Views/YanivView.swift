@@ -10,9 +10,7 @@ struct YanivView: View {
 
     var body: some View {
         let yaniv = YanivTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(yaniv.status)) {
-            EmptyView()
-        } content: {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(yaniv.status))) {
             VStack(spacing: 22) {
                 VStack(spacing: 18) {
                     piles

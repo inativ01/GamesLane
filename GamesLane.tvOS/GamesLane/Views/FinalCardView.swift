@@ -16,11 +16,7 @@ struct FinalCardView: View {
 
     var body: some View {
         let finalCard = FinalCardTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Self.richText(finalCard.status)) {
-            EmptyView()
-        } extra: {
-            play(finalCard)
-        } content: {
+        GameScreen(state: state, texts: texts, server: server, status: Self.richText(StatusText.clean(finalCard.status))) {
             VStack(spacing: 22) {
                 VStack(spacing: 18) {
                     HStack(spacing: 30) {
@@ -42,6 +38,8 @@ struct FinalCardView: View {
                 }
             }
             .animation(.easeInOut(duration: 0.3), value: game)
+        } extra: {
+            play(finalCard)
         }
     }
 

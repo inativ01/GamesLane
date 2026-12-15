@@ -185,38 +185,53 @@ struct RummyTexts {
     }
 
     /// The cards' size on the table (a CardView's `size`), and on the deck and the discard pile.
-    static let largestCardSize: CGFloat = 60
+    /// The page's card size on a TV (`--rummy-card`, 4.8rem), and the smallest the TV shrinks the cards to.
+    static let largestCardSize: CGFloat = 154
     static let smallestCardSize: CGFloat = 15
     /// The room around each set's cards, and between the sets.
-    static let setPadding: CGFloat = 10
-    static let setSpacing: CGFloat = 18
+    static let setPadding: CGFloat = 13
+    static let setSpacing: CGFloat = 13
+    /// The Classic piles' height beyond their cards (the label and the gap under the info line).
+    static let pilesExtra: CGFloat = 8 + 34 + 13
 
     /// The largest card size, from `largestCardSize` down to `smallestCardSize`, at which the sets (`counts` cards each,
-    /// rows of overlapping cards as RummyCardRow, laid out in rows as FlowLayout) fit `room`.
-    static func tableCardSize(_ counts: [Int], in room: CGSize) -> CGFloat {
+    /// rows of overlapping cards as RummyCardRow, laid out in rows as FlowLayout), and in Classic the piles above them,
+    /// fit `room`.
+    static func tableCardSize(_ counts: [Int], piles: Bool = false, in room: CGSize) -> CGFloat {
         var size = largestCardSize
-        while size > smallestCardSize && !tableFits(counts, size: size, in: room) {
+        while size > smallestCardSize && !tableFits(counts, size: size, piles: piles, in: room) {
             size -= 1
         }
         return size
     }
 
-    private static func tableFits(_ counts: [Int], size: CGFloat, in room: CGSize) -> Bool {
+    /// The height of the sets (and in Classic the piles) at card size `size` in `width`, as `tableCardSize` counts it.
+    static func tableHeight(_ counts: [Int], piles: Bool, size: CGFloat, width: CGFloat) -> CGFloat {
+        let rows = tableRows(counts, size: size, width: width) ?? 0
+        let sets = counts.isEmpty ? 0 : CGFloat(rows) * (3.9 * size + 2 * setPadding) + CGFloat(max(rows - 1, 0)) * setSpacing
+        return sets + (piles ? 3.9 * size + pilesExtra : 0)
+    }
+
+    private static func tableFits(_ counts: [Int], size: CGFloat, piles: Bool, in room: CGSize) -> Bool {
+        tableRows(counts, size: size, width: room.width) != nil && tableHeight(counts, piles: piles, size: size, width: room.width) <= room.height
+    }
+
+    /// The rows the sets take at card size `size` in `width`, or nil when a set is wider than it.
+    private static func tableRows(_ counts: [Int], size: CGFloat, width room: CGFloat) -> Int? {
         var rows = 0
         var x: CGFloat = 0
         for count in counts {
             let width = (2.6 + 0.9 * CGFloat(max(count - 1, 0))) * size + 2 * setPadding
-            if width > room.width {
-                return false
+            if width > room {
+                return nil
             }
-            if rows == 0 || x + setSpacing + width > room.width {
+            if rows == 0 || x + setSpacing + width > room {
                 rows += 1
                 x = width
             } else {
                 x += setSpacing + width
             }
         }
-        let height = CGFloat(rows) * (3.9 * size + 2 * setPadding) + CGFloat(max(rows - 1, 0)) * setSpacing
-        return height <= room.height
+        return rows
     }
 }

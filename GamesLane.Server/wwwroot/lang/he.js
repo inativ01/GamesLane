@@ -1232,7 +1232,6 @@ TRANSLATIONS.he = {
     "Concealed out: 200 bonus points.": "יציאה סגורה: 200 נקודות בונוס.",
     "Draw from the stock or take the discard pile.": "קחו מהקופה או את ערימת ההשלכה.",
     "Meld cards or discard one to end your turn.": "הניחו קלפים או השליכו קלף כדי לסיים את התור.",
-    "Round {round} · Stock: {stock} · Discard pile: {discard}": "סיבוב {round} · קופה: {stock} · ערימת השלכה: {discard}",
     "Your first meld does not meet the minimum points.": "הקבוצה הראשונה לא מגיעה לניקוד המינימלי.",
     "Draw a card before melding.": "קחו קלף לפני הנחת קבוצה.",
     "Choose cards from your hand for a valid meld.": "בחרו קלפים מהיד כדי ליצור קבוצה חוקית.",

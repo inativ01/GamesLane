@@ -10,9 +10,7 @@ struct DominoesView: View {
 
     var body: some View {
         let dominoes = DominoesTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(dominoes.status), contentFillsAvailableHeight: true) {
-            EmptyView()
-        } content: {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(dominoes.status)), contentFillsAvailableHeight: true) {
             VStack(spacing: 22) {
                 VStack(spacing: 18) {
                     if game.style == "AllFives" {

@@ -1232,7 +1232,6 @@ TRANSLATIONS["zh-TW"] = {
     "Concealed out: 200 bonus points.": "暗手出完：獎勵 200 分。",
     "Draw from the stock or take the discard pile.": "從牌堆抽牌或拿取棄牌堆。",
     "Meld cards or discard one to end your turn.": "組合牌或棄掉一張牌來結束回合。",
-    "Round {round} · Stock: {stock} · Discard pile: {discard}": "第 {round} 輪 · 牌堆：{stock} · 棄牌堆：{discard}",
     "Your first meld does not meet the minimum points.": "你的首次組合未達到最低分數。",
     "Draw a card before melding.": "組合前請先抽牌。",
     "Choose cards from your hand for a valid meld.": "請選擇手牌組成有效組合。",

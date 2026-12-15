@@ -13,9 +13,7 @@ struct RichManPoorManView: View {
 
     var body: some View {
         let rich = RichManPoorManTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(rich.status)) {
-            EmptyView()
-        } content: {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(rich.status))) {
             VStack(spacing: 22) {
                 pile(rich)
                 PlayersTable(head: texts.t("Game {n}", ["n": game.gameNumber]), count: game.players.count) {

@@ -1,133 +1,137 @@
 import SwiftUI
 
-/// Rummy as observers see it on the page (rummy.js): the round, the turn timer, the status, the deck and the first
-/// play, in Classic the deck and the discard pile's top card beside the sets on the table with the draft of the player to
-/// play (each a row of overlapping cards showing their corners; cards played this turn outlined in gold, unfinished sets
-/// in red), the last turn, after a round the cards left and the points, and at the bottom the players. The top lines,
-/// the last turn and the players keep their size; the table fills the room between them, its cards as large as fit.
+/// Rummy as observers see it on the page on a TV (rummy.js): on the felt, the deck, the first play and the turn timer,
+/// in Classic the deck and the discard pile's top card, the sets on the table with the draft of the player to play
+/// (each a row of overlapping cards showing their corners; cards played this turn outlined in gold, unfinished sets in
+/// red), the last turn, and after a round every player's cards left with the points; then the players' table. The cards
+/// are as large as fit the screen (as `fitRummy`), up to the page's size on a TV.
 struct RummyView: View {
     let game: RummyState
     let state: SessionState
     let texts: Texts
     let server: URL
+    @State private var fixedHeight: CGFloat = 0
 
     var body: some View {
         let rummy = RummyTexts(game: game, state: state, texts: texts)
+        let showsPiles = game.isClassic && game.phase == "Playing"
         ZStack {
             Theme.background.ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 24) {
-                header(rummy)
-                Text(rummy.status)
-                    .font(.system(size: 34, weight: .semibold))
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.surfaceSoft, in: RoundedRectangle(cornerRadius: 18))
-                Text(rummy.info).font(.system(size: 30, weight: .bold))
-                if game.phase == "Playing" || rummy.game.lastResult == nil {
-                    HStack(alignment: .top, spacing: 36) {
-                        if game.isClassic && game.phase == "Playing" {
-                            CardView(text: nil, size: RummyTexts.largestCardSize)
-                            CardView(text: game.discard.map(RummyState.face), size: RummyTexts.largestCardSize)
-                                .opacity(game.discard == nil ? 0.3 : 1)
+            VStack(spacing: 20) {
+                ScreenTop(state: state, texts: texts, server: server, status: Text(StatusText.clean(rummy.status)))
+                GeometryReader { geometry in
+                    let width = geometry.size.width - 2 * 19
+                    let room = CGSize(width: width, height: max(geometry.size.height - fixedHeight, 0))
+                    let size = RummyTexts.tableCardSize(game.table.map(\.cards.count), piles: showsPiles, in: room)
+                    VStack(spacing: 13) {
+                        VStack(spacing: 13) {
+                            info(rummy)
+                            if showsPiles {
+                                HStack(spacing: 38) {
+                                    pile(CardView(text: nil, size: size), label: texts.t("Deck: {n}", ["n": game.deck]))
+                                    pile(CardView(text: game.discard.map(RummyState.face), size: size).opacity(game.discard == nil ? 0.3 : 1),
+                                         label: texts.t("Discard pile"))
+                                }
+                                .environment(\.layoutDirection, .leftToRight)
+                            }
+                            if game.phase == "Playing" || game.lastResult == nil {
+                                table(rummy, size: size)
+                            }
+                            if let message = rummy.message {
+                                Text(message).font(.system(size: 32)).foregroundStyle(Color.feltInk).multilineTextAlignment(.center)
+                            }
+                            if game.phase != "Playing", let result = game.lastResult {
+                                results(rummy, result)
+                            }
                         }
-                        table(rummy)
+                        .frame(maxWidth: .infinity)
+                        .felt(horizontal: 19, vertical: 13)
+                        players(rummy)
                     }
-                } else if let result = game.lastResult {
-                    FitToScreen {
-                        results(rummy, result).frame(width: 1700, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                        fixedHeight = height - RummyTexts.tableHeight(game.table.map(\.cards.count), piles: showsPiles, size: size, width: width)
                     }
                 }
-                if let message = rummy.message {
-                    Text(message).font(.system(size: 30)).foregroundStyle(Theme.muted)
-                }
-                players(rummy)
+                .padding(.horizontal, 30)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .foregroundStyle(Theme.ink)
-            .padding(.horizontal, 20)
             .animation(.easeInOut(duration: 0.25), value: game)
         }
     }
 
-    private func header(_ rummy: RummyTexts) -> some View {
-        GameHeader(state: state, texts: texts, server: server) {
-            Spacer()
-            Text(rummy.round)
-                .font(.system(size: 34, weight: .bold))
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                if let left = rummy.secondsLeft(at: context.date) {
-                    Text(RummyTexts.clock(left, paused: rummy.isPaused))
-                        .font(.system(size: 40, weight: .heavy).monospacedDigit())
-                        .foregroundStyle(left <= 10 && !rummy.isPaused ? Theme.red : Theme.ink)
-                }
-            }
+    // The deck, the first play and the turn timer, in red in the turn's last 10 seconds.
+    private func info(_ rummy: RummyTexts) -> some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let left = rummy.secondsLeft(at: context.date)
+            Text(([rummy.info] + (left.map { [RummyTexts.clock($0, paused: rummy.isPaused)] } ?? [])).joined(separator: " · "))
+                .font(.system(size: 32, weight: .bold).monospacedDigit())
+                .foregroundStyle(left.map { $0 <= 10 && !rummy.isPaused } == true ? Color(hex: 0xFF6B6B) : .white)
+                .multilineTextAlignment(.center)
         }
+    }
+
+    private func pile(_ card: some View, label: String) -> some View {
+        VStack(spacing: 8) {
+            card
+            Text(label).font(.system(size: 27))
+        }
+        .foregroundStyle(.white)
     }
 
     private func players(_ rummy: RummyTexts) -> some View {
-        FlowLayout(spacing: 18) {
+        PlayersTable(head: rummy.round, count: game.players.count) {
             ForEach(game.players, id: \.seat) { player in
-                let turn = game.phase == "Playing" && game.turn == player.seat
-                HStack(spacing: 14) {
-                    SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 40)
-                    Text("🂠 \(player.cardCount)")
+                PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat) {
+                    SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 36)
                     if !player.opened && game.opening > 0 {
-                        Text(texts.t("Not opened")).foregroundStyle(Theme.muted)
+                        Tag(text: texts.t("Not opened"))
                     }
+                } end: {
+                    Text("🂠 \(player.cardCount)").foregroundStyle(Theme.muted)
                     Text(texts.t("{n} points", ["n": player.score])).bold()
                 }
-                .font(.system(size: 28, weight: .semibold))
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(turn ? Theme.gold : Theme.line, lineWidth: turn ? 4 : 2))
             }
         }
     }
 
-    private func table(_ rummy: RummyTexts) -> some View {
-        let marked = rummy.marked
-        return GeometryReader { geometry in
-            if game.table.isEmpty {
-                Text(texts.t("No sets on the table yet.")).font(.system(size: 30)).foregroundStyle(Theme.muted)
-            } else {
-                let size = RummyTexts.tableCardSize(game.table.map(\.cards.count), in: geometry.size)
-                FlowLayout(spacing: RummyTexts.setSpacing) {
-                    ForEach(Array(game.table.enumerated()), id: \.offset) { _, set in
-                        RummyCardRow(cards: set.cards, size: size, marked: marked)
-                            .padding(RummyTexts.setPadding)
-                            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(set.valid ? Color.clear : Color(hex: 0xE53935), lineWidth: 4))
-                    }
+    @ViewBuilder
+    private func table(_ rummy: RummyTexts, size: CGFloat) -> some View {
+        if game.table.isEmpty {
+            Text(texts.t("No sets on the table yet.")).font(.system(size: 32)).foregroundStyle(.white.opacity(0.8))
+                .padding(.vertical, 19)
+        } else {
+            let marked = rummy.marked
+            FlowLayout(spacing: RummyTexts.setSpacing, centered: true) {
+                ForEach(Array(game.table.enumerated()), id: \.offset) { _, set in
+                    RummyCardRow(cards: set.cards, size: size, marked: marked)
+                        .padding(RummyTexts.setPadding)
+                        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(set.valid ? Color.clear : Color(hex: 0xE53935), lineWidth: 4))
                 }
-                .frame(width: geometry.size.width, alignment: .leading)
             }
         }
     }
 
+    // After a round, a line per player (`trickResult` in tricks.js): the player, their cards left and their penalty,
+    // the round's winner, and the points.
     private func results(_ rummy: RummyTexts, _ result: RummyState.Result) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(spacing: 10) {
             ForEach(result.players, id: \.seat) { player in
-                HStack(spacing: 16) {
+                TrickResultRow(points: rummy.points(player)) {
                     SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 34)
-                        .frame(width: 280, alignment: .leading)
-                    RummyCardRow(cards: player.cards, size: 18, marked: [])
-                    Text(texts.t("Left: {n}", ["n": player.penalty])).foregroundStyle(Theme.muted)
+                    CardRow(cards: player.cards.map(RummyState.face), size: 18, spacing: 4)
+                    Tag(text: texts.t("Left: {n}", ["n": player.penalty]))
+                } tags: {
                     if result.winnerSeat == player.seat {
-                        Text(texts.t("Rummy!")).bold().foregroundStyle(Theme.green)
-                    } else if result.blocked && player.points > 0 {
-                        Text(texts.t("Lowest cards")).bold().foregroundStyle(Theme.green)
+                        Tag(text: texts.t("Rummy!"), kind: .finished)
+                    }
+                    if result.blocked && player.points > 0 {
+                        Tag(text: texts.t("Lowest cards"), kind: .finished)
                     }
                     if game.winners.contains(player.seat) {
-                        Text("🏆 \(texts.t("Winner"))").bold()
+                        Tag(text: "🏆 \(texts.t("Winner"))", kind: .finished)
                     }
-                    Spacer()
-                    Text(rummy.points(player)).bold()
                 }
-                .font(.system(size: 26, weight: .semibold))
-                .padding(12)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
             }
         }
     }
@@ -152,9 +156,12 @@ struct RummyCardRow: View {
     }
 }
 
-/// Lays its views out in rows from the start, moving to the next row when a view does not fit the width offered.
+/// Lays its views out in rows from the start (or centred), moving to the next row when a view does not fit the width
+/// offered.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 12
+    /// Whether each row is centred in the width, as `justify-content: center`.
+    var centered = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let rows = rows(subviews, width: proposal.width ?? .infinity)
@@ -166,7 +173,7 @@ struct FlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
         for row in rows(subviews, width: bounds.width) {
-            var x = bounds.minX
+            var x = centered ? bounds.minX + (bounds.width - row.width) / 2 : bounds.minX
             for index in row.indices {
                 let size = subviews[index].sizeThatFits(.unspecified)
                 subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
