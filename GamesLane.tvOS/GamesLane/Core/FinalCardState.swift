@@ -176,9 +176,10 @@ struct FinalCardTexts {
         game.events.map(eventText).sentences
     }
 
-    /// The other players beside the piles: up to 5 on the right; with more, split evenly between the left and the right.
-    var sides: (left: [FinalCardState.Player], right: [FinalCardState.Player]) {
-        let right = game.players.count > 5 ? (game.players.count + 1) / 2 : game.players.count
-        return (Array(game.players.dropFirst(right)), Array(game.players.prefix(right)))
+    /// The players beside the piles, all at the start of the screen (its end in Hebrew); with more than 5, the second half
+    /// at the other end.
+    var sides: (start: [FinalCardState.Player], end: [FinalCardState.Player]) {
+        let start = game.players.count > 5 ? (game.players.count + 1) / 2 : game.players.count
+        return (Array(game.players.prefix(start)), Array(game.players.dropFirst(start)))
     }
 }

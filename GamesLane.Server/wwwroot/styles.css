@@ -5766,6 +5766,43 @@ main.final-card {
     display: none;
 }
 
+.final-card-tv-hand {
+    display: none;
+}
+
+/* On a TV, the players beside the piles also show their points, and the hand's number is at the top of the felt, at
+   its start; the players' table is left out, so the cards are larger. */
+html.tv-display main.final-card {
+    max-width: none;
+}
+
+html.tv-display main.final-card #game-screen > .rp-table {
+    display: none;
+}
+
+html.tv-display main.final-card .rp-top {
+    position: relative;
+}
+
+html.tv-display .final-card-tv-hand {
+    display: block;
+    position: absolute;
+    inset-block-start: 0.6rem;
+    inset-inline-start: 0.9rem;
+    color: #e9f2ea;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+html.tv-display .final-card-side ol {
+    gap: 0.5rem;
+    font-size: 1.3rem;
+}
+
+html.tv-display .final-card-pile .card {
+    font-size: calc(12vh * var(--card-fit, 1));
+}
+
 .final-card-pile-cards {
     display: flex;
     align-items: center;
@@ -6764,13 +6801,14 @@ main.spit {
     display: contents;
 }
 
-/* A landscape screen: a player's name on one line and their cards (and call) on the next are beside their piles, at the
-   screen's start (at its end in a right-to-left language), with the same room on the other side to keep the piles
+/* A landscape screen: a player's name on one line and their cards (and call) on the next are at the screen's start (at
+   its end in a right-to-left language), beside their piles, with the same room on the other side to keep the piles
    centred. */
 @media (orientation: landscape) {
     .spit-player {
-        --spit-head: 9rem;
+        --spit-head: 10rem;
         flex-direction: row;
+        align-self: stretch;
         gap: 1rem;
     }
 
@@ -6789,6 +6827,10 @@ main.spit {
         gap: 0.2rem;
     }
 
+    .spit-row {
+        flex: 1;
+    }
+
     .spit-sub {
         display: flex;
         flex-wrap: wrap;
@@ -6802,7 +6844,6 @@ main.spit {
 
     [dir="rtl"] .spit-head {
         order: 1;
-        align-items: flex-end;
     }
 }
 
