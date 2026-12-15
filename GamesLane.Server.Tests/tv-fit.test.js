@@ -100,3 +100,8 @@ test("on a TV the trick-taking games' players table is a column at the start, a 
         assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} #game-screen > \\.rp-table[^{]*\\{\\s*grid-column: 1;`));
     }
 });
+
+test("on a TV the names above the left and right players' cards are centered over them", () => {
+    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+    assert.match(styles, /html\.tv-display \.trick-table\.names-above \.trick-place:is\(\.trick-left, \.trick-right\) \.trick-player\s*\{[^}]*left: 50%;[^}]*transform: translateX\(-50%\);/);
+});
