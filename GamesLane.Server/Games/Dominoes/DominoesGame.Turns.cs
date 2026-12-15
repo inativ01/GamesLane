@@ -90,12 +90,16 @@ public partial class DominoesGame
         }
 
         List<(int Target, int End)> ends = [];
+        var lone = _line.Count == 1 && _line[0].IsDouble;
         if (_spinner is null || _line.Count != 1)
         {
             ends.Add((0, _line[0].Left));
         }
 
-        ends.Add((1, _line[^1].Right));
+        if (_spinner is not null || !lone)
+        {
+            ends.Add((1, _line[^1].Right));
+        }
         if (_spinner is { } spinner && _line.Count > 2
             && !(_line[0].IsDouble && _line[0].Left == spinner)
             && !(_line[^1].IsDouble && _line[^1].Left == spinner))

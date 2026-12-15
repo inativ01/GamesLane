@@ -268,13 +268,13 @@ public class DominoesGameTests
         AssertRefused(game.TryPlay(1, Tile.Parse("2-2"), 0, out error), error, "You do not have that tile.");
 
         Assert.True(game.TryPlay(1, Tile.Parse("6-6"), 0, out error), error);
-        Assert.Equal([new DominoesMove(Tile.Parse("0-6"), 0), new DominoesMove(Tile.Parse("0-6"), 1)], game.Moves(0));
-        AssertRefused(game.TryPlay(0, Tile.Parse("0-1"), 1, out error), error, "That tile does not match there.");
-        Assert.True(game.TryPlay(0, Tile.Parse("0-6"), 1, out error), error);
-        Assert.True(game.TryPlay(1, Tile.Parse("1-6"), 0, out error), error);
+        Assert.Equal([new DominoesMove(Tile.Parse("0-6"), 0)], game.Moves(0));
+        AssertRefused(game.TryPlay(0, Tile.Parse("0-1"), 0, out error), error, "That tile does not match there.");
+        Assert.True(game.TryPlay(0, Tile.Parse("0-6"), 0, out error), error);
+        Assert.True(game.TryPlay(1, Tile.Parse("1-6"), 1, out error), error);
 
-        Assert.Equal(["1-6", "6-6", "6-0"], game.Line.Select(t => t.ToString()));
-        Assert.Equal(new DominoesAction(1, DominoesActionKind.Played, Tile.Parse("1-6"), 0), game.LastAction);
+        Assert.Equal(["0-6", "6-6", "6-1"], game.Line.Select(t => t.ToString()));
+        Assert.Equal(new DominoesAction(1, DominoesActionKind.Played, Tile.Parse("1-6"), 1), game.LastAction);
     }
 
     [Fact]
