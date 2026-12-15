@@ -112,3 +112,8 @@ test("on a TV the game's name and code are lighter, and the QR code has no paddi
     assert.match(styles, /html\.tv-display \.code strong\s*\{\s*font-weight: 650;/);
     assert.match(styles, /html\.tv-display \.tv-code-qr\s*\{[^}]*padding: 0;/);
 });
+
+test("a TV's lobby has no buttons: its seats have no actions and an empty seat has no plus sign", () => {
+    assert.match(source, /function seatActions\(state, seat\) \{\s*if \(tvDisplay\) return \[\];/);
+    assert.match(source, /iconElement\(info \? info\.icon : tvDisplay \? "" : "\+", "seat-avatar"\)/);
+});

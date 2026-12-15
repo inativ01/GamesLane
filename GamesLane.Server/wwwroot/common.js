@@ -2750,6 +2750,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     }
 
     function seatActions(state, seat) {
+        if (tvDisplay) return [];
         const info = state.seats[seat];
         if (view.isMe(seat)) {
             return [state.isPublic ? { text: t("Exit to main lobby"), run: leaveGame } : { text: t("Leave seat"), run: () => act("LeaveSeat", seat) }];
@@ -2775,7 +2776,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         tile.classList.toggle("mine", view.isMe(seat));
         tile.classList.toggle("away", Boolean(info && info.status !== "Present"));
 
-        const avatar = iconElement(info ? info.icon : "+", "seat-avatar");
+        const avatar = iconElement(info ? info.icon : tvDisplay ? "" : "+", "seat-avatar");
         const name = document.createElement("span");
         name.className = "seat-name";
         name.textContent = info ? info.name : t("Empty seat");

@@ -7178,6 +7178,10 @@ html.tv-display .tv-lobby-players .seat-avatar {
     line-height: 1.7rem;
 }
 
+html.tv-display .tv-lobby-players .seat.empty .seat-avatar {
+    visibility: hidden;
+}
+
 html.tv-display .tv-lobby-players .seat-name {
     font-size: 1.5rem;
 }
