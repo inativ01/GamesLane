@@ -167,7 +167,7 @@ function statusText(game, state, view) {
         return `🏆 ${game.winners.map((seat) => aboutSeat(state, view, seat, "You win!", "{name} wins!")).join(" ")}`;
     }
     if (game.phase === "RoundOver") {
-        return `🏁 ${t("Round {n} is over.", { n: game.roundNumber })}`;
+        return `🏁 ${t("Round {n} is over", { n: game.roundNumber })}`;
     }
     const hand = handToPlay(game, view);
     if (!hand) {
@@ -175,13 +175,13 @@ function statusText(game, state, view) {
     }
     const prefix = view.mySeats.length > 1 ? `${trickPlayerName(state, hand.seat)}: ` : "";
     const action = isClassic(game)
-        ? (!game.hasDrawn ? t("Draw from the deck, or take the top card of the discard pile.")
-            : picked.card ? t("Tap a set or New set to play the card, or the discard pile to discard it.")
-            : t("Lay down sets or add to them, then discard a card."))
-        : picked.card ? t("Tap a set, New set or your hand to put the card there.")
-        : game.changed ? t("Change the table, then end your turn.")
-        : game.deck > 0 ? t("Play cards from your hand, or draw a card.")
-        : t("Play cards from your hand, or pass.");
+        ? (!game.hasDrawn ? t("Draw from the deck, or take the top card of the discard pile")
+            : picked.card ? t("Tap a set or New set to play the card, or the discard pile to discard it")
+            : t("Lay down sets or add to them, then discard a card"))
+        : picked.card ? t("Tap a set, New set or your hand to put the card there")
+        : game.changed ? t("Change the table, then end your turn")
+        : game.deck > 0 ? t("Play cards from your hand, or draw a card")
+        : t("Play cards from your hand, or pass");
     return `👉 ${prefix}${action}`;
 }
 
@@ -191,34 +191,34 @@ function messageText(game, state, view) {
     const name = trickPlayerName(state, game.turn);
     if (!view.isMe(game.turn) && game.changed) return t("{name} is changing the table…", { name });
     if (!view.isMe(game.turn) && game.hasDrawn) {
-        return game.tookDiscard ? t("{name} took {card} from the discard pile.", { name, card: cardName(game.tookDiscard) })
-            : t("{name} drew a card.", { name });
+        return game.tookDiscard ? t("{name} took {card} from the discard pile", { name, card: cardName(game.tookDiscard) })
+            : t("{name} drew a card", { name });
     }
     const action = game.lastAction;
     if (!action) return "";
     const say = (you, other, values) => aboutSeat(state, view, action.seat, you, other, values);
     const values = { n: action.cards, card: action.discard ? cardName(action.discard) : "" };
     switch (action.kind) {
-        case "Played": return say("You played {n} cards.", "{name} played {n} cards.", values);
-        case "Drew": return say("You drew a card.", "{name} drew a card.");
-        case "Passed": return say("You passed.", "{name} passed.");
+        case "Played": return say("You played {n} cards", "{name} played {n} cards", values);
+        case "Drew": return say("You drew a card", "{name} drew a card");
+        case "Passed": return say("You passed", "{name} passed");
         case "Discarded": return action.cards > 0
-            ? say("You played {n} cards and discarded {card}.", "{name} played {n} cards and discarded {card}.", values)
-            : say("You discarded {card}.", "{name} discarded {card}.", values);
+            ? say("You played {n} cards and discarded {card}", "{name} played {n} cards and discarded {card}", values)
+            : say("You discarded {card}", "{name} discarded {card}", values);
         case "TimedOut": return timedOutText(action, say, values);
-        default: return say("Your turn was skipped.", "{name}'s turn was skipped.");
+        default: return say("Your turn was skipped", "{name}'s turn was skipped");
     }
 }
 
 // A timed-out turn: the play kept and the card discarded, or the card taken.
 function timedOutText(action, say, values) {
     if (action.cards > 0 && action.discard) {
-        return say("Your time ran out: you played {n} cards and discarded {card}.", "{name}'s time ran out: they played {n} cards and discarded {card}.", values);
+        return say("Your time ran out: you played {n} cards and discarded {card}", "{name}'s time ran out: they played {n} cards and discarded {card}", values);
     }
-    if (action.cards > 0) return say("Your time ran out: you played {n} cards.", "{name}'s time ran out: they played {n} cards.", values);
-    if (action.discard) return say("Your time ran out: you discarded {card}.", "{name}'s time ran out: they discarded {card}.", values);
-    if (action.drawn > 0) return say("Your time ran out: you drew a card.", "{name}'s time ran out: they drew a card.");
-    return say("Your time ran out.", "{name}'s time ran out.");
+    if (action.cards > 0) return say("Your time ran out: you played {n} cards", "{name}'s time ran out: they played {n} cards", values);
+    if (action.discard) return say("Your time ran out: you discarded {card}", "{name}'s time ran out: they discarded {card}", values);
+    if (action.drawn > 0) return say("Your time ran out: you drew a card", "{name}'s time ran out: they drew a card");
+    return say("Your time ran out", "{name}'s time ran out");
 }
 
 // The sound of a card for every turn ended and every card drawn, once (not when the page opens).
@@ -237,7 +237,7 @@ function renderInfo(game, myTurn) {
         parts.push(t("First play: {n} of {total} points", { n: game.draftValue, total: game.opening }));
     }
     if (game.phase === "Playing" && game.openingRequiresRun && turnPlayer && !turnPlayer.opened) {
-        parts.push(t("Your first play must include a run."));
+        parts.push(t("Your first play must include a run"));
     }
     const ends = game.phase === "Playing" && game.turnEndsAt ? Date.parse(game.turnEndsAt) : null;
     const paused = game.phase === "Playing" ? game.turnPausedSeconds ?? null : null;
@@ -312,7 +312,7 @@ function renderTable(game, state, view) {
         newSet.dataset.rummyTarget = String(NEW_SET);
         sets.push(newSet);
     }
-    if (sets.length === 0) sets.push(el("p", "rummy-empty", t("No sets on the table yet.")));
+    if (sets.length === 0) sets.push(el("p", "rummy-empty", t("No sets on the table yet")));
     $("rummy-table").replaceChildren(...sets);
 }
 

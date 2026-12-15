@@ -13,8 +13,8 @@ struct HeartsTexts {
     var status: String {
         switch game.phase {
         case "GameOver": return "🏆 " + game.winners.map { texts.t("{name} wins!", ["name": name($0)]) }.joined(separator: " ")
-        case "HandOver": return "🏁 " + texts.t("Hand {n} is over.", ["n": game.handNumber])
-        case "Passing": return "⏳ " + texts.t("Waiting for the others to pass their cards.")
+        case "HandOver": return "🏁 " + texts.t("Hand {n} is over", ["n": game.handNumber])
+        case "Passing": return "⏳ " + texts.t("Waiting for the others to pass their cards")
         default: return "⏳ " + texts.t("Waiting for {name}", ["name": name(game.turn)])
         }
     }
@@ -25,9 +25,9 @@ struct HeartsTexts {
             return ""
         }
         if game.pass == "Hold" && game.trick.cards.isEmpty && game.lastTrick == nil {
-            return texts.t("No passing in this hand.")
+            return texts.t("No passing in this hand")
         }
-        return game.lastTrickWinner.map { texts.t("{name} won the trick.", ["name": name($0)]) } ?? ""
+        return game.lastTrickWinner.map { texts.t("{name} won the trick", ["name": name($0)]) } ?? ""
     }
 
     var head: String {
@@ -65,8 +65,8 @@ struct SpadesTexts {
     var status: String {
         switch game.phase {
         case "GameOver": return "🏆 " + texts.t("{name} win!", ["name": teamNames(game.winner ?? 0)])
-        case "HandOver": return "🏁 " + texts.t("Hand {n} is over.", ["n": game.handNumber])
-        case "Bidding": return "⏳ " + texts.t("Waiting for {name} to bid.", ["name": name(game.bidder)])
+        case "HandOver": return "🏁 " + texts.t("Hand {n} is over", ["n": game.handNumber])
+        case "Bidding": return "⏳ " + texts.t("Waiting for {name} to bid", ["name": name(game.bidder)])
         default: return "⏳ " + texts.t("Waiting for {name}", ["name": name(game.turn)])
         }
     }
@@ -75,7 +75,7 @@ struct SpadesTexts {
         guard game.phase == "Playing" else {
             return ""
         }
-        return game.lastTrickWinner.map { texts.t("{name} won the trick.", ["name": name($0)]) } ?? ""
+        return game.lastTrickWinner.map { texts.t("{name} won the trick", ["name": name($0)]) } ?? ""
     }
 
     var head: String {

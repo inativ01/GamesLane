@@ -21,11 +21,11 @@ public class TrickTakingGameTests
     {
         var game = new PlainGame(null, Stacked("2♣ 3♣ 4♣ 5♥", "6♣ 2♦ 7♣", "8♣ 9♣", "10♣"));
 
-        AssertRefused(game.TryPlay(1, Card("6♣"), out var error), error, "It is not your turn.");
-        AssertRefused(game.TryPlay(0, Card("6♣"), out error), error, "You do not have that card.");
+        AssertRefused(game.TryPlay(1, Card("6♣"), out var error), error, "It is not your turn");
+        AssertRefused(game.TryPlay(0, Card("6♣"), out error), error, "You do not have that card");
         Assert.True(game.TryPlay(0, Card("2♣"), out error), error);
         Assert.Equal(Cards("6♣ 7♣"), game.Playable(1));
-        AssertRefused(game.TryPlay(1, Card("2♦"), out error), error, "You must follow suit.");
+        AssertRefused(game.TryPlay(1, Card("2♦"), out error), error, "You must follow suit");
         Assert.Empty(game.Playable(0));
     }
 
@@ -57,7 +57,7 @@ public class TrickTakingGameTests
         Assert.Equal(Cards("A♣ 2♦ 2♠ 2♥"), game.LastTrick.Cards.Select(c => c.Card));
         Assert.Equal(Cards("A♣ 2♦ 2♠ 2♥"), game.Won(2));
         Assert.Empty(game.Trick);
-        AssertRefused(game.TryNextHand(1, out error), error, "This hand is not finished yet.");
+        AssertRefused(game.TryNextHand(1, out error), error, "This hand is not finished yet");
 
         PlayOut(game);
         Assert.False(game.IsPlaying);

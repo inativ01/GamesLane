@@ -9,9 +9,9 @@ const PASS_COUNT = 3;
 const TABLE_SHOWN_KEY = "hearts.tableShown";
 const TABLE_IDS = { head: "hearts-hand-number", toggle: "hearts-toggle-table", body: "hearts-table-body", players: "hearts-players" };
 const PASS_TEXTS = {
-    Left: "Pass 3 cards to the left, to {name}.",
-    Right: "Pass 3 cards to the right, to {name}.",
-    Across: "Pass 3 cards across, to {name}.",
+    Left: "Pass 3 cards to the left, to {name}",
+    Right: "Pass 3 cards to the right, to {name}",
+    Across: "Pass 3 cards across, to {name}",
 };
 
 // The cards chosen to pass in a hand: the seat, its cards when chosen (so a new deal clears them), and the cards.
@@ -40,25 +40,25 @@ function statusText(game, state, view) {
         return `🏆 ${game.winners.map((seat) => aboutSeat(state, view, seat, "You win!", "{name} wins!")).join(" ")}`;
     }
     if (game.phase === "HandOver") {
-        return `🏁 ${t("Hand {n} is over.", { n: game.handNumber })}`;
+        return `🏁 ${t("Hand {n} is over", { n: game.handNumber })}`;
     }
     const hands = myHands(game, view);
     if (game.phase === "Passing") {
         const hand = hands.find((h) => !h.passed);
         return hand
             ? `👉 ${view.mySeats.length > 1 ? `${trickPlayerName(state, hand.seat)}: ` : ""}${t(PASS_TEXTS[game.pass], { name: trickPlayerName(state, hand.passTo) })}`
-            : `⏳ ${t("Waiting for the others to pass their cards.")}`;
+            : `⏳ ${t("Waiting for the others to pass their cards")}`;
     }
     const hand = hands.find((h) => h.seat === game.turn);
     return hand
-        ? `👉 ${view.mySeats.length > 1 ? `${trickPlayerName(state, hand.seat)}: ` : ""}${t("Play a card.")}`
+        ? `👉 ${view.mySeats.length > 1 ? `${trickPlayerName(state, hand.seat)}: ` : ""}${t("Play a card")}`
         : `⏳ ${t("Waiting for {name}", { name: trickPlayerName(state, game.turn) })}`;
 }
 
 // Under the table: who won the last trick, or that the cards are not passed in this hand.
 function messageText(game, state, view) {
     if (game.phase === "Playing" && game.pass === "Hold" && game.trick.cards.length === 0 && !game.lastTrick) {
-        return t("No passing in this hand.");
+        return t("No passing in this hand");
     }
     return game.phase === "Playing" ? lastTrickText(game, state, view) : "";
 }
@@ -149,9 +149,9 @@ function handPanel(game, state, view, hand) {
         pass.disabled = picks.length !== PASS_COUNT;
         foot.push(pass);
     } else if (passed.length > 0) {
-        foot.push(el("p", "hint", t("You passed {cards}.", { cards: passed.join(" ") })));
+        foot.push(el("p", "hint", t("You passed {cards}", { cards: passed.join(" ") })));
     } else if (received.length > 0) {
-        foot.push(el("p", "hint", t("You received {cards}.", { cards: received.join(" ") })));
+        foot.push(el("p", "hint", t("You received {cards}", { cards: received.join(" ") })));
     }
     return trickHand(state, view, hand, {
         cards: hand.cards.filter((card) => !passed.includes(card)),

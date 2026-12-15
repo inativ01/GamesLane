@@ -29,11 +29,11 @@ public class BackgammonGameTests
         var game = new BackgammonGame(rollDie: Dice(4, 4, 5, 2, 6, 1));
         Assert.Equal(BackgammonPhase.Opening, game.Phase);
         Assert.False(game.TryMove(White, 13, 9, out var error));
-        Assert.Equal("First roll your die to see who starts.", error);
+        Assert.Equal("First roll your die to see who starts", error);
 
         Assert.True(game.TryRoll(White, out error), error);
         Assert.False(game.TryRoll(White, out error));
-        Assert.Equal("You have rolled your die. Waiting for the other player.", error);
+        Assert.Equal("You have rolled your die. Waiting for the other player", error);
         Assert.True(game.TryRoll(Black, out error), error);
         Assert.Equal((BackgammonPhase.Opening, 4, 4), (game.Phase, game.OpeningDice[0], game.OpeningDice[1]));
 
@@ -47,9 +47,9 @@ public class BackgammonGameTests
         Assert.Equal(4, game.Rolls);
         Assert.False(game.CanDouble);
         Assert.False(game.TryDouble(Black, out error));
-        Assert.Equal("Nobody may double before the first turn.", error);
+        Assert.Equal("Nobody may double before the first turn", error);
         Assert.False(game.TryRoll(White, out error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
 
         Assert.True(game.TryRoll(Black, out error), error);
         Assert.Equal((Black, BackgammonPhase.Moving), (game.Turn, game.Phase));
@@ -105,16 +105,16 @@ public class BackgammonGameTests
         var game = Opened(rollDie: Dice(6, 1, 3, 3));
 
         Assert.False(game.TryMove(Black, 13, 7, out var error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
         Assert.False(game.TryRoll(White, out error));
-        Assert.Equal("You have already rolled.", error);
+        Assert.Equal("You have already rolled", error);
         game.TryMove(White, 13, 7, out _);
         game.TryMove(White, 8, 7, out _);
         Assert.False(game.TryMove(White, 6, 5, out error));
-        Assert.Equal("You have used your dice. End your turn.", error);
+        Assert.Equal("You have used your dice. End your turn", error);
         game.TryEndTurn(White, out _);
         Assert.False(game.TryMove(Black, 13, 10, out error));
-        Assert.Equal("Roll the dice first.", error);
+        Assert.Equal("Roll the dice first", error);
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public class BackgammonGameTests
 
         Assert.DoesNotContain(game.CombinedMoves, m => (m.From, m.To) == (13, 5));
         Assert.False(game.TryMove(White, 13, 5, out var error));
-        Assert.Equal("That move is not allowed.", error);
+        Assert.Equal("That move is not allowed", error);
     }
 
     [Fact]
@@ -300,7 +300,7 @@ public class BackgammonGameTests
 
         Assert.True(game.IsMatchOver);
         Assert.False(game.TryNextGame(1, out var error));
-        Assert.Equal("The match is over.", error);
+        Assert.Equal("The match is over", error);
     }
 
     [Fact]
@@ -335,7 +335,7 @@ public class BackgammonGameTests
         Assert.Equal((Black, BackgammonPhase.Rolling), (game.Turn, game.Phase));
         Assert.False(game.CanDouble);
         Assert.False(game.TryDouble(Black, out error));
-        Assert.Equal("The other player owns the cube.", error);
+        Assert.Equal("The other player owns the cube", error);
     }
 
     [Fact]
@@ -360,7 +360,7 @@ public class BackgammonGameTests
 
         Assert.False(game.CanDouble);
         Assert.False(game.TryDouble(Black, out var error));
-        Assert.Equal("This match is played without the doubling cube.", error);
+        Assert.Equal("This match is played without the doubling cube", error);
     }
 
     [Fact]
@@ -381,7 +381,7 @@ public class BackgammonGameTests
         Assert.True(game.IsCrawford);
         PlayOpening(game);
         Assert.False(game.TryDouble(Black, out var error));
-        Assert.Equal("Nobody may double in the Crawford game.", error);
+        Assert.Equal("Nobody may double in the Crawford game", error);
     }
 
     [Fact]

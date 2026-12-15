@@ -62,13 +62,13 @@ public partial class TranslationsTests
     {
         string[] texts =
         [
-            "Empty", "That pit is outside the board.", "That pit is empty.",
-            "That square is outside the board.", "That is not your piece.",
-            "You must remove an opponent's piece first.", "You cannot place a piece now.",
-            "That point is not empty.", "You must place all your pieces first.",
-            "You can only move to an adjacent point.", "You have not formed a mill.",
-            "That is not an opponent's piece.",
-            "You cannot remove a piece in a mill while another piece is outside a mill.",
+            "Empty", "That pit is outside the board", "That pit is empty",
+            "That square is outside the board", "That is not your piece",
+            "You must remove an opponent's piece first", "You cannot place a piece now",
+            "That point is not empty", "You must place all your pieces first",
+            "You can only move to an adjacent point", "You have not formed a mill",
+            "That is not an opponent's piece",
+            "You cannot remove a piece in a mill while another piece is outside a mill",
         ];
         foreach (var code in Translated)
         {
@@ -346,7 +346,7 @@ public partial class TranslationsTests
         Assert.Contains("<details class=\"profile-fold profile-tvs\" data-tvs>", profile);
         Assert.Contains("section.open = pairing || Boolean(sessionStorage.getItem(WATCH_TV_KEY));", common);
 
-        string[] texts = ["Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it.",
+        string[] texts = ["Pair a TV with the code it shows, then turn on Watch on TV: the games you open in this tab also show on it",
             "Pair a TV", "Watching on {name}", "{n} paired", "Close", "Save", "Cancel"];
         foreach (var code in Translated)
         {

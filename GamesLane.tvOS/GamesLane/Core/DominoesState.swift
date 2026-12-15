@@ -139,7 +139,7 @@ struct DominoesTexts {
             return "🏆 " + (game.teams
                 ? texts.t("{names} win the game!", ["names": game.winners.map(sideNames).joined(separator: ", ")])
                 : game.winners.map { texts.t("{name} wins!", ["name": name(game.seats($0).first ?? 0)]) }.joined(separator: " "))
-        case "RoundOver": return "🏁 " + texts.t("Round {n} is over.", ["n": game.roundNumber])
+        case "RoundOver": return "🏁 " + texts.t("Round {n} is over", ["n": game.roundNumber])
         default: return "⏳ " + texts.t("Waiting for {name}", ["name": name(game.turn)])
         }
     }
@@ -150,10 +150,10 @@ struct DominoesTexts {
         }
         let values: [String: Any] = ["name": name(action.seat), "tile": action.tile ?? "", "n": action.points]
         switch action.kind {
-        case "Played": return texts.t(action.points > 0 ? "{name} played {tile} and scored {n}." : "{name} played {tile}.", values)
-        case "Drew": return texts.t("{name} drew a tile.", values)
-        case "Passed": return texts.t("{name} passed.", values)
-        default: return texts.t("{name}'s turn was skipped.", values)
+        case "Played": return texts.t(action.points > 0 ? "{name} played {tile} and scored {n}" : "{name} played {tile}", values)
+        case "Drew": return texts.t("{name} drew a tile", values)
+        case "Passed": return texts.t("{name} passed", values)
+        default: return texts.t("{name}'s turn was skipped", values)
         }
     }
 

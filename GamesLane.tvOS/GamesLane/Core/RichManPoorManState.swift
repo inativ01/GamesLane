@@ -65,7 +65,7 @@ struct RichManPoorManTexts {
             return "🔄 " + texts.t("Card exchange: {given}/{total} given", ["given": givers.filter(\.hasGiven).count, "total": givers.count])
         }
         if game.phase == "GameOver" {
-            return "🏁 " + texts.t("Game {n} is over.", ["n": game.gameNumber])
+            return "🏁 " + texts.t("Game {n} is over", ["n": game.gameNumber])
         }
         return "⏳ " + texts.t("Waiting for {name}", ["name": name(game.turn)])
     }
@@ -73,16 +73,16 @@ struct RichManPoorManTexts {
     /// Who threw the cards in the middle of the table (or won the round with them), or the hint shown instead.
     var pileText: String {
         switch game.phase {
-        case "Exchanging": return texts.t("The pairs are exchanging cards. Nobody gets new cards until all have given.")
+        case "Exchanging": return texts.t("The pairs are exchanging cards. Nobody gets new cards until all have given")
         case "GameOver": return ranked.isEmpty ? "" : texts.t("The next game's places:")
         default:
             if let current = game.currentThrow {
                 return texts.t("{name} threw:", ["name": name(current.seat)])
             }
             if game.lastThrow != nil, let winner = game.lastRoundWinner {
-                return texts.t("{name} won the round.", ["name": name(winner)])
+                return texts.t("{name} won the round", ["name": name(winner)])
             }
-            return texts.t("No cards on the table yet.")
+            return texts.t("No cards on the table yet")
         }
     }
 
@@ -109,7 +109,7 @@ struct RichManPoorManTexts {
     var fewPlayersNote: String? {
         let staying = game.players.filter { state.seat($0.seat) != nil }.count
         return game.phase == "GameOver" && staying < Self.minPlayers
-            ? texts.t("Fewer than 4 players are left: Next game goes back to the lobby.") : nil
+            ? texts.t("Fewer than 4 players are left: Next game goes back to the lobby") : nil
     }
 
     /// A player's last call in this round: Pass, or what they threw (e.g. "2×9").

@@ -113,14 +113,14 @@ final class BoardGamesTests: XCTestCase {
         XCTAssertEqual(try backgammon(["phase": "Doubled"]).game.actingSeat, 0)
         let opening: [String: Any] = ["phase": "Opening", "dice": [], "openingDice": [4, NSNull()]]
         XCTAssertEqual(try backgammon(opening).status, "⏳ Waiting for Ben")
-        XCTAssertEqual(try backgammon(opening).message, "Ada rolled 4.")
+        XCTAssertEqual(try backgammon(opening).message, "Ada rolled 4")
         XCTAssertEqual(try backgammon(opening).game.actingSeat, 1)
-        XCTAssertEqual(try backgammon(["phase": "Opening", "openingDice": [5, 5]]).message, "Both rolled 5: roll again.")
+        XCTAssertEqual(try backgammon(["phase": "Opening", "openingDice": [5, 5]]).message, "Both rolled 5: roll again")
         let won: [String: Any] = ["phase": "MatchOver", "scores": [3, 1], "result": ["seat": 0, "points": 2, "kind": "Gammon"]]
         XCTAssertEqual(try backgammon(won).status, "🏆 Ada wins the match 3–1!")
-        XCTAssertEqual(try backgammon(won).message, "Ada wins a gammon: 2 points.")
+        XCTAssertEqual(try backgammon(won).message, "Ada wins a gammon: 2 points")
         let dropped: [String: Any] = ["phase": "GameOver", "result": ["seat": 1, "points": 1, "kind": "Dropped"]]
-        XCTAssertEqual(try backgammon(dropped).message, "Ada dropped the double: Ben wins 1 point.")
+        XCTAssertEqual(try backgammon(dropped).message, "Ada dropped the double: Ben wins 1 point")
     }
 
     private func fiveDice(_ changes: [String: Any] = [:]) throws -> FiveDiceTexts {
@@ -142,7 +142,7 @@ final class BoardGamesTests: XCTestCase {
 
     func testFiveDiceStatusLastTurnAndRound() throws {
         XCTAssertEqual(try fiveDice().status, "⏳ Waiting for Ben")
-        XCTAssertEqual(try fiveDice().message, "Ada scored 25 in Full house.")
+        XCTAssertEqual(try fiveDice().message, "Ada scored 25 in Full house")
         XCTAssertEqual(try fiveDice(["lastTurn": ["seat": 1, "category": "FiveDice", "points": 50, "bonus": true, "dice": [6, 6, 6, 6, 6]]]).message,
                        "Ben scored 50 in Five of a kind. 5 Dice bonus: +100!")
         XCTAssertEqual(try fiveDice().round, "Round 4 of 13")

@@ -26,26 +26,26 @@ public sealed class MancalaGame : IMancalaGame
     {
         if (IsOver)
         {
-            error = "The game is over.";
+            error = "The game is over";
             return false;
         }
 
         if (seat != CurrentTurn)
         {
-            error = "It is not your turn.";
+            error = "It is not your turn";
             return false;
         }
 
         if (pit is < 0 or >= PitCount)
         {
-            error = "That pit is outside the board.";
+            error = "That pit is outside the board";
             return false;
         }
 
         var bowl = seat == 0 ? pit : PitCount + 1 + pit;
         if (_bowls[bowl] == 0)
         {
-            error = "That pit is empty.";
+            error = "That pit is empty";
             return false;
         }
 

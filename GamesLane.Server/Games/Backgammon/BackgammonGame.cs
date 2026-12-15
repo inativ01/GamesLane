@@ -136,7 +136,7 @@ public class BackgammonGame : IBackgammonGame
 
         if (_openingDice[player] is not null)
         {
-            error = "You have rolled your die. Waiting for the other player.";
+            error = "You have rolled your die. Waiting for the other player";
             return false;
         }
 
@@ -166,7 +166,7 @@ public class BackgammonGame : IBackgammonGame
             : CombinedMoves.FirstOrDefault(m => m.From == from && m.To == to)?.Steps;
         if (steps is null)
         {
-            error = _played.Count == _diceToUse ? "You have used your dice. End your turn." : "That move is not allowed.";
+            error = _played.Count == _diceToUse ? "You have used your dice. End your turn" : "That move is not allowed";
             return false;
         }
 
@@ -198,7 +198,7 @@ public class BackgammonGame : IBackgammonGame
 
         if (_played.Count == 0)
         {
-            error = "There is nothing to undo.";
+            error = "There is nothing to undo";
             return false;
         }
 
@@ -221,7 +221,7 @@ public class BackgammonGame : IBackgammonGame
 
         if (!CanEndTurn)
         {
-            error = "Move with all the dice you can first.";
+            error = "Move with all the dice you can first";
             return false;
         }
 
@@ -240,11 +240,11 @@ public class BackgammonGame : IBackgammonGame
 
         if (!CanDouble)
         {
-            error = !Rules.Cube || Rules.MatchLength == 1 ? "This match is played without the doubling cube."
-                : IsCrawford ? "Nobody may double in the Crawford game."
-                : OpeningRoll is not null ? "Nobody may double before the first turn."
-                : CubeValue >= MaxCube ? "The cube is at its highest value."
-                : "The other player owns the cube.";
+            error = !Rules.Cube || Rules.MatchLength == 1 ? "This match is played without the doubling cube"
+                : IsCrawford ? "Nobody may double in the Crawford game"
+                : OpeningRoll is not null ? "Nobody may double before the first turn"
+                : CubeValue >= MaxCube ? "The cube is at its highest value"
+                : "The other player owns the cube";
             return false;
         }
 
@@ -289,7 +289,7 @@ public class BackgammonGame : IBackgammonGame
 
         if (Phase != BackgammonPhase.GameOver)
         {
-            error = Phase == BackgammonPhase.MatchOver ? "The match is over." : "This game is not over yet.";
+            error = Phase == BackgammonPhase.MatchOver ? "The match is over" : "This game is not over yet";
             return false;
         }
 
@@ -406,13 +406,13 @@ public class BackgammonGame : IBackgammonGame
     {
         ArgumentOutOfRangeException.ThrowIfNegative(player);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(player, 1);
-        error = Phase is BackgammonPhase.GameOver or BackgammonPhase.MatchOver ? "The game is over."
-            : Phase == BackgammonPhase.Opening ? "First roll your die to see who starts."
-            : Phase == BackgammonPhase.Doubled ? "Waiting for the answer to the double."
-            : player != Turn ? "It is not your turn."
+        error = Phase is BackgammonPhase.GameOver or BackgammonPhase.MatchOver ? "The game is over"
+            : Phase == BackgammonPhase.Opening ? "First roll your die to see who starts"
+            : Phase == BackgammonPhase.Doubled ? "Waiting for the answer to the double"
+            : player != Turn ? "It is not your turn"
             : Phase == phase ? null
-            : phase == BackgammonPhase.Moving ? "Roll the dice first."
-            : "You have already rolled.";
+            : phase == BackgammonPhase.Moving ? "Roll the dice first"
+            : "You have already rolled";
         return error is null;
     }
 
@@ -423,8 +423,8 @@ public class BackgammonGame : IBackgammonGame
     {
         ArgumentOutOfRangeException.ThrowIfNegative(player);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(player, 1);
-        error = Phase != BackgammonPhase.Doubled ? "Nobody has offered to double."
-            : player == Turn ? "The other player decides whether to take the double."
+        error = Phase != BackgammonPhase.Doubled ? "Nobody has offered to double"
+            : player == Turn ? "The other player decides whether to take the double"
             : null;
         return error is null;
     }

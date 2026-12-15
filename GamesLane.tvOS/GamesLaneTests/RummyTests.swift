@@ -51,13 +51,13 @@ final class RummyTextsTests: XCTestCase {
 
     func testStatusAndMessageAsAnObserverSeesThem() throws {
         XCTAssertEqual(try texts(game()).status, "⏳ Waiting for Ben")
-        XCTAssertEqual(try texts(game()).message, "Ada played 3 cards.")
+        XCTAssertEqual(try texts(game()).message, "Ada played 3 cards")
         XCTAssertEqual(try texts(game(["changed": true, "played": ["5♣#2"]])).message, "Ben is changing the table…")
         XCTAssertEqual(try texts(game(["lastAction": ["seat": 0, "kind": "TimedOut", "cards": 3, "discard": NSNull(), "drawn": 0]])).message,
-                       "Ada's time ran out: they played 3 cards.")
+                       "Ada's time ran out: they played 3 cards")
         XCTAssertEqual(try texts(game(["lastAction": ["seat": 0, "kind": "TimedOut", "cards": 0, "discard": NSNull(), "drawn": 1]])).message,
-                       "Ada's time ran out: they drew a card.")
-        XCTAssertEqual(try texts(game(["phase": "RoundOver"])).status, "🏁 Round 1 is over.")
+                       "Ada's time ran out: they drew a card")
+        XCTAssertEqual(try texts(game(["phase": "RoundOver"])).status, "🏁 Round 1 is over")
         XCTAssertNil(try texts(game(["phase": "RoundOver"])).message)
         XCTAssertEqual(try texts(game(["phase": "GameOver", "winners": [0]])).status, "🏆 Ada wins!")
     }
@@ -65,16 +65,16 @@ final class RummyTextsTests: XCTestCase {
     func testClassicDrawsAndDiscards() throws {
         let classic: [String: Any] = ["style": "Classic", "discard": "9♦#1", "discardCount": 4]
         XCTAssertTrue(try game(classic).isClassic)
-        XCTAssertEqual(try texts(game(classic.merging(["hasDrawn": true]) { $1 })).message, "Ben drew a card.")
+        XCTAssertEqual(try texts(game(classic.merging(["hasDrawn": true]) { $1 })).message, "Ben drew a card")
         XCTAssertEqual(try texts(game(classic.merging(["hasDrawn": true, "tookDiscard": "9♦#1"]) { $1 })).message,
-                       "Ben took 9♦ from the discard pile.")
+                       "Ben took 9♦ from the discard pile")
         let discarded: [String: Any] = ["seat": 0, "kind": "Discarded", "cards": 3, "discard": "JOKER#1"]
-        XCTAssertEqual(try texts(game(classic.merging(["lastAction": discarded]) { $1 })).message, "Ada played 3 cards and discarded Joker.")
+        XCTAssertEqual(try texts(game(classic.merging(["lastAction": discarded]) { $1 })).message, "Ada played 3 cards and discarded Joker")
         let timedOut: [String: Any] = ["seat": 0, "kind": "TimedOut", "cards": 0, "discard": "2♣#1"]
-        XCTAssertEqual(try texts(game(classic.merging(["lastAction": timedOut]) { $1 })).message, "Ada's time ran out: they discarded 2♣.")
+        XCTAssertEqual(try texts(game(classic.merging(["lastAction": timedOut]) { $1 })).message, "Ada's time ran out: they discarded 2♣")
         let kept: [String: Any] = ["seat": 0, "kind": "TimedOut", "cards": 3, "discard": "K♠#1", "drawn": 0]
         XCTAssertEqual(try texts(game(classic.merging(["lastAction": kept]) { $1 })).message,
-                       "Ada's time ran out: they played 3 cards and discarded K♠.")
+                       "Ada's time ran out: they played 3 cards and discarded K♠")
     }
 
     func testInfoTimerMarkedCardsAndPoints() throws {

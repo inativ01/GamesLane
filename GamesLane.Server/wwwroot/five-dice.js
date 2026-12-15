@@ -78,9 +78,9 @@ function fiveDiceTexts(game, state, view) {
     let status;
     if (game.isOver) {
         const best = game.players.find((p) => p.seat === game.winners[0]).total;
-        status = game.players.length === 1 ? `🏆 ${t("Game over: {n} points.", { n: best })}`
+        status = game.players.length === 1 ? `🏆 ${t("Game over: {n} points", { n: best })}`
             : game.winners.length === 1 ? `🏆 ${about(game.winners[0], "You win with {n} points!", "{name} wins with {n} points!", { n: best })}`
-                : `🤝 ${t("A tie at {n} points: {names}.", { n: best, names: game.winners.map(name).join(", ") })}`;
+                : `🤝 ${t("A tie at {n} points: {names}", { n: best, names: game.winners.map(name).join(", ") })}`;
     } else if (!view.isMe(game.turn)) {
         status = `⏳ ${t("Waiting for {name}", { name: name(game.turn) })}`;
     } else {
@@ -93,10 +93,10 @@ function fiveDiceTexts(game, state, view) {
     let message = "";
     const last = game.lastTurn;
     if (last) {
-        message = about(last.seat, "You scored {points} in {box}.", "{name} scored {points} in {box}.",
+        message = about(last.seat, "You scored {points} in {box}", "{name} scored {points} in {box}",
             { points: last.points, box: boxName(last.category) });
         if (last.bonus) {
-            message += ` ${t("5 Dice bonus: +100!")}`;
+            message = sentences([message, t("5 Dice bonus: +100!")]);
         }
     }
     return { status, message };

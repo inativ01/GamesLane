@@ -38,7 +38,7 @@ public class NineMensMorrisGameTests
         }
 
         Assert.False(game.TryPlace(0, 3, out var error));
-        Assert.Equal("You must remove an opponent's piece first.", error);
+        Assert.Equal("You must remove an opponent's piece first", error);
         Assert.Equal(MorrisPiece.None, game.Board[3]);
         Assert.Equal(0, game.CurrentTurn);
         Assert.True(game.MustRemove);
@@ -63,7 +63,7 @@ public class NineMensMorrisGameTests
         Assert.True(game.TryMove(0, 0, 1, out var error), error);
         Assert.True(game.MustRemove);
         Assert.False(game.TryMove(0, 17, 16, out error));
-        Assert.Equal("You must remove an opponent's piece first.", error);
+        Assert.Equal("You must remove an opponent's piece first", error);
         Assert.Equal(MorrisPiece.PlayerOne, game.Board[17]);
         Assert.Equal(MorrisPiece.None, game.Board[16]);
         Assert.Equal(0, game.CurrentTurn);

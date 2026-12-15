@@ -10,7 +10,7 @@ public class TicTacToeGameTests
         var game = new TicTacToeGame();
 
         Assert.False(game.TryMove(Mark.O, 0, out var error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
         Assert.True(game.TryMove(Mark.X, 0, out _));
     }
 
@@ -21,7 +21,7 @@ public class TicTacToeGameTests
 
         Assert.Equal(Mark.O, game.CurrentTurn);
         Assert.False(game.TryMove(Mark.X, 0, out var error));
-        Assert.Equal("It is not your turn.", error);
+        Assert.Equal("It is not your turn", error);
         Assert.True(game.TryMove(Mark.O, 0, out _));
     }
 
@@ -45,7 +45,7 @@ public class TicTacToeGameTests
         var game = new TicTacToeGame();
 
         Assert.False(game.TryMove(Mark.X, cell, out var error));
-        Assert.Equal("Cell must be between 0 and 8.", error);
+        Assert.Equal("Cell must be between 0 and 8", error);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class TicTacToeGameTests
         game.TryMove(Mark.X, 4, out _);
 
         Assert.False(game.TryMove(Mark.O, 4, out var error));
-        Assert.Equal("That cell is already taken.", error);
+        Assert.Equal("That cell is already taken", error);
         Assert.Equal(Mark.X, game.Board[4]);
     }
 
@@ -107,7 +107,7 @@ public class TicTacToeGameTests
         Play(game, 0, 3, 1, 4, 2);
 
         Assert.False(game.TryMove(Mark.O, 5, out var error));
-        Assert.Equal("The game is over.", error);
+        Assert.Equal("The game is over", error);
         Assert.Equal(Mark.None, game.Board[5]);
     }
 

@@ -86,9 +86,9 @@ public abstract class TrickTakingGame : ITrickTakingGame
     {
         ArgumentOutOfRangeException.ThrowIfNegative(player);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, PlayerCount);
-        error = IsOver ? "The game is over."
-            : !IsPlaying ? "Wait until it is time to play a card."
-            : player != Turn ? "It is not your turn."
+        error = IsOver ? "The game is over"
+            : !IsPlaying ? "Wait until it is time to play a card"
+            : player != Turn ? "It is not your turn"
             : PlayError(player, card);
         if (error is not null)
         {
@@ -124,9 +124,9 @@ public abstract class TrickTakingGame : ITrickTakingGame
     public bool TryNextHand(int hand, out string? error)
     {
         error = hand < HandNumber ? null
-            : hand > HandNumber ? "There is no such hand."
-            : IsOver ? "The game is over."
-            : !IsHandOver ? "This hand is not finished yet."
+            : hand > HandNumber ? "There is no such hand"
+            : IsOver ? "The game is over"
+            : !IsHandOver ? "This hand is not finished yet"
             : null;
         if (error is not null || hand < HandNumber)
         {
@@ -210,8 +210,8 @@ public abstract class TrickTakingGame : ITrickTakingGame
     private string? PlayError(int player, Card card)
     {
         var hand = _hands[player];
-        return !hand.Contains(card) ? "You do not have that card."
-            : _trick.Count > 0 && card.Suit != _trick[0].Card.Suit && hand.Any(c => c.Suit == _trick[0].Card.Suit) ? "You must follow suit."
+        return !hand.Contains(card) ? "You do not have that card"
+            : _trick.Count > 0 && card.Suit != _trick[0].Card.Suit && hand.Any(c => c.Suit == _trick[0].Card.Suit) ? "You must follow suit"
             : RuleError(player, card);
     }
 }

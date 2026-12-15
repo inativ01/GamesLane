@@ -62,7 +62,7 @@ public class TicTacToeSession(string id) : GameSession(id), ITicTacToeSession
                 _draws++;
             }
 
-            error = moveError ?? (moved ? null : "That move is not allowed.");
+            error = moveError ?? (moved ? null : "That move is not allowed");
             return moved;
         }
     }
@@ -84,7 +84,7 @@ public class TicTacToeSession(string id) : GameSession(id), ITicTacToeSession
 
             if (!_game.IsOver)
             {
-                error = "This round is not finished yet.";
+                error = "This round is not finished yet";
                 return false;
             }
 

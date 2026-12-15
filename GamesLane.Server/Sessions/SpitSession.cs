@@ -112,7 +112,7 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
     public bool TryPlay(string userKey, int seat, string? card, int pile, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(card, out var parsed)
             ? (game.TryPlay(player, parsed, pile, out var e), e)
-            : (false, "Unknown card."), out error);
+            : (false, "Unknown card"), out error);
 
     /// <inheritdoc />
     public bool TryMove(string userKey, int seat, int from, int to, [NotNullWhen(false)] out string? error) =>
@@ -224,7 +224,7 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
             (var done, error) = action(Game, PlayerOf(seat));
             if (!done)
             {
-                error ??= "Something went wrong.";
+                error ??= "Something went wrong";
             }
 
             return done;

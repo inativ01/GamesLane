@@ -148,7 +148,7 @@ public static class TvEndpoints
         // The web TV app's pairing screen shows the QR code of the site's address with its code, and the game pages'
         // invite dialog the QR code of the invite link.
         app.MapGet("/api/tv/qr", (string? text) =>
-            QrSvg(text) is { } svg ? Results.Text(svg, "image/svg+xml") : Results.BadRequest(new { error = "Give a short text." }));
+            QrSvg(text) is { } svg ? Results.Text(svg, "image/svg+xml") : Results.BadRequest(new { error = "Give a short text" }));
 
         // Typing or scanning the code proves the user is in front of the TV; codes are guessed no faster than logins.
         app.MapPost("/api/tv/pair", async (TvPairRequest request, HttpContext context, TvService tvs) =>
@@ -160,7 +160,7 @@ public static class TvEndpoints
 
             return await tvs.PairAsync(userId, request.Code) is { } name
                 ? Results.Ok(new { name })
-                : Results.BadRequest(new { error = "No TV shows this code. Check the code on the TV." });
+                : Results.BadRequest(new { error = "No TV shows this code. Check the code on the TV" });
         }).RequireRateLimiting(AuthSetup.LoginRateLimit);
 
         app.MapGet("/api/tv", async (HttpContext context, TvService tvs) =>

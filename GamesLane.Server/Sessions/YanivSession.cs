@@ -93,7 +93,7 @@ public class YanivSession(string id, Action<Card[]>? shuffle = null) : GameSessi
     public bool TryDiscard(string userKey, int seat, IReadOnlyList<string>? cards, bool takeOpen, [NotNullWhen(false)] out string? error) =>
         WithPlayer(userKey, seat, (game, player) => TryParse(cards, out var parsed)
             ? (game.TryDiscard(player, parsed, takeOpen, out var e), e)
-            : (false, "Unknown card."), out error);
+            : (false, "Unknown card"), out error);
 
     /// <inheritdoc />
     public bool TryCallYaniv(string userKey, int seat, [NotNullWhen(false)] out string? error) =>
@@ -115,7 +115,7 @@ public class YanivSession(string id, Action<Card[]>? shuffle = null) : GameSessi
 
             var started = Game.TryNextRound(round, out var gameError);
             SkipAwayPlayers();
-            error = gameError ?? (started ? null : "The next round cannot start yet.");
+            error = gameError ?? (started ? null : "The next round cannot start yet");
             return started;
         }
     }
@@ -139,7 +139,7 @@ public class YanivSession(string id, Action<Card[]>? shuffle = null) : GameSessi
     {
         var skipped = Game.TrySkip(PlayerOf(seat), out error);
         SkipAwayPlayers();
-        error ??= skipped ? null : "This player cannot be skipped.";
+        error ??= skipped ? null : "This player cannot be skipped";
         return skipped;
     }
 

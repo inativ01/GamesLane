@@ -51,7 +51,7 @@ public class FinalCardGameTests
         var game = Deal(null, "R+2", "", Reds, Reds);
         Assert.True(game.IsWaitingForPenalty);
         Assert.Empty(game.Playable(1));
-        AssertRefused(game.TryPlay(1, Card("R2"), null, out var error), error, "Wait until the penalty cards are drawn.");
+        AssertRefused(game.TryPlay(1, Card("R2"), null, out var error), error, "Wait until the penalty cards are drawn");
 
         Assert.True(game.TryDraw(0, out error), error);
 
@@ -76,9 +76,9 @@ public class FinalCardGameTests
     {
         var game = Deal(null, "B5", "", "R5 B7 G2 Y9 R1 B1 G1", Reds);
 
-        AssertRefused(game.TryPlay(1, Card("R2"), null, out var error), error, "It is not your turn.");
-        AssertRefused(game.TryPlay(0, Card("R0"), null, out error), error, "You do not have that card.");
-        AssertRefused(game.TryPlay(0, Card("G2"), null, out error), error, "That card does not match the color or the symbol on the pile.");
+        AssertRefused(game.TryPlay(1, Card("R2"), null, out var error), error, "It is not your turn");
+        AssertRefused(game.TryPlay(0, Card("R0"), null, out error), error, "You do not have that card");
+        AssertRefused(game.TryPlay(0, Card("G2"), null, out error), error, "That card does not match the color or the symbol on the pile");
         Assert.True(game.TryPlay(0, Card("R5"), null, out error), error);
         Assert.Equal((FinalCardColor.Red, 1, 6), (game.Color, game.Turn, game.Hand(0).Count));
         Assert.True(game.TryPlay(1, Card("R2"), null, out error), error);
@@ -90,11 +90,11 @@ public class FinalCardGameTests
         var game = Deal(new FinalCardRules(WildDrawFour: FinalCardWildDrawFour.NoColor), "R5", "G5", "W W+4 R1 B1 G1 Y1 B2", Reds);
 
         AssertRefused(game.TryPlay(0, Card("W+4"), FinalCardColor.Blue, out var error), error,
-            "You can play a Change Color +4 only when you have no card of the color to play.");
-        AssertRefused(game.TryPlay(0, Card("W"), null, out error), error, "Choose the color to play.");
+            "You can play a Change Color +4 only when you have no card of the color to play");
+        AssertRefused(game.TryPlay(0, Card("W"), null, out error), error, "Choose the color to play");
         Assert.True(game.TryPlay(0, Card("W"), FinalCardColor.Green, out error), error);
         Assert.Equal((Card("W"), FinalCardColor.Green), (game.TopCard, game.Color));
-        AssertRefused(game.TryPlay(1, Card("R2"), null, out error), error, "That card does not match the color or the symbol on the pile.");
+        AssertRefused(game.TryPlay(1, Card("R2"), null, out error), error, "That card does not match the color or the symbol on the pile");
     }
 
     // Drawing
@@ -103,13 +103,13 @@ public class FinalCardGameTests
     public void A_player_who_draws_a_card_they_can_play_may_play_it_or_keep_it()
     {
         var game = Deal(null, "R5", "B5 G5", "B1 B2 B3 B4 B6 B7 B8", Reds);
-        AssertRefused(game.TryPass(0, out var error), error, "Draw a card first.");
+        AssertRefused(game.TryPass(0, out var error), error, "Draw a card first");
 
         Assert.True(game.TryDraw(0, out error), error);
         Assert.Equal((Card("B5"), 0), (game.DrawnCard, game.Turn));
         Assert.Equal([Card("B5")], game.Playable(0));
-        AssertRefused(game.TryPlay(0, Card("B1"), null, out error), error, "You can play only the card you drew, or keep it.");
-        AssertRefused(game.TryDraw(0, out error), error, "You have already drawn. Play the card you drew, or keep it.");
+        AssertRefused(game.TryPlay(0, Card("B1"), null, out error), error, "You can play only the card you drew, or keep it");
+        AssertRefused(game.TryDraw(0, out error), error, "You have already drawn. Play the card you drew, or keep it");
         Assert.True(game.TryPass(0, out error), error);
         Assert.Equal((null, 1, 8), (game.DrawnCard, game.Turn, game.Hand(0).Count));
 
@@ -155,8 +155,8 @@ public class FinalCardGameTests
         Assert.Equal((1, 2), (game.Hand(0).Count, game.PenaltyCards(0)));
         Assert.Equal(new FinalCardEvent(0, FinalCardEventKind.Caught, Count: 2, By: 1), game.Events[^1]);
         Assert.False(game.CanBeCaught(0));
-        AssertRefused(game.TryCallFinalCard(1, out error), error, "Nobody to catch.");
-        AssertRefused(game.TryPlay(0, Card("B5"), null, out error), error, "Draw your penalty cards first.");
+        AssertRefused(game.TryCallFinalCard(1, out error), error, "Nobody to catch");
+        AssertRefused(game.TryPlay(0, Card("B5"), null, out error), error, "Draw your penalty cards first");
 
         Assert.True(game.TryDraw(0, out error), error);
         Assert.Equal((3, 0, 0), (game.Hand(0).Count, game.PenaltyCards(0), game.Turn));
@@ -184,18 +184,18 @@ public class FinalCardGameTests
     {
         var before = DownToTwo(final: "G5 B5");
         Assert.True(before.TryCallFinalCard(0, out var error), error);
-        AssertRefused(before.TryCallFinalCard(0, out error), error, "Nobody to catch.");
+        AssertRefused(before.TryCallFinalCard(0, out error), error, "Nobody to catch");
         Assert.True(before.TryPlay(0, Card("G5"), null, out error), error);
         Assert.True(before.CalledFinalCard(0));
         Assert.False(before.CanBeCaught(0));
-        AssertRefused(before.TryCallFinalCard(1, out error), error, "Nobody to catch.");
+        AssertRefused(before.TryCallFinalCard(1, out error), error, "Nobody to catch");
 
         var after = DownToOne();
         Assert.True(after.TryPlay(1, Card("G0"), null, out error), error);
         Assert.True(after.TryCallFinalCard(0, out error), error);
         Assert.Equal(new FinalCardEvent(0, FinalCardEventKind.CalledFinalCard), after.Events[^1]);
         Assert.False(after.CanBeCaught(0));
-        AssertRefused(after.TryCallFinalCard(1, out error), error, "Nobody to catch.");
+        AssertRefused(after.TryCallFinalCard(1, out error), error, "Nobody to catch");
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public class FinalCardGameTests
         Assert.Equal(new FinalCardHandResult(0, 126), game.LastResult);
         Assert.Equal([126, 0], game.Scores);
         Assert.Equal(new FinalCardEvent(0, FinalCardEventKind.Finished, Count: 126), game.Events[^1]);
-        AssertRefused(game.TryDraw(1, out var error), error, "This hand is over.");
+        AssertRefused(game.TryDraw(1, out var error), error, "This hand is over");
 
         Assert.True(game.TryNextHand(1, out error), error);
         Assert.Equal((2, FinalCardPhase.Playing, 1), (game.HandNumber, game.Phase, game.Turn));
@@ -263,7 +263,7 @@ public class FinalCardGameTests
         Assert.Equal([126, 0], game.Scores);
         Assert.True(game.TryNextHand(1, out error), error);
         Assert.Equal(2, game.HandNumber);
-        AssertRefused(game.TryNextHand(2, out error), error, "This hand is not finished yet.");
+        AssertRefused(game.TryNextHand(2, out error), error, "This hand is not finished yet");
     }
 
     [Theory]
@@ -277,7 +277,7 @@ public class FinalCardGameTests
         Assert.True(game.IsOver);
         Assert.Equal(0, game.Winner);
         Assert.Equal(score, game.Scores[0]);
-        AssertRefused(game.TryDraw(1, out var error), error, "The game is over.");
+        AssertRefused(game.TryDraw(1, out var error), error, "The game is over");
     }
 
     [Fact]
@@ -401,8 +401,8 @@ public class FinalCardGameTests
         Assert.Equal([FinalCardEventKind.Played, FinalCardEventKind.Penalty, FinalCardEventKind.Skipped], game.Events.Select(e => e.Kind));
         Assert.Equal(new FinalCardEvent(1, FinalCardEventKind.Penalty, Count: 4), game.Events[1]);
         Assert.True(game.IsWaitingForPenalty);
-        AssertRefused(game.TryDraw(0, out error), error, "Wait until the penalty cards are drawn.");
-        AssertRefused(game.TryPlay(1, Card("R2"), null, out error), error, "Draw your penalty cards first.");
+        AssertRefused(game.TryDraw(0, out error), error, "Wait until the penalty cards are drawn");
+        AssertRefused(game.TryPlay(1, Card("R2"), null, out error), error, "Draw your penalty cards first");
 
         Assert.True(game.TryDraw(1, out error), error);
 
@@ -453,7 +453,7 @@ public class FinalCardGameTests
 
         Assert.True(game.TryPlay(0, Card("R+2"), null, out var error), error);
         Assert.Equal((2, 1, 7), (game.PendingDraw, game.Turn, game.Hand(1).Count));
-        AssertRefused(game.TryPlay(1, Card("R1"), null, out error), error, "Answer with a draw card you can stack, or draw the cards.");
+        AssertRefused(game.TryPlay(1, Card("R1"), null, out error), error, "Answer with a draw card you can stack, or draw the cards");
         Assert.True(game.TryPlay(1, Card("B+2"), null, out error), error);
         Assert.Equal((4, 0), (game.PendingDraw, game.Turn));
 
@@ -500,7 +500,7 @@ public class FinalCardGameTests
     public void A_right_challenge_makes_the_player_of_the_wild_draw_four_draw_the_cards_and_the_challenger_plays_on()
     {
         var game = Deal(Challenging, "R5", "", "W+4 R1 B2 B3 B4 B6 B7", Reds);
-        AssertRefused(game.TryChallenge(0, out var error), error, "There is no Change Color +4 to challenge.");
+        AssertRefused(game.TryChallenge(0, out var error), error, "There is no Change Color +4 to challenge");
         Assert.True(game.TryPlay(0, Card("W+4"), FinalCardColor.Yellow, out error), error);
         Assert.Equal((4, 1, true), (game.PendingDraw, game.Turn, game.CanChallenge));
 
@@ -623,18 +623,18 @@ public class FinalCardGameTests
         var game = Deal(Israeli, "R5", "", "R* R1 R+2 R3 B1 B3 B4 B6", Greens);
         Assert.True(game.TryPlay(0, Card("R*"), null, out var error), error);
         Assert.Equal((FinalCardColor.Red, 0), (game.StarColor, game.Turn));
-        AssertRefused(game.TryDraw(0, out error), error, "Close the Star first.");
-        AssertRefused(game.TryPlay(0, Card("B1"), null, out error), error, "Play a card of the Star's color, or close the Star.");
+        AssertRefused(game.TryDraw(0, out error), error, "Close the Star first");
+        AssertRefused(game.TryPlay(0, Card("B1"), null, out error), error, "Play a card of the Star's color, or close the Star");
         Assert.True(game.TryPlay(0, Card("R+2"), null, out error), error);
         Assert.Equal((0, 0), (game.PendingDraw, game.Turn));
         Assert.True(game.TryPlay(0, Card("R1"), null, out error), error);
-        AssertRefused(game.TryCloseStar(1, out error), error, "It is not your turn.");
+        AssertRefused(game.TryCloseStar(1, out error), error, "It is not your turn");
 
         Assert.True(game.TryCloseStar(0, out error), error);
 
         Assert.Equal(new FinalCardEvent(0, FinalCardEventKind.ClosedStar), game.Events.Single());
         Assert.Equal((null, 1, 0, 5), (game.StarColor, game.Turn, game.PendingDraw, game.Hand(0).Count));
-        AssertRefused(game.TryCloseStar(1, out error), error, "There is no Star to close.");
+        AssertRefused(game.TryCloseStar(1, out error), error, "There is no Star to close");
 
         var drawTwoLast = Deal(Israeli, "R5", "", "R* R+2 R3 B1 B3 B4 B6 B7", Greens);
         Assert.True(drawTwoLast.TryPlay(0, Card("R*"), null, out error), error);
@@ -676,13 +676,13 @@ public class FinalCardGameTests
         var game = Deal(Israeli, "R5", "", "R+2 B1 B3 B4 B6 B7 B8 B9", "WC W* G1 G3 G4 G6 G7 G8");
         Assert.True(game.TryPlay(0, Card("R+2"), null, out var error), error);
         Assert.Equal(2, game.PendingDraw);
-        AssertRefused(game.TryPlay(1, Card("W*"), FinalCardColor.Green, out error), error, "Answer with a +2 or a Crown, or draw the cards.");
+        AssertRefused(game.TryPlay(1, Card("W*"), FinalCardColor.Green, out error), error, "Answer with a +2 or a Crown, or draw the cards");
 
         Assert.True(game.TryPlay(1, Card("WC"), null, out error), error);
 
         Assert.Equal((0, 1, true), (game.PendingDraw, game.Turn, game.AnyCard));
         Assert.Contains(Card("G1"), game.Playable(1));
-        AssertRefused(game.TryPlay(1, Card("W*"), null, out error), error, "Choose the color to play.");
+        AssertRefused(game.TryPlay(1, Card("W*"), null, out error), error, "Choose the color to play");
         Assert.True(game.TryPlay(1, Card("W*"), FinalCardColor.Green, out error), error);
         Assert.Equal((FinalCardColor.Green, FinalCardColor.Green, false), (game.StarColor, game.Color, game.AnyCard));
     }
@@ -694,7 +694,7 @@ public class FinalCardGameTests
         Assert.True(game.TryPlay(0, Card("W+3"), null, out var error), error);
         Assert.Equal((0, 1, FinalCardColor.Red), (game.ThreeBy, game.Turn, game.Color));
         Assert.Empty(game.Playable(1));
-        AssertRefused(game.TryPlay(1, Card("G5"), null, out error), error, "Answer the +3 with a +3 Breaker or a Crown, or draw 3 cards.");
+        AssertRefused(game.TryPlay(1, Card("G5"), null, out error), error, "Answer the +3 with a +3 Breaker or a Crown, or draw 3 cards");
 
         Assert.True(game.TryDraw(1, out error), error);
 

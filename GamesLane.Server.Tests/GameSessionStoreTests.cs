@@ -660,7 +660,7 @@ public class GameSessionStoreTests
         var first = await Started(store);
         var second = await store.CreateAsync(GameType.FiveDice);
 
-        Assert.Equal("Only private games can be saved.", await games.SaveAsync(AliceId, publicGame));
+        Assert.Equal("Only private games can be saved", await games.SaveAsync(AliceId, publicGame));
         Assert.Null(await games.SaveAsync(AliceId, first));
         Assert.Null(await games.SaveAsync(AliceId, second));
         Assert.Null(await games.SaveAsync(AliceId, first));
@@ -712,7 +712,7 @@ public class GameSessionStoreTests
         Assert.Contains(saved.Games, game => game.SessionId == kept.Id);
         Assert.Contains(saved.Games, game => game.SessionId == current.Id);
         Assert.DoesNotContain(saved.Games, game => game.SessionId == replaced.Id);
-        Assert.Equal("The selected game could not be replaced.", await games.ReplaceAsync(AliceId, await Started(store), replaced.Id));
+        Assert.Equal("The selected game could not be replaced", await games.ReplaceAsync(AliceId, await Started(store), replaced.Id));
     }
 
     [Fact]

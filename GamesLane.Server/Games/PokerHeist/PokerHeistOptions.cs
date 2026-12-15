@@ -70,27 +70,27 @@ public static class PokerHeistOptions
             Mode,
             "Mode",
             [
-                new GameOptionChoice(nameof(PokerHeistMode.Basic), "Basic", "The standard rules."),
+                new GameOptionChoice(nameof(PokerHeistMode.Basic), "Basic", "The standard rules"),
                 new GameOptionChoice(nameof(PokerHeistMode.Advanced), "Advanced",
-                    "With challenge and specialist cards: after a successful heist, a challenge card is added; after a failed one, a specialist card. Cards stay for the rest of the game."),
+                    "With challenge and specialist cards: after a successful heist, a challenge card is added; after a failed one, a specialist card. Cards stay for the rest of the game"),
             ],
             nameof(PokerHeistMode.Basic)),
         new GameOption(
             Jokers,
             "Jokers",
             [
-                new GameOptionChoice(No, "Without jokers", "The standard 52-card deck."),
+                new GameOptionChoice(No, "Without jokers", "The standard 52-card deck"),
                 new GameOptionChoice(Yes, "With 2 jokers",
-                    "A joker in your hand is swapped: choose one of two new cards. A joker on the table becomes two cards stacked in one column; each hand uses one of them."),
+                    "A joker in your hand is swapped: choose one of two new cards. A joker on the table becomes two cards stacked in one column; each hand uses one of them"),
             ],
             No),
         new GameOption(
             ShowHandRanking,
             "My hand's ranking",
             [
-                new GameOptionChoice(No, "Hidden", "As in the original game: players work out their hands themselves."),
+                new GameOptionChoice(No, "Hidden", "As in the original game: players work out their hands themselves"),
                 new GameOptionChoice(Yes, "Shown",
-                    "Each player sees the ranking their own cards make with the shared cards so far (e.g. Two pair), next to their cards."),
+                    "Each player sees the ranking their own cards make with the shared cards so far (e.g. Two pair), next to their cards"),
             ],
             No),
         new GameOption(
@@ -105,8 +105,8 @@ public static class PokerHeistOptions
             AvoidClashes,
             "Cards that cancel each other",
             [
-                new GameOptionChoice(No, "Allow", "As in the original game. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect."),
-                new GameOptionChoice(Yes, "Avoid", "Never draw them for the same heist."),
+                new GameOptionChoice(No, "Allow", "As in the original game. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect"),
+                new GameOptionChoice(Yes, "Avoid", "Never draw them for the same heist"),
             ],
             No,
             ShownWhen: WhenAdvanced),

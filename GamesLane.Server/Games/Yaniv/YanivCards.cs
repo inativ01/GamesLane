@@ -10,7 +10,7 @@ public static class YanivCards
 {
     /// <summary>The error for cards that cannot be discarded together.</summary>
     public const string InvalidDiscard =
-        "Discard one card, 2 to 4 cards of the same value, or 3 or more cards in a row of one suit.";
+        "Discard one card, 2 to 4 cards of the same value, or 3 or more cards in a row of one suit";
 
     /// <summary>
     /// The 54 cards: 2 to A in each suit, and two jokers.

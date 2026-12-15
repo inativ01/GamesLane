@@ -551,7 +551,7 @@ test("after a round, the top table shows a line per team with its players, how i
 
     assert.equal(nodes("canasta-result").hidden, false);
     assert.deepEqual(rows.map((row) => row.who), [["seat 0", "seat 2"], ["seat 1", "seat 3"]]);
-    assert.deepEqual(rows[0].tags.map(([text]) => text), ["Concealed out: 200 bonus points.", "🏆 Winner"]);
+    assert.deepEqual(rows[0].tags.map(([text]) => text), ["Concealed out: 200 bonus points", "🏆 Winner"]);
     assert.deepEqual(rows[1].tags, []);
     assert.deepEqual(rows.map((row) => row.points), ['+900 · {n} points {"n":5100}', '-150 · {n} points {"n":2200}']);
 
@@ -614,7 +614,7 @@ test("the bottom table has a box per team: its players with their cards, the pla
     assert.deepEqual(melds.children[0].children[0].children, ["card 7♥#1", "card 7♠#1", "card 7♣#1"]);
     assert.equal(melds.children[0].children[1].children[0], "×3");
     assert.deepEqual(table.turns, ["seat 1"]);
-    assert.equal(table.list[0].children[1].children[0].children[0], "No melds yet.");
+    assert.equal(table.list[0].children[1].children[0].children[0], "No melds yet");
 });
 
 test("a team's red 3's are shown as cards before its melds, and two players have no team tag", () => {
@@ -633,7 +633,7 @@ test("a team's red 3's are shown as cards before its melds, and two players have
     const [label, cards] = melds.children[0].children;
     assert.equal(label.children[0], "Red 3's");
     assert.deepEqual(cards.children, ["card 3♦#1", "card 3♥#2"]);
-    assert.equal(table.list[1].children[1].children[0].children[0], "No melds yet.");
+    assert.equal(table.list[1].children[1].children[0].children[0], "No melds yet");
 });
 
 test("complete canastas come first, highlighted, as one card on a pile, then the other melds from most cards to fewest", () => {

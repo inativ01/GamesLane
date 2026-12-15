@@ -90,7 +90,7 @@ struct RummyView: View {
         let marked = rummy.marked
         return GeometryReader { geometry in
             if game.table.isEmpty {
-                Text(texts.t("No sets on the table yet.")).font(.system(size: 30)).foregroundStyle(Theme.muted)
+                Text(texts.t("No sets on the table yet")).font(.system(size: 30)).foregroundStyle(Theme.muted)
             } else {
                 let size = RummyTexts.tableCardSize(game.table.map(\.cards.count), in: geometry.size)
                 FlowLayout(spacing: RummyTexts.setSpacing) {

@@ -107,7 +107,7 @@ function statusText(game, state, view) {
     }
     if (game.phase === "HandOver") {
         const result = game.lastResult;
-        return `🏁 ${about(state, view, result.seat, "You win hand {n} and score {points} points.", "{name} wins hand {n} and scores {points} points.",
+        return `🏁 ${about(state, view, result.seat, "You win hand {n} and score {points} points", "{name} wins hand {n} and scores {points} points",
             { n: game.handNumber, points: result.points })}`;
     }
     const owing = game.players.filter((p) => p.penaltyCards > 0);
@@ -137,39 +137,39 @@ function eventText(game, state, view, e) {
     const say = (you, other, values = {}) => about(state, view, e.seat, you, other, values);
     switch (e.kind) {
         case "TurnedUp":
-            return t("{card} is turned up.", { card: markedCardName(e.card) });
+            return t("{card} is turned up", { card: markedCardName(e.card) });
         case "Played":
             return e.color
-                ? say("You played {card} and chose {color}.", "{name} played {card} and chose {color}.", { card: markedCardName(e.card), color: markedColor(e.color) })
-                : say("You played {card}.", "{name} played {card}.", { card: markedCardName(e.card) });
+                ? say("You played {card} and chose {color}", "{name} played {card} and chose {color}", { card: markedCardName(e.card), color: markedColor(e.color) })
+                : say("You played {card}", "{name} played {card}", { card: markedCardName(e.card) });
         case "Drew":
-            return e.count === 0 ? t("There are no cards left to draw.")
-                : e.count === 1 ? say("You drew a card.", "{name} drew a card.")
-                    : say("You drew {n} cards.", "{name} drew {n} cards.", { n: e.count });
+            return e.count === 0 ? t("There are no cards left to draw")
+                : e.count === 1 ? say("You drew a card", "{name} drew a card")
+                    : say("You drew {n} cards", "{name} drew {n} cards", { n: e.count });
         case "Penalty":
-            return say("You must draw {n} cards.", "{name} must draw {n} cards.", { n: e.count });
+            return say("You must draw {n} cards", "{name} must draw {n} cards", { n: e.count });
         case "Skipped":
-            return say("You miss your turn.", "{name} misses a turn.");
+            return say("You miss your turn", "{name} misses a turn");
         case "Passed":
-            return say("You kept the card.", "{name} kept the card.");
+            return say("You kept the card", "{name} kept the card");
         case "CalledFinalCard":
             return say("You called Final Card!", "{name} called Final Card!");
         case "ClosedStar":
-            return say("You closed the Star.", "{name} closed the Star.");
+            return say("You closed the Star", "{name} closed the Star");
         case "Caught": {
             const values = { by: playerName(state, e.bySeat), name: playerName(state, e.seat), n: e.count };
-            return view.isMe(e.seat) && view.mySeats.length === 1 ? t("{by} caught you without Final Card: you must draw {n} cards.", values)
-                : view.isMe(e.bySeat) && view.mySeats.length === 1 ? t("You caught {name} without Final Card: {name} must draw {n} cards.", values)
-                    : t("{by} caught {name} without Final Card: {name} must draw {n} cards.", values);
+            return view.isMe(e.seat) && view.mySeats.length === 1 ? t("{by} caught you without Final Card: you must draw {n} cards", values)
+                : view.isMe(e.bySeat) && view.mySeats.length === 1 ? t("You caught {name} without Final Card: {name} must draw {n} cards", values)
+                    : t("{by} caught {name} without Final Card: {name} must draw {n} cards", values);
         }
         case "ChallengeWon":
-            return say("You challenged the Change Color +4 and were right: {by} draws {n} cards.",
-                "{name} challenged the Change Color +4 and was right: {by} draws {n} cards.", { by: playerName(state, e.bySeat), n: e.count });
+            return say("You challenged the Change Color +4 and were right: {by} draws {n} cards",
+                "{name} challenged the Change Color +4 and was right: {by} draws {n} cards", { by: playerName(state, e.bySeat), n: e.count });
         case "ChallengeLost":
-            return say("You challenged the Change Color +4 and were wrong: you draw {n} cards.",
-                "{name} challenged the Change Color +4 and was wrong: {name} draws {n} cards.", { n: e.count });
+            return say("You challenged the Change Color +4 and were wrong: you draw {n} cards",
+                "{name} challenged the Change Color +4 and was wrong: {name} draws {n} cards", { n: e.count });
         case "NewCards":
-            return say("You played all your cards and got {n} new ones.", "{name} played all their cards and got {n} new ones.", { n: e.count });
+            return say("You played all your cards and got {n} new ones", "{name} played all their cards and got {n} new ones", { n: e.count });
         case "Finished":
             return game.end === "Pyramid" ? say("You finished in place {n}!", "{name} finished in place {n}!", { n: e.count }) : "";
         default:
@@ -271,10 +271,10 @@ function noticeEvents(game, state, view) {
     const called = game.events.find((e) => e.kind === "CalledFinalCard");
     const caught = game.events.filter((e) => e.kind === "Caught");
     if (called) {
-        showBanner(`🛡 ${t("Final Card!")}`, about(state, view, called.seat, "You are protected.", "{name} is protected."), "protect", "protect");
+        showBanner(`🛡 ${t("Final Card!")}`, about(state, view, called.seat, "You are protected", "{name} is protected"), "protect", "protect");
     }
     if (caught.length) {
-        setTimeout(() => showBanner(`🚨 ${t("Caught!")}`, caught.map((e) => eventText(game, state, view, e)).join(" "), "caught", "caught"),
+        setTimeout(() => showBanner(`🚨 ${t("Caught!")}`, sentences(caught.map((e) => eventText(game, state, view, e))), "caught", "caught"),
             called ? 1800 : 0);
     }
 }
@@ -398,11 +398,11 @@ function handPanel(game, state, view, hand) {
 
     if (drawn) {
         const hint = el("p", "hint");
-        showRichText(hint, t("You drew {card}. Play it, or keep it.", { card: markedCardName(drawn) }));
+        showRichText(hint, t("You drew {card}. Play it, or keep it", { card: markedCardName(drawn) }));
         panel.append(hint);
     }
     if (breaking) {
-        panel.append(el("p", "hint", t("You can answer the +3 with your +3 Breaker.")));
+        panel.append(el("p", "hint", t("You can answer the +3 with your +3 Breaker")));
     }
     if (me.finished !== null) {
         panel.append(el("p", "hint", t("You finished in place {n}!", { n: me.finished })));
@@ -419,7 +419,7 @@ function handPanel(game, state, view, hand) {
     }
     if (myTurn && game.canChallenge) {
         const challenge = button(t("Challenge!"), () => send("Challenge", hand.seat), "final-card-challenge");
-        challenge.title = t("Did they have a card of the color? If so, they draw the cards; if not, you draw 2 more.");
+        challenge.title = t("Did they have a card of the color? If so, they draw the cards; if not, you draw 2 more");
     }
     const call = button(t("Final Card!"), () => send("CallFinalCard", hand.seat), "final-card-call");
     call.disabled = game.phase !== "Playing";
@@ -447,7 +447,7 @@ const page = startSessionPage("FinalCard", (game, state, view) => {
     noticeSuccess(game, state, view);
     noticeShuffles(view, state, game.shuffles);
     noticeEvents(game, state, view);
-    const message = game.events.map((e) => eventText(game, state, view, e)).filter(Boolean).join(" ");
+    const message = sentences(game.events.map((e) => eventText(game, state, view, e)));
     showRichText($("final-card-message"), message);
     $("final-card-message").hidden = !message;
     renderPiles(game, state, view);

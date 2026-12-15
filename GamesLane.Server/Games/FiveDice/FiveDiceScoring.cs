@@ -122,12 +122,12 @@ public static class FiveDiceScoring
     {
         if (!Enum.IsDefined(category))
         {
-            return "There is no such box.";
+            return "There is no such box";
         }
 
         if (card[category] is not null)
         {
-            return "That box is already filled.";
+            return "That box is already filled";
         }
 
         if (Options(card, dice)[(int)category] is not null)
@@ -136,8 +136,8 @@ public static class FiveDiceScoring
         }
 
         return card[(FiveDiceCategory)(dice[0] - 1)] is null
-            ? "This five of a kind must be scored in the upper box of its number."
-            : "This five of a kind must be scored in an open lower box.";
+            ? "This five of a kind must be scored in the upper box of its number"
+            : "This five of a kind must be scored in an open lower box";
     }
 
     /// <summary>

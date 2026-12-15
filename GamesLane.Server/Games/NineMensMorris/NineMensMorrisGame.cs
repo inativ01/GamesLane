@@ -55,19 +55,19 @@ public sealed class NineMensMorrisGame : INineMensMorrisGame
 
         if (_mustRemove)
         {
-            error = "You must remove an opponent's piece first.";
+            error = "You must remove an opponent's piece first";
             return false;
         }
 
         if (Phase != MorrisPhase.Placing || _piecesToPlace[seat] == 0)
         {
-            error = "You cannot place a piece now.";
+            error = "You cannot place a piece now";
             return false;
         }
 
         if (!IsPoint(point) || _board[point] != MorrisPiece.None)
         {
-            error = "That point is not empty.";
+            error = "That point is not empty";
             return false;
         }
 
@@ -95,32 +95,32 @@ public sealed class NineMensMorrisGame : INineMensMorrisGame
 
         if (_mustRemove)
         {
-            error = "You must remove an opponent's piece first.";
+            error = "You must remove an opponent's piece first";
             return false;
         }
 
         if (Phase != MorrisPhase.Moving)
         {
-            error = "You must place all your pieces first.";
+            error = "You must place all your pieces first";
             return false;
         }
 
         if (!IsPoint(from) || _board[from] != PieceFor(seat))
         {
-            error = "That is not your piece.";
+            error = "That is not your piece";
             return false;
         }
 
         if (!IsPoint(to) || _board[to] != MorrisPiece.None)
         {
-            error = "That point is not empty.";
+            error = "That point is not empty";
             return false;
         }
 
         var pieces = _board.Count(piece => piece == PieceFor(seat));
         if (pieces > 3 && !Adjacent[from].Contains(to))
         {
-            error = "You can only move to an adjacent point.";
+            error = "You can only move to an adjacent point";
             return false;
         }
 
@@ -149,19 +149,19 @@ public sealed class NineMensMorrisGame : INineMensMorrisGame
         var opponent = 1 - seat;
         if (!_mustRemove)
         {
-            error = "You have not formed a mill.";
+            error = "You have not formed a mill";
             return false;
         }
 
         if (!IsPoint(point) || _board[point] != PieceFor(opponent))
         {
-            error = "That is not an opponent's piece.";
+            error = "That is not an opponent's piece";
             return false;
         }
 
         if (InMill(point, opponent) && HasPieceOutsideMills(opponent))
         {
-            error = "You cannot remove a piece in a mill while another piece is outside a mill.";
+            error = "You cannot remove a piece in a mill while another piece is outside a mill";
             return false;
         }
 
@@ -176,13 +176,13 @@ public sealed class NineMensMorrisGame : INineMensMorrisGame
     {
         if (IsOver)
         {
-            error = "The game is over.";
+            error = "The game is over";
             return false;
         }
 
         if (seat != CurrentTurn)
         {
-            error = "It is not your turn.";
+            error = "It is not your turn";
             return false;
         }
 

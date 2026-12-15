@@ -49,25 +49,25 @@ public class TicTacToeGame(Mark firstTurn = Mark.X) : ITicTacToeGame
     {
         if (IsOver)
         {
-            error = "The game is over.";
+            error = "The game is over";
             return false;
         }
 
         if (mark != CurrentTurn)
         {
-            error = "It is not your turn.";
+            error = "It is not your turn";
             return false;
         }
 
         if (cell < 0 || cell >= CellCount)
         {
-            error = $"Cell must be between 0 and {CellCount - 1}.";
+            error = $"Cell must be between 0 and {CellCount - 1}";
             return false;
         }
 
         if (_board[cell] != Mark.None)
         {
-            error = "That cell is already taken.";
+            error = "That cell is already taken";
             return false;
         }
 

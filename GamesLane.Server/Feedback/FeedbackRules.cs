@@ -60,13 +60,13 @@ public static partial class FeedbackRules
         var text = (request.Text ?? "").ReplaceLineEndings("\n").Trim();
         if (text.Length is 0 or > MaxLength)
         {
-            error = $"Write a comment of 1 to {MaxLength} characters.";
+            error = $"Write a comment of 1 to {MaxLength} characters";
             return false;
         }
 
         if (!Enum.IsDefined(request.Type))
         {
-            error = "Choose the kind of comment.";
+            error = "Choose the kind of comment";
             return false;
         }
 

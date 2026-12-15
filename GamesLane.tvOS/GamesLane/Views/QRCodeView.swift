@@ -74,7 +74,7 @@ struct SessionInviteView: View {
                     .kerning(12)
                     .foregroundStyle(Theme.primaryDark)
                     .environment(\.layoutDirection, .leftToRight)
-                Text(texts.t("Scan the QR code to join, or enter the code on the GamesLane main screen."))
+                Text(texts.t("Scan the QR code to join, or enter the code on the GamesLane main screen"))
                     .font(.title3)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
