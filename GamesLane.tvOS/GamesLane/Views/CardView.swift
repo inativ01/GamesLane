@@ -14,6 +14,10 @@ struct CardView: View {
 
     private var twoColors: Bool { look.twoColors }
 
+    /// How far the corner's rank and suit are from the card's edges, in card sizes: 0.2 of the corner's font (0.55), as
+    /// `.card-corner` has it in styles.css.
+    static var cornerInset: CGFloat { 0.2 * 0.55 }
+
     static let jokerColors: [Color] = [Color(hex: 0xD62828), Color(hex: 0x23913A), Color(hex: 0xE5A400), Color(hex: 0x1D5BD6)]
 
     var body: some View {
@@ -68,11 +72,11 @@ struct CardView: View {
             }
             corner(rank, suit, color)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding(0.2 * size)
+                .padding(Self.cornerInset * size)
             corner(rank, suit, color)
                 .rotationEffect(.degrees(180))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(0.2 * size)
+                .padding(Self.cornerInset * size)
         }
     }
 
