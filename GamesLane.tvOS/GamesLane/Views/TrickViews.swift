@@ -11,10 +11,25 @@ struct HeartsView: View {
 
     var body: some View {
         let hearts = HeartsTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(hearts.status)) {
-            EmptyView()
-        } content: {
-            VStack(spacing: 22) {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(hearts.status)), contentFillsAvailableHeight: true) {
+            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView, EmptyView>.columnSpacing) {
+                PlayersTable(head: hearts.head, count: game.players.count) {
+                    ForEach(game.players, id: \.seat) { player in
+                        PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat) {
+                            SeatLabel(seat: state.seat(player.seat), fallback: hearts.name(player.seat), texts: texts, server: server, size: 36)
+                            if game.phase == "Passing" && player.hasPassed {
+                                Tag(text: texts.t("Passed"), kind: .given)
+                            }
+                        } end: {
+                            Text("♥ \(player.heartsTaken)").foregroundStyle(Theme.muted)
+                            if player.tookQueen {
+                                Tag(text: "Q♠", kind: .queen)
+                            }
+                            Text(texts.t("{n} points", ["n": player.score])).bold()
+                        }
+                    }
+                }
+                .frame(width: GameScreen<EmptyView, EmptyView, EmptyView>.sideWidth)
                 VStack(spacing: 16) {
                     TrickTableView(trick: game.shownTrick, turn: game.phase == "Playing" ? game.turn : nil, state: state, texts: texts,
                                    server: server, name: hearts.name) { seat in
@@ -41,22 +56,7 @@ struct HeartsView: View {
                     }
                 }
                 .felt()
-                PlayersTable(head: hearts.head, count: game.players.count) {
-                    ForEach(game.players, id: \.seat) { player in
-                        PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat) {
-                            SeatLabel(seat: state.seat(player.seat), fallback: hearts.name(player.seat), texts: texts, server: server, size: 36)
-                            if game.phase == "Passing" && player.hasPassed {
-                                Tag(text: texts.t("Passed"), kind: .given)
-                            }
-                        } end: {
-                            Text("♥ \(player.heartsTaken)").foregroundStyle(Theme.muted)
-                            if player.tookQueen {
-                                Tag(text: "Q♠", kind: .queen)
-                            }
-                            Text(texts.t("{n} points", ["n": player.score])).bold()
-                        }
-                    }
-                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
@@ -73,10 +73,23 @@ struct SpadesView: View {
 
     var body: some View {
         let spades = SpadesTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(spades.status)) {
-            EmptyView()
-        } content: {
-            VStack(spacing: 22) {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(spades.status)), contentFillsAvailableHeight: true) {
+            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView, EmptyView>.columnSpacing) {
+                PlayersTable(head: spades.head, count: game.teams.count) {
+                    ForEach(game.teams, id: \.team) { team in
+                        PlayerRow(turn: game.acting.map(team.seats.contains) ?? false, stacked: true) {
+                            Text(spades.teamNames(team.team))
+                        } end: {
+                            Tag(text: texts.t("Bid: {bid}", ["bid": spades.teamBid(team)]), kind: .call)
+                            if game.phase != "Bidding" {
+                                Text(texts.t("Tricks: {n}", ["n": spades.teamTricks(team)])).foregroundStyle(Theme.muted)
+                            }
+                            Text(texts.t("Bags: {n}", ["n": team.bags])).foregroundStyle(Theme.muted)
+                            Text(texts.t("{n} points", ["n": team.score])).bold()
+                        }
+                    }
+                }
+                .frame(width: GameScreen<EmptyView, EmptyView, EmptyView>.sideWidth)
                 VStack(spacing: 16) {
                     TrickTableView(trick: game.shownTrick, turn: game.acting, state: state, texts: texts, server: server, name: spades.name) { seat in
                         ForEach(Array(spades.facts(seat).enumerated()), id: \.offset) { _, fact in
@@ -99,20 +112,7 @@ struct SpadesView: View {
                     }
                 }
                 .felt()
-                PlayersTable(head: spades.head, count: game.teams.count) {
-                    ForEach(game.teams, id: \.team) { team in
-                        PlayerRow(turn: game.acting.map(team.seats.contains) ?? false) {
-                            Text(spades.teamNames(team.team))
-                        } end: {
-                            Tag(text: texts.t("Bid: {bid}", ["bid": spades.teamBid(team)]), kind: .call)
-                            if game.phase != "Bidding" {
-                                Text(texts.t("Tricks: {n}", ["n": spades.teamTricks(team)])).foregroundStyle(Theme.muted)
-                            }
-                            Text(texts.t("Bags: {n}", ["n": team.bags])).foregroundStyle(Theme.muted)
-                            Text(texts.t("{n} points", ["n": team.score])).bold()
-                        }
-                    }
-                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
@@ -123,7 +123,15 @@ struct SpadesView: View {
 /// played to the trick shown (the winner's outlined in gold); the cards are spaced across the table in the order left,
 /// top, bottom, right. The player whose turn it is is outlined, and a card just played slides in from its player's side.
 struct TrickTableView<Facts: View>: View {
-    static var cardSize: CGFloat { 56 }
+    /// The cards' size at most (the page's 40 pixels), and at least.
+    static var largestCardSize: CGFloat { 80 }
+    static var smallestCardSize: CGFloat { 32 }
+
+    /// The cards' size on a table of `size`: as large as its height allows, and at most half as wide as a quarter of its
+    /// width (`fitTrickTable` in tricks.js).
+    static func cardSize(in size: CGSize) -> CGFloat {
+        max(smallestCardSize, min(largestCardSize, size.height / 3.9, size.width / 8 / 2.6))
+    }
 
     let trick: TrickState
     let turn: Int?
@@ -134,20 +142,23 @@ struct TrickTableView<Facts: View>: View {
     @ViewBuilder let facts: (Int) -> Facts
 
     var body: some View {
-        let size = Self.cardSize
-        HStack(spacing: 0) {
-            place(1, alignment: .center)
-            place(2, alignment: .top)
-            place(0, alignment: .bottom)
-            place(3, alignment: .center)
+        GeometryReader { geometry in
+            let size = Self.cardSize(in: geometry.size)
+            HStack(spacing: 0) {
+                place(1, alignment: .center, size: size)
+                place(2, alignment: .top, size: size)
+                place(0, alignment: .bottom, size: size)
+                place(3, alignment: .center, size: size)
+            }
+            .frame(height: geometry.size.height)
         }
-        .frame(height: 3 * 3.9 * size)
+        .frame(minHeight: 3.9 * Self.smallestCardSize)
         .environment(\.layoutDirection, .leftToRight)
         .animation(.spring(duration: 0.45, bounce: 0.2), value: trick)
     }
 
     // The seat at a place around the table, and where its card slides in from.
-    private func place(_ seat: Int, alignment: VerticalAlignment) -> some View {
+    private func place(_ seat: Int, alignment: VerticalAlignment, size: CGFloat) -> some View {
         let played = trick.cards.first { $0.seat == seat }
         let from: CGSize = switch seat {
         case 1: CGSize(width: -80, height: 0)
@@ -156,13 +167,13 @@ struct TrickTableView<Facts: View>: View {
         default: CGSize(width: 80, height: 0)
         }
         let card = ZStack {
-            RoundedRectangle(cornerRadius: 0.3 * Self.cardSize)
+            RoundedRectangle(cornerRadius: 0.3 * size)
                 .strokeBorder(Color.white.opacity(0.35), lineWidth: 2)
-                .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 0.3 * Self.cardSize))
-                .frame(width: 2.6 * Self.cardSize, height: 3.9 * Self.cardSize)
+                .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 0.3 * size))
+                .frame(width: 2.6 * size, height: 3.9 * size)
             if let played {
-                CardView(text: played.card, size: Self.cardSize)
-                    .overlay(RoundedRectangle(cornerRadius: 0.3 * Self.cardSize + 3)
+                CardView(text: played.card, size: size)
+                    .overlay(RoundedRectangle(cornerRadius: 0.3 * size + 3)
                         .strokeBorder(trick.winnerSeat == seat ? Theme.gold : .clear, lineWidth: 3).padding(-3))
                     .transition(.offset(from).combined(with: .scale(scale: 0.8)).combined(with: .opacity))
             }
@@ -170,16 +181,19 @@ struct TrickTableView<Facts: View>: View {
         return VStack(spacing: 12) {
             switch alignment {
             case .top:
-                HStack(alignment: .top, spacing: 14) { card; player(seat) }
+                card.overlay(alignment: .topLeading) {
+                    player(seat).alignmentGuide(.leading) { $0[.leading] - (2.6 * size + 14) }
+                }
                 Spacer(minLength: 0)
             case .bottom:
                 Spacer(minLength: 0)
-                HStack(alignment: .bottom, spacing: 14) { player(seat); card }
+                card.overlay(alignment: .bottomLeading) {
+                    player(seat).alignmentGuide(.leading) { $0[.trailing] + 14 }
+                }
             default:
-                Spacer(minLength: 0)
-                player(seat)
-                card
-                Spacer(minLength: 0)
+                card.overlay(alignment: .top) {
+                    player(seat).alignmentGuide(.top) { $0[.bottom] + 12 }
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -21,6 +21,10 @@ final class CardLookTests: XCTestCase {
         XCTAssertEqual(try viewer(["cards": "Classic"])?.cards, "Classic")
     }
 
+    func testTheCornersAreAsCloseToTheEdgesAsOnThePage() {
+        XCTAssertEqual(CardView.cornerInset, 0.11, accuracy: 0.0001)
+    }
+
     func testBlackAndRedCardsHaveRedHeartsAndDiamondsAndBlackClubsAndSpades() {
         XCTAssertEqual(CardView.twoColorSuit("♥"), CardLook.red)
         XCTAssertEqual(CardView.twoColorSuit("♦"), CardLook.red)

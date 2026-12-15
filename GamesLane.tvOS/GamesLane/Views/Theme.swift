@@ -13,6 +13,9 @@ enum Theme {
     static let primaryDark = Color(hex: 0x9F4413)
     static let red = Color(hex: 0xA8321F)
     static let green = Color(hex: 0x2F7D45)
+    static let statusInk = Color(hex: 0x4A4540)
+    /// A score chip's background in the status bar (`--score-chip`).
+    static let scoreChip = Color.white.opacity(0.55)
 }
 
 extension Color {
@@ -80,26 +83,81 @@ struct SeatLabel: View {
     }
 }
 
-/// A game's top line on the TV, for every game the TV shows: the game's picture and name, `content` (the game's own
-/// facts), and at the end, in a private game, its code and the QR code to join it.
-struct GameHeader<Content: View>: View {
+/// A game's top bar on the TV, for every game the TV shows, as the page's session bar on a TV (`.session-bar` in
+/// styles.css): on a dark band across the screen, the game's picture and name, and at the end, in a private game, its
+/// code and the QR code to join it.
+struct GameHeader: View {
+    static let height: CGFloat = 221
+
     let state: SessionState
     let texts: Texts
     let server: URL
-    @ViewBuilder let content: Content
 
     var body: some View {
-        HStack(spacing: 24) {
+        HStack(spacing: 19) {
             if let picture = Games.pictures[state.gameType] {
-                Image("Games/\(picture)").resizable().scaledToFit().frame(width: 160, height: 160)
+                Image("Games/\(picture)").resizable().scaledToFit().frame(width: 205, height: 205)
+                    .clipShape(RoundedRectangle(cornerRadius: 28))
+                    .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(.white.opacity(0.15), lineWidth: 2))
             }
             Text(texts.t(Games.names[state.gameType] ?? state.gameType))
-                .font(.system(size: 108, weight: .heavy))
+                .font(.system(size: 128, weight: .heavy))
                 .lineLimit(1)
-                .minimumScaleFactor(0.3)
-            content
+                .minimumScaleFactor(0.5)
+                .frame(maxWidth: .infinity, alignment: .leading)
             SessionCodeView(state: state, server: server)
         }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 24)
+        .frame(height: Self.height)
+        .frame(maxWidth: .infinity)
+        .background(LinearGradient(colors: [Color(hex: 0x0D0C0B), Color(hex: 0x3A1A10)], startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+}
+
+/// The page's status bar under the top bar (`.status-bar` in styles.css): `status` in the middle (and `extra`, when
+/// there is one, at the end), and under them, when there is one, the score row (`.score-row`) after a faint line, on a
+/// grey band across the screen.
+enum StatusText {
+    /// A status as the page's status bar shows it: without the 👉 and ⏳ that the bar's color stands for.
+    static func clean(_ status: String) -> String {
+        status.replacingOccurrences(of: "[👉⏳]\u{FE0F}?\\s*", with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
+    }
+}
+
+struct StatusBar<Extra: View, Scores: View>: View {
+    let status: Text
+    @ViewBuilder let extra: Extra
+    @ViewBuilder let scores: Scores
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 16) {
+                if !(extra is EmptyView) {
+                    Spacer(minLength: 0)
+                }
+                status
+                    .font(.system(size: 32, weight: .bold))
+                    .foregroundStyle(Theme.statusInk)
+                    .multilineTextAlignment(.center)
+                if !(extra is EmptyView) {
+                    Spacer(minLength: 0)
+                    extra
+                }
+            }
+            .frame(minHeight: 45)
+            if !(scores is EmptyView) {
+                Rectangle().fill(.black.opacity(0.08)).frame(height: 2)
+                HStack(spacing: 16) { scores }
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity)
+        .background(LinearGradient(colors: [Color(hex: 0xE4E2DF), Color(hex: 0xD6D3CF)], startPoint: .top, endPoint: .bottom))
+        .overlay(alignment: .bottom) { Rectangle().fill(Color(hex: 0xC4C0BA)).frame(height: 2) }
     }
 }
 

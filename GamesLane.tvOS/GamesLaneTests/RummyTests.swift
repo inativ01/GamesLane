@@ -97,11 +97,20 @@ final class RummyTextsTests: XCTestCase {
         XCTAssertEqual(rummy.points(winner), "+30 · 30 points")
     }
 
-    func testTableCardsAreTwiceTheOldSizeAndShrinkUntilTheSetsFit() {
-        XCTAssertEqual(RummyTexts.tableCardSize([], in: CGSize(width: 1700, height: 400)), 60)
-        XCTAssertEqual(RummyTexts.tableCardSize([3, 4], in: CGSize(width: 1700, height: 400)), 60)
+    func testTableCardsShrinkUntilTheSetsFit() {
+        XCTAssertEqual(RummyTexts.tableCardSize([], in: CGSize(width: 1700, height: 400)), RummyTexts.largestCardSize)
+        // One row of two sets: at 96 it is just over 400 high.
+        XCTAssertEqual(RummyTexts.tableCardSize([3, 4], in: CGSize(width: 1700, height: 400)), 95)
         // Six sets of 13: at 40 two fit a row and three rows are too high; at 39 three fit a row, in two rows.
         XCTAssertEqual(RummyTexts.tableCardSize(Array(repeating: 13, count: 6), in: CGSize(width: 1700, height: 400)), 39)
         XCTAssertEqual(RummyTexts.tableCardSize([13], in: CGSize(width: 100, height: 100)), RummyTexts.smallestCardSize)
+    }
+
+    func testTableHeightCountsTheSetsRowsAndTheClassicPiles() {
+        XCTAssertEqual(RummyTexts.tableHeight([], piles: false, size: 95, width: 1700), 0)
+        XCTAssertEqual(RummyTexts.tableHeight([3, 4], piles: false, size: 95, width: 1700), 3.9 * 95 + 26, accuracy: 0.01)
+        XCTAssertEqual(RummyTexts.tableHeight([3, 4], piles: true, size: 95, width: 1700),
+                       2 * 3.9 * 95 + 26 + RummyTexts.pilesExtra, accuracy: 0.01)
+        XCTAssertEqual(RummyTexts.tableHeight([13, 13], piles: false, size: 39, width: 600), 2 * (3.9 * 39 + 26) + 13, accuracy: 0.01)
     }
 }

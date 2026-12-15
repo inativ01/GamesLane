@@ -1,93 +1,125 @@
 import SwiftUI
 
-/// Canasta as observers see it on the page (canasta.js): the stock and the discard pile, between rounds the round's
-/// result (a line per team with its players, tags and points), then a box per team with its players (each with their
-/// cards, the player to play outlined), its score, its red 3's and its melds with their number of cards (complete
-/// canastas highlighted, as one card on a pile; the others as overlapping cards), its cards as large as fit, but no
-/// larger than the piles'.
+/// Canasta as observers see it on the page (canasta.js): on the felt, the stock and the discard pile with their counts
+/// (Frozen under a frozen discard pile), and between rounds the round's result (a line per team with its players, tags
+/// and points); then the players' table: its head (the round and the target) and a box per team with its players (each
+/// with their cards, the player to play outlined), its score, its red 3's and its melds with their number of cards
+/// (complete canastas highlighted, as one card on a pile; the others as overlapping cards), its cards as large as let
+/// the table fit the screen, but no larger than the piles'.
 struct CanastaView: View {
     let game: CanastaState
     let state: SessionState
     let texts: Texts
     let server: URL
+    @State private var fixedHeight: CGFloat = 0
 
     var body: some View {
         let labels = CanastaTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(labels.status)) {
-            Text(texts.t("Round {n}", ["n": game.roundNumber]))
-        } content: {
-            VStack(alignment: .leading, spacing: 20) {
-                Text(labels.info).font(.system(size: 30, weight: .bold))
-                HStack(alignment: .top, spacing: 24) {
-                    VStack(spacing: 12) {
-                        CardView(text: nil, size: CanastaTexts.pileCardSize)
-                        Text(texts.t("{n} cards", ["n": game.deck]))
-                    }
-                    VStack(spacing: 12) {
-                        CardView(text: game.discard.map(RummyState.face), size: CanastaTexts.pileCardSize)
-                            .opacity(game.takingDiscardSeat != nil ? (game.discardCount > 0 ? 0.45 : 0.3) : game.discard == nil ? 0.3 : 1)
-                        Text(texts.t("{n} cards", ["n": game.discardCount]))
-                        if game.discardFrozen {
-                            Text(texts.t("Frozen")).bold().foregroundStyle(Theme.gold)
-                        }
-                    }
-                    if labels.shownResult != nil {
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(game.teams, id: \.team) { team in
-                                TrickResultRow(points: labels.resultPoints(team)) {
-                                    ForEach(team.seats, id: \.self) { seat in
-                                        SeatLabel(seat: state.seat(seat), fallback: labels.name(seat), texts: texts, server: server)
-                                    }
-                                } tags: {
-                                    ForEach(labels.resultTags(team), id: \.self) { tag in
-                                        Tag(text: tag, kind: .finished)
-                                    }
+        ZStack {
+            Theme.background.ignoresSafeArea()
+            VStack(spacing: 20) {
+                ScreenTop(state: state, texts: texts, server: server, status: Text(StatusText.clean(labels.status)))
+                GeometryReader { geometry in
+                    let teamWidth = (geometry.size.width - 2 * 19 - CanastaTexts.teamSpacing) / 2
+                    let items = game.teams.map(labels.items)
+                    let size = CanastaTexts.meldCardSize(items, in: CGSize(width: teamWidth, height: max(geometry.size.height - fixedHeight, 0)))
+                    let teamsHeight = items.compactMap { CanastaTexts.teamHeight($0, size: size, width: teamWidth) }.max() ?? 0
+                    VStack(spacing: 13) {
+                        top(labels)
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text("\(texts.t("Round {n}", ["n": game.roundNumber])) · \(texts.t("To {n} points", ["n": game.target]))")
+                                .font(.system(size: 29, weight: .bold))
+                            HStack(alignment: .top, spacing: CanastaTexts.teamSpacing) {
+                                ForEach(game.teams, id: \.team) { team in
+                                    teamView(team, labels, size: size)
+                                        .frame(width: teamWidth, height: teamsHeight, alignment: .top)
                                 }
                             }
                         }
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .felt(horizontal: 19, vertical: 16)
+                    }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fixedHeight = $0 - teamsHeight }
+                }
+                .padding(.horizontal, 30)
+            }
+            .foregroundStyle(Theme.ink)
+            .ignoresSafeArea()
+        }
+    }
+
+    // The stock and the discard pile, each with its count; while a player takes the discard pile it is faded.
+    private func top(_ labels: CanastaTexts) -> some View {
+        VStack(spacing: 13) {
+            HStack(alignment: .top, spacing: 38) {
+                pile(CardView(text: nil, size: CanastaTexts.pileCardSize), label: texts.t("{n} cards", ["n": game.deck]))
+                VStack(spacing: 8) {
+                    CardView(text: game.discard.map(RummyState.face), size: CanastaTexts.pileCardSize)
+                        .opacity(game.takingDiscardSeat != nil ? (game.discardCount > 0 ? 0.45 : 0.3) : game.discard == nil ? 0.3 : 1)
+                    Text(texts.t("{n} cards", ["n": game.discardCount])).font(.system(size: 27, weight: .semibold))
+                    if game.discardFrozen {
+                        Text(texts.t("Frozen")).font(.system(size: 27, weight: .bold)).foregroundStyle(Theme.gold)
                     }
                 }
-                GeometryReader { geometry in
-                    let room = CGSize(width: (geometry.size.width - CanastaTexts.teamSpacing) / 2, height: geometry.size.height)
-                    let size = CanastaTexts.meldCardSize(game.teams.map(labels.items), in: room)
-                    HStack(alignment: .top, spacing: CanastaTexts.teamSpacing) {
-                        ForEach(game.teams, id: \.team) { team in
-                            teamView(team, labels, size: size)
-                                .frame(width: room.width, alignment: .topLeading)
+                .foregroundStyle(Color.feltInk)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            if labels.shownResult != nil {
+                VStack(spacing: 10) {
+                    ForEach(game.teams, id: \.team) { team in
+                        TrickResultRow(points: labels.resultPoints(team)) {
+                            ForEach(team.seats, id: \.self) { seat in
+                                SeatLabel(seat: state.seat(seat), fallback: labels.name(seat), texts: texts, server: server)
+                            }
+                        } tags: {
+                            ForEach(labels.resultTags(team), id: \.self) { tag in
+                                Tag(text: tag, kind: .finished)
+                            }
                         }
                     }
                 }
             }
         }
+        .frame(maxWidth: .infinity)
+        .felt(horizontal: 19, vertical: 13)
+    }
+
+    private func pile(_ card: some View, label: String) -> some View {
+        VStack(spacing: 8) {
+            card
+            Text(label).font(.system(size: 27, weight: .semibold))
+        }
+        .foregroundStyle(Color.feltInk)
     }
 
     private func teamView(_ team: CanastaState.Team, _ labels: CanastaTexts, size: CGFloat) -> some View {
         let items = labels.items(team)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(spacing: CanastaTexts.teamHeadSpacing) {
             HStack(spacing: 14) {
                 if game.players > 2 {
-                    Text(texts.t("Team {n}", ["n": team.team + 1])).bold()
+                    Tag(text: texts.t("Team {n}", ["n": team.team + 1]))
                 }
                 ForEach(team.seats, id: \.self) { seat in
-                    HStack(spacing: 8) {
-                        SeatLabel(seat: state.seat(seat), fallback: labels.name(seat), texts: texts, server: server)
-                        Text("🂠 \(labels.cardCount(seat))")
+                    HStack(spacing: 11) {
+                        SeatLabel(seat: state.seat(seat), fallback: labels.name(seat), texts: texts, server: server, size: 34)
+                        Text("🂠 \(labels.cardCount(seat))").foregroundStyle(Theme.muted)
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12)
-                        .stroke(game.phase == "Playing" && game.turn == seat ? Theme.gold : Theme.line, lineWidth: 3))
+                    .font(.system(size: 30, weight: .semibold))
+                    .fixedSize()
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20))
+                    .overlay(RoundedRectangle(cornerRadius: 20)
+                        .strokeBorder(game.phase == "Playing" && game.turn == seat ? Theme.gold : .clear, lineWidth: 6))
+                    .foregroundStyle(Theme.ink)
                 }
-                Text(texts.t("{points} points", ["points": team.score])).bold()
+                Text(texts.t("{points} points", ["points": team.score])).font(.system(size: 30, weight: .bold)).fixedSize()
             }
-            .font(.system(size: 26, weight: .semibold))
+            .lineLimit(1)
             .frame(height: CanastaTexts.teamHeadHeight)
             if items.isEmpty {
-                Text(texts.t("No melds yet")).font(.system(size: 24))
+                Text(texts.t("No melds yet")).font(.system(size: 32))
             } else {
-                FlowLayout(spacing: CanastaTexts.meldSpacing) {
+                FlowLayout(spacing: CanastaTexts.meldSpacing, centered: true) {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                         meldView(item, size: size)
                     }
@@ -95,8 +127,8 @@ struct CanastaView: View {
             }
         }
         .padding(CanastaTexts.teamPadding)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(Theme.surfaceSoft, in: RoundedRectangle(cornerRadius: 18))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
     }
 
     private func meldView(_ item: CanastaTexts.MeldItem, size: CGFloat) -> some View {
@@ -123,9 +155,10 @@ struct CanastaView: View {
                 Text(note)
             }
         }
-        .font(.system(size: CanastaTexts.meldFontSize))
+        .font(.system(size: CanastaTexts.meldFontSize, weight: .bold))
+        .foregroundStyle(.white)
         .padding(CanastaTexts.meldPadding)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(item.stacked ? Theme.gold : .clear, lineWidth: 4))
+        .background(item.stacked ? Theme.gold.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(item.stacked ? Theme.gold : .white.opacity(0.35), lineWidth: item.stacked ? 4 : 2))
     }
 }

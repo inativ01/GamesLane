@@ -20,6 +20,20 @@ final class TableGamesTests: XCTestCase {
         XCTAssertGreaterThan(withKeyWidth, withoutKeyWidth + code.textSize / 2)
     }
 
+    func testStatusBarLeavesOutThePointerAndHourglass() {
+        XCTAssertEqual(StatusText.clean("👉 Your turn"), "Your turn")
+        XCTAssertEqual(StatusText.clean("⏳ Waiting for Ada"), "Waiting for Ada")
+        XCTAssertEqual(StatusText.clean("Waiting for Ada (X)"), "Waiting for Ada (X)")
+    }
+
+    func testTrickTableCardsFillTheTableUpToTheLimits() {
+        let size = TrickTableView<EmptyView>.cardSize(in:)
+        XCTAssertEqual(size(CGSize(width: 1377, height: 700)), 1377 / 8 / 2.6, accuracy: 0.001)
+        XCTAssertEqual(size(CGSize(width: 3000, height: 260)), 260 / 3.9, accuracy: 0.001, "as high as the height allows")
+        XCTAssertEqual(size(CGSize(width: 3000, height: 2000)), TrickTableView<EmptyView>.largestCardSize)
+        XCTAssertEqual(size(CGSize(width: 3000, height: 100)), TrickTableView<EmptyView>.smallestCardSize)
+    }
+
     private let four = ["Ada", "Ben", "Cleo", "Dan"]
 
     private func trick(_ cards: [(Int, String)], winner: Int? = nil) -> [String: Any] {
@@ -173,7 +187,7 @@ final class TableGamesTests: XCTestCase {
         let game = try dominoes(["line": ["4-6", "6-6"], "spinner": 6]).game
         let roomy = try DominoesLayout.fit(game: game, width: 1700, height: 400)
         XCTAssertGreaterThanOrEqual(roomy.tileSize, 40)
-        XCTAssertLessThanOrEqual(roomy.tileSize, 44)
+        XCTAssertLessThanOrEqual(roomy.tileSize, 56)
 
         let small = try DominoesLayout.fit(game: game, width: 100, height: 80)
         XCTAssertLessThan(small.tileSize, roomy.tileSize)

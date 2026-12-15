@@ -288,12 +288,13 @@ function stockElement(game, seat, pile, index, mine) {
 }
 
 // A player's side of the table: their name, cards and call, and in Spit their stock piles and spit cards, in Speed their
-// hand (the user's own cards; others see the backs) and draw pile. The user's side has the name under the cards.
+// hand (the user's own cards; others see the backs) and draw pile. On a portrait screen the user's side has the name under the cards; on a landscape screen it is beside them.
 function sideElement(game, state, view, seat, near) {
     const player = playerOf(game, seat);
     const mine = view.isMe(seat);
-    const head = el("div", "spit-head", seatLabel(state, seat, view), el("span", "spit-tally", t("{n} cards", { n: player.cards })));
-    if (player.called && (game.phase === "Ready" || game.phase === "Playing")) head.append(el("span", "rp-tag finished", callWord(game)));
+    const sub = el("div", "spit-sub", el("span", "spit-tally", t("{n} cards", { n: player.cards })));
+    if (player.called && (game.phase === "Ready" || game.phase === "Playing")) sub.append(el("span", "rp-tag finished", callWord(game)));
+    const head = el("div", "spit-head", seatLabel(state, seat, view), sub);
     let row;
     if (game.style === "Speed") {
         const hand = mine ? view.private?.hands.find((h) => h.seat === seat) : null;

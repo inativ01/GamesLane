@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// Wolf and Sheep as observers see it on the page (wolf-and-sheep.js): the players' chips in the status bar and the
+/// board in a dark wooden frame, the wolf outlined in white.
 struct WolfAndSheepView: View {
     let game: WolfAndSheepState
     let state: SessionState
@@ -10,42 +12,46 @@ struct WolfAndSheepView: View {
         let roles = ["Wolf", "Sheep"]
         let labels = BoardGameTexts(state: state, texts: texts, roles: roles)
         GameScreen(state: state, texts: texts, server: server,
-                   status: Text(labels.status(turn: game.turnSeat, winner: game.winnerSeat))) {
-            EmptyView()
-        } content: {
-            HStack(alignment: .top, spacing: 60) {
-                Grid(horizontalSpacing: 0, verticalSpacing: 0) {
-                    ForEach(0..<8, id: \.self) { row in
-                        GridRow {
-                            ForEach(0..<8, id: \.self) { column in
-                                let index = row * 8 + column
-                                let piece = game.board.indices.contains(index) ? game.board[index] : "None"
-                                ZStack {
-                                    Rectangle().fill((row + column).isMultiple(of: 2) ? Color(hex: 0xE9D1AB) : Color(hex: 0x8B5C3C))
-                                    Text(piece == "Wolf" ? "🐺" : piece == "Sheep" ? "🐑" : "")
-                                        .font(.system(size: 60))
-                                }
-                                .frame(width: 85, height: 85)
-                            }
-                        }
-                    }
+                   status: Text(StatusText.clean(labels.status(turn: game.turnSeat, winner: game.winnerSeat)))) {
+            ForEach(0..<2, id: \.self) { seat in
+                ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
+                          score: game.board.filter { $0 == roles[seat] }.count,
+                          acting: game.winner == nil && game.turnSeat == seat, inStatusBar: true) {
+                    Text(texts.t(roles[seat]))
                 }
-                .environment(\.layoutDirection, .leftToRight)
-                VStack(alignment: .leading, spacing: 18) {
-                    ForEach(0..<2, id: \.self) { seat in
-                        ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
-                                  score: game.board.filter { $0 == roles[seat] }.count,
-                                  acting: game.winner == nil && game.turnSeat == seat) {
-                            Text(texts.t(roles[seat]))
-                        }
-                    }
-                }
-                Spacer(minLength: 0)
             }
+        } content: {
+            Grid(horizontalSpacing: 0, verticalSpacing: 0) {
+                ForEach(0..<8, id: \.self) { row in
+                    GridRow {
+                        ForEach(0..<8, id: \.self) { column in
+                            let index = row * 8 + column
+                            let piece = game.board.indices.contains(index) ? game.board[index] : "None"
+                            ZStack {
+                                Rectangle().fill((row + column).isMultiple(of: 2) ? Color(hex: 0xE8D7B8) : Color(hex: 0x815A36))
+                                if piece == "Wolf" {
+                                    Text("🐺").font(.system(size: 88)).whiteOutline()
+                                } else if piece == "Sheep" {
+                                    Text("🐑").font(.system(size: 88))
+                                }
+                            }
+                            .frame(width: 92, height: 92)
+                        }
+                    }
+                }
+            }
+            .border(Color(hex: 0x6F4A27), width: 6)
+            .shadow(color: Theme.ink.opacity(0.08), radius: 2, y: 2)
+            .padding(.vertical, 24)
+            .environment(\.layoutDirection, .leftToRight)
         }
     }
 }
 
+/// Mancala as observers see it on the page (mancala.js): the players' chips in the status bar, and the board: the north
+/// player's store on the left and the south player's on the right (the player to play outlined in gold), each with its
+/// player above it and its count below, and between them the two rows of pits with their counts outside; every bowl
+/// shows its seeds as coloured beads, laid out as the page lays them out.
 struct MancalaView: View {
     let game: MancalaState
     let state: SessionState
@@ -59,48 +65,187 @@ struct MancalaView: View {
     var body: some View {
         let labels = BoardGameTexts(state: state, texts: texts, roles: ["East", "West"])
         GameScreen(state: state, texts: texts, server: server,
-                   status: Text(labels.status(turn: game.currentTurn, winner: game.winner, draw: game.isDraw))) {
-            EmptyView()
-        } content: {
-            VStack(alignment: .leading, spacing: 30) {
-                HStack(spacing: 20) {
-                    ForEach(0..<2, id: \.self) { seat in
-                        ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
-                                  score: count(seat == 0 ? 6 : 13),
-                                  acting: game.winner == nil && !game.isDraw && game.currentTurn == seat) {
-                            Text(texts.t(seat == 0 ? "East" : "West"))
-                        }
-                    }
+                   status: Text(StatusText.clean(labels.status(turn: game.currentTurn, winner: game.winner, draw: game.isDraw)))) {
+            ForEach(0..<2, id: \.self) { seat in
+                ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
+                          score: count(seat == 0 ? 6 : 13),
+                          acting: game.winner == nil && !game.isDraw && game.currentTurn == seat, inStatusBar: true) {
+                    Text(texts.t(seat == 0 ? "East" : "West"))
                 }
-                HStack(spacing: 16) {
-                    bowl(13, store: true)
-                    VStack(spacing: 16) {
-                        HStack(spacing: 16) {
-                            ForEach(Array((7...12).reversed()), id: \.self) { bowl($0) }
-                        }
-                        HStack(spacing: 16) {
-                            ForEach(0..<6, id: \.self) { bowl($0) }
-                        }
-                    }
-                    bowl(6, store: true)
-                }
-                .padding(30)
-                .background(Color(hex: 0xA96838), in: RoundedRectangle(cornerRadius: 60))
-                .environment(\.layoutDirection, .leftToRight)
             }
+        } content: {
+            HStack(spacing: 16) {
+                store(13, seat: 1, labels: labels)
+                VStack(spacing: 16) {
+                    HStack(alignment: .bottom, spacing: 11) {
+                        ForEach(Array((7...12).reversed()), id: \.self) { bowl in
+                            VStack(spacing: 6) {
+                                countLabel(bowl)
+                                pit(bowl)
+                            }
+                        }
+                    }
+                    HStack(alignment: .top, spacing: 11) {
+                        ForEach(0..<6, id: \.self) { bowl in
+                            VStack(spacing: 6) {
+                                pit(bowl)
+                                countLabel(bowl)
+                            }
+                        }
+                    }
+                }
+                store(6, seat: 0, labels: labels)
+            }
+            .padding(.top, 24)
+            .foregroundStyle(Theme.ink)
+            .environment(\.layoutDirection, .leftToRight)
         }
     }
 
-    private func bowl(_ index: Int, store: Bool = false) -> some View {
-        Text(String(count(index)))
-            .font(.system(size: 50, weight: .bold).monospacedDigit())
-            .foregroundStyle(.white)
-            .frame(width: store ? 140 : 160, height: store ? 360 : 170)
-            .background(Color(hex: 0x6B3D22), in: RoundedRectangle(cornerRadius: store ? 70 : 85))
+    private func countLabel(_ bowl: Int) -> some View {
+        Text(String(count(bowl))).font(.system(size: 32, weight: .bold).monospacedDigit()).frame(height: 48)
+    }
+
+    private func pit(_ bowl: Int) -> some View {
+        MancalaBowl(count: count(bowl), bowl: bowl, store: false)
+            .frame(width: 230, height: 200)
+    }
+
+    private func store(_ bowl: Int, seat: Int, labels: BoardGameTexts) -> some View {
+        VStack(spacing: 6) {
+            SeatLabel(seat: state.seat(seat), fallback: labels.name(seat), texts: texts, server: server, size: 38)
+                .font(.system(size: 32))
+                .frame(width: 201, height: 48)
+            MancalaBowl(count: count(bowl), bowl: bowl, store: true)
+                .frame(width: 201)
+                .frame(maxHeight: .infinity)
+                .overlay {
+                    if game.winner == nil && !game.isDraw && game.currentTurn == seat {
+                        MancalaBowl.shape(store: true).stroke(Theme.gold, lineWidth: 6).padding(-3)
+                    }
+                }
+            countLabel(bowl)
+        }
+        .frame(height: 2 * (48 + 6 + 200) + 16)
     }
 }
 
+/// A Mancala bowl (`.mancala-pit` or `.mancala-store` in styles.css) with its seeds as beads (`renderBeads` in
+/// mancala.js): each bead at the best of 40 spots from the bowl's own random sequence, the one farthest from the beads
+/// already placed, so the beads lie where the page puts them.
+struct MancalaBowl: View {
+    static let colors: [(UInt32, UInt32, UInt32)] = [
+        (0xFFF1C1, 0xED9E18, 0x713B0B), (0xC4FFF3, 0x12A88E, 0x07564E), (0xE0D1FF, 0x7548D5, 0x30195F),
+        (0xFFC8E0, 0xDF367A, 0x73183F), (0xC5EAFF, 0x2187D1, 0x124269), (0xFFF3B1, 0xE7C125, 0x725511),
+    ]
+    static let diameter = 0.36
+
+    struct Bead {
+        let x: Double
+        let y: Double
+        let color: (UInt32, UInt32, UInt32)
+        let rotation: Double
+    }
+
+    let count: Int
+    let bowl: Int
+    let store: Bool
+
+    static func shape(store: Bool) -> some Shape {
+        GeometryShape(store: store)
+    }
+
+    /// The beads' centres as fractions of the bowl's inside, which is `height` of its width high.
+    static func beads(count: Int, bowl: Int, height: Double) -> [Bead] {
+        var state = (bowl + 1) * 104729
+        func random() -> Double {
+            state = state * 48271 % 2147483647
+            return Double(state) / 2147483647
+        }
+        let radiusX = 0.5 - diameter * 0.4
+        let radiusY = height / 2 - diameter * 0.4
+        var placed: [(Double, Double)] = []
+        var beads: [Bead] = []
+        for _ in 0..<count {
+            var best = (0.0, 0.0)
+            var bestDistance = -1.0
+            for _ in 0..<40 {
+                let angle = random() * 2 * Double.pi
+                let distance = random().squareRoot()
+                let x = cos(angle) * distance * radiusX
+                let y = sin(angle) * distance * radiusY
+                let nearest = placed.map { hypot($0.0 - x, $0.1 - y) }.min() ?? .infinity
+                if nearest > bestDistance {
+                    best = (x, y)
+                    bestDistance = nearest
+                }
+            }
+            placed.append(best)
+            let color = colors[Int(random() * Double(colors.count))]
+            let rotation = (random() * 360).rounded()
+            beads.append(Bead(x: 0.5 + best.0, y: (height / 2 + best.1) / height, color: color, rotation: rotation))
+        }
+        return beads
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let inside = CGSize(width: geometry.size.width - 16, height: geometry.size.height - 16)
+            let size = Self.diameter * inside.width
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(Self.beads(count: count, bowl: bowl, height: inside.height / max(inside.width, 1)).enumerated()), id: \.offset) { _, bead in
+                    BeadView(color: bead.color)
+                        .frame(width: size, height: size)
+                        .rotationEffect(.degrees(bead.rotation))
+                        .position(x: 8 + bead.x * inside.width, y: 8 + bead.y * inside.height)
+                }
+            }
+        }
+        .background(
+            RadialGradient(stops: [.init(color: Color(hex: 0x8C572E), location: 0), .init(color: Color(hex: 0xA96D3C), location: 0.68),
+                                   .init(color: Color(hex: 0xC99153), location: 1)],
+                           center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: store ? 260 : 150)
+        )
+        .clipShape(Self.shape(store: store))
+        .overlay(Self.shape(store: store).stroke(Color(hex: 0x84552D), lineWidth: 4))
+        .overlay(Self.shape(store: store).stroke(Color(hex: 0x271408).opacity(0.45), lineWidth: 10).blur(radius: 6).offset(y: 5)
+            .clipShape(Self.shape(store: store)))
+        .shadow(color: Theme.ink.opacity(0.08), radius: 2, y: 2)
+    }
+
+    private struct GeometryShape: Shape {
+        let store: Bool
+
+        func path(in rect: CGRect) -> Path {
+            Path(roundedRect: rect, cornerSize: CGSize(width: 0.45 * rect.width, height: (store ? 0.18 : 0.45) * rect.height))
+        }
+    }
+}
+
+/// A glossy bead (`.mancala-bead` in styles.css) in its three shades, with a highlight.
+struct BeadView: View {
+    let color: (UInt32, UInt32, UInt32)
+
+    var body: some View {
+        Circle()
+            .fill(RadialGradient(stops: [.init(color: Color(hex: color.0), location: 0), .init(color: Color(hex: color.1), location: 0.48),
+                                         .init(color: Color(hex: color.2), location: 1)],
+                                 center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 50))
+            .overlay(
+                Ellipse().fill(RadialGradient(colors: [.white.opacity(0.95), .white.opacity(0.55), .clear], center: .center, startRadius: 0, endRadius: 10))
+                    .frame(width: 22, height: 16)
+                    .position(x: 25, y: 18)
+            )
+            .shadow(color: .black.opacity(0.55), radius: 1, y: 1)
+            .compositingGroup()
+    }
+}
+
+/// Nine Men's Morris as observers see it on the page (nine-mens-morris.js): the players' chips in the status bar and
+/// the board on a grained wooden board, the empty points as dots and the pieces as white and black stones.
 struct NineMensMorrisView: View {
+    static let side: CGFloat = 670
+
     let game: NineMensMorrisState
     let state: SessionState
     let texts: Texts
@@ -115,34 +260,28 @@ struct NineMensMorrisView: View {
     var body: some View {
         let labels = BoardGameTexts(state: state, texts: texts, roles: ["White", "Black"])
         GameScreen(state: state, texts: texts, server: server,
-                   status: Text(labels.status(turn: game.currentTurn, winner: game.winner, draw: game.isDraw))) {
-            EmptyView()
-        } content: {
-            HStack(alignment: .top, spacing: 60) {
-                board
-                VStack(alignment: .leading, spacing: 18) {
-                    ForEach(0..<2, id: \.self) { seat in
-                        ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
-                                  score: game.board.filter { $0 == (seat == 0 ? "PlayerOne" : "PlayerTwo") }.count,
-                                  extra: game.phase == "Placing" && game.piecesToPlace.indices.contains(seat)
-                                    ? texts.t("{n} to place", ["n": game.piecesToPlace[seat]]) : nil,
-                                  acting: game.winner == nil && !game.isDraw && game.currentTurn == seat) {
-                            Text(texts.t(seat == 0 ? "White" : "Black"))
-                        }
-                    }
+                   status: Text(StatusText.clean(labels.status(turn: game.currentTurn, winner: game.winner, draw: game.isDraw)))) {
+            ForEach(0..<2, id: \.self) { seat in
+                ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
+                          score: game.board.filter { $0 == (seat == 0 ? "PlayerOne" : "PlayerTwo") }.count,
+                          extra: game.phase == "Placing" && game.piecesToPlace.indices.contains(seat)
+                            ? texts.t("{n} to place", ["n": game.piecesToPlace[seat]]) : nil,
+                          acting: game.winner == nil && !game.isDraw && game.currentTurn == seat, inStatusBar: true) {
+                    Text(texts.t(seat == 0 ? "White" : "Black"))
                 }
-                Spacer(minLength: 0)
             }
+        } content: {
+            board.padding(.vertical, 0.11 * Self.side + 30)
         }
     }
 
     private var board: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 18).fill(Color(hex: 0xC8965D))
+        let unit = Self.side / 6
+        return ZStack {
             Path { path in
                 for inset in 0...2 {
-                    let start = CGFloat(inset) * 90 + 70
-                    let side = CGFloat(6 - 2 * inset) * 90
+                    let start = CGFloat(inset) * unit
+                    let side = CGFloat(6 - 2 * inset) * unit
                     path.addRect(CGRect(x: start, y: start, width: side, height: side))
                 }
                 for (a, b) in [(1, 17), (3, 19), (5, 21), (7, 23)] {
@@ -150,20 +289,72 @@ struct NineMensMorrisView: View {
                     path.addLine(to: position(b))
                 }
             }
-            .stroke(Color(hex: 0x55391F), lineWidth: 5)
+            .stroke(Color(hex: 0x4A2A10), lineWidth: 3.35)
             ForEach(points.indices, id: \.self) { index in
-                let piece = game.board.indices.contains(index) ? game.board[index] : "None"
-                Circle()
-                    .fill(piece == "PlayerOne" ? Color.white : piece == "PlayerTwo" ? Color.black : Color(hex: 0x55391F))
-                    .frame(width: piece == "None" ? 16 : 54, height: piece == "None" ? 16 : 54)
+                point(game.board.indices.contains(index) ? game.board[index] : "None")
                     .position(position(index))
             }
         }
-        .frame(width: 680, height: 680)
+        .frame(width: Self.side, height: Self.side)
+        .background(wood.padding(-0.11 * Self.side))
         .environment(\.layoutDirection, .leftToRight)
     }
 
+    // The board's wood (`.morris-board::before`): a diagonal gradient with fine grain, a dark edge and a light inner rim.
+    private var wood: some View {
+        RoundedRectangle(cornerRadius: 16)
+            .fill(LinearGradient(stops: [.init(color: Color(hex: 0xD9A566), location: 0), .init(color: Color(hex: 0xC48A4D), location: 0.5),
+                                         .init(color: Color(hex: 0xB07A40), location: 1)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(
+                Canvas { context, size in
+                    var x: CGFloat = -size.height * 0.035
+                    while x < size.width {
+                        for (offset, width, color) in [(0.0, 4.0, Color(hex: 0x5A3414).opacity(0.16)), (18.0, 4.0, Color(hex: 0xFFDCA0).opacity(0.1))] {
+                            var line = Path()
+                            line.move(to: CGPoint(x: x + offset, y: 0))
+                            line.addLine(to: CGPoint(x: x + offset + size.height * 0.035, y: size.height))
+                            context.stroke(line, with: .color(color), lineWidth: width)
+                        }
+                        x += 38
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+            )
+            .overlay(RoundedRectangle(cornerRadius: 16).inset(by: 10).stroke(Color(hex: 0xFFDCA0).opacity(0.25), lineWidth: 8))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(hex: 0x5A3414), lineWidth: 6))
+            .shadow(color: .black.opacity(0.35), radius: 14, y: 12)
+    }
+
+    @ViewBuilder
+    private func point(_ piece: String) -> some View {
+        let size = 0.09 * Self.side
+        switch piece {
+        case "PlayerOne":
+            Circle()
+                .fill(RadialGradient(stops: [.init(color: .white, location: 0), .init(color: Color(hex: 0xE6DFD2), location: 0.6),
+                                             .init(color: Color(hex: 0xB9B09F), location: 1)], center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: size * 0.75))
+                .overlay(Circle().strokeBorder(Color(hex: 0x6B5F4F), lineWidth: 4))
+                .frame(width: size, height: size)
+        case "PlayerTwo":
+            Circle()
+                .fill(RadialGradient(stops: [.init(color: Color(hex: 0x6B645D), location: 0), .init(color: Color(hex: 0x25211E), location: 0.55),
+                                             .init(color: Color(hex: 0x050404), location: 1)], center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: size * 0.75))
+                .overlay(Circle().strokeBorder(Color(hex: 0x8A8178), lineWidth: 4))
+                .frame(width: size, height: size)
+        default:
+            Circle().fill(Color(hex: 0x3B210E)).frame(width: 0.31 * size, height: 0.31 * size)
+        }
+    }
+
     private func position(_ index: Int) -> CGPoint {
-        CGPoint(x: points[index].0 * 90 + 70, y: points[index].1 * 90 + 70)
+        CGPoint(x: points[index].0 * Self.side / 6, y: points[index].1 * Self.side / 6)
+    }
+}
+
+extension View {
+    /// A thin white outline around an emoji (the wolf's `text-shadow` in styles.css).
+    func whiteOutline() -> some View {
+        self.shadow(color: .white, radius: 0, x: -2, y: -2).shadow(color: .white, radius: 0, x: 2, y: -2)
+            .shadow(color: .white, radius: 0, x: -2, y: 2).shadow(color: .white, radius: 0, x: 2, y: 2)
     }
 }

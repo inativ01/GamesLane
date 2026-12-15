@@ -1,61 +1,102 @@
 import SwiftUI
 
-/// A game's screen on the TV, as its page shows it on a TV (`?display=tv`): the shared top line with the game's `facts`,
-/// the status line with `extra` at its end, and `content` (`width` wide) scaled down to fit the room left.
-struct GameScreen<Facts: View, Extra: View, Content: View>: View {
+/// A game's screen on the TV, as its page shows it on a TV (`?display=tv`): the shared top bar, the status bar with
+/// `extra` after the status and the `scores` row under it (for the games whose page shows its scores there), and
+/// `content` (`width` wide) scaled down to fit the room left.
+struct GameScreen<Extra: View, Scores: View, Content: View>: View {
     static var width: CGFloat { 1860 }
+    /// The gap between a column at the screen's start and the rest, and the column's width: a quarter of the screen's
+    /// (`.rp-table` of the trick-taking games in styles.css, on a TV).
+    static var columnSpacing: CGFloat { 24 }
+    static var sideWidth: CGFloat { (width - columnSpacing) / 4 }
 
     let state: SessionState
     let texts: Texts
     let server: URL
     let status: Text
-    @ViewBuilder let facts: Facts
     @ViewBuilder let extra: Extra
+    @ViewBuilder let scores: Scores
     @ViewBuilder let content: Content
     var contentFillsAvailableHeight = false
 
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 20) {
-                GameHeader(state: state, texts: texts, server: server) {
-                    Spacer()
-                    facts.font(.system(size: 40, weight: .bold).monospacedDigit())
-                }
-                HStack(spacing: 24) {
-                    status
-                        .font(.system(size: 34, weight: .semibold))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    extra
-                }
-                .padding(.horizontal, 28)
-                .padding(.vertical, 14)
-                .background(Theme.surfaceSoft, in: RoundedRectangle(cornerRadius: 18))
+            VStack(spacing: 20) {
+                ScreenTop(state: state, texts: texts, server: server, status: status, extra: { extra }, scores: { scores })
                 FitToScreen(fillsAvailableHeight: contentFillsAvailableHeight) {
                     content.frame(width: Self.width)
                 }
+                .padding(.horizontal, 30)
             }
             .foregroundStyle(Theme.ink)
-            .padding(.horizontal, 20)
+            .ignoresSafeArea()
         }
+    }
+}
+
+extension GameScreen where Extra == EmptyView, Scores == EmptyView {
+    init(state: SessionState, texts: Texts, server: URL, status: Text, contentFillsAvailableHeight: Bool = false,
+         @ViewBuilder content: () -> Content) {
+        self.init(state: state, texts: texts, server: server, status: status, extra: { EmptyView() }, scores: { EmptyView() },
+                  content: content, contentFillsAvailableHeight: contentFillsAvailableHeight)
+    }
+}
+
+extension GameScreen where Scores == EmptyView {
+    init(state: SessionState, texts: Texts, server: URL, status: Text, contentFillsAvailableHeight: Bool = false,
+         @ViewBuilder content: () -> Content, @ViewBuilder extra: () -> Extra) {
+        self.init(state: state, texts: texts, server: server, status: status, extra: extra, scores: { EmptyView() },
+                  content: content, contentFillsAvailableHeight: contentFillsAvailableHeight)
     }
 }
 
 extension GameScreen where Extra == EmptyView {
     init(state: SessionState, texts: Texts, server: URL, status: Text, contentFillsAvailableHeight: Bool = false,
-         @ViewBuilder facts: () -> Facts, @ViewBuilder content: () -> Content) {
-        self.init(state: state, texts: texts, server: server, status: status, facts: facts, extra: { EmptyView() },
+         @ViewBuilder scores: () -> Scores, @ViewBuilder content: () -> Content) {
+        self.init(state: state, texts: texts, server: server, status: status, extra: { EmptyView() }, scores: scores,
                   content: content, contentFillsAvailableHeight: contentFillsAvailableHeight)
+    }
+}
+
+/// The top of every game screen, as the page's sticky top on a TV (`.masthead`): the top bar and the status bar, with
+/// a shadow under them.
+struct ScreenTop<Extra: View, Scores: View>: View {
+    let state: SessionState
+    let texts: Texts
+    let server: URL
+    let status: Text
+    @ViewBuilder let extra: Extra
+    @ViewBuilder let scores: Scores
+
+    var body: some View {
+        VStack(spacing: 0) {
+            GameHeader(state: state, texts: texts, server: server)
+            StatusBar(status: status, extra: { extra }, scores: { scores })
+        }
+        .compositingGroup()
+        .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+    }
+}
+
+extension ScreenTop where Extra == EmptyView, Scores == EmptyView {
+    init(state: SessionState, texts: Texts, server: URL, status: Text) {
+        self.init(state: state, texts: texts, server: server, status: status, extra: { EmptyView() }, scores: { EmptyView() })
     }
 }
 
 extension View {
     /// The green felt of the card tables (`.rp-top`, `.rp-table` and `.spit-table` in styles.css), with light text.
     func felt(padding: CGFloat = 24) -> some View {
-        self.padding(padding)
+        felt(horizontal: padding, vertical: padding)
+    }
+
+    func felt(horizontal: CGFloat, vertical: CGFloat) -> some View {
+        self.padding(.horizontal, horizontal)
+            .padding(.vertical, vertical)
             .background(EllipticalGradient(colors: [Color(hex: 0x2F6B45), Color(hex: 0x173F27)], center: UnitPoint(x: 0.5, y: 0.3),
                                            startRadiusFraction: 0, endRadiusFraction: 0.75),
-                        in: RoundedRectangle(cornerRadius: 22))
+                        in: RoundedRectangle(cornerRadius: 24))
             .foregroundStyle(.white)
     }
 }
@@ -89,10 +130,10 @@ struct Tag: View {
         case .protected: (Color(hex: 0xD6EFD9), Theme.ink, false)
         }
         Text(text)
-            .font(.system(size: 24, weight: bold ? .heavy : .semibold))
+            .font(.system(size: 26, weight: bold ? .heavy : .regular))
             .lineLimit(1)
             .padding(.horizontal, 12)
-            .padding(.vertical, 3)
+            .padding(.vertical, 1)
             .background(background, in: Capsule())
             .foregroundStyle(ink)
     }
@@ -105,30 +146,45 @@ struct PlayerRow<Start: View, Middle: View, End: View>: View {
     var turn = false
     var faded = false
     var background = Color.white.opacity(0.92)
+    /// Whether `middle` and `end` are on a line under `start`, for a narrow table.
+    var stacked = false
     @ViewBuilder let start: Start
     @ViewBuilder let middle: Middle
     @ViewBuilder let end: End
 
     var body: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 12) { start }.frame(maxWidth: .infinity, alignment: .leading)
-            middle
-            HStack(spacing: 14) { end }.frame(maxWidth: .infinity, alignment: .trailing)
+        Group {
+            if stacked {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 12) { start }
+                    HStack(spacing: 12) {
+                        middle
+                        HStack(spacing: 14) { end }.frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 12) {
+                    HStack(spacing: 12) { start }.frame(maxWidth: .infinity, alignment: .leading)
+                    middle
+                    HStack(spacing: 14) { end }.frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
         }
-        .font(.system(size: 28, weight: .semibold))
+        .font(.system(size: 29))
         .lineLimit(1)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(background, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(turn ? Theme.gold : .clear, lineWidth: 4))
+        .background(background, in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(turn ? Theme.gold : .clear, lineWidth: 6))
         .foregroundStyle(Theme.ink)
         .opacity(faded ? 0.65 : 1)
     }
 }
 
 extension PlayerRow where Middle == EmptyView {
-    init(turn: Bool = false, faded: Bool = false, @ViewBuilder start: () -> Start, @ViewBuilder end: () -> End) {
-        self.init(turn: turn, faded: faded, start: start, middle: { EmptyView() }, end: end)
+    init(turn: Bool = false, faded: Bool = false, stacked: Bool = false, @ViewBuilder start: () -> Start, @ViewBuilder end: () -> End) {
+        self.init(turn: turn, faded: faded, stacked: stacked, start: start, middle: { EmptyView() }, end: end)
     }
 }
 
@@ -137,21 +193,24 @@ extension PlayerRow where Middle == EmptyView {
 struct PlayersTable<Rows: View>: View {
     let head: String
     let count: Int
+    /// The rows on a line: two for more than four rows, unless the page says otherwise.
+    var columns: Int? = nil
     @ViewBuilder let rows: Rows
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(head).font(.system(size: 28, weight: .bold))
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: count > 4 ? 2 : 1), spacing: 10) {
+        VStack(alignment: .leading, spacing: 13) {
+            Text(head).font(.system(size: 29, weight: .bold))
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: columns ?? (count > 4 ? 2 : 1)), spacing: 10) {
                 rows
             }
         }
-        .felt(padding: 18)
+        .felt(horizontal: 19, vertical: 16)
     }
 }
 
-/// A player's chip in the score row (`showScores` in common.js): what comes before the name (e.g. a mark), the icon and
-/// name, the score and an extra (e.g. a pip count); the seat to act is outlined.
+/// A player's chip in the score row (`showScores` in common.js, `.score-chip` in styles.css): what comes before the name
+/// (e.g. a mark, in bold), the icon and name, the score and an extra (e.g. a pip count); the seat to act is outlined.
+/// In the status bar the chip is see-through white; beside a board (`main .score-chip`) it is in the soft surface color.
 struct ScoreChip<Before: View>: View {
     let state: SessionState
     let seat: Int
@@ -161,23 +220,51 @@ struct ScoreChip<Before: View>: View {
     let score: Int
     var extra: String? = nil
     var acting = false
+    var inStatusBar = false
+    /// Whether the chip is as wide as the score column it is in (`main .score-row`), its content at the start.
+    var fillsWidth = false
     @ViewBuilder let before: Before
 
     var body: some View {
-        HStack(spacing: 14) {
-            before
-            SeatLabel(seat: state.seat(seat), fallback: fallback, texts: texts, server: server, size: 40)
-            Text(String(score)).font(.system(size: 34, weight: .heavy).monospacedDigit())
+        HStack(spacing: 11) {
+            before.font(.system(size: 29, weight: .heavy))
+            SeatLabel(seat: state.seat(seat), fallback: fallback, texts: texts, server: server, size: 34)
+            Text(String(score)).font(.system(size: 34, weight: .bold).monospacedDigit())
             if let extra {
-                Text(extra).font(.system(size: 24)).foregroundStyle(Theme.muted)
+                Text(extra).font(.system(size: 26)).foregroundStyle(Theme.muted)
             }
         }
-        .font(.system(size: 30, weight: .semibold))
+        .font(.system(size: 29))
         .lineLimit(1)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 8)
-        .background(Color.white.opacity(0.7), in: Capsule())
-        .overlay(Capsule().strokeBorder(acting ? Theme.primary : .clear, lineWidth: 3))
+        .foregroundStyle(Theme.ink)
+        .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: .leading)
+        .padding(.horizontal, 19)
+        .padding(.vertical, 3)
+        .background(inStatusBar ? Theme.scoreChip : Theme.surfaceSoft, in: Capsule())
+        .overlay(Capsule().strokeBorder(acting ? Theme.primary : .clear, lineWidth: 4))
+    }
+}
+
+/// A board or the dice centred in the room beside a column at the screen's end with the players' score chips (as
+/// `placeScores` in common.js on a landscape screen) and `facts` under them.
+struct BesideScores<Main: View, Chips: View, Facts: View>: View {
+    @ViewBuilder let main: Main
+    @ViewBuilder let chips: Chips
+    @ViewBuilder let facts: Facts
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            main.frame(maxWidth: .infinity)
+            VStack(spacing: 8) {
+                chips
+                facts
+                    .font(.system(size: 32, weight: .semibold))
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 8)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+        }
     }
 }
 

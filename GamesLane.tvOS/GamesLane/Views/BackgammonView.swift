@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Backgammon as observers see it on the page (backgammon.js) on a landscape screen: the board from white's side, and
-/// beside it the players' scores and pip counts (the seat to act outlined); under them the message, then the match facts.
+/// in a column at the screen's end the players' scores and pip counts (the seat to act outlined); under the board the
+/// message, then the match facts.
 struct BackgammonView: View {
     let game: BackgammonState
     let state: SessionState
@@ -10,29 +11,29 @@ struct BackgammonView: View {
 
     var body: some View {
         let backgammon = BackgammonTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(backgammon.status)) {
-            EmptyView()
-        } content: {
-            HStack(alignment: .top, spacing: 44) {
-                BackgammonBoard(game: game)
-                    .frame(width: 1100, height: 1100 * BackgammonBoard.height / BackgammonBoard.width)
-                VStack(alignment: .leading, spacing: 18) {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(backgammon.status))) {
+            VStack(spacing: 16) {
+                BesideScores {
+                    BackgammonBoard(game: game)
+                        .frame(width: 1100, height: 1100 * BackgammonBoard.height / BackgammonBoard.width)
+                } chips: {
                     ForEach(0..<2, id: \.self) { seat in
                         ScoreChip(state: state, seat: seat, fallback: backgammon.colorName(seat), texts: texts, server: server,
                                   score: game.scores[seat], extra: texts.t("{n} pips", ["n": game.pips[seat]]),
-                                  acting: !game.isOver && game.actingSeat == seat) {
+                                  acting: !game.isOver && game.actingSeat == seat, fillsWidth: true) {
                             Circle()
                                 .fill(seat == 0 ? Color(hex: 0xF4EFE6) : Color(hex: 0x2B2420))
                                 .overlay(Circle().strokeBorder(seat == 0 ? Color(hex: 0x8A7F70) : .clear, lineWidth: 2))
-                                .frame(width: 32, height: 32)
+                                .frame(width: 30, height: 30)
                         }
                     }
-                    if !backgammon.message.isEmpty {
-                        Text(backgammon.message).font(.system(size: 30, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(backgammon.facts).font(.system(size: 28)).foregroundStyle(Theme.muted)
+                } facts: {
+                    EmptyView()
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                if !backgammon.message.isEmpty {
+                    Text(backgammon.message).font(.system(size: 32)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                }
+                Text(backgammon.facts).font(.system(size: 32, weight: .semibold)).foregroundStyle(Theme.muted)
             }
         }
     }

@@ -86,7 +86,7 @@ struct DominoesState: Decodable, Equatable {
 
 /// Lays out the board for the room available on the TV, using the same geometry as the web page.
 enum DominoesLayout {
-    static let maximumTileSize: CGFloat = 44
+    static let maximumTileSize: CGFloat = 56
 
     static func create(game: DominoesState, width: CGFloat, height: CGFloat) throws -> DominoesState.Board {
         guard let url = Bundle.main.url(forResource: "dominoes-layout", withExtension: "js"),

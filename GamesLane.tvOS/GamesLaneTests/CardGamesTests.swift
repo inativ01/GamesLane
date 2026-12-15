@@ -32,7 +32,6 @@ final class CardGamesTests: XCTestCase {
         XCTAssertEqual(CanastaTexts(game: takingGame, state: labels.state, texts: .english).status,
                        "⏳ Ben is taking the discard pile")
         XCTAssertNil(game.takingDiscardSeat)
-        XCTAssertEqual(labels.info, "Round 2 · Stock: 57 · Discard pile: 4 · Classic (Traditional) Canasta · 5000 points")
         XCTAssertTrue(game.discardFrozen)
         XCTAssertEqual(game.teams[0].melds[0].cards.map(RummyState.face), ["7♥", "7♥", "JOKER"])
         XCTAssertEqual(game.playersState[0].cardCount, 8)
@@ -70,13 +69,6 @@ final class CardGamesTests: XCTestCase {
         XCTAssertNil(CanastaTexts(game: playing, state: labels.state, texts: .english).shownResult)
         XCTAssertEqual(labels.rank(12), "Q")
         XCTAssertEqual(labels.rank(2), "Wild cards")
-        XCTAssertTrue(labels.info.hasSuffix("Classic (Traditional) Canasta · 5000 points"))
-        var modern = value
-        modern["variant"] = "ModernAmerican"
-        guard case .canasta(let american) = try TestSession.game("Canasta", modern) else {
-            return XCTFail("Expected Canasta")
-        }
-        XCTAssertTrue(CanastaTexts(game: american, state: labels.state, texts: .english).info.contains("Modern American Canasta"))
     }
 
     func testCanastaTeamShowsRedThreesFirstThenCanastasAsPilesThenMeldsByCount() throws {
@@ -107,8 +99,8 @@ final class CardGamesTests: XCTestCase {
         XCTAssertEqual(labels.items(game.teams[1]), [])
         XCTAssertEqual(labels.cardCount(1), 9)
 
-        let roomy = CanastaTexts.meldCardSize([items], in: CGSize(width: 900, height: 600))
-        let tight = CanastaTexts.meldCardSize([items], in: CGSize(width: 900, height: 250))
+        let roomy = CanastaTexts.meldCardSize([items], in: CGSize(width: 1200, height: 900))
+        let tight = CanastaTexts.meldCardSize([items], in: CGSize(width: 1200, height: 250))
         XCTAssertEqual(roomy, CanastaTexts.pileCardSize)
         XCTAssertLessThan(tight, roomy)
     }

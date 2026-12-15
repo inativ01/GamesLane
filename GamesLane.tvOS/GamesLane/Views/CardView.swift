@@ -14,6 +14,10 @@ struct CardView: View {
 
     private var twoColors: Bool { look.twoColors }
 
+    /// How far the corner's rank and suit are from the card's edges, in card sizes: 0.2 of the corner's font (0.55), as
+    /// `.card-corner` has it in styles.css.
+    static var cornerInset: CGFloat { 0.2 * 0.55 }
+
     static let jokerColors: [Color] = [Color(hex: 0xD62828), Color(hex: 0x23913A), Color(hex: 0xE5A400), Color(hex: 0x1D5BD6)]
 
     var body: some View {
@@ -68,11 +72,11 @@ struct CardView: View {
             }
             corner(rank, suit, color)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding(0.2 * size)
+                .padding(Self.cornerInset * size)
             corner(rank, suit, color)
                 .rotationEffect(.degrees(180))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(0.2 * size)
+                .padding(Self.cornerInset * size)
         }
     }
 
@@ -102,7 +106,7 @@ struct CardView: View {
         ZStack {
             Octagon(twoColors: twoColors).opacity(transparentStar ? 0.55 : 0.28).frame(width: 2.6 * size, height: 2.6 * size)
             centre()
-            corners(jokerWord(word), top: 0.22)
+            corners(jokerWord(word), top: 0.22 * 0.34, side: 0.2 * 0.34)
         }
     }
 
@@ -118,21 +122,22 @@ struct CardView: View {
         .fixedSize()
     }
 
-    // `word` in the top left and, upside down, in the bottom right corner (`bottom` there, if it differs).
-    private func corners<Word: View, Bottom: View>(_ word: Word, _ bottom: Bottom, top: CGFloat) -> some View {
+    // `word` in the top left and, upside down, in the bottom right corner (`bottom` there, if it differs), `top` and `side`
+    // card sizes from the edges: as the page's `em`s, which are the word's own font size's.
+    private func corners<Word: View, Bottom: View>(_ word: Word, _ bottom: Bottom, top: CGFloat, side: CGFloat) -> some View {
         ZStack {
             word
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding(.top, top * size).padding(.leading, 0.2 * size)
+                .padding(.top, top * size).padding(.leading, side * size)
             bottom
                 .rotationEffect(.degrees(180))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(.bottom, top * size).padding(.trailing, 0.2 * size)
+                .padding(.bottom, top * size).padding(.trailing, side * size)
         }
     }
 
-    private func corners<Word: View>(_ word: Word, top: CGFloat) -> some View {
-        corners(word, word, top: top)
+    private func corners<Word: View>(_ word: Word, top: CGFloat, side: CGFloat) -> some View {
+        corners(word, word, top: top, side: side)
     }
 
     // Wild Draw Four and the +3 cards: the octagon with a road "+4" or "+3" in the middle, and "+4" or "+3" across the
@@ -160,7 +165,7 @@ struct CardView: View {
         return ZStack {
             Octagon().opacity(0.28).frame(width: 2.6 * size, height: 2.6 * size)
             CardShapes.road(rank).map { RoadView(road: $0, color: CardShapes.ink, size: size, crossed: crossed) }
-            corners(word([colors[0], colors[1]], slash: colors[2]), word([colors[3], colors[2]], slash: colors[1]), top: 0.2)
+            corners(word([colors[0], colors[1]], slash: colors[2]), word([colors[3], colors[2]], slash: colors[1]), top: 0.2 * 0.55, side: 0.2 * 0.55)
         }
     }
 
@@ -169,7 +174,7 @@ struct CardView: View {
         ZStack {
             Octagon().opacity(0.28).frame(width: 2.6 * size, height: 2.6 * size)
             CardShapes.road("CROWN").map { RoadView(road: $0, color: Theme.gold, size: size) }
-            corners(Text("♛\u{FE0E}").font(.system(size: 0.6 * size)).foregroundStyle(Theme.gold).fixedSize(), top: 0.2)
+            corners(Text("♛\u{FE0E}").font(.system(size: 0.6 * size)).foregroundStyle(Theme.gold).fixedSize(), top: 0.2 * 0.6, side: 0.2 * 0.6)
         }
     }
 }

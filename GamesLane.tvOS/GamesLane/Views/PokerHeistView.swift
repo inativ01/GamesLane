@@ -1,8 +1,13 @@
 import SwiftUI
 
-/// Poker Heist as observers see it on the page (poker-heist.js): the score, the status, the shared cards, the chips in
-/// the middle, the hands revealed so far, the chip table and the heist's cards, scaled down to fit the screen.
+/// Poker Heist as observers see it on the page (poker-heist.js, `body.observer main.poker-heist` in styles.css): the
+/// table on the felt, its head with the heist and the vaults and alarms so far, then the shared cards, the chips in the
+/// middle, the chip table and the hands revealed so far, with the heist's cards in a column on the right (or, without
+/// them, the revealed hands beside the chip table). Like the page, the table is drawn at the largest size at which it
+/// fits the screen.
 struct PokerHeistView: View {
+    static let sizes: [CGFloat] = Array(stride(from: 80, through: 16, by: -2))
+
     let game: PokerHeistState
     let state: SessionState
     let texts: Texts
@@ -10,103 +15,131 @@ struct PokerHeistView: View {
 
     var body: some View {
         let heist = PokerHeistTexts(game: game, state: state, texts: texts)
-        ZStack {
-            Theme.background.ignoresSafeArea()
-            FitToScreen {
-                VStack(alignment: .leading, spacing: 28) {
-                    header
-                    Text(heist.status)
-                        .font(.system(size: 34, weight: .semibold))
-                        .padding(.horizontal, 28)
-                        .padding(.vertical, 14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Theme.surfaceSoft, in: RoundedRectangle(cornerRadius: 18))
-                    HStack(alignment: .top, spacing: 44) {
-                        VStack(alignment: .leading, spacing: 28) {
-                            HStack(spacing: 16) {
-                                ForEach(0..<5, id: \.self) { i in
-                                    CardSlotView(cards: i < game.communityCards.count ? game.communityCards[i] : nil, size: 54)
-                                }
-                            }
-                            if game.phase == "Betting" {
-                                middle
-                            }
-                            if !game.revealed.isEmpty {
-                                RevealedHandsView(heist: heist, server: server)
-                            }
-                        }
-                        .frame(width: 820, alignment: .leading)
-                        VStack(alignment: .leading, spacing: 24) {
-                            ChipTableView(heist: heist, server: server)
-                            if !game.cards.isEmpty {
-                                HeistCardsView(heist: heist)
-                            }
-                        }
-                        .frame(width: 900, alignment: .leading)
-                    }
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(heist.status)), contentFillsAvailableHeight: true) {
+            ViewThatFits(in: .vertical) {
+                ForEach(Self.sizes, id: \.self) { size in
+                    PokerHeistTable(heist: heist, server: server, f: size)
                 }
-                .foregroundStyle(Theme.ink)
-                .padding(.horizontal, 20)
             }
             .animation(.easeInOut(duration: 0.3), value: game)
         }
     }
+}
 
-    private var header: some View {
-        GameHeader(state: state, texts: texts, server: server) {
-            Spacer()
-            HStack(spacing: 40) {
-                Text("\(texts.t("Heist")) \(game.heist)")
-                Text("💰 \(game.vaults)/\(PokerHeistTexts.toFinish)")
-                Text("🚨 \(game.alarms)/\(PokerHeistTexts.toFinish)")
+/// The table at the font size `f` (the page's `.table-view` font size): every part is sized from it.
+struct PokerHeistTable: View {
+    let heist: PokerHeistTexts
+    let server: URL
+    let f: CGFloat
+
+    var body: some View {
+        let game = heist.game
+        let inner = GameScreen<EmptyView, EmptyView, EmptyView>.width - 1.8 * f
+        let side = (inner - 1.5 * f) / 3
+        VStack(spacing: 0) {
+            HStack(spacing: 0.9 * f) {
+                Text("\(heist.texts.t("Heist")) ") + Text(String(game.heist)).bold().foregroundColor(Theme.gold)
+                Text("💰 ") + Text("\(game.vaults)/\(PokerHeistTexts.toFinish)").bold().foregroundColor(Theme.gold)
+                Text("🚨 ") + Text("\(game.alarms)/\(PokerHeistTexts.toFinish)").bold().foregroundColor(Theme.gold)
             }
-            .font(.system(size: 40, weight: .bold).monospacedDigit())
+            .font(.system(size: f))
+            .padding(.horizontal, 0.75 * f)
+            .padding(.vertical, 0.4 * f)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.black.opacity(0.25))
+            Group {
+                if !game.cards.isEmpty {
+                    HStack(alignment: .top, spacing: 1.5 * f) {
+                        VStack(spacing: 0.5 * f) {
+                            top
+                            ChipTableView(heist: heist, server: server, f: f, width: 2 * side)
+                            if !game.revealed.isEmpty {
+                                RevealedHandsView(heist: heist, server: server, f: f)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        HeistCardsView(heist: heist, f: f)
+                            .frame(width: side)
+                    }
+                } else {
+                    VStack(spacing: 0.5 * f) {
+                        top
+                        HStack(alignment: .top, spacing: 1.5 * f) {
+                            ChipTableView(heist: heist, server: server, f: f,
+                                          width: game.revealed.isEmpty ? inner : (inner - 1.5 * f) / 2)
+                            if !game.revealed.isEmpty {
+                                RevealedHandsView(heist: heist, server: server, f: f)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 0.9 * f)
+            .padding(.vertical, 0.6 * f)
         }
+        .foregroundStyle(Color(hex: 0xF3EFE6))
+        .background(EllipticalGradient(stops: [.init(color: Color(hex: 0x2F6B45), location: 0), .init(color: Color(hex: 0x1C4A2D), location: 0.75)],
+                                       center: UnitPoint(x: 0.5, y: 0.3)), in: RoundedRectangle(cornerRadius: 24))
+        .shadow(color: Theme.ink.opacity(0.08), radius: 2, y: 2)
     }
 
-    // The chips not taken yet in the current stage.
-    private var middle: some View {
-        HStack(spacing: 14) {
-            Text(texts.t("Middle:")).font(.system(size: 30, weight: .semibold))
-            if game.middleChips.isEmpty {
-                Text(texts.t("none")).font(.system(size: 30)).foregroundStyle(Theme.muted)
+    // The shared cards, and while betting, the chips not taken yet in the current stage.
+    @ViewBuilder
+    private var top: some View {
+        let game = heist.game
+        HStack(alignment: .top, spacing: 11) {
+            ForEach(0..<5, id: \.self) { i in
+                CardSlotView(cards: i < game.communityCards.count ? game.communityCards[i] : nil, size: 1.8 * f)
             }
-            ForEach(game.middleChips, id: \.self) { number in
-                ChipView(stage: game.stage, label: String(number), size: 28)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        if game.phase == "Betting" {
+            HStack(spacing: 0.35 * f) {
+                Text(heist.texts.t("Middle:"))
+                if game.middleChips.isEmpty {
+                    Text(heist.texts.t("none")).opacity(0.7)
+                }
+                ForEach(game.middleChips, id: \.self) { number in
+                    ChipView(stage: game.stage, label: String(number), size: f)
+                }
             }
+            .font(.system(size: f))
         }
     }
 }
 
-/// The hands revealed so far, from the lowest red chip: the red chip, the player, the pocket cards and the hand's
-/// ranking and five card values; a hand weaker than the one before it is marked, with the first reason in red.
+/// The hands revealed so far, from the lowest red chip, two to a row: the red chip, the player and the pocket cards,
+/// and under them the hand's ranking and five card values; a hand at least as strong as the one before it is framed in
+/// green, a weaker one in red, with the first reason in red.
 struct RevealedHandsView: View {
     let heist: PokerHeistTexts
     let server: URL
+    let f: CGFloat
 
     var body: some View {
         let texts = heist.texts
-        VStack(alignment: .leading, spacing: 14) {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 0.35 * f), GridItem(.flexible(), spacing: 0.35 * f)], spacing: 0.35 * f) {
             ForEach(heist.game.revealed, id: \.seat) { hand in
-                HStack(spacing: 18) {
-                    ChipView(stage: 3, label: heist.game.chip(3, hand.seat).map(String.init) ?? "", size: 24)
-                    SeatLabel(seat: heist.state.seat(hand.seat), fallback: heist.seatName(hand.seat), texts: texts, server: server, size: 34)
-                        .font(.system(size: 26, weight: .semibold))
-                        .frame(width: 220, alignment: .leading)
-                    HStack(spacing: 6) {
-                        ForEach(Array(hand.cards.enumerated()), id: \.offset) { _, card in
-                            CardView(text: card, size: 22)
+                VStack(alignment: .leading, spacing: 0.25 * f) {
+                    HStack(spacing: 0.5 * f) {
+                        ChipView(stage: 3, label: heist.game.chip(3, hand.seat).map(String.init) ?? "", size: 0.9 * f)
+                        SeatLabel(seat: heist.state.seat(hand.seat), fallback: heist.seatName(hand.seat), texts: texts, server: server, size: 1.2 * f)
+                            .font(.system(size: f))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        HStack(spacing: 11) {
+                            ForEach(Array(hand.cards.enumerated()), id: \.offset) { _, card in
+                                CardView(text: card, size: 0.9 * f)
+                            }
                         }
+                        .environment(\.layoutDirection, .leftToRight)
                     }
-                    handName(hand, texts)
-                        .font(.system(size: 24, weight: .bold))
-                    if heist.hasMuscle(hand.seat) {
-                        Text("💪 \(heist.cardName("muscle"))").font(.system(size: 22))
-                    }
+                    (handName(hand, texts) + (heist.hasMuscle(hand.seat) ? Text("  💪 \(heist.cardName("muscle"))") : Text("")))
+                        .font(.system(size: 0.85 * f, weight: .heavy))
                 }
-                .padding(10)
-                .background(hand.inOrder ? Theme.surface : Color(hex: 0xFBE9E6), in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(hand.inOrder ? Theme.line : Theme.red, lineWidth: 2))
+                .padding(.horizontal, 0.5 * f)
+                .padding(.vertical, 0.35 * f)
+                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20))
+                .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(hand.inOrder ? Color(hex: 0x4CD17A) : Color(hex: 0xFF6B5E), lineWidth: 8))
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -116,7 +149,9 @@ struct RevealedHandsView: View {
     private func handName(_ hand: PokerHeistState.RevealedHand, _ texts: Texts) -> Text {
         func part(_ text: String, wrong: Bool = false) -> AttributedString {
             var part = AttributedString(text)
-            part.foregroundColor = wrong ? Color(hex: 0xD32F2F) : Theme.ink
+            if wrong {
+                part.foregroundColor = Color(hex: 0xFF6B5E)
+            }
             return part
         }
         var name = part(texts.server(hand.ranking), wrong: hand.wrongRanking) + part(": ")

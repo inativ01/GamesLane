@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// FiveDice as observers see it on the page on a TV (fiveDice.js): the five dice (kept ones lifted and outlined in gold) with
-/// the players' totals after them, the last turn, the scorecard of every player (the upper section beside the lower one;
+/// the players' totals in a column at the screen's end, the last turn, the scorecard of every player (the upper section beside the lower one;
 /// the player to play highlighted, their open boxes showing what the dice would score), then the players' table. Dice
 /// just rolled tumble, and a box just scored flashes.
 struct FiveDiceView: View {
@@ -15,20 +15,19 @@ struct FiveDiceView: View {
 
     var body: some View {
         let fiveDice = FiveDiceTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(fiveDice.status)) {
-            EmptyView()
-        } content: {
-            VStack(alignment: .leading, spacing: 20) {
-                HStack(spacing: 28) {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(fiveDice.status))) {
+            VStack(spacing: 20) {
+                BesideScores {
                     FiveDiceDice(game: game, texts: texts, rolled: rolled)
-                    FlowLayout(spacing: 14) {
-                        ForEach(game.players, id: \.seat) { player in
-                            ScoreChip(state: state, seat: player.seat, fallback: fiveDice.name(player.seat), texts: texts, server: server,
-                                      score: player.total, acting: !game.isOver && player.seat == game.turn) {
-                                EmptyView()
-                            }
+                } chips: {
+                    ForEach(game.players, id: \.seat) { player in
+                        ScoreChip(state: state, seat: player.seat, fallback: fiveDice.name(player.seat), texts: texts, server: server,
+                                  score: player.total, acting: !game.isOver && player.seat == game.turn, fillsWidth: true) {
+                            EmptyView()
                         }
                     }
+                } facts: {
+                    EmptyView()
                 }
                 if !fiveDice.message.isEmpty {
                     Text(fiveDice.message).font(.system(size: 30, weight: .semibold))

@@ -33,100 +33,108 @@ struct ChipView: View {
     }
 }
 
-/// Every playing seat's chips from all stages, with 👍 for the players ready in the current stage, what the heist's
-/// cards did to each player, and the group decisions under way above it. Skipped stages are struck out.
+/// Every playing seat's chips from all stages on the felt (`.chip-table` in styles.css), at the table's font size `f`:
+/// each player's number in gold, icon and name, and what the heist's cards did to them; 👍 for the players ready in the
+/// current stage; skipped stages struck out, and the group decisions under way under the table.
 struct ChipTableView: View {
     let heist: PokerHeistTexts
     let server: URL
+    let f: CGFloat
+    /// The table's width: each stage's column takes 0.17 of it, and the players the rest.
+    let width: CGFloat
 
     var body: some View {
         let game = heist.game
         let texts = heist.texts
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(heist.notes, id: \.self) { note in
-                Text(note).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.primaryDark)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                Text(texts.t("Player").uppercased()).frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(0..<4, id: \.self) { stage in
+                    Text(texts.t(PokerHeistTexts.stages[stage]).uppercased())
+                        .strikethrough(game.skippedStages.contains(stage))
+                        .opacity(game.skippedStages.contains(stage) ? 0.45 : 1)
+                        .frame(width: column)
+                }
             }
-            Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 12) {
-                GridRow {
-                    Text(texts.t("Player"))
+            .font(.system(size: 0.75 * f, weight: .semibold))
+            .kerning(0.03 * f)
+            .foregroundStyle(Color(hex: 0xCFE3D4))
+            .padding(0.3 * f)
+            ForEach(game.playingSeats, id: \.self) { seat in
+                HStack(spacing: 0) {
+                    player(seat).frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(0..<4, id: \.self) { stage in
-                        Text(texts.t(PokerHeistTexts.stages[stage]))
-                            .strikethrough(game.skippedStages.contains(stage))
-                            .foregroundStyle(game.skippedStages.contains(stage) ? Theme.muted : Theme.ink)
-                            .gridColumnAlignment(.center)
+                        cell(stage, seat).frame(width: column)
                     }
                 }
-                .font(.system(size: 24, weight: .bold))
-                Divider().gridCellUnsizedAxes(.horizontal)
-                ForEach(game.playingSeats, id: \.self) { seat in
-                    GridRow(alignment: .center) {
-                        player(seat)
-                        ForEach(0..<4, id: \.self) { stage in
-                            cell(stage, seat)
-                        }
-                    }
-                }
+                .padding(0.25 * f)
+                .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.12)).frame(height: 2) }
             }
-            .padding(20)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.line, lineWidth: 2))
+            ForEach(heist.notes, id: \.self) { note in
+                Text(note)
+                    .font(.system(size: 0.9 * f))
+                    .foregroundStyle(Color(hex: 0xFFD7D2))
+                    .padding(.top, 0.4 * f)
+            }
         }
+        .font(.system(size: f))
+        .frame(width: width)
     }
 
+    private var column: CGFloat { 0.17 * width }
+
     private func player(_ seat: Int) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 0.1 * f) {
+            HStack(spacing: 0) {
                 Text(String(heist.playerNumber(seat)))
-                    .font(.system(size: 20, weight: .heavy))
-                    .frame(width: 34, height: 34)
-                    .background(Theme.ink, in: Circle())
-                    .foregroundStyle(Theme.background)
-                SeatLabel(seat: heist.state.seat(seat), fallback: heist.seatName(seat), texts: heist.texts, server: server, size: 36)
-                    .font(.system(size: 26, weight: .semibold))
+                    .font(.system(size: f, weight: .heavy))
+                    .foregroundStyle(Theme.gold)
+                    .frame(minWidth: 1.4 * f, alignment: .leading)
+                    .padding(.trailing, 0.35 * f)
+                SeatLabel(seat: heist.state.seat(seat), fallback: heist.seatName(seat), texts: heist.texts, server: server, size: 1.2 * f)
                 let joker = heist.jokerMark(seat)
                 if !joker.isEmpty {
-                    Text(joker).font(.system(size: 22))
+                    Text(joker).padding(.leading, 0.3 * f)
                 }
             }
             ForEach(Array(heist.facts(seat).enumerated()), id: \.offset) { _, fact in
-                HStack(spacing: 8) {
+                HStack(spacing: 0.3 * f) {
                     Text(fact.text)
                     if let passed = fact.passed {
                         Text(heist.texts.t(passed ? "PASS" : "FAIL"))
-                            .font(.system(size: 16, weight: .heavy))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 2)
-                            .background(passed ? Theme.green : Theme.red, in: Capsule())
+                            .font(.system(size: 0.85 * f, weight: .black))
+                            .kerning(0.07 * f)
+                            .padding(.horizontal, 0.34 * f)
+                            .background(passed ? Theme.green : Color(hex: 0xB3261E), in: RoundedRectangle(cornerRadius: 0.2 * f))
                             .foregroundStyle(.white)
                     }
                 }
-                .font(.system(size: 19))
-                .foregroundStyle(Theme.muted)
+                .font(.system(size: 0.85 * f, weight: .bold))
+                .foregroundStyle(Theme.gold)
+                .padding(.leading, 1.75 * 0.85 * f)
             }
         }
-        .frame(width: 400, alignment: .leading)
     }
 
     @ViewBuilder
     private func cell(_ stage: Int, _ seat: Int) -> some View {
         let game = heist.game
         let ready = stage == game.stage && game.phase == "Betting" && game.readySeats.contains(seat)
-        HStack(spacing: 4) {
+        HStack(spacing: 0.25 * f) {
             switch heist.cell(stage, seat) {
             case .chip(let number, let void):
-                ChipView(stage: stage, label: String(number), size: 20, void: void)
+                ChipView(stage: stage, label: String(number), size: 0.9 * f, void: void)
                     .transition(.scale.combined(with: .opacity))
             case .removed:
-                ChipView(stage: stage, label: "?", size: 20)
+                ChipView(stage: stage, label: "?", size: 0.9 * f)
             case .dash:
-                Text("–").font(.system(size: 26)).foregroundStyle(Theme.muted)
+                Text("–")
             case .empty:
-                Color.clear.frame(width: 42, height: 42)
+                Color.clear.frame(width: 1.9 * f, height: 1.9 * f)
             }
             if ready {
-                Text("👍").font(.system(size: 22))
+                Text("👍")
             }
         }
-        .frame(minWidth: 90)
     }
 }

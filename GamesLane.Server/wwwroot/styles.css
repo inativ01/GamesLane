@@ -6663,6 +6663,52 @@ main.spit {
     direction: rtl;
 }
 
+.spit-sub {
+    display: contents;
+}
+
+/* A landscape screen: a player's name on one line and their cards (and call) on the next are beside their piles, at the
+   screen's start (at its end in a right-to-left language), with the same room on the other side to keep the piles
+   centred. */
+@media (orientation: landscape) {
+    .spit-player {
+        --spit-head: 9rem;
+        flex-direction: row;
+        gap: 1rem;
+    }
+
+    .spit-player::after {
+        content: "";
+        flex: 0 0 var(--spit-head);
+    }
+
+    .spit-head {
+        order: -1;
+        flex: 0 0 var(--spit-head);
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 0.2rem;
+    }
+
+    .spit-sub {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.2rem 0.5rem;
+    }
+
+    [dir="rtl"] .spit-player::after {
+        order: -1;
+    }
+
+    [dir="rtl"] .spit-head {
+        order: 1;
+        align-items: flex-end;
+    }
+}
+
 .spit-tally {
     opacity: 0.85;
     font-weight: 400;

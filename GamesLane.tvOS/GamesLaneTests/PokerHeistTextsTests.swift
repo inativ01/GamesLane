@@ -110,5 +110,9 @@ final class PokerHeistTextsTests: XCTestCase {
                        "Waiting for Ben to start the game")
         XCTAssertEqual(try session(["phase": "Lobby"]).lobbySeats, [0, 1, 2, 3])
         XCTAssertEqual(try session(["phase": "Lobby", "isPublic": true]).lobbySeats, [0, 1, 2])
+        let named = try session(["phase": "Lobby", "maxSeats": 4, "seats": [seat("p1", "Ada"), NSNull(), NSNull(), NSNull(), NSNull()], "seatNames": ["North", "East", "South", "West", "Extra"]])
+        XCTAssertEqual(named.lobbySeats, [0, 1, 2, 3])
+        XCTAssertEqual(named.seatTitle(1, .english), "East")
+        XCTAssertEqual(try session(["phase": "Lobby"]).seatTitle(2, .english), "Seat 3")
     }
 }
