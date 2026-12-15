@@ -139,6 +139,86 @@ struct Tag: View {
     }
 }
 
+/// A player as a block of two lines beside the piles on a TV (`.tv-player` in styles.css): the player and their tags on
+/// the first, the cards at the line's start and the points at its end on the second; the player to play is outlined.
+struct TVPlayerPill<Tags: View>: View {
+    let state: SessionState
+    let seat: Int
+    let fallback: String
+    let texts: Texts
+    let server: URL
+    let cards: String
+    var points: String? = nil
+    var turn = false
+    var faded = false
+    @ViewBuilder let tags: Tags
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 10) {
+                SeatLabel(seat: state.seat(seat), fallback: fallback, texts: texts, server: server, size: 38)
+                tags
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 24) {
+                Text(cards)
+                Spacer(minLength: 0)
+                if let points {
+                    Text(points)
+                }
+            }
+            .bold()
+        }
+        .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
+        .font(.system(size: 30, weight: .semibold))
+        .lineLimit(1)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(width: 380)
+        .background(turn ? Theme.gold.opacity(0.35) : Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 22))
+        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(turn ? Theme.gold : .clear, lineWidth: 3))
+        .foregroundStyle(Color.feltInk)
+        .opacity(faded ? 0.65 : 1)
+    }
+}
+
+extension TVPlayerPill where Tags == EmptyView {
+    init(state: SessionState, seat: Int, fallback: String, texts: Texts, server: URL, cards: String, points: String? = nil,
+         turn: Bool = false, faded: Bool = false) {
+        self.init(state: state, seat: seat, fallback: fallback, texts: texts, server: server, cards: cards, points: points,
+                  turn: turn, faded: faded, tags: { EmptyView() })
+    }
+}
+
+/// The piles with the players' blocks in a column on each side (`tvPlayerSides` in common.js): all the players in the
+/// column at the start of the screen (its end in Hebrew) or, when there are too many, the second half in the other
+/// column, next to the piles. Every column's blocks are at its start.
+struct PlayersBesidePiles<Piles: View, Start: View, End: View>: View {
+    let rtl: Bool
+    @ViewBuilder let piles: Piles
+    @ViewBuilder let start: Start
+    @ViewBuilder let end: End
+
+    var body: some View {
+        HStack(spacing: 30) {
+            if rtl {
+                column(end)
+                piles
+                column(start)
+            } else {
+                column(start)
+                piles
+                column(end)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func column(_ content: some View) -> some View {
+        VStack(spacing: 10) { content }.frame(maxWidth: .infinity, alignment: rtl ? .trailing : .leading)
+    }
+}
+
 /// A line of the players' table (`.rp-players li` in styles.css): `start` (the player and their tags) and `end` (e.g.
 /// cards left and points) at equal widths, with `middle` (e.g. their last call) between them; the player to play is
 /// outlined in gold, and a player out of the game faded.

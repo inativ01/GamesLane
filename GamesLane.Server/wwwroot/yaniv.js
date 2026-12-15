@@ -127,7 +127,7 @@ function messageText(game, state, view) {
 
 // The piles: the closed pile (face down, with its count), the open pile's top card, and next to it the cards chosen to
 // discard. On the user's turn, once the chosen cards can be discarded together, tapping a pile takes its card.
-function renderPiles(game, view) {
+function renderPiles(game, state, view) {
     const hand = handToPlay(game, view);
     const picks = hand ? chosenCards(hand) : [];
     const ordered = arrange(picks);
@@ -149,12 +149,25 @@ function renderPiles(game, view) {
     staged.hidden = picks.length === 0;
     staged.classList.toggle("invalid", picks.length > 0 && !ordered);
     staged.title = ordered ? t("To discard") : t("These cards cannot be discarded together");
-    const from = discarded.at > -Infinity ? seatSpot(view, discarded.seat, "yaniv-hands", "yaniv-players") : null;
-    $("yaniv-piles").replaceChildren(closed, open, staged);
+    const from = discarded.at > -Infinity ? seatSpot(view, discarded.seat, "yaniv-hands", tvDisplay ? "yaniv-piles" : "yaniv-players") : null;
+    if (tvDisplay) {
+        // A TV has no table of the players: they are beside the piles (see tvPlayerSides).
+        const [start, end] = tvPlayerSides(game.players.map((p) => tvPlayerPill(state, view, p.seat, {
+            tags: [...(game.caller === p.seat && game.phase === "Playing" ? [el("span", "rp-tag yaniv", t("Yaniv!"))] : []),
+                ...(p.isOut ? [el("span", "rp-tag poor", t("Out"))] : [])],
+            cards: `🂠 ${p.cardCount}`,
+            points: t("{n} points", { n: p.score }),
+            turn: game.phase === "Playing" && game.turn === p.seat,
+            faded: p.isOut,
+        })));
+        $("yaniv-piles").replaceChildren(start, el("div", "yaniv-pile-cards", closed, open, staged), end);
+    } else {
+        $("yaniv-piles").replaceChildren(closed, open, staged);
+    }
     const age = animationAge(discarded.at, 450);
     if (age !== null && game.openTop) flyFrom(top, from, age);
     if (taken) {
-        flyCard(taken.open ? open : closed, seatSpot(view, taken.seat, "yaniv-hands", "yaniv-players"), taken.card ? cardElement(taken.card) : cardElement());
+        flyCard(taken.open ? open : closed, seatSpot(view, taken.seat, "yaniv-hands", tvDisplay ? "yaniv-piles" : "yaniv-players"), taken.card ? cardElement(taken.card) : cardElement());
         taken = null;
     }
 }
@@ -280,12 +293,13 @@ const yaniv = startSessionPage("Yaniv", (game, state, view) => {
     const message = messageText(game, state, view);
     $("yaniv-message").textContent = message;
     $("yaniv-message").hidden = !message;
-    renderPiles(game, view);
+    renderPiles(game, state, view);
     renderResult(game, state, view);
     $("yaniv-hands").replaceChildren(...myHands(game, view).map((hand) => handPanel(game, state, view, hand)));
     const shown = !view.isPlayer || tableShown();
     $("yaniv-round").textContent = [t("Round {n}", { n: game.roundNumber }), game.end === "Score" && t("To {n} points", { n: game.target })]
         .filter(Boolean).join(" · ");
+    $("yaniv-tv-round").textContent = $("yaniv-round").textContent;
     $("yaniv-toggle-table").hidden = !view.isPlayer;
     $("yaniv-toggle-table").textContent = t(shown ? "Hide table" : "Show table");
     $("yaniv-table-body").hidden = !shown;

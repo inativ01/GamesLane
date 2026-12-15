@@ -3,8 +3,8 @@ import SwiftUI
 /// Rummy as observers see it on the page on a TV (rummy.js): on the felt, the deck, the first play and the turn timer,
 /// in Classic the deck and the discard pile's top card, the sets on the table with the draft of the player to play
 /// (each a row of overlapping cards showing their corners; cards played this turn outlined in gold, unfinished sets in
-/// red), the last turn, and after a round every player's cards left with the points; then the players' table. The cards
-/// are as large as fit the screen (as `fitRummy`), up to the page's size on a TV.
+/// red), the last turn, and after a round every player's cards left with the points; the players' table is a column at the
+/// screen's start, a quarter of it wide. The cards are as large as fit the felt (as `fitRummy`), up to the page's size on a TV.
 struct RummyView: View {
     let game: RummyState
     let state: SessionState
@@ -19,11 +19,12 @@ struct RummyView: View {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 20) {
                 ScreenTop(state: state, texts: texts, server: server, status: Text(StatusText.clean(rummy.status)))
-                GeometryReader { geometry in
-                    let width = geometry.size.width - 2 * 19
-                    let room = CGSize(width: width, height: max(geometry.size.height - fixedHeight, 0))
-                    let size = RummyTexts.tableCardSize(game.table.map(\.cards.count), piles: showsPiles, in: room)
-                    VStack(spacing: 13) {
+                HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView, EmptyView>.columnSpacing) {
+                    players(rummy).frame(width: GameScreen<EmptyView, EmptyView, EmptyView>.sideWidth)
+                    GeometryReader { geometry in
+                        let width = geometry.size.width - 2 * 19
+                        let room = CGSize(width: width, height: max(geometry.size.height - fixedHeight, 0))
+                        let size = RummyTexts.tableCardSize(game.table.map(\.cards.count), piles: showsPiles, in: room)
                         VStack(spacing: 13) {
                             info(rummy)
                             if showsPiles {
@@ -46,10 +47,10 @@ struct RummyView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .felt(horizontal: 19, vertical: 13)
-                        players(rummy)
-                    }
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                        fixedHeight = height - RummyTexts.tableHeight(game.table.map(\.cards.count), piles: showsPiles, size: size, width: width)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                            fixedHeight = height - RummyTexts.tableHeight(game.table.map(\.cards.count), piles: showsPiles, size: size, width: width)
+                        }
+                        .frame(maxHeight: .infinity)
                     }
                 }
                 .padding(.horizontal, 30)
@@ -80,9 +81,9 @@ struct RummyView: View {
     }
 
     private func players(_ rummy: RummyTexts) -> some View {
-        PlayersTable(head: rummy.round, count: game.players.count) {
+        PlayersTable(head: rummy.round, count: game.players.count, columns: 1) {
             ForEach(game.players, id: \.seat) { player in
-                PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat) {
+                PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat, stacked: true) {
                     SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 36)
                     if !player.opened && game.opening > 0 {
                         Tag(text: texts.t("Not opened"))

@@ -34,24 +34,28 @@ struct FinalCardView: View {
 
     private func table(_ finalCard: FinalCardTexts, cardSize: CGFloat) -> some View {
         let rtl = texts.isRightToLeft
+        let sides = finalCard.sides
         return VStack(spacing: 18) {
-            HStack(spacing: 30) {
-                side(finalCard, finalCard.sides.start).frame(maxWidth: .infinity, alignment: rtl ? .trailing : .leading)
+            PlayersBesidePiles(rtl: rtl) {
                 piles(finalCard, cardSize: cardSize)
-                side(finalCard, finalCard.sides.end).frame(maxWidth: .infinity, alignment: rtl ? .leading : .trailing)
+            } start: {
+                ForEach(sides.start, id: \.seat) { pill(finalCard, $0) }
+            } end: {
+                ForEach(sides.end, id: \.seat) { pill(finalCard, $0) }
             }
-            .environment(\.layoutDirection, .leftToRight)
-            .overlay(alignment: rtl ? .topTrailing : .topLeading) {
-                Text(texts.t("Hand {n}", ["n": game.handNumber]))
-                    .font(.system(size: 34, weight: .bold)).foregroundStyle(Color.feltInk)
-            }
+            .frame(maxHeight: .infinity)
             if !finalCard.message.isEmpty {
                 Self.richText(finalCard.message).font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.feltInk)
                     .multilineTextAlignment(.center)
             }
         }
         .frame(maxWidth: .infinity)
+        .overlay(alignment: rtl ? .topTrailing : .topLeading) {
+            Text(texts.t("Hand {n}", ["n": game.handNumber]))
+                .font(.system(size: 34, weight: .bold)).foregroundStyle(Color.feltInk)
+        }
         .felt()
+        .frame(maxHeight: .infinity)
     }
 
     /// A text with its marked colors and cards (see `FinalCardTexts.parts`) as labels in their color.
@@ -107,31 +111,15 @@ struct FinalCardView: View {
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    // The players beside the piles: icon and name, 🛡 while protected, the cards they hold (their place once finished in
-    // a pyramid) and, when playing for points, their points.
-    private func side(_ finalCard: FinalCardTexts, _ players: [FinalCardState.Player]) -> some View {
-        let rtl = texts.isRightToLeft
-        return VStack(alignment: rtl ? .trailing : .leading, spacing: 10) {
-            ForEach(players, id: \.seat) { player in
-                let turn = game.phase == "Playing" && game.turn == player.seat
-                HStack(spacing: 10) {
-                    SeatLabel(seat: state.seat(player.seat), fallback: finalCard.name(player.seat), texts: texts, server: server, size: 38)
-                    if player.protected {
-                        Text("🛡")
-                    }
-                    Text(player.finished.map { "🏁 \($0)" } ?? "🂠 \(player.cardCount)").bold()
-                    if game.end == "Score" {
-                        Text(texts.t("{n} points", ["n": player.score])).bold()
-                    }
-                }
-                .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
-                .font(.system(size: 30, weight: .semibold))
-                .lineLimit(1)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 5)
-                .background(turn ? Theme.gold.opacity(0.35) : Color.black.opacity(0.25), in: Capsule())
-                .overlay(Capsule().strokeBorder(turn ? Theme.gold : .clear, lineWidth: 3))
-                .foregroundStyle(Color.feltInk)
+    // A player beside the piles: icon and name, 🛡 while protected, the cards they hold (their place once finished in a
+    // pyramid) and, when playing for points, their points.
+    private func pill(_ finalCard: FinalCardTexts, _ player: FinalCardState.Player) -> some View {
+        TVPlayerPill(state: state, seat: player.seat, fallback: finalCard.name(player.seat), texts: texts, server: server,
+                     cards: player.finished.map { "🏁 \($0)" } ?? "🂠 \(player.cardCount)",
+                     points: game.end == "Score" ? texts.t("{n} points", ["n": player.score]) : nil,
+                     turn: game.phase == "Playing" && game.turn == player.seat) {
+            if player.protected {
+                Text("🛡")
             }
         }
     }

@@ -462,8 +462,11 @@ function fitRummy() {
     if (screen.hidden) return;
     const bottom = screen.querySelector(".rummy-hand") ?? $("rummy-scores");
     const rows = [$("rummy-piles"), $("rummy-table"), ...screen.querySelectorAll(".rummy-hand-cards")];
-    shrinkToFit(screen, "--rummy-fit", () => rows.every((row) => row.scrollWidth <= row.clientWidth + 1)
-        && bottom.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4, tvDisplay ? RUMMY_TV_MIN_FIT : RUMMY_MIN_FIT);
+    // On a TV the table fills the part of the screen beside the players' column, and must fit in it.
+    const top = screen.querySelector(".rp-top");
+    const fitsHeight = () => tvDisplay ? top.scrollHeight <= top.clientHeight + 1 : bottom.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4;
+    shrinkToFit(screen, "--rummy-fit", () => rows.every((row) => row.scrollWidth <= row.clientWidth + 1) && fitsHeight(),
+        tvDisplay ? RUMMY_TV_MIN_FIT : RUMMY_MIN_FIT);
 }
 
 addFitter(fitRummyButtons);
