@@ -6400,6 +6400,47 @@ main.dominoes .my-hand.my-turn {
     max-width: none;
 }
 
+/* On a TV the felt with the board takes all the height above the players' table, which is at the bottom. */
+html.tv-display body:has(main.dominoes #game-screen:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+html.tv-display main.dominoes:has(#game-screen:not([hidden])) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 0;
+    padding-bottom: 0;
+}
+
+html.tv-display main.dominoes > #session,
+html.tv-display main.dominoes #game-screen:not([hidden]),
+html.tv-display main.dominoes .rp-top {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+}
+
+html.tv-display main.dominoes #session[hidden] {
+    display: none;
+}
+
+html.tv-display main.dominoes .dominoes-board {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    min-height: 0;
+}
+
+html.tv-display main.dominoes .domino-layout {
+    margin: 0 auto;
+}
+
 .tv-display main.dominoes .rp-players:has(li:nth-child(5)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }

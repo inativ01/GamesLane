@@ -137,3 +137,11 @@ test("on a TV an empty seat in the lobby is as white as a taken one", () => {
     const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
     assert.match(styles, /html\.tv-display \.tv-lobby-players \.seat\.empty\s*\{\s*background: var\(--surface\);/);
 });
+
+test("on a TV the Dominoes board's felt takes the height above the players' table", () => {
+    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+    const dominoes = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "dominoes.js"), "utf8");
+    assert.match(styles, /html\.tv-display main\.dominoes > #session,[^{]*html\.tv-display main\.dominoes \.rp-top\s*\{\s*display: flex;\s*flex: 1 1 0;/);
+    assert.match(styles, /html\.tv-display main\.dominoes \.dominoes-board\s*\{\s*display: flex;\s*flex: 1 1 0;/);
+    assert.match(dominoes, /const height = tvDisplay \? Math\.max\(1, \$\("dominoes-board"\)\.clientHeight - 16\)/);
+});

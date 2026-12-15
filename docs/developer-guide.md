@@ -185,14 +185,14 @@ Tracked implementation and test files, including HTML, CSS and build scripts, as
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
 | C# | 41,047 | 27,872 |
-| CSS | 7,535 | 6,120 |
+| CSS | 7,576 | 6,154 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 6,076 | 5,773 |
 | Java | 446 | 341 |
-| JavaScript | 21,548 | 19,086 |
+| JavaScript | 21,556 | 19,093 |
 | Swift | 8,972 | 7,700 |
 | TypeScript | 40 | 27 |
-| **Total** | **85,922** | **67,089** |
+| **Total** | **85,971** | **67,130** |
 
 ## Sessions and seats
 

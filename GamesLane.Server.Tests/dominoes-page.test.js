@@ -172,7 +172,7 @@ test("a crowded TV scales the whole game instead of reducing the board to a sliv
         getBoundingClientRect: () => ({ top: 50, bottom: 100 + unit * 10 + 800, height: 850 + unit * 10 }),
     };
     const context = loadFunction("fitDominoesBoard", {
-        $: (id) => ({ "game-screen": screen, "dominoes-board": { firstElementChild: board, clientWidth: 600 } })[id],
+        $: (id) => ({ "game-screen": screen, "dominoes-board": { firstElementChild: board, clientWidth: 600, clientHeight: 100 } })[id],
         tvDisplay: true,
         currentGame: { board: { width: 20, height: 10 } },
         currentLayout: { width: 20, height: 10 },
