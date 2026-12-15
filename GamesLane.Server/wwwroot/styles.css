@@ -7066,6 +7066,12 @@ html.tv-display .lobby-options {
     display: none !important;
 }
 
+/* A line of text starting with a name in another script reads in that script's direction, as on the Apple TV. */
+html.tv-display .status,
+html.tv-display .trick-message {
+    unicode-bidi: plaintext;
+}
+
 html.tv-display .session-art {
     width: 6.4rem;
     height: 6.4rem;

@@ -145,3 +145,8 @@ test("on a TV the Dominoes board's felt takes the height above the players' tabl
     assert.match(styles, /html\.tv-display main\.dominoes \.dominoes-board\s*\{\s*display: flex;\s*flex: 1 1 0;/);
     assert.match(dominoes, /const height = tvDisplay \? Math\.max\(1, \$\("dominoes-board"\)\.clientHeight - 16\)/);
 });
+
+test("on a TV a line of text takes the direction of its first letter, as on the Apple TV", () => {
+    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+    assert.match(styles, /html\.tv-display \.status,\s*html\.tv-display \.trick-message\s*\{\s*unicode-bidi: plaintext;/);
+});
