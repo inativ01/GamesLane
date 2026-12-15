@@ -92,10 +92,11 @@ test("the TV's lobby has the game's picture and name over the players and the in
     assert.equal(lobby.childNodes.length, 2);
 });
 
-test("on a TV the trick-taking games' players table is as wide as the felt, two players to a line", () => {
+test("on a TV the trick-taking games' players table is a column at the start, a quarter of the width, beside the felt", () => {
     const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
     for (const game of ["hearts", "spades"]) {
-        assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} #game-screen > :not\\(\\.rp-top\\)[^{]*\\{\\s*max-width: none;`));
-        assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} \\.rp-players[^{]*\\{\\s*grid-template-columns: repeat\\(2, minmax\\(0, 1fr\\)\\);`));
+        assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} #game-screen:not\\(\\[hidden\\]\\)[^{]*\\{\\s*display: grid;\\s*grid-template-columns: 1fr 3fr;`));
+        assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} #game-screen > \\.rp-top[^{]*\\{\\s*grid-column: 2;`));
+        assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} #game-screen > \\.rp-table[^{]*\\{\\s*grid-column: 1;`));
     }
 });
