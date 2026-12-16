@@ -573,7 +573,7 @@ function renderBottomTable(game, tvDisplay = false) {
         trickResult: (rows) => rows.map((row) => ({ result: row })),
         CANASTA_SPECIAL_HANDS: {},
     });
-    const names = ["renderPlayers", "canastaMeldOrder", "canastaTopCard", "canastaMeldElement", "canastaShownResult", "canastaResultRow"];
+    const names = ["renderPlayers", "canastaTeamHead", "canastaMeldOrder", "canastaTopCard", "canastaMeldElement", "canastaShownResult", "canastaResultRow"];
     const definitions = names.map((name) => {
         const start = source.indexOf(`function ${name}(`);
         return source.slice(start, source.indexOf("\n}\n", start) + 2);
@@ -884,4 +884,20 @@ test("with one card selected after drawing, tapping the discard pile discards it
     assert.equal(loadPiles(hand, game, ["K♠#1", "K♣#1"]).piles[1].disabled, true);
     assert.equal(loadPiles(hand, game).piles[1].disabled, true);
     assert.equal(loadPiles({ ...hand, canDiscard: false }, game, ["K♠#1"]).piles[1].disabled, true);
+});
+
+test("on a TV, a team's head has a line per player, ending with the team (with four players) and then the score", () => {
+    const el = (tag, className, ...children) => ({ tag, className, children });
+    const t = (text, values = {}) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
+    const text = (node) => typeof node === "string" ? node : `${node.className}:${node.children.map(text).join("")}`;
+    const head = (tvDisplay, players, seats) =>
+        loadFunction("canastaTeamHead", { el, t, tvDisplay })({ players }, { team: 1, score: 120 }, seats).children.map(text);
+
+    assert.deepEqual(head(true, 4, ["Ada", "Cleo"]), [
+        "canasta-team-line:Adarp-tag:Team 2",
+        "canasta-team-line:Cleotrick-player-score:120 points",
+    ]);
+    assert.deepEqual(head(true, 2, ["Ada"]), ["canasta-team-line:Adatrick-player-score:120 points"]);
+    assert.deepEqual(head(false, 4, ["Ada", "Cleo"]), ["rp-tag:Team 2", "Ada", "Cleo", "trick-player-score:120 points"]);
+    assert.deepEqual(head(false, 2, ["Ada"]), ["Ada", "trick-player-score:120 points"]);
 });

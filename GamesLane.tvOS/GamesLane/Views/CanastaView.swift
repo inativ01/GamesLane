@@ -3,10 +3,11 @@ import SwiftUI
 /// Canasta as observers see it on the page on a TV (canasta.js): under the top line, three columns the whole height,
 /// each on the felt. The first, a fifth of the width, has the round and the target, then the stock above the discard
 /// pile, each with its count (Frozen under a frozen discard pile), their cards as large as fill the column. Each team
-/// has one of the other two: its players (each with their cards, the player to play outlined) and its score, between
-/// rounds the team's result (its tags and points), then its red 3's and its melds with their number of cards (complete
-/// canastas highlighted, as one card on a pile; the others as overlapping cards), its cards as large as let both teams'
-/// melds fit their columns, but no larger than the piles'.
+/// has one of the other two: a line per player (with their cards, the player to play outlined), the first one ending
+/// with the team's name when it has two players and the last one with the team's score, between rounds the team's
+/// result (its tags and points), then its red 3's and its melds with their number of cards (complete canastas
+/// highlighted, as one card on a pile; the others as overlapping cards), its cards as large as let both teams' melds
+/// fit their columns, but no larger than the piles'.
 struct CanastaView: View {
     let game: CanastaState
     let state: SessionState
@@ -89,26 +90,15 @@ struct CanastaView: View {
         let items = labels.items(team)
         return VStack(spacing: CanastaTexts.headSpacing) {
             VStack(spacing: CanastaTexts.headSpacing) {
-                FlowLayout(spacing: 14, centered: true) {
-                    if game.players > 2 {
-                        Tag(text: texts.t("Team {n}", ["n": team.team + 1]))
-                    }
-                    ForEach(team.seats, id: \.self) { seat in
-                        HStack(spacing: 11) {
-                            SeatLabel(seat: state.seat(seat), fallback: labels.name(seat), texts: texts, server: server, size: 34)
-                            Text("🂠 \(labels.cardCount(seat))").foregroundStyle(Theme.muted)
+                ForEach(labels.headLines(team), id: \.seat) { line in
+                    HStack(spacing: 14) {
+                        player(line.seat, labels)
+                        Spacer(minLength: 0)
+                        switch line.end {
+                        case .team(let name): Tag(text: name)
+                        case .score(let score): Text(score).font(.system(size: 30, weight: .bold)).fixedSize()
                         }
-                        .font(.system(size: 30, weight: .semibold))
-                        .lineLimit(1)
-                        .fixedSize()
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 6)
-                        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20))
-                        .overlay(RoundedRectangle(cornerRadius: 20)
-                            .strokeBorder(game.phase == "Playing" && game.turn == seat ? Theme.gold : .clear, lineWidth: 6))
-                        .foregroundStyle(Theme.ink)
                     }
-                    Text(texts.t("{points} points", ["points": team.score])).font(.system(size: 30, weight: .bold)).fixedSize()
                 }
                 if labels.shownResult != nil {
                     result(team, labels)
@@ -128,6 +118,22 @@ struct CanastaView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .clipped()
         .felt(horizontal: CanastaTexts.feltPadding, vertical: CanastaTexts.feltPadding)
+    }
+
+    // A player of the team, with their cards, outlined while it is their turn.
+    private func player(_ seat: Int, _ labels: CanastaTexts) -> some View {
+        HStack(spacing: 11) {
+            SeatLabel(seat: state.seat(seat), fallback: labels.name(seat), texts: texts, server: server, size: 34)
+            Text("🂠 \(labels.cardCount(seat))").foregroundStyle(Theme.muted)
+        }
+        .font(.system(size: 30, weight: .semibold))
+        .lineLimit(1)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20)
+            .strokeBorder(game.phase == "Playing" && game.turn == seat ? Theme.gold : .clear, lineWidth: 6))
+        .foregroundStyle(Theme.ink)
     }
 
     // The team's line in the round's result (as `trickResult` in tricks.js, without its players, shown above it): its

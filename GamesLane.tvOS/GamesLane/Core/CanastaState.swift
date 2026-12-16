@@ -69,6 +69,27 @@ struct CanastaTexts {
         game.playersState.first { $0.seat == seat }?.cardCount ?? 0
     }
 
+    /// A line of a team's head: a player, and at its end the team's name or its score.
+    struct HeadLine: Equatable {
+        enum End: Equatable {
+            case team(String)
+            case score(String)
+        }
+
+        let seat: Int
+        let end: End
+    }
+
+    /// A team's head: a line per player, the first one ending with the team's name when the team has two players, and
+    /// the last one with the team's score.
+    func headLines(_ team: CanastaState.Team) -> [HeadLine] {
+        team.seats.enumerated().map { index, seat in
+            HeadLine(seat: seat, end: index == team.seats.count - 1
+                ? .score(texts.t("{points} points", ["points": team.score]))
+                : .team(texts.t("Team {n}", ["n": team.team + 1])))
+        }
+    }
+
     /// A box on a team's side of the table: a label (only for red 3's, black 3's and a wild-card meld, since the cards
     /// show the other ranks), its cards (for a complete canasta, highlighted, only the card on top of its pile, its color
     /// showing the canasta's kind), and a meld's number of cards.
