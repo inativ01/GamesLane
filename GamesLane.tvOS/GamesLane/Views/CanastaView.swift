@@ -95,10 +95,11 @@ struct CanastaView: View {
                         player(line.seat, labels)
                         Spacer(minLength: 0)
                         switch line.end {
-                        case .team(let name): Tag(text: name)
+                        case .team(let name): Tag(text: name).fixedSize()
                         case .score(let score): Text(score).font(.system(size: 30, weight: .bold)).fixedSize()
                         }
                     }
+                    .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
                 }
                 if labels.shownResult != nil {
                     result(team, labels)
