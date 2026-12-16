@@ -105,13 +105,14 @@ function renderCard(card, selected, drawn, enabled, myTurn, onClick) {
     const button = document.createElement("button");
     button.type = "button";
     button.disabled = !enabled;
-    button.className = `rp-card canasta-card${drawn ? " just-drawn" : ""}`;
+    button.className = "rp-card canasta-card";
     button.setAttribute("aria-label", t("Card {card}", { card: canastaCardFace(card) }));
     button.setAttribute("aria-pressed", selected ? "true" : "false");
     const face = canastaCardElement(card);
     // On the player's turn, the cards that cannot be picked yet are greyed, as in Final Card.
     face.classList.toggle("unplayable", !enabled && myTurn);
     face.classList.toggle("chosen", selected);
+    face.classList.toggle("just-drawn", drawn);
     button.append(face);
     button.addEventListener("click", onClick);
     return button;

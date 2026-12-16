@@ -6799,7 +6799,6 @@ button.domino-button:not(:disabled):hover {
 
 /* A card drawn: a star in the corner, the same on every game's cards (no smaller than on Canasta's small cards). */
 .card.just-drawn::after,
-.canasta-card.just-drawn::after,
 .card.rummy-drawn::after {
     content: "★";
     position: absolute;
