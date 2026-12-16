@@ -6047,10 +6047,18 @@ svg.final-card-suit {
     white-space: nowrap;
 }
 
-/* The hand: on the user's turn, the card drawn is outlined and the cards that cannot be played are greyed (see
+/* The hand: on the user's turn, the card drawn is marked with a star and the cards that cannot be played are greyed (see
    .card.unplayable). */
-.final-card-hand .card.drawn {
-    box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
+.final-card-hand .card.drawn::after {
+    content: "★";
+    position: absolute;
+    bottom: 0.2em;
+    left: 0.2em;
+    color: var(--gold);
+    font-size: 1.1em;
+    line-height: 1;
+    text-shadow: 0 0 2px #000, 0 0 2px #000;
+    pointer-events: none;
 }
 
 .final-card-colors {
@@ -6797,9 +6805,20 @@ button.domino-button:not(:disabled):hover {
     padding: calc(var(--rummy-foot-fit, 1) * 0.5rem) calc(var(--rummy-foot-room) * 0.8rem);
 }
 
-.card.rummy-new,
-.card.rummy-drawn {
+.card.rummy-new {
     box-shadow: 0 0 0 3px var(--gold), 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.card.rummy-drawn::after {
+    content: "★";
+    position: absolute;
+    bottom: 0.2em;
+    left: 0.2em;
+    color: var(--gold);
+    font-size: 1.1em;
+    line-height: 1;
+    text-shadow: 0 0 2px #000, 0 0 2px #000;
+    pointer-events: none;
 }
 
 .rummy-piles {
