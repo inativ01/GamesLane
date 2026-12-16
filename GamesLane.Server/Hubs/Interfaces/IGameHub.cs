@@ -165,7 +165,7 @@ public interface IGameHub
 
     /// <summary>
     /// Tic-tac-toe: starts the round after <paramref name="round"/>; backgammon: the game of the
-    /// match after game <paramref name="round"/>; rich man, poor man: the game after game <paramref name="round"/>; Final Card:
+    /// match after game <paramref name="round"/>; Rich Man, Poor Man: the game after game <paramref name="round"/>; Final Card:
     /// the hand after hand <paramref name="round"/>. If it has already started, nothing changes.
     /// </summary>
     Task NextRound(string sessionId, int round);
@@ -233,40 +233,40 @@ public interface IGameHub
     Task DropDouble(string sessionId, int seat);
 
     /// <summary>
-    /// Rich man, poor man: <paramref name="seat"/>, which the caller must hold, throws <paramref name="cards"/> (short
+    /// Rich Man, Poor Man: <paramref name="seat"/>, which the caller must hold, throws <paramref name="cards"/> (short
     /// text such as "10♥"), all of one number.
     /// </summary>
     Task ThrowCards(string sessionId, int seat, string[]? cards);
 
     /// <summary>
-    /// Rich man, poor man: <paramref name="seat"/>, which the caller must hold, passes its turn.
+    /// Rich Man, Poor Man: <paramref name="seat"/>, which the caller must hold, passes its turn.
     /// </summary>
     Task Pass(string sessionId, int seat);
 
     /// <summary>
-    /// Rich man, poor man, in the exchange: <paramref name="seat"/>, which the caller must hold, gives
+    /// Rich Man, Poor Man, in the exchange: <paramref name="seat"/>, which the caller must hold, gives
     /// <paramref name="cards"/> to its exchange partner. The poorer player of a pair must give its highest cards.
     /// </summary>
     Task GiveCards(string sessionId, int seat, string[]? cards);
 
     /// <summary>
-    /// Rich man, poor man, in the exchange: the logged-in caller asks to join the next game.
+    /// Rich Man, Poor Man, in the exchange: the logged-in caller asks to join the next game.
     /// </summary>
     Task RequestSeat(string sessionId);
 
     /// <summary>
-    /// Rich man, poor man: the caller withdraws their request to join.
+    /// Rich Man, Poor Man: the caller withdraws their request to join.
     /// </summary>
     Task CancelSeatRequest(string sessionId);
 
     /// <summary>
-    /// Rich man, poor man, in the exchange: a player accepts the request of <paramref name="playerId"/>, who joins at
+    /// Rich Man, Poor Man, in the exchange: a player accepts the request of <paramref name="playerId"/>, who joins at
     /// <paramref name="place"/> (1 for #1); the cards are dealt again for the new number of players.
     /// </summary>
     Task AcceptSeat(string sessionId, string playerId, int place);
 
     /// <summary>
-    /// Rich man, poor man: a player declines the request of <paramref name="playerId"/>.
+    /// Rich Man, Poor Man: a player declines the request of <paramref name="playerId"/>.
     /// </summary>
     Task DeclineSeat(string sessionId, string playerId);
 

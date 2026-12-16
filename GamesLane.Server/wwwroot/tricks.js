@@ -129,7 +129,7 @@ function fitTrickTable() {
 
 addFitter(fitTrickTable);
 
-// One of the user's hands, in a box as in Rich man, poor man that glows while `myTurn`: its `cards` (by default the
+// One of the user's hands, in a box as in Rich Man, Poor Man that glows while `myTurn`: its `cards` (by default the
 // hand's, sorted by the server; while `active`, those `canPick(card)` allows are buttons calling `onPick(card)`, and the
 // others are greyed; the `chosen` ones are raised and those the hand lists as `drawn` starred), and under them `foot`
 // (e.g. buttons).

@@ -77,7 +77,7 @@ enum Games {
         "TicTacToe": "Tic-tac-toe",
         "PokerHeist": "Poker Heist",
         "Backgammon": "Backgammon",
-        "RichManPoorMan": "Rich man, poor man",
+        "RichManPoorMan": "Rich Man, Poor Man",
         "FiveDice": "5 Dice",
         "FinalCard": "Final Card",
         "Yaniv": "Yaniv",

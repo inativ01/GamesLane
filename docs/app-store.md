@@ -75,7 +75,7 @@ Apple TV (see [Apple TV](#apple-tv)):
 > • Dominoes: Block, Draw and All Fives
 > • Yaniv: call Yaniv with the lowest hand, but beware of Assaf
 > • Final Card: the fast shedding game, in US or Israeli style
-> • Rich man, poor man: the shedding game for 4 to 12 players
+> • Rich Man, Poor Man: the shedding game for 4 to 12 players
 > • Poker Heist: the cooperative poker game
 > • 5 Dice: the classic five-dice game, alone or with up to 8 players
 > • Tic-tac-toe
@@ -138,7 +138,7 @@ The Apple TV app shows the games its paired user opens, as someone watching (the
 > • The game sounds, and confetti when the crew opens a vault
 > • Never anyone's hidden cards: the TV sees what someone watching sees
 >
-> All twelve games are available on Apple TV: Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich man, poor man, Poker Heist, 5 Dice, Tic-tac-toe, Rummy and Speed.
+> All twelve games are available on Apple TV: Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich Man, Poor Man, Poker Heist, 5 Dice, Tic-tac-toe, Rummy and Speed.
 >
 > Free, with no ads, no in-app purchases and no tracking. In English, Hebrew, Spanish, French, Portuguese and Chinese.
 
@@ -233,7 +233,7 @@ The questionnaire decides the rating; with chat limited to invited players, expe
 Paste into **Notes** (4000 characters):
 
 ```
-GamesLane is a free app for playing twelve classic board and card games (Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich man, poor man, Poker Heist, 5 Dice, Tic-tac-toe, Rummy and Speed) with family and friends in real time. No account is needed: the app starts as a guest. No ads, no purchases, no tracking.
+GamesLane is a free app for playing twelve classic board and card games (Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich Man, Poor Man, Poker Heist, 5 Dice, Tic-tac-toe, Rummy and Speed) with family and friends in real time. No account is needed: the app starts as a guest. No ads, no purchases, no tracking.
 
 TRYING A GAME ON ONE DEVICE
 A game can be played on one device by taking several seats:

@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace GamesLane.Server.Sessions;
 
 /// <summary>
-/// Rich man, poor man for 4 to 12 seats, game after game; it never ends by itself. The next game starts with
+/// Rich Man, Poor Man for 4 to 12 seats, game after game; it never ends by itself. The next game starts with
 /// <see cref="IRoundBasedSession.TryNextRound"/> (the round is the game number). Cards are short text such as "10♥".
 /// An absent player keeps their cards and their turn, which the other players can skip; a newcomer can take their seat
 /// and continue in their place. A game that ends with only absent players holding cards drops them; at the next game's

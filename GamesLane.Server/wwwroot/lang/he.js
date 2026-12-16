@@ -311,9 +311,9 @@ TRANSLATIONS.he = {
     "Without the cube": "בלי הקובייה",
     "Every game is worth 1, 2 (gammon) or 3 (backgammon) points": "כל משחק שווה 1, 2 (מארס) או 3 (מארס טורקי) נקודות",
 
-    // Rich man, poor man
-    "Rich man, poor man": "עשיר ועני",
-    "Rich man, poor man - GamesLane": "עשיר ועני - GamesLane",
+    // Rich Man, Poor Man
+    "Rich Man, Poor Man": "עשיר ועני",
+    "Rich Man, Poor Man - GamesLane": "עשיר ועני - GamesLane",
     "Get rid of your cards first and become the rich man": "היפטרו ראשונים מהקלפים והפכו לעשיר",
     "4–12 players": "4–12 שחקנים",
     "Table": "השולחן",
@@ -370,7 +370,7 @@ TRANSLATIONS.he = {
     "The seats are the places: seat 1 is the rich man and the last seat the poor man. The pairs exchange cards before the first game, and the poorest player starts":
         "סדר המקומות בלובי הוא הדירוג: מקום 1 הוא העשיר והמקום האחרון הוא העני. הזוגות מחליפים קלפים לפני המשחק הראשון, והעני ביותר פותח",
 
-    // Rich man, poor man: throws read aloud
+    // Rich Man, Poor Man: throws read aloud
     "A single two": "שתיים יחיד", "A single three": "שלוש יחיד", "A single four": "ארבע יחיד", "A single five": "חמש יחיד",
     "A single six": "שש יחיד", "A single seven": "שבע יחיד", "A single eight": "שמונה יחיד", "A single nine": "תשע יחיד",
     "A single ten": "עשר יחיד", "A single jack": "נסיך יחיד", "A single queen": "מלכה יחידה", "A single king": "מלך יחיד",
@@ -391,7 +391,7 @@ TRANSLATIONS.he = {
     "This device has no voice for this language, so the throws are read in English. On Windows, add one in Settings > Time & language > Speech":
         "במכשיר הזה אין קול בעברית, ולכן הזריקות מוקראות באנגלית. ב־Windows אפשר להוסיף קול בהגדרות > זמן ושפה > דיבור",
 
-    // Rich man, poor man: messages from the server
+    // Rich Man, Poor Man: messages from the server
     "Choose the cards to throw": "בחרו קלפים לזריקה",
     "Throw cards of one number only": "זרקו קלפים של מספר אחד בלבד",
     "You do not have those cards": "הקלפים האלה לא אצלך",

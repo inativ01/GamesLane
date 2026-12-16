@@ -3,7 +3,7 @@ using GamesLane.Server.Games.PlayingCards;
 namespace GamesLane.Server.Games.RichManPoorMan;
 
 /// <summary>
-/// What a game of rich man, poor man is waiting for.
+/// What a game of Rich Man, Poor Man is waiting for.
 /// </summary>
 public enum RichManPoorManPhase
 {
@@ -31,7 +31,7 @@ public record RichManPoorManThrow(int Player, IReadOnlyList<Card> Cards)
 }
 
 /// <summary>
-/// The fixed rules of rich man, poor man. Suits do not matter, only the numbers: 2 is the lowest, then 3 to 10, J (11),
+/// The fixed rules of Rich Man, Poor Man. Suits do not matter, only the numbers: 2 is the lowest, then 3 to 10, J (11),
 /// Q (12), K (13), and A (14) is the highest. The deck has one set of 2 to A per player, so every player is dealt 13
 /// cards and each number appears once per player. The sets take the suits ♠, ♥, ♦, ♣ in turn.
 /// </summary>
@@ -101,7 +101,7 @@ public static class RichManPoorManRules
         cards.OrderBy(c => c.Rank).ThenBy(c => Array.IndexOf(SuitOrder, c.Suit));
 
     /// <summary>
-    /// Throws unless rich man, poor man can be played by <paramref name="players"/> players.
+    /// Throws unless Rich Man, Poor Man can be played by <paramref name="players"/> players.
     /// </summary>
     public static void CheckPlayers(int players)
     {
@@ -111,7 +111,7 @@ public static class RichManPoorManRules
 }
 
 /// <summary>
-/// The options of rich man, poor man.
+/// The options of Rich Man, Poor Man.
 /// </summary>
 public static class RichManPoorManOptions
 {

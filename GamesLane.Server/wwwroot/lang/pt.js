@@ -311,9 +311,9 @@ TRANSLATIONS.pt = {
     "Without the cube": "Sem o dado de dobra",
     "Every game is worth 1, 2 (gammon) or 3 (backgammon) points": "Cada jogo vale 1, 2 (gammon) ou 3 (backgammon) pontos",
 
-    // Rich man, poor man
-    "Rich man, poor man": "Do luxo ao lixo",
-    "Rich man, poor man - GamesLane": "Do luxo ao lixo - GamesLane",
+    // Rich Man, Poor Man
+    "Rich Man, Poor Man": "Do luxo ao lixo",
+    "Rich Man, Poor Man - GamesLane": "Do luxo ao lixo - GamesLane",
     "Get rid of your cards first and become the rich man": "Livre-se das suas cartas antes de todos e vire o rico",
     "4–12 players": "4–12 jogadores",
     "Table": "Mesa",
@@ -370,7 +370,7 @@ TRANSLATIONS.pt = {
     "The seats are the places: seat 1 is the rich man and the last seat the poor man. The pairs exchange cards before the first game, and the poorest player starts":
         "A ordem dos lugares é a classificação: o lugar 1 é o rico e o último lugar o pobre. As duplas trocam cartas antes da primeira partida, e o mais pobre começa",
 
-    // Rich man, poor man: throws read aloud
+    // Rich Man, Poor Man: throws read aloud
     "A single two": "Um dois sozinho", "A single three": "Um três sozinho", "A single four": "Um quatro sozinho",
     "A single five": "Um cinco sozinho", "A single six": "Um seis sozinho", "A single seven": "Um sete sozinho",
     "A single eight": "Um oito sozinho", "A single nine": "Um nove sozinho", "A single ten": "Um dez sozinho",
@@ -392,7 +392,7 @@ TRANSLATIONS.pt = {
     "This device has no voice for this language, so the throws are read in English. On Windows, add one in Settings > Time & language > Speech":
         "Este dispositivo não tem uma voz em português, então as jogadas são lidas em inglês. No Windows, adicione uma em Configurações > Hora e idioma > Fala",
 
-    // Rich man, poor man: messages from the server
+    // Rich Man, Poor Man: messages from the server
     "Choose the cards to throw": "Escolha as cartas para jogar",
     "Throw cards of one number only": "Jogue cartas de um único número",
     "You do not have those cards": "Você não tem essas cartas",
