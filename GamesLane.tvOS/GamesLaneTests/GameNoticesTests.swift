@@ -74,17 +74,34 @@ final class GameNoticesTests: XCTestCase {
     func testSpitCountdownStartsOnceAndEndsWhenTheCardsTurnUp() throws {
         var notices = GameNotices()
         var value: [String: Any] = [
-            "style": "Speed", "phase": "Ready", "deal": 1, "piles": [], "onePile": NSNull(), "sidePiles": [5, 5], "players": [], "stuck": false,
+            "phase": "Ready", "deal": 1, "piles": [], "onePile": NSNull(), "players": [], "stuck": false,
             "countdowns": 0, "lastPlay": NSNull(), "actions": 0, "chooser": NSNull(), "lastDeal": NSNull(), "winner": NSNull(), "shuffles": 1,
         ]
         let state = try TestSession.state("Spit", value)
         _ = notices.notice(try TestSession.game("Spit", value), state, .english)
         value["phase"] = "Countdown"
         value["countdowns"] = 1
-        XCTAssertEqual(notices.notice(try TestSession.game("Spit", value), state, .english), [.countdown(word: "Flip!")])
+        XCTAssertEqual(notices.notice(try TestSession.game("Spit", value), state, .english), [.countdown(word: "Spit!")])
         XCTAssertEqual(notices.notice(try TestSession.game("Spit", value), state, .english), [])
         value["phase"] = "Playing"
         XCTAssertEqual(notices.notice(try TestSession.game("Spit", value), state, .english), [.countdownEnd])
+    }
+
+    func testSpeedCountdownSaysFlipAndAPlayMakesTheCardSound() throws {
+        var notices = GameNotices()
+        var value: [String: Any] = [
+            "phase": "Ready", "piles": [], "sidePiles": [6, 6], "players": [], "stuck": false, "countdowns": 0,
+            "flipAt": NSNull(), "lastPlay": NSNull(), "actions": 0, "winner": NSNull(), "shuffles": 1,
+        ]
+        let state = try TestSession.state("Speed", value)
+        _ = notices.notice(try TestSession.game("Speed", value), state, .english)
+        value["phase"] = "Countdown"
+        value["countdowns"] = 1
+        XCTAssertEqual(notices.notice(try TestSession.game("Speed", value), state, .english), [.countdown(word: "Flip!")])
+        value["phase"] = "Playing"
+        XCTAssertEqual(notices.notice(try TestSession.game("Speed", value), state, .english), [.countdownEnd])
+        value["actions"] = 1
+        XCTAssertEqual(notices.notice(try TestSession.game("Speed", value), state, .english), [.sound(.card)])
     }
 
     func testEveryGameTypeDecodesItsOwnState() throws {

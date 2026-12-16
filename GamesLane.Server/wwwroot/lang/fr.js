@@ -1356,15 +1356,13 @@ TRANSLATIONS.fr = {
     "Rummy!": "Rami !",
     "Lowest cards": "Moins de points",
 
-    // Speed
+    // Spit and Speed
     "Speed": "Vitesse",
-    "No turns: both play at once, as fast as you can, a card above or below": "Pas de tour : vous jouez en même temps, le plus vite possible, une carte au-dessus ou en dessous",
+    "A hidden hand of five, no turns: play a card above or below, as fast as you can": "Une main cachée de cinq cartes, pas de tour : joue une carte au-dessus ou en dessous, le plus vite possible",
+    "All cards in view, no turns: empty your five piles first, deal after deal": "Toutes les cartes visibles, pas de tour : vide tes cinq piles le premier, donne après donne",
     "Spit": "Spit",
-    "Five stock piles in a row, all to see. Deal after deal, until a player has no cards left": "Cinq piles en ligne, visibles de tous. Donne après donne, jusqu'à ce qu'un joueur n'ait plus de cartes",
-    "A hidden hand of five and a draw pile. The first to play all 20 cards wins": "Une main cachée de cinq cartes et une pioche. Le premier à jouer ses 20 cartes gagne",
     "Spit!": "Spit !",
     "Flip!": "Retourne !",
-    "Draw pile": "Pioche",
     "Spit cards": "Cartes Spit",
     "Side pile": "Pile de côté",
     "Take a centre pile": "Prends une pile du centre",
@@ -1400,7 +1398,6 @@ TRANSLATIONS.fr = {
     "Play on a centre pile": "Joue sur une pile du centre",
     "That card is not on top of your stock piles": "Cette carte n'est pas sur le dessus de tes piles",
     "Play a card one rank above or below the top card": "Joue une carte d'un rang au-dessus ou en dessous de la carte du dessus",
-    "Speed has no stock piles": "Speed n'a pas de piles",
     "Choose two of your stock piles": "Choisis deux de tes piles",
     "Move a card to an empty place or onto a card of the same rank": "Déplace une carte vers une place vide ou sur une carte de même rang",
     "There is no pile to choose": "Il n'y a pas de pile à choisir",

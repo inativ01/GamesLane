@@ -40,19 +40,7 @@ public partial class SpitGame
 
         (Phase, FlipAt) = (SpitPhase.Playing, null);
         Array.Clear(_called);
-        if (IsSpeed)
-        {
-            if (_side.Any(s => s.Count == 0))
-            {
-                RefillSides();
-            }
-
-            for (var i = 0; i < Players; i++)
-            {
-                MoveTop(_side[i], _centre[i]);
-            }
-        }
-        else if (Enumerable.Range(0, Players).Where(p => _spit[p].Count > 0).ToArray() is { Length: > 0 } spitters)
+        if (Enumerable.Range(0, Players).Where(p => _spit[p].Count > 0).ToArray() is { Length: > 0 } spitters)
         {
             foreach (var p in spitters)
             {
@@ -70,16 +58,15 @@ public partial class SpitGame
     /// <inheritdoc />
     public bool TryPlay(int player, Card card, int pile, out string? error)
     {
-        var from = IsSpeed ? -1 : Enumerable.Range(0, SpitRules.StockPiles)
+        var from = Enumerable.Range(0, SpitRules.StockPiles)
             .FirstOrDefault(i => _faceUp[player][i] > 0 && _stock[player][i][^1] == card, -1);
         error = Phase switch
         {
-            SpitPhase.Ready => IsSpeed ? "Call Flip to start" : "Call Spit to start",
+            SpitPhase.Ready => "Call Spit to start",
             SpitPhase.Countdown => "Wait for the cards to turn up",
             SpitPhase.Choosing or SpitPhase.Over => "This deal is over",
             _ when pile is < 0 or >= Players || _centre[pile].Count == 0 => "Play on a centre pile",
-            _ when IsSpeed && !_hands[player].Contains(card) => "You do not have that card",
-            _ when !IsSpeed && from < 0 => "That card is not on top of your stock piles",
+            _ when from < 0 => "That card is not on top of your stock piles",
             _ when !SpitCards.Fits(card, _centre[pile][^1]) => "Play a card one rank above or below the top card",
             _ => null,
         };
@@ -88,28 +75,13 @@ public partial class SpitGame
             return false;
         }
 
-        if (IsSpeed)
-        {
-            _hands[player].Remove(card);
-            while (_hands[player].Count < SpitRules.HandSize && _draw[player].Count > 0)
-            {
-                MoveTop(_draw[player], _hands[player]);
-            }
-        }
-        else
-        {
-            _stock[player][from].RemoveAt(_stock[player][from].Count - 1);
-            _faceUp[player][from]--;
-        }
+        _stock[player][from].RemoveAt(_stock[player][from].Count - 1);
+        _faceUp[player][from]--;
 
         _centre[pile].Add(card);
         LastPlay = new SpitPlay(player, card, pile);
         Actions++;
-        if (CardCount(player) == 0 && IsSpeed)
-        {
-            (Phase, Winner) = (SpitPhase.Over, player);
-        }
-        else if (!IsSpeed && StockCount(player) == 0)
+        if (StockCount(player) == 0)
         {
             EndDeal(player);
         }
@@ -122,8 +94,7 @@ public partial class SpitGame
     {
         var piles = _stock[player];
         var up = _faceUp[player];
-        error = IsSpeed ? "Speed has no stock piles"
-            : PhaseError() is { } phaseError ? phaseError
+        error = PhaseError() is { } phaseError ? phaseError
             : from is < 0 or >= SpitRules.StockPiles || to is < 0 or >= SpitRules.StockPiles || from == to || piles[from].Count == 0
                 ? "Choose two of your stock piles"
             : up[from] == 0 ? "Turn the card face up first"
@@ -145,8 +116,7 @@ public partial class SpitGame
     /// <inheritdoc />
     public bool TryTurnUp(int player, int pile, out string? error)
     {
-        error = IsSpeed ? "Speed has no stock piles"
-            : PhaseError() is { } phaseError ? phaseError
+        error = PhaseError() is { } phaseError ? phaseError
             : pile is < 0 or >= SpitRules.StockPiles || _stock[player][pile].Count == 0 ? "Choose one of your stock piles"
             : _faceUp[player][pile] > 0 ? "That card is already face up"
             : null;

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The screen for the TV's state: connecting, the pairing code, waiting for the user to open a game, the session lobby,
-/// or the game; with the shuffle, Spit's countdown, the banners and confetti on top.
+/// or the game; with the shuffle, Spit's and Speed's countdown, the banners and confetti on top.
 struct RootView: View {
     let model: TvModel
 
@@ -82,6 +82,7 @@ struct GameView: View {
         case .dominoes(let game): DominoesView(game: game, state: state, texts: texts, server: server)
         case .rummy(let game): RummyView(game: game, state: state, texts: texts, server: server)
         case .spit(let game): SpitView(game: game, state: state, texts: texts, server: server)
+        case .speed(let game): SpeedView(game: game, state: state, texts: texts, server: server)
         case .canasta(let game): CanastaView(game: game, state: state, texts: texts, server: server)
             .environment(\.cardLook, CardLook(classic: look.classic, twoColors: true))
         }

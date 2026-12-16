@@ -197,11 +197,11 @@ final class TableGamesTests: XCTestCase {
 
     private func spit(_ changes: [String: Any] = [:]) throws -> SpitTexts {
         let player: (Int, Bool) -> [String: Any] = { seat, called in
-            ["seat": seat, "cards": 26, "called": called, "stock": [["faceUp": ["9♣"], "faceDown": 2]], "spitCards": 11, "hand": 0, "draw": 0]
+            ["seat": seat, "cards": 26, "called": called, "stock": [["faceUp": ["9♣"], "faceDown": 2]], "spitCards": 11]
         }
         var value: [String: Any] = [
-            "style": "Spit", "phase": "Ready", "deal": 2, "piles": [["top": NSNull(), "count": 0], ["top": NSNull(), "count": 0]],
-            "onePile": NSNull(), "sidePiles": [], "players": [player(0, true), player(1, false)], "stuck": false, "countdowns": 1,
+            "phase": "Ready", "deal": 2, "piles": [["top": NSNull(), "count": 0], ["top": NSNull(), "count": 0]],
+            "onePile": NSNull(), "players": [player(0, true), player(1, false)], "stuck": false, "countdowns": 1,
             "flipAt": NSNull(), "lastPlay": NSNull(), "actions": 0, "chooser": NSNull(),
             "lastDeal": ["deal": 1, "firstOut": 0, "blocked": false, "players": [["seat": 0, "taken": 20, "cards": 30], ["seat": 1, "taken": 6, "cards": 22]]],
             "winner": NSNull(), "shuffles": 2,
@@ -220,7 +220,6 @@ final class TableGamesTests: XCTestCase {
         XCTAssertTrue(ready.showsCall(ready.game.players[0]))
         XCTAssertFalse(ready.showsCall(ready.game.players[1]))
         XCTAssertEqual(ready.message, "Ada played all their stock cards first. Ada now has 30 cards. Ben now has 22 cards")
-        XCTAssertEqual(try spit(["style": "Speed"]).callWord, "Flip!")
         XCTAssertEqual(try spit(["phase": "Playing"]).status, "⚡ Both players play at once")
         XCTAssertEqual(try spit(["phase": "Playing", "stuck": true]).status, "Nobody can play")
         XCTAssertEqual(try spit(["phase": "Countdown"]).status, "⏳ Get ready…")
@@ -229,5 +228,33 @@ final class TableGamesTests: XCTestCase {
         XCTAssertTrue(onePile.showsPile(0))
         XCTAssertFalse(onePile.showsPile(1))
         XCTAssertTrue(onePile.message.hasSuffix("This deal has one centre pile"))
+    }
+
+    private func speed(_ changes: [String: Any] = [:]) throws -> SpeedTexts {
+        var value: [String: Any] = [
+            "phase": "Ready", "piles": [["top": NSNull(), "count": 0], ["top": NSNull(), "count": 0]], "sidePiles": [6, 6],
+            "players": [["seat": 0, "called": true, "hand": 5, "draw": 15], ["seat": 1, "called": false, "hand": 5, "draw": 1]],
+            "stuck": false, "countdowns": 0, "flipAt": NSNull(), "lastPlay": NSNull(), "actions": 0, "winner": NSNull(), "shuffles": 1,
+        ]
+        value.merge(changes) { $1 }
+        guard case .speed(let game) = try TestSession.game("Speed", value) else {
+            throw XCTSkip("not Speed")
+        }
+        return SpeedTexts(game: game, state: try TestSession.state("Speed", value), texts: .english)
+    }
+
+    func testSpeedStatusCallsAndThePlayersCards() throws {
+        let ready = try speed()
+        XCTAssertEqual(ready.status, "⏳ Waiting for Ben")
+        XCTAssertEqual(ready.callWord, "Flip!")
+        XCTAssertTrue(ready.showsCall(ready.game.players[0]))
+        XCTAssertFalse(ready.showsCall(ready.game.players[1]))
+        XCTAssertEqual(ready.handText(ready.game.players[0]), "Hand: 5")
+        XCTAssertEqual(ready.drawText(ready.game.players[0]), "Draw pile: 15 cards")
+        XCTAssertEqual(ready.drawText(ready.game.players[1]), "Draw pile: 1 card")
+        XCTAssertEqual(try speed(["phase": "Playing"]).status, "⚡ Both players play at once")
+        XCTAssertEqual(try speed(["phase": "Playing", "stuck": true]).status, "Nobody can play")
+        XCTAssertFalse(try speed(["phase": "Countdown"]).showsCall(ready.game.players[0]))
+        XCTAssertEqual(try speed(["phase": "Over", "winner": 1]).status, "🏆 Ben wins!")
     }
 }

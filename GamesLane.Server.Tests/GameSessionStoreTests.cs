@@ -62,6 +62,7 @@ public class GameSessionStoreTests
             [GameType.Mancala] = "/mancala.html",
             [GameType.NineMensMorris] = "/nine-mens-morris.html",
             [GameType.Canasta] = "/canasta.html",
+            [GameType.Speed] = "/speed.html",
         };
 
         Assert.Equal(Enum.GetValues<GameType>().Order(), pages.Keys.Order());

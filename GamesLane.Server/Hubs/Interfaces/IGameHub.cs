@@ -547,16 +547,16 @@ public interface IGameHub
     Task AnswerCanastaGoOut(string sessionId, int seat, bool approve);
 
     /// <summary>
-    /// Spit / Speed: <paramref name="seat"/>, which the caller must hold, calls Spit (Flip in Speed): to start the deal,
-    /// or once neither player can play (refused while a card can still be played). Once both seats have called, the cards
-    /// turn up after a countdown of 5 seconds.
+    /// Spit: <paramref name="seat"/>, which the caller must hold, calls Spit: to start the deal, or once neither player
+    /// can play (refused while a card can still be played). Once both seats have called, the cards turn up after a
+    /// countdown of 3 seconds.
     /// </summary>
     Task CallSpit(string sessionId, int seat);
 
     /// <summary>
-    /// Spit / Speed: <paramref name="seat"/>, which the caller must hold, plays <paramref name="card"/> (short text such as
-    /// "10♥"; in Spit the top card of one of its stock piles, in Speed a card in its hand) on centre pile
-    /// <paramref name="pile"/> (0 or 1): one rank above or below its top card, the ace on the king or the two.
+    /// Spit: <paramref name="seat"/>, which the caller must hold, plays <paramref name="card"/> (short text such as "10♥",
+    /// the top card of one of its stock piles) on centre pile <paramref name="pile"/> (0 or 1): one rank above or below
+    /// its top card, the ace on the king or the two.
     /// </summary>
     Task PlaySpitCard(string sessionId, int seat, string? card, int pile);
 
@@ -578,6 +578,20 @@ public interface IGameHub
     /// the other seat takes the other one, and the next deal is laid out.
     /// </summary>
     Task TakeSpitPile(string sessionId, int seat, int pile);
+
+    /// <summary>
+    /// Speed: <paramref name="seat"/>, which the caller must hold, calls Flip: to start, or once neither player can play
+    /// (refused while a card can still be played). Once both seats have called, a card turns up on each centre pile after
+    /// a countdown of 3 seconds.
+    /// </summary>
+    Task CallSpeed(string sessionId, int seat);
+
+    /// <summary>
+    /// Speed: <paramref name="seat"/>, which the caller must hold, plays <paramref name="card"/> (short text such as "10♥")
+    /// from its hand on centre pile <paramref name="pile"/> (0 or 1): one rank above or below its top card, the ace on the
+    /// king or the two. The hand then fills up to 5 from the draw pile.
+    /// </summary>
+    Task PlaySpeedCard(string sessionId, int seat, string? card, int pile);
 
     /// <summary>
     /// Poker Heist: reveals the next hand, if <paramref name="revealed"/> hands have been revealed so far.

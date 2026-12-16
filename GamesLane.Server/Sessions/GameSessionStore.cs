@@ -278,6 +278,7 @@ public class GameSessionStore(
         GameType.Mancala => new MancalaSession(id),
         GameType.NineMensMorris => new NineMensMorrisSession(id),
         GameType.Canasta => new CanastaSession(id),
+        GameType.Speed => new SpeedSession(id),
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown game type"),
     };
 
@@ -302,6 +303,7 @@ public class GameSessionStore(
         GameType.Mancala => "/mancala.html",
         GameType.NineMensMorris => "/nine-mens-morris.html",
         GameType.Canasta => "/canasta.html",
+        GameType.Speed => "/speed.html",
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown game type"),
     };
 }

@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// Spit / Speed as observers see it on the page (spit.js): on the felt, the second player at the top, the centre piles
-/// (with Speed's side piles at both ends) and how the last deal ended in the middle, and the first player at the bottom.
-/// Each player's side has their name, cards and call, and in Spit their stock piles (the cards under each top card
-/// peeking out above it) and spit cards, in Speed the backs of their hand and their draw pile. A card just played lands
-/// on its pile.
+/// Spit as observers see it on the page (spit.js): on the felt, the second player at the top, the centre piles and how
+/// the last deal ended in the middle, and the first player at the bottom. Each player's side has their name, cards and
+/// call, their stock piles (the cards under each top card peeking out above it) and their spit cards. A card just played
+/// lands on its pile.
 struct SpitView: View {
     /// The card sizes to try, the largest first: the first whose table fits the screen's height is shown.
     static let sizes: [CGFloat] = Array(stride(from: 80, through: 24, by: -2))
@@ -70,21 +69,12 @@ private struct SpitBoard: View {
         .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
         .frame(width: 400, alignment: texts.isRightToLeft ? .trailing : .leading)
         let row = HStack(alignment: .bottom, spacing: 36) {
-            if game.isSpeed {
-                HStack(spacing: 10) {
-                    ForEach(0..<player.hand, id: \.self) { _ in
-                        CardView(text: nil, size: cardSize)
-                    }
+            HStack(alignment: .bottom, spacing: 14) {
+                ForEach(Array(player.stock.enumerated()), id: \.offset) { _, pile in
+                    stock(pile)
                 }
-                reserve(player.draw)
-            } else {
-                HStack(alignment: .bottom, spacing: 14) {
-                    ForEach(Array(player.stock.enumerated()), id: \.offset) { _, pile in
-                        stock(pile)
-                    }
-                }
-                reserve(player.spitCards)
             }
+            reserve(player.spitCards)
         }
         return HStack(alignment: .center, spacing: 24) {
             if texts.isRightToLeft {
@@ -121,7 +111,7 @@ private struct SpitBoard: View {
         .frame(height: 3.9 * cardSize + CGFloat(under.count) * step, alignment: .top)
     }
 
-    // A face-down pile (spit cards, a draw pile or a side pile) with its count.
+    // The face-down spit cards, with their count.
     private func reserve(_ count: Int) -> some View {
         VStack(spacing: 6) {
             if count > 0 {
@@ -135,9 +125,6 @@ private struct SpitBoard: View {
 
     private func centre(_ spit: SpitTexts) -> some View {
         HStack(spacing: 40) {
-            if game.isSpeed, game.sidePiles.count == 2 {
-                reserve(game.sidePiles[0])
-            }
             ForEach(Array(game.piles.enumerated()), id: \.offset) { i, pile in
                 if spit.showsPile(i) {
                     VStack(spacing: 8) {
@@ -153,9 +140,6 @@ private struct SpitBoard: View {
                         Text(texts.cards("{n} cards", pile.count, ["n": pile.count])).font(.system(size: 24, weight: .bold)).foregroundStyle(Color.feltInk)
                     }
                 }
-            }
-            if game.isSpeed, game.sidePiles.count == 2 {
-                reserve(game.sidePiles[1])
             }
         }
     }

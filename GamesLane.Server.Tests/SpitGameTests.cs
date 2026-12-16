@@ -12,7 +12,7 @@ public class SpitGameTests
     private static Card C(string text) => Card.Parse(text);
 
     // Unshuffled: clubs 2 to A, diamonds, hearts, spades.
-    private static SpitGame Unshuffled(SpitStyle style = SpitStyle.Spit) => new(new SpitRules(style), _ => { });
+    private static SpitGame Unshuffled() => new(_ => { });
 
     private static void Start(SpitGame game)
     {
@@ -139,35 +139,14 @@ public class SpitGameTests
         Assert.Equal(26 - 1 - 1, game.CardCount(0));
     }
 
-    [Fact]
-    public void Speed_deals_a_hand_of_five_a_draw_pile_and_two_side_piles_and_refills_the_hand()
-    {
-        var game = Unshuffled(SpitStyle.Speed);
-        Assert.Equal(["2♣", "3♣", "4♣", "5♣", "6♣"], game.Hand(0).Select(c => c.ToString()));
-        Assert.Equal((15, 6, 6), (game.DrawCount(0), game.SideCount(0), game.SideCount(1)));
-        Assert.False(game.TryMove(0, 0, 1, out var error));
-        Assert.Equal("Speed has no stock piles", error);
-
-        Start(game);
-        Assert.Equal(("8♠", "A♠"), (game.Centre(0)[^1].ToString(), game.Centre(1)[^1].ToString()));
-        Assert.False(game.TryPlay(0, C("9♦"), 0, out error));
-        Assert.Equal("You do not have that card", error);
-        Assert.True(game.TryPlay(0, C("2♣"), 1, out error), error);
-        Assert.Equal(["3♣", "4♣", "5♣", "6♣", "8♦"], game.Hand(0).Select(c => c.ToString()));
-        Assert.Equal((14, 19), (game.DrawCount(0), game.CardCount(0)));
-        Assert.True(game.TryPlay(1, C("9♦"), 0, out error), error);
-    }
-
     [Theory]
-    [InlineData(SpitStyle.Spit, 1)]
-    [InlineData(SpitStyle.Spit, 2)]
-    [InlineData(SpitStyle.Spit, 3)]
-    [InlineData(SpitStyle.Speed, 1)]
-    [InlineData(SpitStyle.Speed, 2)]
-    public void A_game_is_played_to_its_end_and_no_card_is_lost(SpitStyle style, int seed)
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void A_game_is_played_to_its_end_and_no_card_is_lost(int seed)
     {
         var random = new Random(seed);
-        var game = new SpitGame(new SpitRules(style), random.Shuffle);
+        var game = new SpitGame(random.Shuffle);
         var time = Now;
         for (var step = 0; !game.IsOver && step < 100_000; step++)
         {
@@ -212,8 +191,7 @@ public class SpitGameTests
     // Plays the first card that fits, or else turns a card face up, or makes the first move that uncovers a face-down card.
     private static bool TryAnything(SpitGame game, int player)
     {
-        var cards = game.Rules.Style == SpitStyle.Speed ? game.Hand(player).ToArray()
-            : [.. Enumerable.Range(0, 5).Where(i => game.FaceUp(player, i) > 0).Select(i => game.Stock(player, i)[^1])];
+        Card[] cards = [.. Enumerable.Range(0, 5).Where(i => game.FaceUp(player, i) > 0).Select(i => game.Stock(player, i)[^1])];
         foreach (var card in cards)
         {
             for (var pile = 0; pile < 2; pile++)
@@ -254,22 +232,18 @@ public class SpitGameTests
     }
 
     private static int CardsInPlay(SpitGame game) =>
-        game.Centre(0).Count + game.Centre(1).Count + game.CardCount(0) + game.CardCount(1)
-        + (game.Rules.Style == SpitStyle.Speed ? game.SideCount(0) + game.SideCount(1) : 0);
+        game.Centre(0).Count + game.Centre(1).Count + game.CardCount(0) + game.CardCount(1);
 
     [Fact]
     public void The_session_waits_for_the_seats_that_have_not_called_and_ends_the_countdown_on_time()
     {
         var session = new SpitSession("ABC123", _ => { });
-        session.TrySetOptions("user:alice", new Dictionary<string, string> { [SpitOptions.Style] = "Speed" }, out _);
         session.TryTakeSeat("user:alice", new PlayerProfile("Alice", "🦊"), "conn-a", 0, out _);
         session.TryTakeSeat("user:bob", new PlayerProfile("Bob", "🐼"), "conn-b", 1, out _);
         Assert.True(session.TryNewGame("user:alice", 0, out var error), error);
-        Assert.Equal(SpitOptions.All, GameOptions.For(GameType.Spit));
-        Assert.Equal(SpitStyle.Spit, SpitOptions.RulesFrom(GameOptions.Defaults(GameType.Spit)).Style);
+        Assert.Empty(GameOptions.For(GameType.Spit));
+        Assert.Null(session.GetPrivateState("user:bob"));
 
-        var hand = Assert.IsType<SpitPrivateState>(session.GetPrivateState("user:bob")).Hands.Single();
-        Assert.Equal((1, 5), (hand.Seat, hand.Cards.Count));
         Assert.False(session.TryCall("user:bob", 0, Now, out error));
         Assert.True(session.TryCall("user:alice", 0, Now, out error), error);
         Assert.Equal(["user:bob"], session.GetAwaitedPlayers().Select(p => p.UserKey));
@@ -280,8 +254,9 @@ public class SpitGameTests
         Assert.False(session.UpdateTimers(Now.AddSeconds(2)));
         Assert.True(session.UpdateTimers(Now.AddSeconds(3)));
         var state = Assert.IsType<SpitState>(session.GetPublicState().Game);
-        Assert.Equal((SpitStyle.Speed, SpitPhase.Playing), (state.Style, state.Phase));
-        Assert.Equal(["8♠", "A♠"], state.Piles.Select(p => p.Top));
+        Assert.Equal(SpitPhase.Playing, state.Phase);
+        Assert.Equal(["A♦", "A♠"], state.Piles.Select(p => p.Top));
+        Assert.Equal([1, 2, 3, 4, 5], state.Players[0].Stock.Select(p => p.FaceUp.Count + p.FaceDown));
         Assert.True(session.TryPlay("user:alice", 0, "2♣", 1, out error), error);
         Assert.False(session.TryPlay("user:alice", 0, "JOKER", 1, out error));
         Assert.Equal("Unknown card", error);

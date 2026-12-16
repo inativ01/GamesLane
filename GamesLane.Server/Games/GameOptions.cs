@@ -6,7 +6,6 @@ using GamesLane.Server.Games.PokerHeist;
 using GamesLane.Server.Games.FinalCard;
 using GamesLane.Server.Games.Spades;
 using GamesLane.Server.Games.Rummy;
-using GamesLane.Server.Games.Spit;
 using GamesLane.Server.Games.Canasta;
 using GamesLane.Server.Games.Yaniv;
 using GamesLane.Server.Sessions;
@@ -87,7 +86,6 @@ public static class GameOptions
         GameType.Spades => SpadesOptions.All,
         GameType.Dominoes => DominoesOptions.All,
         GameType.Rummy => RummyOptions.All,
-        GameType.Spit => SpitOptions.All,
         GameType.Canasta => CanastaOptions.All,
         _ => [],
     };

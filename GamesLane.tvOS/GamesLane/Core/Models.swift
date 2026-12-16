@@ -85,7 +85,8 @@ enum Games {
         "Spades": "Spades",
         "Dominoes": "Dominoes",
         "Rummy": "Rummy",
-        "Spit": "Speed",
+        "Spit": "Spit",
+        "Speed": "Speed",
         "Canasta": "Canasta",
     ]
 
@@ -105,6 +106,7 @@ enum Games {
         "Dominoes": "dominoes",
         "Rummy": "rummy",
         "Spit": "spit",
+        "Speed": "speed",
         "Canasta": "canasta",
     ]
 }

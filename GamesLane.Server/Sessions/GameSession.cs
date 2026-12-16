@@ -24,6 +24,7 @@ public enum GameType
     Mancala,
     NineMensMorris,
     Canasta,
+    Speed,
 }
 
 /// <summary>

@@ -8,6 +8,7 @@ using GamesLane.Server.Games.FinalCard;
 using GamesLane.Server.Games.Hearts;
 using GamesLane.Server.Games.Spades;
 using GamesLane.Server.Games.Rummy;
+using GamesLane.Server.Games.Speed;
 using GamesLane.Server.Games.Spit;
 using GamesLane.Server.Games.Yaniv;
 using GamesLane.Server.Games.FiveDice;
@@ -1159,6 +1160,14 @@ public class GameSessionTests
         spit.TryPlay(Alice, 0, "2♣", 0, out _);
         AssertSameAfterReload(spit, () => new SpitSession("ABC123", _ => { }),
             s => s.TryPlay(Bob, 1, "2♥", 1, out var e) ? null : e);
+
+        var speed = Started(new SpeedSession("ABC123", _ => { }));
+        speed.TryCall(Alice, 0, Now, out _);
+        speed.TryCall(Bob, 1, Now, out _);
+        speed.UpdateTimers(Now + SpeedRules.Countdown);
+        speed.TryPlay(Alice, 0, "2♣", 1, out _);
+        AssertSameAfterReload(speed, () => new SpeedSession("ABC123", _ => { }),
+            s => s.TryPlay(Bob, 1, "9♦", 0, out var e) ? null : e);
     }
 
     // Saves the session, loads it into a new one, reconnects its users, and checks both give the same public state

@@ -151,6 +151,7 @@ struct TVPlayerPill<Tags: View>: View {
     var points: String? = nil
     var turn = false
     var faded = false
+    var width: CGFloat = 380
     @ViewBuilder let tags: Tags
 
     var body: some View {
@@ -174,7 +175,7 @@ struct TVPlayerPill<Tags: View>: View {
         .lineLimit(1)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .frame(width: 380)
+        .frame(width: width)
         .background(turn ? Theme.gold.opacity(0.35) : Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 22))
         .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(turn ? Theme.gold : .clear, lineWidth: 3))
         .foregroundStyle(Color.feltInk)
