@@ -427,7 +427,7 @@ public partial class TranslationsTests
         }
 
         Assert.Equal(NotificationTexts.English, texts.Language("xx"));
-        Assert.Equal(("Rich man, poor man", "Your turn"), texts.Turn(GameType.RichManPoorMan, NotificationTexts.English));
+        Assert.Equal(("Rich Man, Poor Man", "Your turn"), texts.Turn(GameType.RichManPoorMan, NotificationTexts.English));
     }
 
     private static List<string> HelpSections(string html) => HelpSection().Matches(html).Select(match => match.Groups[1].Value).ToList();

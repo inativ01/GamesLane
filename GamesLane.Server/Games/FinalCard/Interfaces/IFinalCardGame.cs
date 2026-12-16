@@ -38,6 +38,9 @@ public interface IFinalCardGame
     /// <summary>The card the player to play has just drawn and may play, or null if they have not drawn.</summary>
     FinalCardCard? DrawnCard { get; }
 
+    /// <summary>The cards <paramref name="player"/> has drawn, for any reason, since their last turn began and still holds.</summary>
+    IReadOnlyList<FinalCardCard> DrawnCards(int player);
+
     /// <summary>Israeli Style: the color of the Star the player to play is running, or null.</summary>
     FinalCardColor? StarColor { get; }
 

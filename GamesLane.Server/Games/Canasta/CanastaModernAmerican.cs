@@ -51,6 +51,7 @@ public partial class CanastaGame
         var card = _stock[^1];
         _stock.RemoveAt(_stock.Count - 1);
         _hands[player].Add(card);
+        _drawnCards.Add(player, card);
         if (IsModern && _stock.Count <= 8)
         {
             TurnCardDrawn = true;

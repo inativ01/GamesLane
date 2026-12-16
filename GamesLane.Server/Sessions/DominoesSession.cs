@@ -64,10 +64,11 @@ public record DominoesState(
 public record DominoesMoveState(string Tile, int Target);
 
 /// <summary>
-/// A seat's private dominoes information: its tiles (in hand order), the plays it may make now, and whether it may draw
-/// or pass.
+/// A seat's private dominoes information: its tiles (in hand order), the plays it may make now, whether it may draw or
+/// pass, and the tiles it drew while they are marked (see <see cref="Games.DrawnCards{T}"/>).
 /// </summary>
-public record DominoesHand(int Seat, IReadOnlyList<string> Tiles, IReadOnlyList<DominoesMoveState> Moves, bool CanDraw, bool CanPass);
+public record DominoesHand(int Seat, IReadOnlyList<string> Tiles, IReadOnlyList<DominoesMoveState> Moves, bool CanDraw, bool CanPass,
+    IReadOnlyList<string> Drawn);
 
 /// <summary>
 /// The private information of a user's seats in the game.
@@ -207,7 +208,8 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
             Text(game.Hand(player)),
             [.. game.Moves(player).Select(m => new DominoesMoveState(m.Tile.ToString(), m.Target))],
             game.CanDraw(player),
-            game.CanPass(player)))]);
+            game.CanPass(player),
+            Text(game.DrawnTiles(player))))]);
     }
 
     private int PlayerOf(int seat) => GameSeats.ToList().IndexOf(seat);

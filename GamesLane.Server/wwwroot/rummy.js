@@ -46,7 +46,7 @@ function cardRow(className, cards, { marked = new Set(), drawn = new Set(), butt
     return el("div", `rummy-cards ${className}`, ...cards.map((card) => {
         const face = cardElement(faceOf(card));
         face.classList.toggle("rummy-new", marked.has(card));
-        face.classList.toggle("rummy-drawn", drawn.has(card));
+        face.classList.toggle("just-drawn", drawn.has(card));
         face.classList.toggle("chosen", picked.card === card);
         return el("span", "rummy-slot", button ? button(card, face) : face);
     }));
@@ -297,7 +297,7 @@ function renderTable(game, state, view) {
     const hand = handToPlay(game, view);
     const changing = canChange(game, hand);
     const marked = new Set(game.changed ? game.played : []);
-    const drawn = new Set(myHands(game, view).map((playerHand) => playerHand.drawnCard).filter(Boolean));
+    const drawn = new Set(myHands(game, view).flatMap((playerHand) => playerHand.drawn));
     const sets = game.table.map((set, index) => {
         const button = changing
             ? (card, face) => cardButton(card, face, hand, (tapped) => (picked.card && picked.card !== tapped ? place(hand, index) : pick(hand, tapped)))
@@ -349,7 +349,7 @@ function iconButton(icon, label, onClick, className = "secondary") {
 function handPanel(game, state, view, hand) {
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
     const button = myTurn && (canChange(game, hand) || hand.canDiscard) ? (card, face) => cardButton(card, face, hand, (tapped) => pick(hand, tapped)) : null;
-    const drawn = hand.drawnCard ? new Set([hand.drawnCard]) : new Set();
+    const drawn = new Set(hand.drawn);
     const cards = cardRow("rummy-hand-cards", sortedHand(hand.cards), { drawn, button });
     if (canChange(game, hand)) cards.dataset.rummyTarget = String(TO_HAND);
     if (myTurn && picked.seat === hand.seat && picked.card && !hand.cards.includes(picked.card)) {

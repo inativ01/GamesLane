@@ -1,6 +1,6 @@
 import Foundation
 
-/// Rich man, poor man's public state (`RichManPoorManState` in Sessions/RichManPoorManSession.cs). Seats are session
+/// Rich Man, Poor Man's public state (`RichManPoorManState` in Sessions/RichManPoorManSession.cs). Seats are session
 /// seats; `players` are in place order (1 is the rich man). Cards are short text such as "10♥".
 struct RichManPoorManState: Decodable, Equatable {
     struct Throw: Decodable, Equatable {
@@ -46,7 +46,7 @@ struct RichManPoorManState: Decodable, Equatable {
     }
 }
 
-/// What the Rich man, poor man screen says, as an observer sees it on the page (`rich-man-poor-man.js` is the
+/// What the Rich Man, Poor Man screen says, as an observer sees it on the page (`rich-man-poor-man.js` is the
 /// reference): the status, the middle of the table and each player's tags.
 struct RichManPoorManTexts {
     static let minPlayers = 4

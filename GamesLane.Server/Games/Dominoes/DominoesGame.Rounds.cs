@@ -20,6 +20,7 @@ public partial class DominoesGame
 
         _boneyard.Clear();
         _boneyard.AddRange(tiles.Skip(Players * size));
+        _drawnTiles.Clear();
         _line.Clear();
         _north.Clear();
         _south.Clear();

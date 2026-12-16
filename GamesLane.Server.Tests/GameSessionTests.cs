@@ -2085,21 +2085,26 @@ public class GameSessionTests
     }
 
     [Fact]
-    public void Rummy_private_state_keeps_a_drawn_card_until_that_seat_plays_again()
+    public void Rummy_private_state_keeps_a_drawn_card_until_that_seat_acts_after_another_seat()
     {
         var session = Started(new RummySession("ABC123", UnshuffledRummy));
         var before = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single().Cards.ToHashSet();
 
         Assert.True(session.TryDraw(Alice, 0, false, out var error), error);
         var aliceHand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
-        Assert.Contains(aliceHand.DrawnCard!, aliceHand.Cards);
-        Assert.DoesNotContain(aliceHand.DrawnCard!, before);
+        var drawn = Assert.Single(aliceHand.Drawn);
+        Assert.Contains(drawn, aliceHand.Cards);
+        Assert.DoesNotContain(drawn, before);
 
         Assert.True(session.TryDraw(Bob, 1, false, out error), error);
         aliceHand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
         var bobHand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Bob)).Hands.Single();
-        Assert.Null(aliceHand.DrawnCard);
-        Assert.NotNull(bobHand.DrawnCard);
+        Assert.Equal([drawn], aliceHand.Drawn);
+        Assert.Single(bobHand.Drawn);
+
+        Assert.True(session.TryDraw(Alice, 0, false, out error), error);
+        aliceHand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
+        Assert.DoesNotContain(drawn, aliceHand.Drawn);
     }
 
     [Fact]
@@ -2120,12 +2125,12 @@ public class GameSessionTests
         Assert.True(session.TryDraw(Alice, 0, true, out error), error);
         Assert.Equal((true, "9♦#1", (string?)null), (Rummy(session).HasDrawn, Rummy(session).TookDiscard, Rummy(session).Discard));
         hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
-        Assert.Equal("9♦#1", hand.DrawnCard);
+        Assert.Equal(["9♦#1"], hand.Drawn);
         Assert.False(session.TryDiscard(Alice, 0, "9♦#1", out error));
         Assert.Equal("You cannot discard the card you took from the discard pile", error);
         Assert.True(session.TryDiscard(Alice, 0, "2♣#1", out error), error);
         Assert.Equal((1, "2♣#1"), (Rummy(session).Turn, Rummy(session).Discard));
-        Assert.Equal("9♦#1", Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single().DrawnCard);
+        Assert.Equal(["9♦#1"], Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single().Drawn);
         Assert.Equal(new RummyActionState(0, RummyActionKind.Discarded, 0, "2♣#1"), Rummy(session).LastAction);
     }
 
@@ -2214,11 +2219,11 @@ public class GameSessionTests
         Assert.True(session.UpdateTimers(Now));
 
         Assert.True(session.TryDraw(Alice, 0, true, out error), error);
-        Assert.Equal("9♦#1", Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single().DrawnCard);
+        Assert.Equal(["9♦#1"], Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single().Drawn);
         Assert.True(session.UpdateTimers(Now.AddSeconds(120)));
 
         var hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
-        Assert.Null(hand.DrawnCard);
+        Assert.Empty(hand.Drawn);
         Assert.DoesNotContain("9♦#1", hand.Cards);
         Assert.Equal((1, "9♦#1"), (Rummy(session).Turn, Rummy(session).Discard));
         Assert.Equal(new RummyActionState(0, RummyActionKind.TimedOut, 0, "9♦#1"), Rummy(session).LastAction);
@@ -2227,7 +2232,7 @@ public class GameSessionTests
     private static RummyState Rummy(RummySession session) =>
         Assert.IsType<RummyState>(session.GetPublicState().Game);
 
-    // Rich man, poor man
+    // Rich Man, Poor Man
 
     private static readonly string[] Players = [.. Enumerable.Range(0, 9).Select(i => $"user:p{i}")];
 

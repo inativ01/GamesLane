@@ -43,6 +43,9 @@ public interface IYanivGame
     /// <summary>A player's cards (none once they are out).</summary>
     IReadOnlyList<Card> Hand(int player);
 
+    /// <summary>The cards in a player's hand that they took (see <see cref="Games.DrawnCards{T}"/>).</summary>
+    IReadOnlyList<Card> DrawnCards(int player);
+
     /// <summary>The sum of a player's card values.</summary>
     int HandScore(int player);
 

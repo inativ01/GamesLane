@@ -43,9 +43,10 @@ public interface IRummyGame
     RummyCard? TookDiscard { get; }
 
     /// <summary>
-    /// The last card drawn by each player, until that player's next turn; none once a timed-out Classic turn discarded it.
+    /// The cards <paramref name="player"/> has drawn or taken, until they act after another player has (see
+    /// <see cref="Games.DrawnCards{T}"/>); without the card a timed-out Classic turn discarded.
     /// </summary>
-    RummyCard? LastDrawnCard(int player);
+    IReadOnlyList<RummyCard> DrawnCards(int player);
 
     /// <summary>The sets on the table, with the changes of the player to play (their draft).</summary>
     IReadOnlyList<IReadOnlyList<RummyCard>> Table { get; }

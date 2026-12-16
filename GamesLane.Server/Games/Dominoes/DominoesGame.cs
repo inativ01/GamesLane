@@ -11,6 +11,7 @@ public partial class DominoesGame : IDominoesGame
     private Action<Tile[]> _shuffle;
     private readonly List<Tile>[] _hands;
     private readonly List<Tile> _boneyard = [];
+    private readonly DrawnCards<Tile> _drawnTiles = new();
     private readonly List<LaidTile> _line = [];
     private readonly List<LaidTile> _north = [];
     private readonly List<LaidTile> _south = [];
@@ -85,6 +86,9 @@ public partial class DominoesGame : IDominoesGame
     public IReadOnlyList<Tile> Hand(int player) => _hands[player];
 
     /// <inheritdoc />
+    public IReadOnlyList<Tile> DrawnTiles(int player) => _drawnTiles.In(player, _hands[player]);
+
+    /// <inheritdoc />
     public IReadOnlyList<int> Scores => _scores;
 
     /// <inheritdoc />
@@ -122,6 +126,8 @@ public partial class DominoesGame : IDominoesGame
             return false;
         }
 
+        _drawnTiles.Acting(player);
+
         error = !_hands[player].Contains(tile) ? "You do not have that tile"
             : !Moves(player).Contains(new DominoesMove(tile, target)) ? "That tile does not match there"
             : null;
@@ -131,6 +137,7 @@ public partial class DominoesGame : IDominoesGame
         }
 
         _hands[player].Remove(tile);
+        _drawnTiles.Clear(player);
         Lay(tile, target);
 
         var points = Rules.Style == DominoesStyle.AllFives ? FivesPoints() : 0;

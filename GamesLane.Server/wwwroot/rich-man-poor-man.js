@@ -1,6 +1,6 @@
 "use strict";
 
-// Rich man, poor man: players throw cards of one number, each throw beating the last with as many cards of a higher
+// Rich Man, Poor Man: players throw cards of one number, each throw beating the last with as many cards of a higher
 // number, and the first to empty their hand is the next game's rich man. Each player's own cards come in view.private.
 // The page shows the cards on the table on top, then the user's own hands, then the players' table (players can hide
 // it). On a shared screen, the throws can be read aloud.
@@ -125,8 +125,10 @@ function handPanel(game, state, view, hand) {
 
     // Each card sits in a slot that narrows when the hand is wider than the screen, so the cards overlap to fit. On a
     // phone, a long hand is split into two rows.
+    const isDrawn = drawnMarker(hand.drawn);
     const slots = shown.map(([card, index]) => {
         const face = cardElement(card);
+        face.classList.toggle("just-drawn", isDrawn(card));
         const marked = highlight.indexOf(card);
         if (marked >= 0) {
             highlight.splice(marked, 1);

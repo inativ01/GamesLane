@@ -25,7 +25,7 @@ public record CanastaState(int Players, int Target, int RoundNumber, CanastaPhas
 public record CanastaHand(int Seat, IReadOnlyList<string> Cards, bool CanDraw, bool CanTakeDiscard, bool CanMeld,
     bool CanDiscard, bool CanAskToGoOut, bool CanAnswerGoOut, bool WaitingForPartner, bool CanPlayRedThree,
     bool CanLayThree, bool CanDeclareSpecialHand, string? TakingDiscardCard, int FaceDownCards,
-    bool CanUndoTakingDiscard);
+    bool CanUndoTakingDiscard, IReadOnlyList<string> Drawn);
 
 public record CanastaPrivateState(IReadOnlyList<CanastaHand> Hands);
 
@@ -189,7 +189,8 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
                 turn && !waiting && game.CanDeclareSpecialHand(player),
                 taking && game.TakingDiscardCard is { } top && game.Hand(player).Contains(top) ? top.ToString() : null,
                 taking ? game.FaceDownCount : 0,
-                taking);
+                taking,
+                [.. game.DrawnCards(player).Select(c => c.ToString())]);
         })]);
     }
 

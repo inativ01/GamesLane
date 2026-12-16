@@ -136,7 +136,7 @@ function renderResult(game, state, view) {
 }
 
 // One of the user's hands: while passing, the cards to choose and Pass; once passed, the hand without the cards passed;
-// while playing, the cards it may play on its turn, with the cards received outlined until it plays its first card.
+// while playing, the cards it may play on its turn, with the cards received starred (see drawnMarker).
 function handPanel(game, state, view, hand) {
     const passing = game.phase === "Passing" && !hand.passed;
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
@@ -159,7 +159,6 @@ function handPanel(game, state, view, hand) {
         active: passing || myTurn,
         canPick: (card) => passing || hand.playable.includes(card),
         chosen: passing ? picks : [],
-        marked: received,
         onPick: (card) => (passing ? pick(hand, card) : send("PlayTrickCard", hand.seat, card)),
         foot,
     });

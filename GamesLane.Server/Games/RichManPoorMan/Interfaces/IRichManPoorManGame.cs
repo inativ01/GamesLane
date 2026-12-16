@@ -3,7 +3,7 @@ using GamesLane.Server.Games.PlayingCards;
 namespace GamesLane.Server.Games.RichManPoorMan;
 
 /// <summary>
-/// Rich man, poor man for 4 to 12 players, game after game. A player is identified by a number of the caller's choice
+/// Rich Man, Poor Man for 4 to 12 players, game after game. A player is identified by a number of the caller's choice
 /// (the session uses seat numbers); each game gives the players places from #1 (the rich man) to the last (the poor
 /// man), in <see cref="Order"/>. The first game uses the order given; each later game re-seats them by the last game's
 /// ranking, deals again, and the pairs exchange cards before playing.
@@ -125,6 +125,9 @@ public interface IRichManPoorManGame
     /// The cards <paramref name="player"/> received in this game's exchange, once it has happened; null otherwise.
     /// </summary>
     IReadOnlyList<Card>? Received(int player);
+
+    /// <summary>The cards in a player's hand that they received in the exchange (see <see cref="Games.DrawnCards{T}"/>).</summary>
+    IReadOnlyList<Card> DrawnCards(int player);
 
     /// <summary>
     /// <paramref name="player"/>, whose turn it is, throws <paramref name="cards"/>, all of one number.

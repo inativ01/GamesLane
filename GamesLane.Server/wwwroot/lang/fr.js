@@ -311,9 +311,9 @@ TRANSLATIONS.fr = {
     "Without the cube": "Sans le videau",
     "Every game is worth 1, 2 (gammon) or 3 (backgammon) points": "Chaque partie vaut 1, 2 (gammon) ou 3 (backgammon) points",
 
-    // Rich man, poor man
-    "Rich man, poor man": "Riche ou fauché",
-    "Rich man, poor man - GamesLane": "Riche ou fauché - GamesLane",
+    // Rich Man, Poor Man
+    "Rich Man, Poor Man": "Riche ou fauché",
+    "Rich Man, Poor Man - GamesLane": "Riche ou fauché - GamesLane",
     "Get rid of your cards first and become the rich man": "Débarrasse-toi de tes cartes le premier et deviens le riche",
     "4–12 players": "4–12 joueurs",
     "Table": "Table",
@@ -370,7 +370,7 @@ TRANSLATIONS.fr = {
     "The seats are the places: seat 1 is the rich man and the last seat the poor man. The pairs exchange cards before the first game, and the poorest player starts":
         "L'ordre des places fait le classement : la place 1 est le riche et la dernière place le fauché. Les paires échangent des cartes avant la première partie, et le plus pauvre commence",
 
-    // Rich man, poor man: throws read aloud
+    // Rich Man, Poor Man: throws read aloud
     "A single two": "Un deux seul", "A single three": "Un trois seul", "A single four": "Un quatre seul", "A single five": "Un cinq seul",
     "A single six": "Un six seul", "A single seven": "Un sept seul", "A single eight": "Un huit seul", "A single nine": "Un neuf seul",
     "A single ten": "Un dix seul", "A single jack": "Un valet seul", "A single queen": "Une dame seule", "A single king": "Un roi seul",
@@ -391,7 +391,7 @@ TRANSLATIONS.fr = {
     "This device has no voice for this language, so the throws are read in English. On Windows, add one in Settings > Time & language > Speech":
         "Cet appareil n'a pas de voix en français, les coups sont donc lus en anglais. Sous Windows, ajoutes-en une dans Paramètres > Heure et langue > Voix",
 
-    // Rich man, poor man: messages from the server
+    // Rich Man, Poor Man: messages from the server
     "Choose the cards to throw": "Choisis les cartes à poser",
     "Throw cards of one number only": "Pose des cartes d'un seul numéro",
     "You do not have those cards": "Tu n'as pas ces cartes",

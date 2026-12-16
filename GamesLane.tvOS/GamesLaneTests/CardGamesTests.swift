@@ -136,7 +136,7 @@ final class CardGamesTests: XCTestCase {
         ]
         value.merge(changes) { $1 }
         guard case .richManPoorMan(let game) = try TestSession.game("RichManPoorMan", value, names: four) else {
-            throw XCTSkip("not Rich man, poor man")
+            throw XCTSkip("not Rich Man, Poor Man")
         }
         return RichManPoorManTexts(game: game, state: try TestSession.state("RichManPoorMan", value, names: four), texts: .english)
     }

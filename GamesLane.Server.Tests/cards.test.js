@@ -99,3 +99,11 @@ test("a TV draws the cards with the style and colors of the user it shows", () =
     assert.equal(gamePageUrl(viewer, "ABC123", "he"), "/rummy.html?session=ABC123&display=tv&lang=he&cards=Classic&colors=BlackRed");
     assert.equal(gamePageUrl({ gameType: "Rummy" }, "ABC123", "en"), "/rummy.html?session=ABC123&display=tv&lang=en&cards=New&colors=Four");
 });
+
+test("the cards a player drew are starred, identical cards as many times as they were drawn", () => {
+    const drawnMarker = loadFunction("drawnMarker");
+    const isDrawn = drawnMarker(["R7", "B2"]);
+
+    assert.deepEqual(["B2", "R7", "R7", "G1"].map(isDrawn), [true, true, false, false]);
+    assert.deepEqual(["R7"].map(drawnMarker(undefined)), [false]);
+});

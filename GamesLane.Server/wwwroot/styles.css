@@ -4639,7 +4639,7 @@ a.button.is-busy {
     10%, 85% { opacity: 1; transform: translate(-50%, -50%); }
 }
 
-/* Rich man, poor man: the line of a player who has just emptied their hand glows gold for a moment. */
+/* Rich Man, Poor Man: the line of a player who has just emptied their hand glows gold for a moment. */
 .rp-players li.just-finished {
     animation: just-finished 2.5s ease-out both;
 }
@@ -5037,7 +5037,7 @@ main.backgammon {
     }
 }
 
-/* Rich man, poor man: the user's own hands on top, and the table (the cards to beat and the players) on green felt. */
+/* Rich Man, Poor Man: the user's own hands on top, and the table (the cards to beat and the players) on green felt. */
 main.rich-poor,
 main.yaniv,
 main.tricks {
@@ -6142,7 +6142,7 @@ svg.final-card-suit {
     white-space: nowrap;
 }
 
-/* The hand: on the user's turn, the card drawn is outlined and the cards that cannot be played are greyed (see
+/* The hand: on the user's turn, the card drawn that can be played now is outlined and the cards that cannot be played are greyed (see
    .card.unplayable). */
 .final-card-hand .card.drawn {
     box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
@@ -6171,7 +6171,7 @@ svg.final-card-suit {
 }
 
 /* Yaniv: the piles on top (closed, open, and the cards about to be discarded next to the open pile), the user's hand
-   with its score centred under it, then the players' table (shared with Rich man, poor man). */
+   with its score centred under it, then the players' table (shared with Rich Man, Poor Man). */
 .yaniv-piles {
     display: flex;
     flex-wrap: wrap;
@@ -6330,7 +6330,7 @@ button.yaniv-pass:not(:disabled):hover {
 
 /* The trick-taking games: on felt as wide as the screen, the four players around the trick (the user at the bottom,
    then clockwise on the left, at the top and on the right, in every language), each with the card they played; the
-   user's hand in a box that glows on their turn, as in Rich man, poor man. The rest of the game screen keeps the
+   user's hand in a box that glows on their turn, as in Rich Man, Poor Man. The rest of the game screen keeps the
    page's width. */
 main.hearts:has(#game-screen:not([hidden])),
 main.spades:has(#game-screen:not([hidden])) {
@@ -6549,11 +6549,6 @@ html.tv-display .trick-table.names-above .trick-place:is(.trick-left, .trick-rig
     margin: 0.4rem 0 0;
     color: #e9f2ea;
     text-align: center;
-}
-
-/* Hearts: the cards received, outlined in green until the first card of the hand is played. */
-.trick-hand .card.received {
-    box-shadow: 0 0 0 3px #2f9e55, 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 /* After a hand: a line per player (or team), with tags and the points. */
@@ -6892,8 +6887,26 @@ button.domino-button:not(:disabled):hover {
     padding: calc(var(--rummy-foot-fit, 1) * 0.5rem) calc(var(--rummy-foot-room) * 0.8rem);
 }
 
-.card.rummy-new,
-.card.rummy-drawn {
+/* A card (or tile) drawn, taken or received: a star in the corner, the same in every game, sized with the card and
+   never smaller than 1.1rem. */
+.domino.just-drawn {
+    position: relative;
+}
+
+.card.just-drawn::after,
+.domino.just-drawn::after {
+    content: "★";
+    position: absolute;
+    bottom: 0.2em;
+    left: 0.2em;
+    color: var(--gold);
+    font-size: max(1.1rem, 0.65em);
+    line-height: 1;
+    text-shadow: 0 0 2px #000, 0 0 2px #000;
+    pointer-events: none;
+}
+
+.card.rummy-new {
     box-shadow: 0 0 0 3px var(--gold), 0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
@@ -7958,18 +7971,6 @@ main.canasta > * {
 button.canasta-card:disabled {
     opacity: 1;
     cursor: default;
-}
-
-.canasta-card.just-drawn::after {
-    content: "★";
-    position: absolute;
-    bottom: 0.2rem;
-    left: 0.2rem;
-    color: var(--gold);
-    font-size: 1.1rem;
-    line-height: 1;
-    text-shadow: 0 0 2px #000, 0 0 2px #000;
-    pointer-events: none;
 }
 
 .canasta-empty {

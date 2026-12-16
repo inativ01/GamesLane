@@ -140,6 +140,80 @@ public class FinalCardGameTests
         Assert.Equal(9, game.Hand(0).Count);
     }
 
+    [Fact]
+    public void Every_card_a_player_draws_is_marked_until_they_play_it_or_act_on_their_next_turn()
+    {
+        var game = Deal(null, "B5", "B9 G1", "B1 B2 B3 B4 B6 B7 B8", Reds);
+        Assert.Empty(game.DrawnCards(0));
+
+        Assert.True(game.TryDraw(0, out var error), error);
+        Assert.Equal([Card("B9")], game.DrawnCards(0));
+        Assert.True(game.TryPass(0, out error), error);
+        Assert.Equal([Card("B9")], game.DrawnCards(0));
+        Assert.Empty(game.DrawnCards(1));
+
+        Assert.True(game.TryDraw(1, out error), error);
+        Assert.Equal(0, game.Turn);
+        Assert.Equal([Card("B9")], game.DrawnCards(0));
+        Assert.True(game.TryPlay(0, Card("B9"), null, out error), error);
+        Assert.Empty(game.DrawnCards(0));
+    }
+
+    [Fact]
+    public void A_card_drawn_stays_marked_through_the_next_turn_until_the_player_acts()
+    {
+        var game = Deal(null, "R5", "G1", "R1 B2 B3 B4 B6 B7 B8", Reds);
+        Assert.True(game.TryDraw(0, out var error), error);
+        Assert.True(game.TryPlay(1, Card("R2"), null, out error), error);
+        Assert.Equal([Card("G1")], game.DrawnCards(0));
+
+        Assert.True(game.TryPlay(0, Card("R1"), null, out error), error);
+        Assert.Empty(game.DrawnCards(0));
+    }
+
+    [Fact]
+    public void Cards_drawn_as_a_penalty_or_from_a_stack_are_marked_too()
+    {
+        var game = Deal(new FinalCardRules(Stacking: FinalCardStacking.TwoOnTwo), "R5", "B1 B2 B3 B4", "R+2 B2 B3 B4 B6 B7 B8", Reds);
+        Assert.True(game.TryPlay(0, Card("R+2"), null, out var error), error);
+
+        Assert.True(game.TryDraw(1, out error), error);
+
+        Assert.Equal([Card("B1"), Card("B2")], game.DrawnCards(1));
+        Assert.Empty(game.DrawnCards(0));
+    }
+
+    [Fact]
+    public void A_draw_two_turned_up_marks_the_penalty_cards_of_the_first_player()
+    {
+        var game = Deal(null, "R+2", "B1 B2", Reds, Reds);
+        Assert.Empty(game.DrawnCards(0));
+
+        Assert.True(game.TryDraw(0, out var error), error);
+
+        Assert.Equal([Card("B1"), Card("B2")], game.DrawnCards(0));
+    }
+
+    [Fact]
+    public void With_the_option_every_card_drawn_until_a_playable_one_is_marked_until_a_card_is_played()
+    {
+        var game = Deal(new FinalCardRules(DrawUntilPlayable: true), "R5", "G1 G2 R3", "B1 B2 B3 B4 B6 B7 B8", Reds);
+
+        Assert.True(game.TryDraw(0, out var error), error);
+
+        Assert.Equal([Card("G1"), Card("G2"), Card("R3")], game.DrawnCards(0));
+        Assert.True(game.TryPlay(0, Card("R3"), null, out error), error);
+        Assert.Empty(game.DrawnCards(0));
+    }
+
+    [Fact]
+    public void The_cards_dealt_are_not_marked()
+    {
+        var game = Deal(null, "R5", "", Reds, Reds);
+
+        Assert.All(Enumerable.Range(0, 2), p => Assert.Empty(game.DrawnCards(p)));
+    }
+
     // Final Card
 
     [Fact]
