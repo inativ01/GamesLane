@@ -282,7 +282,7 @@ function stockElement(game, seat, pile, index, mine) {
     });
     const slot = el("div", "spit-stock", ...edges, face);
     slot.style.setProperty("--under", String(below.length));
-    slot.title = t("{n} cards", { n: total });
+    slot.title = t(total === 1 ? "1 card" : "{n} cards", { n: total });
     slot.dataset.drop = `stock:${seat}:${index}`;
     return slot;
 }
@@ -292,7 +292,7 @@ function stockElement(game, seat, pile, index, mine) {
 function sideElement(game, state, view, seat, near) {
     const player = playerOf(game, seat);
     const mine = view.isMe(seat);
-    const sub = el("div", "spit-sub", el("span", "spit-tally", t("{n} cards", { n: player.cards })));
+    const sub = el("div", "spit-sub", el("span", "spit-tally", t(player.cards === 1 ? "1 card" : "{n} cards", { n: player.cards })));
     if (player.called && (game.phase === "Ready" || game.phase === "Playing")) sub.append(el("span", "rp-tag finished", callWord(game)));
     const head = el("div", "spit-head", seatLabel(state, seat, view), sub);
     let row;
@@ -316,7 +316,7 @@ function sideElement(game, state, view, seat, near) {
 function centreElement(game, choosing) {
     const piles = game.piles.map((pile, i) => {
         const face = pile.top ? cardElement(pile.top) : el("span", "card spit-no-card");
-        const button = el("button", "spit-pile", face, el("span", "spit-count", t("{n} cards", { n: pile.count })));
+        const button = el("button", "spit-pile", face, el("span", "spit-count", t(pile.count === 1 ? "1 card" : "{n} cards", { n: pile.count })));
         button.type = "button";
         button.dataset.drop = `pile:${i}`;
         button.hidden = game.onePile !== null && game.onePile !== i && pile.count === 0;
@@ -369,7 +369,8 @@ function messageText(game, state, view) {
     const parts = [deal.blocked ? t("Nobody could play, and no spit cards were left")
         : about(state, view, deal.firstOut, "You played all your stock cards first", "{name} played all their stock cards first")];
     if (game.phase === "Ready") {
-        parts.push(...deal.players.map((p) => about(state, view, p.seat, "You now have {n} cards", "{name} now has {n} cards", { n: p.cards })));
+        parts.push(...deal.players.map((p) => p.cards === 1 ? about(state, view, p.seat, "You now have 1 card", "{name} now has 1 card")
+            : about(state, view, p.seat, "You now have {n} cards", "{name} now has {n} cards", { n: p.cards })));
         if (game.onePile !== null) parts.push(t("This deal has one centre pile"));
     }
     return sentences(parts);

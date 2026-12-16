@@ -372,11 +372,11 @@ function renderPiles(game, view) {
     const top = game.discard ? canastaCardElement(game.discard)
         : taking && game.discardCount > 0 ? cardElement() : el("span", "card yaniv-no-card");
     top.classList.toggle("faded", taking);
-    const discard = pile(top, t("{n} cards", { n: game.discardCount }), t("Take discard pile"),
+    const discard = pile(top, t(game.discardCount === 1 ? "1 card" : "{n} cards", { n: game.discardCount }), t("Take discard pile"),
         !!(hand?.canDraw || hand?.canTakeDiscard), () => takeDiscard(hand));
     if (game.discardFrozen) discard.append(el("span", "canasta-frozen", t("Frozen")));
     $("canasta-piles").replaceChildren(
-        pile(cardElement(), t("{n} cards", { n: game.deck }), t("Draw from stock"), !!hand?.canDraw, () => drawCard(hand)),
+        pile(cardElement(), t(game.deck === 1 ? "1 card" : "{n} cards", { n: game.deck }), t("Draw from stock"), !!hand?.canDraw, () => drawCard(hand)),
         discard);
 }
 

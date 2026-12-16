@@ -51,11 +51,11 @@ struct CanastaView: View {
     private func top(_ labels: CanastaTexts) -> some View {
         VStack(spacing: 13) {
             HStack(alignment: .top, spacing: 38) {
-                pile(CardView(text: nil, size: CanastaTexts.pileCardSize), label: texts.t("{n} cards", ["n": game.deck]))
+                pile(CardView(text: nil, size: CanastaTexts.pileCardSize), label: texts.cards("{n} cards", game.deck, ["n": game.deck]))
                 VStack(spacing: 8) {
                     CardView(text: game.discard.map(RummyState.face), size: CanastaTexts.pileCardSize)
                         .opacity(game.takingDiscardSeat != nil ? (game.discardCount > 0 ? 0.45 : 0.3) : game.discard == nil ? 0.3 : 1)
-                    Text(texts.t("{n} cards", ["n": game.discardCount])).font(.system(size: 27, weight: .semibold))
+                    Text(texts.cards("{n} cards", game.discardCount, ["n": game.discardCount])).font(.system(size: 27, weight: .semibold))
                     if game.discardFrozen {
                         Text(texts.t("Frozen")).font(.system(size: 27, weight: .bold)).foregroundStyle(Theme.gold)
                     }
