@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Canasta as observers see it on the page on a TV (canasta.js): under the top line, three columns the whole height, each
 /// on the felt. The first, a fifth of the width, has the round and the target, then the stock above the discard pile, each
-/// with its count (Frozen under a frozen discard pile). Each team has one of the other two: its players (each with their
+/// with its count (Frozen under a frozen discard pile), their cards as large as fill the column. Each team has one of the other two: its players (each with their
 /// cards, the player to play outlined) and its score, between rounds the team's result (its tags and points), then its
 /// red 3's and its melds with their number of cards (complete canastas highlighted, as one card on a pile; the others as
 /// overlapping cards), its cards as large as let both teams' melds fit their columns, but no larger than the piles'.
@@ -24,13 +24,15 @@ struct CanastaView: View {
                     let head = headHeights.values.max() ?? 0
                     let room = CGSize(width: widths.team - 2 * CanastaTexts.feltPadding,
                                       height: max(geometry.size.height - 2 * CanastaTexts.feltPadding - head - CanastaTexts.headSpacing, 0))
-                    let size = CanastaTexts.meldCardSize(game.teams.map(labels.items), in: room)
+                    let pileSize = CanastaTexts.pileCardSize(in: CGSize(width: widths.piles - 2 * CanastaTexts.feltPadding,
+                                                                        height: geometry.size.height - 2 * CanastaTexts.feltPadding))
+                    let size = CanastaTexts.meldCardSize(game.teams.map(labels.items), in: room, largest: pileSize)
                     HStack(alignment: .top, spacing: CanastaTexts.columnSpacing) {
-                        piles(labels)
+                        piles(labels, size: pileSize)
                             .frame(width: widths.piles, height: geometry.size.height)
                         ForEach(game.teams, id: \.team) { team in
                             teamView(team, labels, size: size)
-                                .frame(width: widths.team, height: geometry.size.height)
+                                .frame(width: widths.team, height: geometry.size.height, alignment: .top)
                         }
                     }
                 }
@@ -41,39 +43,42 @@ struct CanastaView: View {
         }
     }
 
-    // The round and the target, then the stock above the discard pile, each with its count; while a player takes the
-    // discard pile it is faded.
-    private func piles(_ labels: CanastaTexts) -> some View {
-        VStack(spacing: 30) {
+    // The round and the target, then the stock above the discard pile, each with its count, their cards as large as fill
+    // the column; while a player takes the discard pile it is faded.
+    private func piles(_ labels: CanastaTexts, size: CGFloat) -> some View {
+        VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text(texts.t("Round {n}", ["n": game.roundNumber]))
                 Text(texts.t("To {n} points", ["n": game.target]))
             }
             .font(.system(size: 31, weight: .bold))
             .multilineTextAlignment(.center)
-            Spacer(minLength: 0)
-            pile(CardView(text: nil, size: CanastaTexts.pileCardSize), label: texts.cards("{n} cards", game.deck, ["n": game.deck]))
-            VStack(spacing: 8) {
-                CardView(text: game.discard.map(RummyState.face), size: CanastaTexts.pileCardSize)
-                    .opacity(game.takingDiscardSeat != nil ? (game.discardCount > 0 ? 0.45 : 0.3) : game.discard == nil ? 0.3 : 1)
-                Text(texts.cards("{n} cards", game.discardCount, ["n": game.discardCount])).font(.system(size: 27, weight: .semibold))
-                if game.discardFrozen {
-                    Text(texts.t("Frozen")).font(.system(size: 27, weight: .bold)).foregroundStyle(Theme.gold)
-                }
+            .minimumScaleFactor(0.6)
+            .frame(height: CanastaTexts.pilesHeadHeight)
+            Spacer(minLength: CanastaTexts.pileSpacing)
+            VStack(spacing: CanastaTexts.pileLabelSpacing) {
+                CardView(text: nil, size: size)
+                pileLabel(Text(texts.cards("{n} cards", game.deck, ["n": game.deck])))
             }
-            .foregroundStyle(Color.feltInk)
-            Spacer(minLength: 0)
+            VStack(spacing: CanastaTexts.pileLabelSpacing) {
+                CardView(text: game.discard.map(RummyState.face), size: size)
+                    .opacity(game.takingDiscardSeat != nil ? (game.discardCount > 0 ? 0.45 : 0.3) : game.discard == nil ? 0.3 : 1)
+                pileLabel(Text(texts.cards("{n} cards", game.discardCount, ["n": game.discardCount])))
+                pileLabel(Text(game.discardFrozen ? texts.t("Frozen") : "").bold().foregroundStyle(Theme.gold))
+            }
+            .padding(.top, CanastaTexts.pileSpacing)
+            Spacer(minLength: CanastaTexts.pileSpacing)
         }
+        .foregroundStyle(Color.feltInk)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .felt(horizontal: CanastaTexts.feltPadding, vertical: CanastaTexts.feltPadding)
     }
 
-    private func pile(_ card: some View, label: String) -> some View {
-        VStack(spacing: 8) {
-            card
-            Text(label).font(.system(size: 27, weight: .semibold))
-        }
-        .foregroundStyle(Color.feltInk)
+    private func pileLabel(_ text: Text) -> some View {
+        text.font(.system(size: 27, weight: .semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(height: CanastaTexts.pileLabelHeight)
     }
 
     private func teamView(_ team: CanastaState.Team, _ labels: CanastaTexts, size: CGFloat) -> some View {
@@ -117,6 +122,7 @@ struct CanastaView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .clipped()
         .felt(horizontal: CanastaTexts.feltPadding, vertical: CanastaTexts.feltPadding)
     }
 
