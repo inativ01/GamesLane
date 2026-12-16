@@ -60,7 +60,7 @@ private struct SpitBoard: View {
         let head = VStack(alignment: texts.isRightToLeft ? .trailing : .leading, spacing: 8) {
             SeatLabel(seat: state.seat(player.seat), fallback: spit.name(player.seat), texts: texts, server: server, size: 36).bold()
             HStack(spacing: 12) {
-                Text(texts.t("{n} cards", ["n": player.cards])).opacity(0.85)
+                Text(texts.cards("{n} cards", player.cards, ["n": player.cards])).opacity(0.85)
                 if spit.showsCall(player) {
                     Tag(text: spit.callWord, kind: .finished)
                 }
@@ -150,7 +150,7 @@ private struct SpitBoard: View {
                             }
                         }
                         .frame(width: 2.6 * 1.2 * cardSize, height: 3.9 * 1.2 * cardSize)
-                        Text(texts.t("{n} cards", ["n": pile.count])).font(.system(size: 24, weight: .bold)).foregroundStyle(Color.feltInk)
+                        Text(texts.cards("{n} cards", pile.count, ["n": pile.count])).font(.system(size: 24, weight: .bold)).foregroundStyle(Color.feltInk)
                     }
                 }
             }

@@ -123,18 +123,18 @@ struct RummyTexts {
         }
         let values: [String: Any] = ["name": seatName(action.seat), "n": action.cards, "card": action.discard.map(cardName) ?? ""]
         switch action.kind {
-        case "Played": return texts.t("{name} played {n} cards", values)
+        case "Played": return texts.cards("{name} played {n} cards", action.cards, values)
         case "Drew": return texts.t("{name} drew a card", values)
         case "Passed": return texts.t("{name} passed", values)
         case "Discarded":
-            return texts.t(action.cards > 0 ? "{name} played {n} cards and discarded {card}" : "{name} discarded {card}", values)
+            return texts.cards(action.cards > 0 ? "{name} played {n} cards and discarded {card}" : "{name} discarded {card}", action.cards, values)
         case "TimedOut":
             let key = action.cards > 0 && action.discard != nil ? "{name}'s time ran out: they played {n} cards and discarded {card}"
                 : action.cards > 0 ? "{name}'s time ran out: they played {n} cards"
                 : action.discard != nil ? "{name}'s time ran out: they discarded {card}"
                 : (action.drawn ?? 0) > 0 ? "{name}'s time ran out: they drew a card"
                 : "{name}'s time ran out"
-            return texts.t(key, values)
+            return texts.cards(key, action.cards, values)
         default: return texts.t("{name}'s turn was skipped", values)
         }
     }

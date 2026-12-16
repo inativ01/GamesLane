@@ -147,7 +147,8 @@ function eventText(game, state, view, e) {
                 : e.count === 1 ? say("You drew a card", "{name} drew a card")
                     : say("You drew {n} cards", "{name} drew {n} cards", { n: e.count });
         case "Penalty":
-            return say("You must draw {n} cards", "{name} must draw {n} cards", { n: e.count });
+            return e.count === 1 ? say("You must draw 1 card", "{name} must draw 1 card")
+                : say("You must draw {n} cards", "{name} must draw {n} cards", { n: e.count });
         case "Skipped":
             return say("You miss your turn", "{name} misses a turn");
         case "Passed":
@@ -158,16 +159,21 @@ function eventText(game, state, view, e) {
             return say("You closed the Star", "{name} closed the Star");
         case "Caught": {
             const values = { by: playerName(state, e.bySeat), name: playerName(state, e.seat), n: e.count };
-            return view.isMe(e.seat) && view.mySeats.length === 1 ? t("{by} caught you without Final Card: you must draw {n} cards", values)
-                : view.isMe(e.bySeat) && view.mySeats.length === 1 ? t("You caught {name} without Final Card: {name} must draw {n} cards", values)
-                    : t("{by} caught {name} without Final Card: {name} must draw {n} cards", values);
+            const one = e.count === 1;
+            return view.isMe(e.seat) && view.mySeats.length === 1 ? t(one ? "{by} caught you without Final Card: you must draw 1 card" : "{by} caught you without Final Card: you must draw {n} cards", values)
+                : view.isMe(e.bySeat) && view.mySeats.length === 1 ? t(one ? "You caught {name} without Final Card: {name} must draw 1 card" : "You caught {name} without Final Card: {name} must draw {n} cards", values)
+                    : t(one ? "{by} caught {name} without Final Card: {name} must draw 1 card" : "{by} caught {name} without Final Card: {name} must draw {n} cards", values);
         }
         case "ChallengeWon":
-            return say("You challenged the Change Color +4 and were right: {by} draws {n} cards",
-                "{name} challenged the Change Color +4 and was right: {by} draws {n} cards", { by: playerName(state, e.bySeat), n: e.count });
+            return e.count === 1 ? say("You challenged the Change Color +4 and were right: {by} draws 1 card",
+                "{name} challenged the Change Color +4 and was right: {by} draws 1 card", { by: playerName(state, e.bySeat) })
+                : say("You challenged the Change Color +4 and were right: {by} draws {n} cards",
+                    "{name} challenged the Change Color +4 and was right: {by} draws {n} cards", { by: playerName(state, e.bySeat), n: e.count });
         case "ChallengeLost":
-            return say("You challenged the Change Color +4 and were wrong: you draw {n} cards",
-                "{name} challenged the Change Color +4 and was wrong: {name} draws {n} cards", { n: e.count });
+            return e.count === 1 ? say("You challenged the Change Color +4 and were wrong: you draw 1 card",
+                "{name} challenged the Change Color +4 and was wrong: {name} draws 1 card")
+                : say("You challenged the Change Color +4 and were wrong: you draw {n} cards",
+                    "{name} challenged the Change Color +4 and was wrong: {name} draws {n} cards", { n: e.count });
         case "NewCards":
             return say("You played all your cards and got {n} new ones", "{name} played all their cards and got {n} new ones", { n: e.count });
         case "Finished":
@@ -240,7 +246,7 @@ function renderPiles(game, state, view) {
         return button;
     };
     const drawer = view.mySeats.find((seat) => playerOf(game, seat) && canDraw(game, seat));
-    const closed = pile(cardElement(), String(game.drawPile), t("Draw pile: {n} cards", { n: game.drawPile }));
+    const closed = pile(cardElement(), String(game.drawPile), t(game.drawPile === 1 ? "Draw pile: 1 card" : "Draw pile: {n} cards", { n: game.drawPile }));
     closed.disabled = drawer === undefined;
     closed.addEventListener("click", () => send("DrawCard", drawer));
     const top = finalCard(game.topCard, game.color);

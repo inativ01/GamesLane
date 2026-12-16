@@ -17,6 +17,15 @@ final class TextsTests: XCTestCase {
         XCTAssertFalse(Texts.english.isRightToLeft)
     }
 
+    func testCountsOfOneCardAreSingular() {
+        XCTAssertEqual(Texts.english.cards("{n} cards", 1, ["n": 1]), "1 card")
+        XCTAssertEqual(Texts.english.cards("{n} cards", 5, ["n": 5]), "5 cards")
+        XCTAssertEqual(Texts.english.cards("{name} played {n} cards and discarded {card}", 1, ["name": "Ada", "n": 1, "card": "5♦"]),
+                       "Ada played 1 card and discarded 5♦")
+        let french = Texts(code: "fr", table: ["1 card": "1 carte", "{n} cards": "{n} cartes"])
+        XCTAssertEqual(french.cards("{n} cards", 1, ["n": 1]), "1 carte")
+    }
+
     func testServerTextsMatchTranslationsWithVaryingParts() {
         XCTAssertEqual(hebrew.server("Pair"), "זוג")
         XCTAssertEqual(hebrew.server("At least 4 players must be seated"), "צריך לפחות 4 שחקנים במקומות.")
