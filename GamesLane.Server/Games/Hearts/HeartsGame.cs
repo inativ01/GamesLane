@@ -172,10 +172,7 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
             var target = HeartsRules.PassTarget(p, Pass);
             _received[target] = [.. TrickCards.Sorted(_passed[p]!)];
             AddToHand(target, _passed[p]!);
-            foreach (var card in _passed[p]!)
-            {
-                _drawnCards.Add(target, card);
-            }
+            _drawnCards.Give(target, _passed[p]!);
         }
 
         Phase = HeartsPhase.Playing;

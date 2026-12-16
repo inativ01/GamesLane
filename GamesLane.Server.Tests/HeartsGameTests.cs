@@ -39,7 +39,7 @@ public class HeartsGameTests
     }
 
     [Fact]
-    public void The_cards_received_are_marked_until_the_player_plays_after_another_player()
+    public void The_cards_received_are_marked_until_the_player_plays_even_when_they_lead()
     {
         var game = Unshuffled();
         Assert.Empty(game.DrawnCards(1));
@@ -48,10 +48,10 @@ public class HeartsGameTests
         Assert.Equal(Cards("2♥ 3♥ 4♥"), game.DrawnCards(0));
 
         Assert.True(game.TryPlay(1, Card("2♣"), out var error), error);
-        Assert.Equal(Cards("3♣ 4♣"), game.DrawnCards(1));
+        Assert.Empty(game.DrawnCards(1));
+        Assert.Equal(Cards("2♦ 3♦ 4♦"), game.DrawnCards(2));
         Assert.True(game.TryPlay(2, Card("5♠"), out error), error);
         Assert.Empty(game.DrawnCards(2));
-        Assert.Equal(Cards("3♣ 4♣"), game.DrawnCards(1));
     }
 
     [Fact]

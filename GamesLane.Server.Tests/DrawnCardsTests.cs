@@ -33,6 +33,19 @@ public class DrawnCardsTests
     }
 
     [Fact]
+    public void Cards_given_by_another_player_go_at_the_player_s_next_action()
+    {
+        var drawn = new DrawnCards<string>();
+        drawn.Add(1, "2♣");
+        drawn.Acting(0);
+        drawn.Give(1, ["7♥", "8♥"]);
+        Assert.Equal(["7♥", "8♥"], drawn.Of(1));
+
+        drawn.Acting(1);
+        Assert.Empty(drawn.Of(1));
+    }
+
+    [Fact]
     public void Only_the_cards_still_in_hand_count_each_copy_once_and_a_new_deal_clears_them()
     {
         var drawn = new DrawnCards<string>();

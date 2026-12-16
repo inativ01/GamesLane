@@ -409,10 +409,7 @@ public class RichManPoorManGame : IRichManPoorManGame
 
             var partner = ExchangePartner(player)!.Value;
             _players[partner].Received = state.Gift;
-            foreach (var card in state.Gift!)
-            {
-                _drawnCards.Add(partner, card);
-            }
+            _drawnCards.Give(partner, state.Gift!);
         }
 
         foreach (var player in givers)

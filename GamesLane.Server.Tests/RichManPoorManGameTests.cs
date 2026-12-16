@@ -245,7 +245,7 @@ public class RichManPoorManGameTests
     }
 
     [Fact]
-    public void The_cards_received_are_marked_until_the_player_acts_after_another_player()
+    public void The_cards_received_are_marked_until_the_player_acts_even_when_they_start()
     {
         var game = new RichManPoorManGame([3, 7, 1, 9, 0, 4], RankSorted, exchangeFirst: true);
         foreach (var player in game.Order)
@@ -258,11 +258,11 @@ public class RichManPoorManGameTests
         var received = game.Received(4)!;
         var thrown = game.Hand(4).First(c => !received.Contains(c));
         Assert.True(game.TryThrow(4, [thrown], out var throwError), throwError);
-        Assert.Equal(received, game.DrawnCards(4));
-        var next = game.Turn;
-        Assert.True(game.TryPass(next, out var passError), passError);
-        Assert.Empty(game.DrawnCards(next));
-        Assert.NotEmpty(game.DrawnCards(4));
+        Assert.Empty(game.DrawnCards(4));
+        Assert.NotEmpty(game.DrawnCards(game.Turn));
+        var nextPlayer = game.Turn;
+        Assert.True(game.TryPass(nextPlayer, out var passError), passError);
+        Assert.Empty(game.DrawnCards(nextPlayer));
     }
 
     [Fact]

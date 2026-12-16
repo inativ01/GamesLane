@@ -4,7 +4,8 @@ namespace GamesLane.Server.Games;
 /// The cards (or tiles) each player has drawn, taken or been given during play, which the pages mark with a star. They
 /// stay marked until the player's first action after another player has acted (<see cref="Acting"/>), so a player sees
 /// what they got through the others' turns and until they act on their own; cards that come during the player's own
-/// actions are kept with the earlier ones. Players are known by their number in the game.
+/// actions are kept with the earlier ones. Cards another player's action gives them (<see cref="Give"/>) go at their
+/// next action. Players are known by their number in the game.
 /// </summary>
 public sealed class DrawnCards<T> where T : notnull
 {
@@ -46,6 +47,20 @@ public sealed class DrawnCards<T> where T : notnull
         }
 
         cards.Add(card);
+    }
+
+    /// <summary>
+    /// Marks <paramref name="cards"/>, which another player's action has given <paramref name="player"/> (a pass or an
+    /// exchange): they go at <paramref name="player"/>'s next action.
+    /// </summary>
+    public void Give(int player, IEnumerable<T> cards)
+    {
+        foreach (var card in cards)
+        {
+            Add(player, card);
+        }
+
+        _othersActed.Add(player);
     }
 
     /// <summary>Unmarks one copy of <paramref name="card"/> for <paramref name="player"/> (once played, for example).</summary>
