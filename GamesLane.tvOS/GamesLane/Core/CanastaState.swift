@@ -107,31 +107,53 @@ struct CanastaTexts {
         return naturals.first { red($0) == meld.isNatural } ?? naturals.first ?? meld.cards[0]
     }
 
-    /// The piles' card size on a TV (`button.canasta-pile .card`, 1.6rem on a TV's screen).
-    static let pileCardSize: CGFloat = 51
     static let smallestMeldCardSize: CGFloat = 10
-    static let teamSpacing: CGFloat = 26
-    static let teamPadding: CGFloat = 26
-    static let teamHeadHeight: CGFloat = 54
-    static let teamHeadSpacing: CGFloat = 14
+    static let smallestPileCardSize: CGFloat = 20
+    static let pilesHeadHeight: CGFloat = 80
+    static let pileLabelHeight: CGFloat = 30
+    static let pileLabelSpacing: CGFloat = 6
+    static let pileSpacing: CGFloat = 12
+    /// The piles' column's height apart from the cards: the round and the target, the piles' counts, Frozen under a
+    /// frozen discard pile, and the spaces around the piles.
+    static func pilesFixedHeight(frozen: Bool) -> CGFloat {
+        pilesHeadHeight + 3 * pileSpacing + CGFloat(frozen ? 3 : 2) * (pileLabelSpacing + pileLabelHeight)
+    }
+    static let columnSpacing: CGFloat = 20
+    static let feltPadding: CGFloat = 19
+    static let headSpacing: CGFloat = 14
     static let meldSpacing: CGFloat = 14
     static let meldPadding: CGFloat = 11
     static let meldTextSpacing: CGFloat = 10
     static let meldFontSize: CGFloat = 27
+    /// Room kept free in a row of melds, since their texts' widths are estimated.
+    static let meldRowSlack: CGFloat = 12
 
-    /// The largest card size, from the piles' size down to `smallestMeldCardSize`, at which every team's box (its melds
-    /// laid out in centred rows as FlowLayout) fits its side of the table, `room`.
-    static func meldCardSize(_ teams: [[MeldItem]], in room: CGSize) -> CGFloat {
-        var size = pileCardSize
-        while size > smallestMeldCardSize && !teams.allSatisfy({ teamHeight($0, size: size, width: room.width).map { $0 <= room.height } ?? false }) {
+    /// The columns' widths in `width`: the piles' column a fifth of it, and each team's column two fifths.
+    static func columnWidths(_ width: CGFloat) -> (piles: CGFloat, team: CGFloat) {
+        let room = max(width - 2 * columnSpacing, 0)
+        return (0.2 * room, 0.4 * room)
+    }
+
+    /// The piles' card size: as large as lets both piles (2.6 × 3.9 card sizes each, one above the other) fill `room`,
+    /// the inside of their column, as on the web TV.
+    static func pileCardSize(in room: CGSize, frozen: Bool) -> CGFloat {
+        let size = min((room.height - pilesFixedHeight(frozen: frozen)) / (2 * 3.9), room.width / 2.6)
+        return max(size.rounded(.down), smallestPileCardSize)
+    }
+
+    /// The largest card size, from `largest` (the piles' size) down to `smallestMeldCardSize`, at which every team's melds
+    /// (laid out in centred rows as FlowLayout) fit `room`, the part of its column under its players and result.
+    static func meldCardSize(_ teams: [[MeldItem]], in room: CGSize, largest: CGFloat) -> CGFloat {
+        var size = largest
+        while size > smallestMeldCardSize
+                && !teams.allSatisfy({ meldsHeight($0, size: size, width: room.width - meldRowSlack).map { $0 <= room.height } ?? false }) {
             size -= 1
         }
         return size
     }
 
-    /// A team's box's height at card size `size` in `width`, or nil when one of its melds is wider than the box.
-    static func teamHeight(_ items: [MeldItem], size: CGFloat, width room: CGFloat) -> CGFloat? {
-        let width = room - 2 * teamPadding
+    /// A team's melds' height at card size `size` in `width`, or nil when one of its melds is wider than that.
+    static func meldsHeight(_ items: [MeldItem], size: CGFloat, width: CGFloat) -> CGFloat? {
         var rows = 0
         var x: CGFloat = 0
         for item in items {
@@ -147,8 +169,7 @@ struct CanastaTexts {
             }
         }
         let rowHeight = 4.15 * size + 2 * meldPadding
-        let melds = items.isEmpty ? 1.4 * meldFontSize : CGFloat(rows) * rowHeight + CGFloat(max(rows - 1, 0)) * meldSpacing
-        return teamHeadHeight + teamHeadSpacing + melds + 2 * teamPadding
+        return items.isEmpty ? 1.4 * meldFontSize : CGFloat(rows) * rowHeight + CGFloat(max(rows - 1, 0)) * meldSpacing
     }
 
     // A box's width: its cards (overlapping as RummyCardRow, or a pile's top card and its edges), and its texts at about

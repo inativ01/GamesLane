@@ -99,10 +99,27 @@ final class CardGamesTests: XCTestCase {
         XCTAssertEqual(labels.items(game.teams[1]), [])
         XCTAssertEqual(labels.cardCount(1), 9)
 
-        let roomy = CanastaTexts.meldCardSize([items], in: CGSize(width: 1200, height: 900))
-        let tight = CanastaTexts.meldCardSize([items], in: CGSize(width: 1200, height: 250))
-        XCTAssertEqual(roomy, CanastaTexts.pileCardSize)
+        let roomy = CanastaTexts.meldCardSize([items], in: CGSize(width: 1200, height: 900), largest: 52)
+        let tight = CanastaTexts.meldCardSize([items], in: CGSize(width: 1200, height: 250), largest: 52)
+        XCTAssertEqual(roomy, 52)
         XCTAssertLessThan(tight, roomy)
+        XCTAssertEqual(CanastaTexts.meldCardSize([items], in: CGSize(width: 100, height: 2000), largest: 52), CanastaTexts.smallestMeldCardSize)
+        XCTAssertEqual(CanastaTexts.meldsHeight([], size: 40, width: 600), 1.4 * CanastaTexts.meldFontSize)
+    }
+
+    func testCanastaColumnsAreAFifthForThePilesAndTwoFifthsForEachTeam() {
+        let widths = CanastaTexts.columnWidths(1000 + 2 * CanastaTexts.columnSpacing)
+        XCTAssertEqual(widths.piles, 200, accuracy: 0.001)
+        XCTAssertEqual(widths.team, 400, accuracy: 0.001)
+        XCTAssertEqual(CanastaTexts.columnWidths(0).team, 0)
+    }
+
+    func testCanastaPilesFillTheirColumn() {
+        let room = CGSize(width: 320, height: CanastaTexts.pilesFixedHeight(frozen: false) + 2 * 3.9 * 60)
+        XCTAssertEqual(CanastaTexts.pileCardSize(in: room, frozen: false), 60)
+        XCTAssertLessThan(CanastaTexts.pileCardSize(in: room, frozen: true), 60)
+        XCTAssertEqual(CanastaTexts.pileCardSize(in: CGSize(width: 2.6 * 40, height: 2000), frozen: false), 40)
+        XCTAssertEqual(CanastaTexts.pileCardSize(in: CGSize(width: 320, height: 100), frozen: true), CanastaTexts.smallestPileCardSize)
     }
 
     private let four = ["Ada", "Ben", "Cleo", "Dan"]

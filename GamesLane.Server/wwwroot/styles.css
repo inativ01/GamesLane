@@ -5770,16 +5770,16 @@ main.final-card {
     display: none;
 }
 
-/* A TV: the felt of Final Card, Yaniv and Rummy takes all the height under the status bar; the players are not in a
-   table at the bottom (Rummy's are in a column at the start of the screen, a quarter of it wide, as in Hearts), but
-   beside the piles, as blocks of two lines (see tvPlayerSides in common.js). */
-html.tv-display body:has(:is(main.final-card, main.yaniv, main.rummy) #game-screen:not([hidden])) {
+/* A TV: the felt of Final Card, Yaniv, Rummy and Canasta takes all the height under the status bar; the players are
+   not in a table at the bottom (Rummy's are in a column at the start of the screen, a quarter of it wide, as in Hearts;
+   Canasta's teams each have a column), but beside the piles, as blocks of two lines (see tvPlayerSides in common.js). */
+html.tv-display body:has(:is(main.final-card, main.yaniv, main.rummy, main.canasta) #game-screen:not([hidden])) {
     display: flex;
     flex-direction: column;
     height: 100vh;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.rummy):has(#game-screen:not([hidden])) {
+html.tv-display :is(main.final-card, main.yaniv, main.rummy, main.canasta):has(#game-screen:not([hidden])) {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
@@ -5790,7 +5790,7 @@ html.tv-display :is(main.final-card, main.yaniv, main.rummy):has(#game-screen:no
     padding-bottom: 0.4rem;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.rummy) > #session,
+html.tv-display :is(main.final-card, main.yaniv, main.rummy, main.canasta) > #session,
 html.tv-display :is(main.final-card, main.yaniv) #game-screen:not([hidden]),
 html.tv-display :is(main.final-card, main.yaniv) .rp-top {
     display: flex;
@@ -5800,7 +5800,7 @@ html.tv-display :is(main.final-card, main.yaniv) .rp-top {
     margin-block: 0;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.rummy) > #session[hidden] {
+html.tv-display :is(main.final-card, main.yaniv, main.rummy, main.canasta) > #session[hidden] {
     display: none;
 }
 
@@ -5942,6 +5942,101 @@ html.tv-display main.rummy #game-screen > .rp-table {
 
 html.tv-display main.rummy #game-screen > :not(.rp-top):not(.rp-table) {
     display: none;
+}
+
+/* Canasta: three columns the whole height, the round, the target and the piles (the stock above the discard pile) in
+   a fifth of the width, then each team (its players, its points and its melds) in two fifths. The bottom table's box
+   and head give way, so its teams' boxes are the columns; fitCanastaMelds sizes the melds' cards to fit them. */
+html.tv-display main.canasta #game-screen:not([hidden]) {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: 1fr 2fr 2fr;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0.75rem;
+    min-height: 0;
+}
+
+html.tv-display main.canasta #game-screen > :not(.rp-top):not(.rp-table),
+html.tv-display main.canasta .rp-table-head,
+html.tv-display main.canasta .game-options {
+    display: none;
+}
+
+html.tv-display main.canasta #game-screen > .rp-top {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5vh;
+    min-height: 0;
+    margin: 0;
+    padding: 1.5vh 0.6rem;
+    overflow: hidden;
+}
+
+html.tv-display main.canasta .canasta-tv-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    font-size: 1.6vw;
+    font-weight: 700;
+    text-align: center;
+}
+
+html.tv-display main.canasta .canasta-piles {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3vh;
+    margin: 0;
+}
+
+html.tv-display button.canasta-pile {
+    font-size: 1.4vw;
+}
+
+html.tv-display button.canasta-pile .card {
+    font-size: 6.4vh;
+}
+
+html.tv-display main.canasta #game-screen > .rp-table,
+html.tv-display main.canasta #canasta-table-body:not([hidden]),
+html.tv-display main.canasta .canasta-teams {
+    display: contents;
+}
+
+html.tv-display main.canasta .canasta-team {
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1vh;
+    min-height: 0;
+    padding: 1.2vh 0.8rem;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 30%, #2f6b45, #173f27);
+    color: #fff;
+    font-size: 1.4vw;
+}
+
+html.tv-display main.canasta .canasta-team h3 {
+    margin: 0;
+    font-size: 1em;
+}
+
+html.tv-display main.canasta .canasta-team .rp-tag {
+    font-size: 0.75em;
+}
+
+html.tv-display main.canasta .canasta-team .trick-result {
+    margin: 0;
+}
+
+html.tv-display main.canasta .canasta-team .trick-result-row {
+    justify-content: center;
+    font-size: 0.9em;
 }
 
 .final-card-pile-cards {
@@ -7725,6 +7820,10 @@ button.canasta-pile .card.faded {
 .canasta-frozen {
     color: var(--gold);
     font-weight: 700;
+}
+
+.canasta-tv-head {
+    display: none;
 }
 
 .canasta-teams {

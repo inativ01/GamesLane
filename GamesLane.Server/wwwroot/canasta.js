@@ -327,10 +327,12 @@ function renderCanastaActions(game, view) {
 }
 
 // The top table: the stock (face down) and the discard pile's top card, each with its count underneath, and Frozen
-// under a frozen discard pile. At the start of the user's turn both are buttons to draw from. While a player is taking
-// the discard pile, it is faded and shows only the rest of the pile, face down, until the top card is melded.
+// under a frozen discard pile. At the start of the user's turn both are buttons to draw from; later in the turn, with one
+// card selected, the discard pile discards it (as Discard selected card). While a player is taking the discard pile, it
+// is faded and shows only the rest of the pile, face down, until the top card is melded.
 function renderPiles(game, view) {
     const hand = handToAct(game, view);
+    const toDiscard = hand?.canDiscard && selectedSeat === hand.seat && selectedCards.size === 1 ? [...selectedCards][0] : null;
     const pile = (face, label, title, enabled, onTap) => {
         const button = el("button", "canasta-pile", face, el("span", "canasta-pile-label", label));
         button.type = "button";
@@ -344,8 +346,11 @@ function renderPiles(game, view) {
     const top = game.discard ? canastaCardElement(game.discard)
         : taking && game.discardCount > 0 ? cardElement() : el("span", "card yaniv-no-card");
     top.classList.toggle("faded", taking);
-    const discard = pile(top, t(game.discardCount === 1 ? "1 card" : "{n} cards", { n: game.discardCount }), t("Take discard pile"),
-        !!(hand?.canDraw || hand?.canTakeDiscard), () => takeDiscard(hand));
+    const discard = toDiscard
+        ? pile(top, t(game.discardCount === 1 ? "1 card" : "{n} cards", { n: game.discardCount }), t("Discard selected card"), true,
+            () => sendCanasta("DiscardCanastaCard", hand.seat, toDiscard))
+        : pile(top, t(game.discardCount === 1 ? "1 card" : "{n} cards", { n: game.discardCount }), t("Take discard pile"),
+            !!(hand?.canDraw || hand?.canTakeDiscard), () => takeDiscard(hand));
     if (game.discardFrozen) discard.append(el("span", "canasta-frozen", t("Frozen")));
     $("canasta-piles").replaceChildren(
         pile(cardElement(), t(game.deck === 1 ? "1 card" : "{n} cards", { n: game.deck }), t("Draw from stock"), !!hand?.canDraw, () => drawCard(hand)),
@@ -353,10 +358,14 @@ function renderPiles(game, view) {
 }
 
 // The bottom table: its head (the round and the target), then a box per team: its players, each with their cards (the
-// player to play outlined), the team's score, then its red threes and melds.
+// player to play outlined), the team's score, then its red threes and melds. On a TV the round and the target are above
+// the piles, and each team's box, a column of its own, has the team's result after a round under its players.
 function renderPlayers(game, state, view) {
-    const head = [t("Round {n}", { n: game.roundNumber }), t("To {n} points", { n: game.target })].join(" · ");
-    renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS, head, game.teams.map((team) => {
+    const round = t("Round {n}", { n: game.roundNumber });
+    const target = t("To {n} points", { n: game.target });
+    $("canasta-tv-head").replaceChildren(el("span", "", round), el("span", "", target));
+    const result = tvDisplay ? canastaShownResult(game) : null;
+    renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS, [round, target].join(" · "), game.teams.map((team) => {
         const section = el("section", "canasta-team");
         const players = team.seats.map((seat) => {
             const cards = game.playersState.find((p) => p.seat === seat)?.cardCount ?? 0;
@@ -368,6 +377,7 @@ function renderPlayers(game, state, view) {
             ...(game.players > 2 ? [el("span", "rp-tag", t("Team {n}", { n: team.team + 1 }))] : []),
             ...players,
             el("strong", "trick-player-score", t("{points} points", { points: team.score }))));
+        if (result) section.append(el("div", "trick-result", ...trickResult([{ ...canastaResultRow(game, state, view, team), who: [] }])));
         const melds = el("div", "canasta-melds");
         if (team.redThrees.length) {
             melds.append(el("div", "canasta-meld", el("strong", "", t(canastaIsModern() ? "3's" : "Red 3's")),
@@ -406,14 +416,15 @@ function canastaMeldElement(meld) {
     return row;
 }
 
-// On a TV, the melds' cards are as large as lets the bottom table fit the screen, but no larger than the piles' cards.
+// On a TV, the melds' cards are as large as lets each team's melds fit its column, but no larger than the piles' cards.
 function fitCanastaMelds() {
     const teams = $("canasta-teams");
     teams.style.removeProperty("--canasta-meld-card");
     const pile = document.querySelector("#canasta-piles .card");
     if (!tvDisplay || !pile || $("canasta-table-body").hidden) return;
-    const fits = () => $("canasta-table-body").getBoundingClientRect().bottom + scrollY <= screenBottom() - 4
-        && teams.scrollWidth <= teams.clientWidth + 1;
+    const columns = [...teams.querySelectorAll(".canasta-team")];
+    const fits = () => columns.every((column) => column.scrollHeight <= column.clientHeight + 1
+        && column.scrollWidth <= column.clientWidth + 1);
     let low = 8;
     let high = parseFloat(getComputedStyle(pile).fontSize);
     teams.style.setProperty("--canasta-meld-card", `${high}px`);
@@ -520,24 +531,33 @@ const CANASTA_SPECIAL_HANDS = {
     Straight: "Straight", Pairs: "Seven pairs", PairsWithWilds: "Seven pairs with wild cards", Garbage: "Garbage",
 };
 
-// After a round, in the top table: a line per team with its players, how it went out (concealed or with a special
-// hand), the winners, and the points gained or lost with the score.
-function renderResult(game, state, view) {
+// The round's result, shown between rounds, or null.
+function canastaShownResult(game) {
     const result = game.lastResult;
-    const shown = game.phase !== "Playing" && result && result.round === game.roundNumber;
+    return game.phase !== "Playing" && result && result.round === game.roundNumber ? result : null;
+}
+
+// A team's line in the round's result: its players, how it went out (concealed or with a special hand), whether it
+// won, and the points gained or lost with the score.
+function canastaResultRow(game, state, view, team) {
+    const result = canastaShownResult(game);
+    const out = result.outSeat != null && team.seats.includes(result.outSeat);
+    return {
+        who: team.seats.map((seat) => seatLabel(state, seat, view)),
+        tags: [
+            ...(out && result.concealed ? [[t("Concealed out: 200 bonus points"), "finished"]] : []),
+            ...(out && result.specialHand ? [[t("Special hand: {hand}", { hand: t(CANASTA_SPECIAL_HANDS[result.specialHand]) }), "finished"]] : []),
+            ...(team.seats.some((seat) => game.winners.includes(seat)) ? [[`🏆 ${t("Winner")}`, "finished"]] : []),
+        ],
+        points: `${result.points[team.team] > 0 ? "+" : ""}${result.points[team.team]} · ${t("{n} points", { n: result.scores[team.team] })}`,
+    };
+}
+
+// After a round, in the top table: a line per team (on a TV, in the team's column instead).
+function renderResult(game, state, view) {
+    const shown = !tvDisplay && !!canastaShownResult(game);
     $("canasta-result").hidden = !shown;
-    $("canasta-result").replaceChildren(...(shown ? trickResult(game.teams.map((team) => {
-        const out = result.outSeat != null && team.seats.includes(result.outSeat);
-        return {
-            who: team.seats.map((seat) => seatLabel(state, seat, view)),
-            tags: [
-                ...(out && result.concealed ? [[t("Concealed out: 200 bonus points"), "finished"]] : []),
-                ...(out && result.specialHand ? [[t("Special hand: {hand}", { hand: t(CANASTA_SPECIAL_HANDS[result.specialHand]) }), "finished"]] : []),
-                ...(team.seats.some((seat) => game.winners.includes(seat)) ? [[`🏆 ${t("Winner")}`, "finished"]] : []),
-            ],
-            points: `${result.points[team.team] > 0 ? "+" : ""}${result.points[team.team]} · ${t("{n} points", { n: result.scores[team.team] })}`,
-        };
-    })) : []));
+    $("canasta-result").replaceChildren(...(shown ? trickResult(game.teams.map((team) => canastaResultRow(game, state, view, team))) : []));
 }
 
 function renderStatus(game, state, view) {
@@ -575,9 +595,9 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     currentGame = game;
     currentView = view;
     renderStatus(game, state, view);
-    renderPiles(game, view);
     renderPlayers(game, state, view);
     syncCanastaSelection(game, view);
+    renderPiles(game, view);
     renderHands(game, view);
     renderResult(game, state, view);
 
