@@ -98,7 +98,7 @@ struct SpitTexts {
         var parts = [deal.blocked ? texts.t("Nobody could play, and no spit cards were left")
             : texts.t("{name} played all their stock cards first", ["name": name(deal.firstOut)])]
         if game.phase == "Ready" {
-            parts += deal.players.map { texts.t("{name} now has {n} cards", ["name": name($0.seat), "n": $0.cards]) }
+            parts += deal.players.map { texts.cards("{name} now has {n} cards", $0.cards, ["name": name($0.seat), "n": $0.cards]) }
             if game.onePile != nil {
                 parts.append(texts.t("This deal has one centre pile"))
             }

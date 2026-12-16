@@ -141,7 +141,7 @@ function renderPiles(game, state, view) {
         return button;
     };
     const closed = pile(cardElement(), String(game.closedPile), false, Boolean(ordered),
-        t("Closed pile: {n} cards", { n: game.closedPile }));
+        t(game.closedPile === 1 ? "Closed pile: 1 card" : "Closed pile: {n} cards", { n: game.closedPile }));
     const top = game.openTop ? cardElement(game.openTop) : el("span", "card yaniv-no-card");
     const open = pile(top, t("Open pile"), true,
         Boolean(ordered && game.openTop), game.openTop ? t("Take {card}", { card: cardText(game.openTop) }) : t("The open pile is empty"));

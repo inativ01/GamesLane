@@ -158,14 +158,14 @@ struct FinalCardTexts {
         case "Drew":
             return event.count == 0 ? texts.t("There are no cards left to draw")
                 : texts.t(event.count == 1 ? "{name} drew a card" : "{name} drew {n} cards", values)
-        case "Penalty": return texts.t("{name} must draw {n} cards", values)
+        case "Penalty": return texts.cards("{name} must draw {n} cards", event.count, values)
         case "Skipped": return texts.t("{name} misses a turn", values)
         case "Passed": return texts.t("{name} kept the card", values)
         case "CalledFinalCard": return texts.t("{name} called Final Card!", values)
         case "ClosedStar": return texts.t("{name} closed the Star", values)
-        case "Caught": return texts.t("{by} caught {name} without Final Card: {name} must draw {n} cards", values)
-        case "ChallengeWon": return texts.t("{name} challenged the Change Color +4 and was right: {by} draws {n} cards", values)
-        case "ChallengeLost": return texts.t("{name} challenged the Change Color +4 and was wrong: {name} draws {n} cards", values)
+        case "Caught": return texts.cards("{by} caught {name} without Final Card: {name} must draw {n} cards", event.count, values)
+        case "ChallengeWon": return texts.cards("{name} challenged the Change Color +4 and was right: {by} draws {n} cards", event.count, values)
+        case "ChallengeLost": return texts.cards("{name} challenged the Change Color +4 and was wrong: {name} draws {n} cards", event.count, values)
         case "NewCards": return texts.t("{name} played all their cards and got {n} new ones", values)
         case "Finished": return game.end == "Pyramid" ? texts.t("{name} finished in place {n}!", values) : ""
         default: return ""

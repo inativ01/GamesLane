@@ -199,23 +199,29 @@ function messageText(game, state, view) {
     const say = (you, other, values) => aboutSeat(state, view, action.seat, you, other, values);
     const values = { n: action.cards, card: action.discard ? cardName(action.discard) : "" };
     switch (action.kind) {
-        case "Played": return say("You played {n} cards", "{name} played {n} cards", values);
+        case "Played": return plays(say, action, values, "You played", "{name} played");
         case "Drew": return say("You drew a card", "{name} drew a card");
         case "Passed": return say("You passed", "{name} passed");
         case "Discarded": return action.cards > 0
-            ? say("You played {n} cards and discarded {card}", "{name} played {n} cards and discarded {card}", values)
+            ? plays(say, action, values, "You played", "{name} played", " and discarded {card}")
             : say("You discarded {card}", "{name} discarded {card}", values);
         case "TimedOut": return timedOutText(action, say, values);
         default: return say("Your turn was skipped", "{name}'s turn was skipped");
     }
 }
 
+// A sentence about the cards a player played: "<you> {n} cards<rest>", with "1 card" when there is one.
+function plays(say, action, values, you, other, rest = "") {
+    const cards = action.cards === 1 ? "1 card" : "{n} cards";
+    return say(`${you} ${cards}${rest}`, `${other} ${cards}${rest}`, values);
+}
+
 // A timed-out turn: the play kept and the card discarded, or the card taken.
 function timedOutText(action, say, values) {
     if (action.cards > 0 && action.discard) {
-        return say("Your time ran out: you played {n} cards and discarded {card}", "{name}'s time ran out: they played {n} cards and discarded {card}", values);
+        return plays(say, action, values, "Your time ran out: you played", "{name}'s time ran out: they played", " and discarded {card}");
     }
-    if (action.cards > 0) return say("Your time ran out: you played {n} cards", "{name}'s time ran out: they played {n} cards", values);
+    if (action.cards > 0) return plays(say, action, values, "Your time ran out: you played", "{name}'s time ran out: they played");
     if (action.discard) return say("Your time ran out: you discarded {card}", "{name}'s time ran out: they discarded {card}", values);
     if (action.drawn > 0) return say("Your time ran out: you drew a card", "{name}'s time ran out: they drew a card");
     return say("Your time ran out", "{name}'s time ran out");

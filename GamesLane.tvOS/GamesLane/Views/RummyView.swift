@@ -90,7 +90,7 @@ struct RummyView: View {
                         SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 36)
                     }
                     HStack {
-                        Text(texts.cards(player.cardCount)).foregroundStyle(Theme.muted)
+                        Text(texts.cards("{n} cards", player.cardCount, ["n": player.cardCount])).foregroundStyle(Theme.muted)
                         Spacer(minLength: 0)
                         Text(texts.t("{n} points", ["n": player.score])).bold()
                     }

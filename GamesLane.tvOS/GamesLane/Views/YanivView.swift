@@ -55,7 +55,7 @@ struct YanivView: View {
     // A player beside the piles: icon and name, Yaniv once called, Out, the cards in hand and the points.
     private func pill(_ yaniv: YanivTexts, _ player: YanivState.Player) -> some View {
         TVPlayerPill(state: state, seat: player.seat, fallback: yaniv.name(player.seat), texts: texts, server: server,
-                     cards: texts.cards(player.cardCount), points: texts.t("{n} points", ["n": player.score]),
+                     cards: texts.cards("{n} cards", player.cardCount, ["n": player.cardCount]), points: texts.t("{n} points", ["n": player.score]),
                      turn: game.phase == "Playing" && game.turn == player.seat, faded: player.isOut) {
             if game.caller == player.seat && game.phase == "Playing" {
                 Tag(text: texts.t("Yaniv!"), kind: .yaniv)
