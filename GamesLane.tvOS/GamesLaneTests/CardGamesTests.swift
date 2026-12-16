@@ -103,6 +103,15 @@ final class CardGamesTests: XCTestCase {
         let tight = CanastaTexts.meldCardSize([items], in: CGSize(width: 1200, height: 250))
         XCTAssertEqual(roomy, CanastaTexts.pileCardSize)
         XCTAssertLessThan(tight, roomy)
+        XCTAssertEqual(CanastaTexts.meldCardSize([items], in: CGSize(width: 100, height: 2000)), CanastaTexts.smallestMeldCardSize)
+        XCTAssertEqual(CanastaTexts.meldsHeight([], size: 40, width: 600), 1.4 * CanastaTexts.meldFontSize)
+    }
+
+    func testCanastaColumnsAreAFifthForThePilesAndTwoFifthsForEachTeam() {
+        let widths = CanastaTexts.columnWidths(1000 + 2 * CanastaTexts.columnSpacing)
+        XCTAssertEqual(widths.piles, 200, accuracy: 0.001)
+        XCTAssertEqual(widths.team, 400, accuracy: 0.001)
+        XCTAssertEqual(CanastaTexts.columnWidths(0).team, 0)
     }
 
     private let four = ["Ada", "Ben", "Cleo", "Dan"]

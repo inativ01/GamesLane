@@ -52,8 +52,10 @@
 
         <div id="game-screen" hidden>
             <!-- Top table: what every player needs to play, the stock and the discard pile (at the start of the user's
-                 turn both are buttons to draw from), and after a round, each team's result. -->
+                 turn both are buttons to draw from), and after a round, each team's result. On a TV it is the column at
+                 the screen's start, with the round and the target above the piles. -->
             <section class="rp-top" aria-label="Piles" data-i18n-attr="aria-label">
+                <p id="canasta-tv-head" class="canasta-tv-head"></p>
                 <div id="canasta-piles" class="canasta-piles"></div>
                 <div id="canasta-result" class="trick-result" hidden></div>
             </section>
@@ -85,7 +87,8 @@
             </div>
 
             <!-- Bottom table: the round and the target, what the other players have (each team's players with their cards,
-                 its score, red threes and melds), and the game's options. Players can hide it; observers always see it. -->
+                 its score, red threes and melds), and the game's options. Players can hide it; observers always see it.
+                 On a TV each team is a column of its own, with its result after a round. -->
             <section class="rp-table" aria-label="Table" data-i18n-attr="aria-label">
                 <div class="rp-table-head">
                     <span id="canasta-round" class="rp-game"></span>
