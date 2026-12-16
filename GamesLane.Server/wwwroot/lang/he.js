@@ -1050,7 +1050,7 @@ TRANSLATIONS.he = {
     "The group chooses a player, whose hand beats every other hand of the same ranking at the reveal": "הקבוצה בוחרת שחקן, שהיד שלו מנצחת בחשיפה כל יד אחרת באותה דרגה",
     "Mode": "מצב",
     "Basic": "בסיסי",
-    "The standard rules": "החוקים הרגילים",
+    "No challenge or specialist cards": "ללא קלפי אתגר או קלפי מומחה",
     "Advanced": "מתקדם",
     "With challenge and specialist cards: after a successful heist, a challenge card is added; after a failed one, a specialist card. Cards stay for the rest of the game":
         "עם קלפי אתגר ומומחה: אחרי שוד מוצלח מתווסף קלף אתגר; אחרי שוד כושל, קלף מומחה. הקלפים נשארים עד סוף המשחק",
@@ -1062,7 +1062,7 @@ TRANSLATIONS.he = {
         "ג'וקר ביד שלכם מוחלף: בחרו אחד משני קלפים חדשים. ג'וקר על השולחן הופך לשני קלפים זה מעל זה בעמודה אחת; כל יד משתמשת באחד מהם",
     "My hand's ranking": "הדרגה של היד שלי",
     "Hidden": "מוסתרת",
-    "As in the original game: players work out their hands themselves": "כמו במשחק המקורי: השחקנים מבינים בעצמם מה היד שלהם",
+    "Players work out their hands themselves": "השחקנים מבינים בעצמם מה היד שלהם",
     "Shown": "מוצגת",
     "Each player sees the ranking their own cards make with the shared cards so far (e.g. Two pair), next to their cards":
         "כל שחקן רואה ליד הקלפים שלו את הדרגה שהם יוצרים עם הקלפים המשותפים עד עכשיו (למשל שני זוגות)",
@@ -1071,8 +1071,8 @@ TRANSLATIONS.he = {
     "Specialist cards": "קלפי מומחה",
     "Cards that cancel each other": "קלפים שמבטלים זה את זה",
     "Allow": "לאפשר",
-    "As in the original game. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect":
-        "כמו במשחק המקורי. למשל, עם גישה מהירה, לגלאי תנועה ולקרני לייזר אין השפעה",
+    "Cards that cancel each other can be drawn together. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect":
+        "קלפים שמבטלים זה את זה יכולים לצאת יחד. למשל, עם גישה מהירה, לגלאי תנועה ולקרני לייזר אין השפעה",
     "Avoid": "להימנע",
     "Never draw them for the same heist": "לעולם לא לשלוף אותם לאותו שוד",
 

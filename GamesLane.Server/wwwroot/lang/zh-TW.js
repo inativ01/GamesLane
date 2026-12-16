@@ -1050,7 +1050,7 @@ TRANSLATIONS["zh-TW"] = {
     "The group chooses a player, whose hand beats every other hand of the same ranking at the reveal": "大家選出一位玩家，亮牌時對方的手牌勝過所有同牌型的其他手牌",
     "Mode": "模式",
     "Basic": "基本",
-    "The standard rules": "標準規則",
+    "No challenge or specialist cards": "沒有挑戰牌或專家牌",
     "Advanced": "進階",
     "With challenge and specialist cards: after a successful heist, a challenge card is added; after a failed one, a specialist card. Cards stay for the rest of the game":
         "加入挑戰卡和專家卡：搶案成功後加入一張挑戰卡；失敗後加入一張專家卡。這些卡會一直保留到遊戲結束",
@@ -1062,7 +1062,7 @@ TRANSLATIONS["zh-TW"] = {
         "您手中的鬼牌會被替換：請從兩張新牌中選一張。牌桌上的鬼牌會變成疊成一列的兩張牌；每手牌使用其中一張",
     "My hand's ranking": "我的手牌牌型",
     "Hidden": "隱藏",
-    "As in the original game: players work out their hands themselves": "與原版遊戲相同：玩家自行判斷自己的手牌",
+    "Players work out their hands themselves": "玩家自行判斷自己的手牌",
     "Shown": "顯示",
     "Each player sees the ranking their own cards make with the shared cards so far (e.g. Two pair), next to their cards":
         "每位玩家會在自己的牌旁邊看到自己的牌與目前公共牌組成的牌型（例如兩對）",
@@ -1071,8 +1071,8 @@ TRANSLATIONS["zh-TW"] = {
     "Specialist cards": "專家卡",
     "Cards that cancel each other": "互相抵銷的卡",
     "Allow": "允許",
-    "As in the original game. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect":
-        "與原版遊戲相同。例如有快速通道時，動態偵測器和雷射絆線沒有作用",
+    "Cards that cancel each other can be drawn together. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect":
+        "互相抵消的牌可以同時抽到。例如有快速通道時，動態偵測器和雷射絆線沒有作用",
     "Avoid": "避免",
     "Never draw them for the same heist": "同一次搶案中絕不同時抽到它們",
 

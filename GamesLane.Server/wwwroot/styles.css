@@ -438,6 +438,10 @@ button:not(.cell):disabled {
     margin-top: 0;
 }
 
+.dialog h2:focus {
+    outline: none;
+}
+
 .dialog h2 {
     margin: 0;
 }

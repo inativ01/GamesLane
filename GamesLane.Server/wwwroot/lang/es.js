@@ -1050,7 +1050,7 @@ TRANSLATIONS.es = {
     "The group chooses a player, whose hand beats every other hand of the same ranking at the reveal": "El grupo elige a un jugador cuya mano le gana, al revelar, a cualquier otra de la misma jugada",
     "Mode": "Modo",
     "Basic": "Básico",
-    "The standard rules": "Las reglas normales",
+    "No challenge or specialist cards": "Sin cartas de desafío ni de especialista",
     "Advanced": "Avanzado",
     "With challenge and specialist cards: after a successful heist, a challenge card is added; after a failed one, a specialist card. Cards stay for the rest of the game":
         "Con cartas de reto y de especialista: tras un golpe exitoso se agrega una carta de reto; tras uno fallido, una de especialista. Las cartas se quedan el resto del juego",
@@ -1062,7 +1062,7 @@ TRANSLATIONS.es = {
         "Un comodín en tu mano se cambia: elige una de dos cartas nuevas. Un comodín en la mesa se vuelve dos cartas apiladas en una columna; cada mano usa una de ellas",
     "My hand's ranking": "La jugada de mi mano",
     "Hidden": "Oculta",
-    "As in the original game: players work out their hands themselves": "Como en el juego original: cada jugador descubre su jugada por su cuenta",
+    "Players work out their hands themselves": "Cada jugador descubre su jugada por su cuenta",
     "Shown": "Visible",
     "Each player sees the ranking their own cards make with the shared cards so far (e.g. Two pair), next to their cards":
         "Cada jugador ve, junto a sus cartas, la jugada que forman con las cartas comunitarias hasta ahora (p. ej., Dos pares)",
@@ -1071,8 +1071,8 @@ TRANSLATIONS.es = {
     "Specialist cards": "Cartas de especialista",
     "Cards that cancel each other": "Cartas que se anulan entre sí",
     "Allow": "Permitir",
-    "As in the original game. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect":
-        "Como en el juego original. P. ej., con Acceso rápido, Detector de movimiento y Rayos láser no tienen efecto",
+    "Cards that cancel each other can be drawn together. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect":
+        "Las cartas que se anulan entre sí pueden salir juntas. P. ej., con Acceso rápido, Detector de movimiento y Rayos láser no tienen efecto",
     "Avoid": "Evitar",
     "Never draw them for the same heist": "Nunca sacarlas para el mismo golpe",
 
