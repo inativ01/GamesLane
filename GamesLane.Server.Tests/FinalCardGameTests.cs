@@ -195,13 +195,15 @@ public class FinalCardGameTests
     }
 
     [Fact]
-    public void With_the_option_every_card_drawn_until_a_playable_one_is_marked()
+    public void With_the_option_every_card_drawn_until_a_playable_one_is_marked_until_a_card_is_played()
     {
         var game = Deal(new FinalCardRules(DrawUntilPlayable: true), "R5", "G1 G2 R3", "B1 B2 B3 B4 B6 B7 B8", Reds);
 
         Assert.True(game.TryDraw(0, out var error), error);
 
         Assert.Equal([Card("G1"), Card("G2"), Card("R3")], game.DrawnCards(0));
+        Assert.True(game.TryPlay(0, Card("R3"), null, out error), error);
+        Assert.Empty(game.DrawnCards(0));
     }
 
     [Fact]

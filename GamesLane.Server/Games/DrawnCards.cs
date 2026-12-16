@@ -72,6 +72,13 @@ public sealed class DrawnCards<T> where T : notnull
         }
     }
 
+    /// <summary>Unmarks every card of <paramref name="player"/> (once they play, in a game where playing ends drawing).</summary>
+    public void Clear(int player)
+    {
+        _cards.Remove(player);
+        _othersActed.Remove(player);
+    }
+
     /// <summary>Unmarks every card, for a new deal.</summary>
     public void Clear()
     {

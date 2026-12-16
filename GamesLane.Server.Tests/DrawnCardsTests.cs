@@ -56,6 +56,10 @@ public class DrawnCardsTests
         Assert.Equal(["R7", "B2"], drawn.In(0, ["B2", "R7", "G1"]));
         drawn.Remove(0, "R7");
         Assert.Equal(["R7", "B2"], drawn.Of(0));
+        drawn.Add(1, "Q♠");
+        drawn.Clear(0);
+        Assert.Empty(drawn.Of(0));
+        Assert.Equal(["Q♠"], drawn.Of(1));
         drawn.Clear();
         Assert.Empty(drawn.Of(0));
     }

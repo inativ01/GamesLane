@@ -137,6 +137,7 @@ public partial class DominoesGame : IDominoesGame
         }
 
         _hands[player].Remove(tile);
+        _drawnTiles.Clear(player);
         Lay(tile, target);
 
         var points = Rules.Style == DominoesStyle.AllFives ? FivesPoints() : 0;

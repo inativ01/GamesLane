@@ -197,7 +197,7 @@ public class FinalCardGame : IFinalCardGame
         var inStar = _starColor is { } run && (card.Color == run || card.Value == FinalCardValue.Star);
         BeginAction();
         hand.RemoveAt(index);
-        _drawnCards.Remove(player, card);
+        _drawnCards.Clear(player);
         _discard.Add(card);
         if (card.Value is not (FinalCardValue.DrawThree or FinalCardValue.BreakThree))
         {
