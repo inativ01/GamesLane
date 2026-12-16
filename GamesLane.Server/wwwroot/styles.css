@@ -5766,6 +5766,184 @@ main.final-card {
     display: none;
 }
 
+.tv-corner {
+    display: none;
+}
+
+/* A TV: the felt of Final Card, Yaniv and Rummy takes all the height under the status bar; the players are not in a
+   table at the bottom (Rummy's are in a column at the start of the screen, a quarter of it wide, as in Hearts), but
+   beside the piles, as blocks of two lines (see tvPlayerSides in common.js). */
+html.tv-display body:has(:is(main.final-card, main.yaniv, main.rummy) #game-screen:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+html.tv-display :is(main.final-card, main.yaniv, main.rummy):has(#game-screen:not([hidden])) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    padding-bottom: 0.4rem;
+}
+
+html.tv-display :is(main.final-card, main.yaniv, main.rummy) > #session,
+html.tv-display :is(main.final-card, main.yaniv) #game-screen:not([hidden]),
+html.tv-display :is(main.final-card, main.yaniv) .rp-top {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    margin-block: 0;
+}
+
+html.tv-display :is(main.final-card, main.yaniv, main.rummy) > #session[hidden] {
+    display: none;
+}
+
+html.tv-display :is(main.final-card, main.yaniv) #game-screen > :not(.rp-top) {
+    display: none;
+}
+
+html.tv-display :is(main.final-card, main.yaniv) .rp-top {
+    position: relative;
+}
+
+html.tv-display .tv-corner {
+    display: block;
+    position: absolute;
+    inset-block-start: 0.6rem;
+    inset-inline-start: 0.9rem;
+    z-index: 1;
+    color: #e9f2ea;
+    font-size: 1.8vw;
+    font-weight: 700;
+}
+
+html.tv-display .final-card-piles,
+html.tv-display .yaniv-piles {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 0;
+    direction: inherit;
+}
+
+html.tv-display .final-card-message,
+html.tv-display .yaniv-message {
+    margin-block: 0.4rem 0.2rem;
+}
+
+html.tv-display .yaniv-pile-cards {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    direction: ltr;
+}
+
+html.tv-display .final-card-pile .card,
+html.tv-display .yaniv-pile .card {
+    font-size: calc(10.4vh * var(--card-fit, 1));
+}
+
+html.tv-display .final-card-pile,
+html.tv-display .yaniv-pile {
+    font-size: 1.5vw;
+}
+
+.tv-side {
+    position: relative;
+    align-self: stretch;
+}
+
+.tv-side ol {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 19.8vw;
+    justify-content: start;
+    align-content: center;
+    gap: 0.5vw;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: hidden;
+    font-size: 1.5vw;
+}
+
+.tv-player {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    padding: 0.35em 0.7em;
+    border-radius: 0.6em;
+    background: rgba(0, 0, 0, 0.25);
+    color: #e9f2ea;
+    white-space: nowrap;
+}
+
+.tv-player.turn {
+    background: rgba(230, 169, 60, 0.35);
+    box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.tv-player.faded {
+    opacity: 0.65;
+}
+
+.tv-player-name,
+.tv-player-stats {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.tv-player-name {
+    font-weight: 600;
+}
+
+.tv-player-stats {
+    justify-content: space-between;
+    gap: 1.2em;
+    font-weight: 700;
+}
+
+/* Rummy: the players' column and the table, the table all the way to the bottom. */
+html.tv-display main.rummy #game-screen:not([hidden]) {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: 1fr 3fr;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0.75rem;
+    min-height: 0;
+}
+
+html.tv-display main.rummy #game-screen > .rp-top {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    margin: 0;
+}
+
+html.tv-display main.rummy #game-screen > .rp-table {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    margin: 0;
+}
+
+html.tv-display main.rummy #game-screen > :not(.rp-top):not(.rp-table) {
+    display: none;
+}
+
 .final-card-pile-cards {
     display: flex;
     align-items: center;
@@ -6109,12 +6287,20 @@ html.tv-display main.spades #game-screen > :not(.rp-top):not(.rp-table) {
     grid-column: 1;
 }
 
-html.tv-display main.hearts .rp-players li,
-html.tv-display main.spades .rp-players li {
+html.tv-display main:is(.hearts, .spades, .rummy) .rp-players li {
     flex-wrap: wrap;
 }
 
-html.tv-display main.spades .rp-players li > :first-child {
+/* Rummy: the cards at the start of the second line and the points at its end. */
+html.tv-display main.rummy .rp-end {
+    justify-content: space-between;
+}
+
+html.tv-display main.rummy .rp-count {
+    margin-inline-start: 0;
+}
+
+html.tv-display main:is(.spades, .rummy) .rp-players li > :first-child {
     flex: 1 1 100%;
 }
 
@@ -6764,12 +6950,20 @@ main.spit {
     display: contents;
 }
 
-/* A landscape screen: a player's name on one line and their cards (and call) on the next are beside their piles, at the
-   screen's start (at its end in a right-to-left language), with the same room on the other side to keep the piles
+/* A landscape screen: a player's name on one line and their cards (and call) on the next are at the screen's start (at
+   its end in a right-to-left language), beside their piles, with the same room on the other side to keep the piles
    centred. */
 @media (orientation: landscape) {
+    .spit-table {
+        padding-inline: 0.8rem;
+    }
+
+    .spit-side {
+        align-self: stretch;
+    }
+
     .spit-player {
-        --spit-head: 9rem;
+        --spit-head: 10rem;
         flex-direction: row;
         gap: 1rem;
     }
@@ -6789,6 +6983,10 @@ main.spit {
         gap: 0.2rem;
     }
 
+    .spit-row {
+        flex: 1;
+    }
+
     .spit-sub {
         display: flex;
         flex-wrap: wrap;
@@ -6802,7 +7000,6 @@ main.spit {
 
     [dir="rtl"] .spit-head {
         order: 1;
-        align-items: flex-end;
     }
 }
 

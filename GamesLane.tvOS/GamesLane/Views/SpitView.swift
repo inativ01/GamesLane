@@ -57,7 +57,7 @@ private struct SpitBoard: View {
 
     // A player's side: their name and cards (and call) beside their piles, as the page does on a landscape screen.
     private func side(_ spit: SpitTexts, _ player: SpitState.Player) -> some View {
-        let head = VStack(alignment: texts.isRightToLeft ? .trailing : .leading, spacing: 8) {
+        let head = VStack(alignment: .leading, spacing: 8) {
             SeatLabel(seat: state.seat(player.seat), fallback: spit.name(player.seat), texts: texts, server: server, size: 36).bold()
             HStack(spacing: 12) {
                 Text(texts.cards("{n} cards", player.cards, ["n": player.cards])).opacity(0.85)

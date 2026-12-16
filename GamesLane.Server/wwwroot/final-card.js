@@ -197,8 +197,18 @@ function canDraw(game, seat) {
 // cards they hold (their place once finished in a pyramid), the player to play outlined. Up to 5 go on the right; with
 // more, they are split evenly between the right and the left.
 const SIDE_PLAYERS = 5;
+// Where a card flies to or from: the players' table, or on a TV, which has none, the players beside the piles.
+const PLAYERS_LIST = tvDisplay ? "final-card-piles" : "final-card-players";
 
 function pileSides(game, state, view) {
+    if (tvDisplay) {
+        return tvPlayerSides(game.players.map((p) => tvPlayerPill(state, view, p.seat, {
+            tags: p.protected ? [el("span", null, "🛡")] : [],
+            cards: p.finished !== null ? `🏁 ${p.finished}` : cardCountText(p.cardCount),
+            points: game.end === "Score" ? t("{n} points", { n: p.score }) : null,
+            turn: game.phase === "Playing" && game.turn === p.seat,
+        })));
+    }
     const items = game.players.filter((p) => !view.isMe(p.seat)).map((p) => {
         const item = el("li", null, seatLabel(state, p.seat, view));
         item.dir = "auto";
@@ -252,7 +262,7 @@ function renderPiles(game, state, view) {
     const top = finalCard(game.topCard, game.color);
     const open = pile(top, t("Open pile"), cardName(game.topCard));
     open.disabled = true;
-    const from = played.at > -Infinity ? seatSpot(view, played.seat, "final-card-hands", "final-card-players") : null;
+    const from = played.at > -Infinity ? seatSpot(view, played.seat, "final-card-hands", PLAYERS_LIST) : null;
     const [left, right] = pileSides(game, state, view);
     $("final-card-piles").replaceChildren(left, el("div", "final-card-pile-cards", closed, open), right);
     fitPileSides();
@@ -288,7 +298,7 @@ function noticeEvents(game, state, view) {
 // After the page is drawn: the card drawn flies from the draw pile to its player.
 function showDraw(view) {
     if (drawnBy === null) return;
-    flyCard(document.querySelector("#final-card-piles .final-card-pile"), seatSpot(view, drawnBy, "final-card-hands", "final-card-players"));
+    flyCard(document.querySelector("#final-card-piles .final-card-pile"), seatSpot(view, drawnBy, "final-card-hands", PLAYERS_LIST));
     drawnBy = null;
 }
 
@@ -461,6 +471,7 @@ const page = startSessionPage("FinalCard", (game, state, view) => {
         .map((hand) => handPanel(game, state, view, hand)));
     const shown = !view.isPlayer || tableShown();
     $("final-card-hand-number").textContent = t("Hand {n}", { n: game.handNumber });
+    $("tv-corner").textContent = t("Hand {n}", { n: game.handNumber });
     $("final-card-toggle-table").hidden = !view.isPlayer;
     $("final-card-toggle-table").textContent = t(shown ? "Hide table" : "Show table");
     $("final-card-table-body").hidden = !shown;

@@ -1344,7 +1344,6 @@ TRANSLATIONS.he = {
     "{name}'s time ran out": "הזמן של {name} נגמר",
     "Deck: {n}": "בחפיסה: {n}",
     "First play: {n} of {total} points": "הנחה ראשונה: {n} מתוך {total} נקודות",
-    "Not opened": "בלי הנחה ראשונה",
     "Discard pile": "הערימה הפתוחה",
     "New set": "סדרה חדשה",
     "No sets on the table yet": "עדיין אין סדרות על השולחן",

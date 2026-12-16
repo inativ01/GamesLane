@@ -1344,7 +1344,6 @@ TRANSLATIONS["zh-TW"] = {
     "{name}'s time ran out": "{name} 的時間用完了",
     "Deck: {n}": "牌堆：{n}",
     "First play: {n} of {total} points": "首次出牌：{n} / {total} 分",
-    "Not opened": "未首次出牌",
     "Discard pile": "明牌堆",
     "New set": "新牌組",
     "No sets on the table yet": "桌上還沒有牌組",

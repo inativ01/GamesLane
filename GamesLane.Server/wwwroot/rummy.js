@@ -392,15 +392,13 @@ function renderResult(game, state, view) {
     }))) : []));
 }
 
-// The players' table: its head (the round and the target, or One round), then a line per player: whether they have made
-// their first play, their cards and score, the player to play outlined.
+// The players' table: its head (the round and the target, or One round), then a line per player: their cards and score,
+// the player to play outlined.
 function renderScores(game, state, view) {
     const head = [t("Round {n}", { n: game.roundNumber }), game.target ? t("To {n} points", { n: game.target }) : t("One round")].join(" · ");
-    const opening = game.opening > 0 || game.openingRequiresRun;
     renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS, head, game.players.map((p) => {
-        const item = el("li", null, el("span", "rp-start", seatLabel(state, p.seat, view),
-            ...(opening && !p.opened ? [el("span", "rp-tag", t("Not opened"))] : [])),
-            el("span", "rp-end", el("span", "rp-count", `🂠 ${p.cardCount}`), el("strong", "trick-player-score", t("{n} points", { n: p.score }))));
+        const item = el("li", null, el("span", "rp-start", seatLabel(state, p.seat, view)),
+            el("span", "rp-end", el("span", "rp-count", tvDisplay ? cardCountText(p.cardCount) : `🂠 ${p.cardCount}`), el("strong", "trick-player-score", t("{n} points", { n: p.score }))));
         item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
         return item;
     }));
@@ -468,8 +466,11 @@ function fitRummy() {
     if (screen.hidden) return;
     const bottom = screen.querySelector(".rummy-hand") ?? $("rummy-scores");
     const rows = [$("rummy-piles"), $("rummy-table"), ...screen.querySelectorAll(".rummy-hand-cards")];
-    shrinkToFit(screen, "--rummy-fit", () => rows.every((row) => row.scrollWidth <= row.clientWidth + 1)
-        && bottom.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4, tvDisplay ? RUMMY_TV_MIN_FIT : RUMMY_MIN_FIT);
+    // On a TV the table fills the part of the screen beside the players' column, and must fit in it.
+    const top = screen.querySelector(".rp-top");
+    const fitsHeight = () => tvDisplay ? top.scrollHeight <= top.clientHeight + 1 : bottom.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4;
+    shrinkToFit(screen, "--rummy-fit", () => rows.every((row) => row.scrollWidth <= row.clientWidth + 1) && fitsHeight(),
+        tvDisplay ? RUMMY_TV_MIN_FIT : RUMMY_MIN_FIT);
 }
 
 addFitter(fitRummyButtons);

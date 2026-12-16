@@ -1344,7 +1344,6 @@ TRANSLATIONS.es = {
     "{name}'s time ran out": "Se acabó el tiempo de {name}",
     "Deck: {n}": "Mazo: {n}",
     "First play: {n} of {total} points": "Primera jugada: {n} de {total} puntos",
-    "Not opened": "Sin abrir",
     "Discard pile": "Montón abierto",
     "New set": "Nueva combinación",
     "No sets on the table yet": "Todavía no hay combinaciones en la mesa",

@@ -202,7 +202,8 @@ final class CardGamesTests: XCTestCase {
         XCTAssertEqual(try finalCard(["phase": "GameOver", "winner": 0]).status, "🏆 Ada wins!")
         XCTAssertEqual(try finalCard(["phase": "HandOver", "lastResult": ["seat": 1, "points": 30]]).status,
                        "🏁 Ben wins hand 1 and scores 30 points")
-        XCTAssertEqual(try finalCard().sides.right.map(\.seat), [0, 1])
+        XCTAssertEqual(try finalCard().sides.start.map(\.seat), [0, 1])
+        XCTAssertTrue(try finalCard().sides.end.isEmpty)
     }
 
     private func yaniv(_ changes: [String: Any] = [:]) throws -> YanivTexts {

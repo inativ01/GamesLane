@@ -1344,7 +1344,6 @@ TRANSLATIONS.fr = {
     "{name}'s time ran out": "Le temps de {name} est écoulé",
     "Deck: {n}": "Talon : {n}",
     "First play: {n} of {total} points": "Première pose : {n} sur {total} points",
-    "Not opened": "Pas encore posé",
     "Discard pile": "Tas ouvert",
     "New set": "Nouvelle combinaison",
     "No sets on the table yet": "Aucune combinaison sur la table pour l'instant",

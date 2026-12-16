@@ -1868,6 +1868,30 @@ function seatSpot(view, seat, handsId, listId) {
     return shown ? shown.getBoundingClientRect() : new DOMRect(innerWidth / 2 - 30, -90, 60, 90);
 }
 
+// "7 cards", or "1 card".
+const cardCountText = (n) => n === 1 ? t("1 card") : t("{n} cards", { n });
+
+// On a TV, the players are not in a table: each is a block of two lines beside the piles, with the player and their tags
+// on the first line and the cards (at the line's start) and the points (at its end) on the second (see tvPlayerSides).
+function tvPlayerPill(state, view, player, { tags = [], cards, points = null, turn = false, faded = false }) {
+    const stats = el("div", "tv-player-stats", el("span", null, cards));
+    if (points !== null) stats.append(el("strong", null, points));
+    const item = el("li", `tv-player${turn ? " turn" : ""}${faded ? " faded" : ""}`,
+        el("div", "tv-player-name", seatLabel(state, player, view), ...tags), stats);
+    item.dataset.seat = String(player);
+    return item;
+}
+
+// The players' blocks in the two columns beside the piles: all in the first, at the start of the screen (its end in a
+// right-to-left language), or, when there are too many, the second half in the other, next to the piles.
+const TV_SIDE_PLAYERS = 5;
+
+function tvPlayerSides(pills) {
+    const start = pills.length > TV_SIDE_PLAYERS ? pills.slice(0, Math.ceil(pills.length / 2)) : pills;
+    const side = (list) => el("div", "tv-side", el("ol", null, ...list));
+    return [side(start), side(pills.slice(start.length))];
+}
+
 // Each suit has its own color (see .card.hearts … in styles.css).
 const SUIT_CLASSES = { "♥": "hearts", "♣": "clubs", "♦": "diamonds", "♠": "spades" };
 

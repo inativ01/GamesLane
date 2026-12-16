@@ -1,8 +1,12 @@
 import SwiftUI
 
-/// Yaniv as observers see it on the page (yaniv.js): on the felt, the closed pile and the open pile's top card, the last
-/// turn and the Yaniv call, and after a round every player's hand with its score and points; then the players' table.
+/// Yaniv as observers see it on the page on a TV (yaniv.js): on the felt, the round at the top, at the screen's start, the
+/// closed pile and the open pile's top card with the players beside them (the player to play outlined), the last turn
+/// and the Yaniv call, and after a round every player's hand with its score and points.
 struct YanivView: View {
+    /// The card sizes to try, the largest first: the first whose felt fits the screen's height is shown.
+    static let sizes: [CGFloat] = Array(stride(from: 112, through: 40, by: -4))
+
     let game: YanivState
     let state: SessionState
     let texts: Texts
@@ -10,56 +14,73 @@ struct YanivView: View {
 
     var body: some View {
         let yaniv = YanivTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(yaniv.status))) {
-            VStack(spacing: 22) {
-                VStack(spacing: 18) {
-                    piles
-                    if !yaniv.message.isEmpty {
-                        Text(yaniv.message).font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.feltInk)
-                            .multilineTextAlignment(.center)
-                    }
-                    if game.phase != "Playing", let result = game.lastResult {
-                        results(yaniv, result)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .felt()
-                PlayersTable(head: yaniv.round, count: game.players.count) {
-                    ForEach(game.players, id: \.seat) { player in
-                        PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat, faded: player.isOut) {
-                            SeatLabel(seat: state.seat(player.seat), fallback: yaniv.name(player.seat), texts: texts, server: server, size: 36)
-                            if game.caller == player.seat && game.phase == "Playing" {
-                                Tag(text: texts.t("Yaniv!"), kind: .yaniv)
-                            }
-                            if player.isOut {
-                                Tag(text: texts.t("Out"), kind: .poor)
-                            }
-                        } end: {
-                            Text("🂠 \(player.cardCount)").foregroundStyle(Theme.muted)
-                            Text(texts.t("{n} points", ["n": player.score])).bold()
-                        }
-                    }
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(yaniv.status)), contentFillsAvailableHeight: true) {
+            ViewThatFits {
+                ForEach(Self.sizes, id: \.self) { size in
+                    table(yaniv, cardSize: size)
                 }
             }
             .animation(.easeInOut(duration: 0.3), value: game)
         }
     }
 
-    private var piles: some View {
+    private func table(_ yaniv: YanivTexts, cardSize: CGFloat) -> some View {
+        let rtl = texts.isRightToLeft
+        let sides = TVSides.split(game.players)
+        return VStack(spacing: 18) {
+            PlayersBesidePiles(rtl: rtl) {
+                piles(cardSize: cardSize)
+            } start: {
+                ForEach(sides.start, id: \.seat) { pill(yaniv, $0) }
+            } end: {
+                ForEach(sides.end, id: \.seat) { pill(yaniv, $0) }
+            }
+            .frame(maxHeight: .infinity)
+            if !yaniv.message.isEmpty {
+                Text(yaniv.message).font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.feltInk)
+                    .multilineTextAlignment(.center)
+            }
+            if game.phase != "Playing", let result = game.lastResult {
+                results(yaniv, result)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .topLeading) {
+            Text(yaniv.round).font(.system(size: 34, weight: .bold)).foregroundStyle(Color.feltInk)
+        }
+        .felt()
+        .frame(maxHeight: .infinity)
+    }
+
+    // A player beside the piles: icon and name, Yaniv once called, Out, the cards in hand and the points.
+    private func pill(_ yaniv: YanivTexts, _ player: YanivState.Player) -> some View {
+        TVPlayerPill(state: state, seat: player.seat, fallback: yaniv.name(player.seat), texts: texts, server: server,
+                     cards: texts.cards("{n} cards", player.cardCount, ["n": player.cardCount]), points: texts.t("{n} points", ["n": player.score]),
+                     turn: game.phase == "Playing" && game.turn == player.seat, faded: player.isOut) {
+            if game.caller == player.seat && game.phase == "Playing" {
+                Tag(text: texts.t("Yaniv!"), kind: .yaniv)
+            }
+            if player.isOut {
+                Tag(text: texts.t("Out"), kind: .poor)
+            }
+        }
+    }
+
+    private func piles(cardSize: CGFloat) -> some View {
         HStack(spacing: 40) {
             VStack(spacing: 10) {
-                CardView(text: nil, size: 64)
+                CardView(text: nil, size: cardSize)
                 Text(String(game.closedPile))
             }
             VStack(spacing: 10) {
                 if let top = game.openTop {
-                    CardView(text: top, size: 64)
+                    CardView(text: top, size: cardSize)
                         .id(top)
                         .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .identity))
                 } else {
-                    RoundedRectangle(cornerRadius: 0.3 * 64)
+                    RoundedRectangle(cornerRadius: 0.3 * cardSize)
                         .strokeBorder(Color.white.opacity(0.35), lineWidth: 2)
-                        .frame(width: 2.6 * 64, height: 3.9 * 64)
+                        .frame(width: 2.6 * cardSize, height: 3.9 * cardSize)
                 }
                 Text(texts.t("Open pile"))
             }

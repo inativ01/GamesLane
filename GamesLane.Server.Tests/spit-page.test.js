@@ -29,8 +29,8 @@ test("the Spit table fitter sizes the table to the width inside its padding and 
             setProperty(_name, value) { fit = Number(value); },
         },
         children: [
-            { getBoundingClientRect: () => ({ width: 100 * fit }) },
-            { getBoundingClientRect: () => ({ width: 500 * fit }) },
+            { get scrollWidth() { return 100 * fit; } },
+            { get scrollWidth() { return 500 * fit; } },
         ],
         getBoundingClientRect() { return { bottom: 400 * fit }; },
     };
