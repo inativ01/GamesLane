@@ -158,7 +158,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 - Tap cards of one number, then **Select** to throw them, or **Pass**. When you start a round, tapping a card picks all your cards of that number (tap a picked card to throw fewer); otherwise it picks as many as are needed.
 - When it is your turn, your hand's box turns light gold with a glowing border, and the status bar says what to do.
-- In the exchange, the poorer player confirms with **Give these cards**; the richer player taps the cards to give, then **Give**.
+- In the exchange, the poorer player confirms with **Give these cards**; the richer player taps the cards to give, then **Give**. The cards you receive are marked with a gold star until your next move.
 - During the exchange, a watcher can **Ask to join**; any player can **Accept** (choosing the newcomer's place) or **Decline**.
 - **Read throws aloud**, on a screen without a seat such as a TV, says each throw out loud.
 
@@ -171,7 +171,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 ### Final Card
 
 - On your turn, your hand's box turns light gold with a glowing border. Tap a card to play it; the cards you cannot play are greyed, with only the large suit shape in the middle keeping its color. A Change Color asks for the color.
-- To draw, tap the draw pile or **Draw a card** (**Draw N cards** for cards you must draw), orange whenever you can draw. If the card can be played, play it or tap **Keep the card**. Every card you draw, for any reason, is marked with a gold star until you play it or your next turn comes; in the US style, a card you drew that you can play right now is also outlined.
+- To draw, tap the draw pile or **Draw a card** (**Draw N cards** for cards you must draw), orange whenever you can draw. If the card can be played, play it or tap **Keep the card**. Every card you draw, for any reason, is marked with a gold star until you play it or make your next move; in the US style, a card you drew that you can play right now is also outlined.
 - **Final Card!** is always under your cards: one tap protects you and catches the others, when either applies.
 - Beside the piles: the other players and the cards each one holds (🛡 when protected), the player to play outlined. Up to 5 are on the right; with more, they are split between the right and the left. When a name does not fit, only the icons show.
 - **Challenge!** appears when you can challenge a Change Color +4, and **Close Star** during a Star.
@@ -179,14 +179,14 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Yaniv
 
-- Tap the cards to discard (outlined in red if they cannot go together), then tap the pile to take a card from.
+- Tap the cards to discard (outlined in red if they cannot go together), then tap the pile to take a card from. The card you take is marked with a gold star until your next move.
 - **Yaniv!** appears next to your hand score when it is 7 or less. After a Yaniv call, **Assaf!** keeps your hand as it is.
 - In a public game, the turn of a player who is away is skipped by itself.
 
 ### Hearts
 
 - To pass, tap 3 cards and **Pass 3 cards**; the status bar says to whom. The cards you pass then leave your hand.
-- The cards you receive are outlined in green until you play your first card.
+- The cards you receive are marked with a gold star until your next move.
 - On your turn, tap a card to play it; the cards you cannot play are greyed.
 
 ### Spades
@@ -197,14 +197,14 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 ### Dominoes
 
 - On your turn, tap a tile to play it; the tiles you cannot play are greyed. When it fits in more than one place, tap a highlighted tile or its arrow. You can also drag a tile onto the tile to connect to.
-- When you cannot play, **Draw a tile** or **Pass**.
+- When you cannot play, **Draw a tile** or **Pass**. Each tile you draw is marked with a gold star until you play it or make your next move.
 - In All Fives, the board shows the current sum of the open ends.
 
 ### Rummy
 
 - Rummy uses your card style. The cards of each set on the table overlap, each showing its corner (rank and suit), and the last one in full; your hand overlaps the same way.
 - The **First meld** option can require your first play to include a run, as well as meeting the **First play** points requirement.
-- The last card you draw is marked with a gold star until your next turn.
+- Every card you draw or take is marked with a gold star until you play it or make your next move.
 - On your turn, drag a card from your hand to a set (or an empty part of the table to start a new set), or drag a card on the table to another set. You can also tap a card to pick it up (it is raised), then tap a set, **New set**, or your hand (for a card you played this turn) to put it there. Tap the picked card again to put it down.
 - **Classic:** first tap the deck or the discard pile (both outlined in gold) to draw. To end your turn, pick a card from your hand and tap the discard pile (it then says **Discard** and the card), or drag the card onto the discard pile.
 - Everyone, a TV too, sees your changes as you make them: the cards you played this turn are outlined in gold, and sets that are not complete yet in red. Above the table: the cards left in the deck, your first play's points so far, and the turn timer, which turns red in its last 10 seconds. The status bar and the players' table at the bottom show whose turn it is; the players' table also shows each player's cards and score.
@@ -220,7 +220,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - At the start of your turn, tap the stock or the discard pile to draw. Then select cards to meld and discard one card to end your turn. Your cards can be selected only after you draw, except red threes to replace.
 - **Taking the discard pile:** its top card goes into your hand, selected, and the rest of the pile waits face down at the end of your hand. Meld the top card with cards from your hand: with a natural pair of its rank when the pile is frozen, before your team has melded, and always in Modern American. To open, select the top card's meld together with enough other melds from your hand and meld them all at once: a meld below your team's minimum is refused, and your cards stay selected so you can add more. In Modern American, open from your hand before melding the top card. Only the top card and cards from your hand count toward the minimum. While you take the pile, everyone sees only its rest, face down. Then the rest of the pile turns face up in your hand, each new card with a gold star. If you cannot, tap **Undo**: your hand, your team's melds and the pile go back as they were, and you can draw from the stock. Other players see that you are taking the pile. Multiple melds can count toward the opening minimum together. When prompted, choose which selected or existing meld receives the selected wild cards; when they can be shared between melds, choose a meld for each.
 - The page has three parts, as in Rummy: the top table (the stock and the discard pile, each with its number of cards, **Frozen** under a frozen discard pile, and after a round each team's points), your hand, which glows on your turn, with the turn's buttons, and the bottom table (the round and the target, then for each team its players with their cards, its score, its red 3's and its melds, and the game options), which you can hide or show. Every meld shows its number of cards (×5). A complete canasta is highlighted and shows as one card on a pile: a red card on top for a natural canasta, a black one for a mixed canasta. The other melds show their cards overlapping, the closest to a canasta first. On a TV, the melds' cards are as large as fit the screen. Your hand is private. Everyone sees the teams' melds, scores and discard pile; a TV shows the top and bottom tables only, with no hand.
-- Newly drawn cards are marked with a gold star.
+- Every card you draw or take, red-three replacements included, is marked with a gold star until you play it or make your next move.
 
 ### Speed
 

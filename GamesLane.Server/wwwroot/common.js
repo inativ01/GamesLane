@@ -1839,6 +1839,18 @@ function flyFrom(element, from, age = 0, duration = 450) {
     ], { duration, delay: -age, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" });
 }
 
+// Tells, card by card in the hand's order, whether a card is one the player drew, took or was given (`drawn`, from the
+// server's private hand; of identical cards, as many as it lists): the pages mark those with a star (class just-drawn).
+function drawnMarker(drawn) {
+    const left = [...(drawn ?? [])];
+    return (card) => {
+        const index = left.indexOf(card);
+        if (index < 0) return false;
+        left.splice(index, 1);
+        return true;
+    };
+}
+
 // A card (face down unless `face` is given) flying from one place to another (elements or rectangles on the screen) and
 // vanishing there, e.g. a card drawn from the pile to a player.
 function flyCard(from, to, face = cardElement()) {

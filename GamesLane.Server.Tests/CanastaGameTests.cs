@@ -41,6 +41,40 @@ public class CanastaGameTests
     }
 
     [Fact]
+    public void The_cards_drawn_are_marked_until_the_player_acts_after_the_other_player()
+    {
+        var game = new CanastaGame(2, shuffle: _ => { });
+        var first = game.Turn;
+        var dealt = game.Hand(first).ToList();
+        DrawWithRedThrees(game);
+        var drawn = game.Hand(first).Except(dealt).ToList();
+        Assert.NotEmpty(drawn);
+        Assert.Equal(drawn.OrderBy(c => c.ToString()), game.DrawnCards(first).OrderBy(c => c.ToString()));
+        Assert.True(game.TryDiscard(first, game.Hand(first).First(dealt.Contains), out var error), error);
+
+        var second = game.Turn;
+        var secondDealt = game.Hand(second).ToList();
+        DrawWithRedThrees(game);
+        Assert.True(game.TryDiscard(second, game.Hand(second).First(secondDealt.Contains), out error), error);
+        Assert.Equal(drawn.OrderBy(c => c.ToString()), game.DrawnCards(first).OrderBy(c => c.ToString()));
+
+        DrawWithRedThrees(game);
+        Assert.Empty(drawn.Intersect(game.DrawnCards(first)));
+        Assert.NotEmpty(game.DrawnCards(first));
+    }
+
+    private static void DrawWithRedThrees(CanastaGame game)
+    {
+        var player = game.Turn;
+        while (game.CanPlayRedThree(player))
+        {
+            Assert.True(game.TryPlayRedThree(player, game.Hand(player).First(card => card.IsRedThree), out var playError), playError);
+        }
+
+        Assert.True(game.TryDraw(player, out var error), error);
+    }
+
+    [Fact]
     public void A_red_three_in_the_initial_hand_must_be_played_before_drawing()
     {
         var game = PreparedGame(

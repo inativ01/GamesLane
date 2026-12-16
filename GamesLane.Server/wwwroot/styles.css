@@ -6456,11 +6456,6 @@ html.tv-display .trick-table.names-above .trick-place:is(.trick-left, .trick-rig
     text-align: center;
 }
 
-/* Hearts: the cards received, outlined in green until the first card of the hand is played. */
-.trick-hand .card.received {
-    box-shadow: 0 0 0 3px #2f9e55, 0 4px 10px rgba(0, 0, 0, 0.3);
-}
-
 /* After a hand: a line per player (or team), with tags and the points. */
 .trick-result {
     display: grid;
@@ -6797,9 +6792,14 @@ button.domino-button:not(:disabled):hover {
     padding: calc(var(--rummy-foot-fit, 1) * 0.5rem) calc(var(--rummy-foot-room) * 0.8rem);
 }
 
-/* A card drawn: a star in the corner, the same on every game's cards (no smaller than on Canasta's small cards). */
+/* A card (or tile) drawn, taken or received: a star in the corner, the same in every game, sized with the card and
+   never smaller than 1.1rem. */
+.domino.just-drawn {
+    position: relative;
+}
+
 .card.just-drawn::after,
-.card.rummy-drawn::after {
+.domino.just-drawn::after {
     content: "★";
     position: absolute;
     bottom: 0.2em;

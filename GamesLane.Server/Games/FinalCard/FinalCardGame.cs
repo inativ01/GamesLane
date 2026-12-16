@@ -1,5 +1,3 @@
-using GamesLane.Server.Sessions;
-
 namespace GamesLane.Server.Games.FinalCard;
 
 /// <summary>
@@ -20,12 +18,7 @@ public class FinalCardGame : IFinalCardGame
     private readonly List<int> _ranking = [];
     private readonly List<FinalCardEvent> _events = [];
 
-    // The cards each player has drawn since their last turn began, until they play them. They only mark the cards, so they
-    // are not saved (a game loaded from a save has none, until it needs them).
-    [NotSaved]
-    private List<FinalCardCard>[]? _drawn;
-
-    private List<FinalCardCard>[] _drawnCards => _drawn ??= [.. Enumerable.Range(0, Players).Select(_ => new List<FinalCardCard>())];
+    private readonly DrawnCards<FinalCardCard> _drawnCards = new();
 
     // Whether the turn passed while a player still had penalty cards to draw: the player to play then waits for them.
     private bool _turnHeld;
@@ -99,7 +92,7 @@ public class FinalCardGame : IFinalCardGame
     public FinalCardCard? DrawnCard { get; private set; }
 
     /// <inheritdoc />
-    public IReadOnlyList<FinalCardCard> DrawnCards(int player) => _drawnCards[player];
+    public IReadOnlyList<FinalCardCard> DrawnCards(int player) => _drawnCards.Of(player);
 
     /// <inheritdoc />
     public FinalCardColor? StarColor => _starColor;
@@ -204,7 +197,7 @@ public class FinalCardGame : IFinalCardGame
         var inStar = _starColor is { } run && (card.Color == run || card.Value == FinalCardValue.Star);
         BeginAction();
         hand.RemoveAt(index);
-        _drawnCards[player].Remove(card);
+        _drawnCards.Remove(player, card);
         _discard.Add(card);
         if (card.Value is not (FinalCardValue.DrawThree or FinalCardValue.BreakThree))
         {
@@ -276,6 +269,7 @@ public class FinalCardGame : IFinalCardGame
         CheckPlayer(player);
         if (Phase == FinalCardPhase.Playing && _penaltyCards[player] > 0)
         {
+            _drawnCards.Acting(player);
             Actions++;
             _events.Clear();
             _events.Add(new FinalCardEvent(player, FinalCardEventKind.Drew, Count: Give(player, _penaltyCards[player])));
@@ -333,7 +327,7 @@ public class FinalCardGame : IFinalCardGame
             }
 
             _hands[player].Add(last);
-            _drawnCards[player].Add(last);
+            _drawnCards.Add(player, last);
             count++;
         }
         while (Rules.DrawUntilPlayable && !CanPlay(player, last, out _));
@@ -484,10 +478,7 @@ public class FinalCardGame : IFinalCardGame
             Give(p, _handSizes[p]);
         }
 
-        foreach (var drawn in _drawnCards)
-        {
-            drawn.Clear();
-        }
+        _drawnCards.Clear();
 
         var first = DrawOne()!;
         while (first.IsWild)
@@ -735,7 +726,7 @@ public class FinalCardGame : IFinalCardGame
         while (given < count && DrawOne() is { } card)
         {
             _hands[player].Add(card);
-            _drawnCards[player].Add(card);
+            _drawnCards.Add(player, card);
             given++;
         }
 
@@ -805,6 +796,11 @@ public class FinalCardGame : IFinalCardGame
             : Phase == FinalCardPhase.HandOver ? "This hand is over"
             : _penaltyCards[player] > 0 ? "Draw your penalty cards first"
             : null;
+        if (error is null)
+        {
+            _drawnCards.Acting(player);
+        }
+
         return error is null;
     }
 
@@ -820,9 +816,9 @@ public class FinalCardGame : IFinalCardGame
             : player != Turn ? "It is not your turn"
             : IsWaitingForPenalty ? "Wait until the penalty cards are drawn"
             : null;
-        if (error is null && DrawnCard is null)
+        if (error is null)
         {
-            _drawnCards[player].Clear();
+            _drawnCards.Acting(player);
         }
 
         return error is null;

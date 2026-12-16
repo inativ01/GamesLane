@@ -53,10 +53,10 @@ public record YanivState(
     int Shuffles);
 
 /// <summary>
-/// A seat's private Yaniv information: its cards (jokers first, then from ace to king), its hand score, and whether it can
-/// call Yaniv now.
+/// A seat's private Yaniv information: its cards (jokers first, then from ace to king), its hand score, whether it can call
+/// Yaniv now, and the card it took while it is marked (see <see cref="Games.DrawnCards{T}"/>).
 /// </summary>
-public record YanivHand(int Seat, IReadOnlyList<string> Cards, int HandScore, bool CanCallYaniv);
+public record YanivHand(int Seat, IReadOnlyList<string> Cards, int HandScore, bool CanCallYaniv, IReadOnlyList<string> Drawn);
 
 /// <summary>
 /// The private information of a user's seats in the game.
@@ -186,7 +186,8 @@ public class YanivSession(string id, Action<Card[]>? shuffle = null) : GameSessi
             GameSeats[player],
             Text(YanivCards.Sorted(game.Hand(player))),
             game.HandScore(player),
-            game.CanCallYaniv(player)))]);
+            game.CanCallYaniv(player),
+            Text(game.DrawnCards(player))))]);
     }
 
     /// <summary>

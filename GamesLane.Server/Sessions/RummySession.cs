@@ -71,8 +71,8 @@ public record RummyState(
     IReadOnlyList<int> Winners);
 
 /// <summary>
-/// A seat's private Rummy information: its cards (in hand order, with its draft), the last card it drew (until its next
-/// turn), and what it may do now: draw from the deck, take the discard pile's top card (Classic), pass (Tile style, the
+/// A seat's private Rummy information: its cards (in hand order, with its draft), the cards it drew or took (see
+/// <see cref="Games.DrawnCards{T}"/>), and what it may do now: draw from the deck, take the discard pile's top card (Classic), pass (Tile style, the
 /// deck empty), discard (Classic) or end its turn.
 /// </summary>
 public record RummyHand(
@@ -83,7 +83,7 @@ public record RummyHand(
     bool CanPass,
     bool CanDiscard,
     bool CanEndTurn,
-    string? DrawnCard);
+    IReadOnlyList<string> Drawn);
 
 /// <summary>
 /// The private information of a user's seats in the game.
@@ -297,7 +297,7 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
                 toDraw && !classic && game.DeckCount == 0,
                 turn && classic && game.HasDrawn,
                 turn && (classic ? game.HasDrawn && game.Hand(player).Count == 0 : game.Played.Count > 0),
-                game.LastDrawnCard(player)?.ToString());
+                Text(game.DrawnCards(player)));
         })]);
     }
 

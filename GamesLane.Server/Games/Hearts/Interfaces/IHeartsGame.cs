@@ -38,6 +38,9 @@ public interface IHeartsGame : ITrickTakingGame
     /// <summary>The cards a player received in this hand's pass (empty before the pass, and with Hold).</summary>
     IReadOnlyList<Card> Received(int player);
 
+    /// <summary>The cards in a player's hand that they received in the pass (see <see cref="Games.DrawnCards{T}"/>).</summary>
+    IReadOnlyList<Card> DrawnCards(int player);
+
     /// <summary>
     /// <paramref name="player"/> passes <paramref name="cards"/> (3 of their cards). Once every player has, each gets the
     /// cards passed to them, and the holder of the 2♣ leads.

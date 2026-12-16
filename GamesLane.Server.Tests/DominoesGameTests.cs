@@ -278,6 +278,29 @@ public class DominoesGameTests
     }
 
     [Fact]
+    public void The_tiles_drawn_are_marked_until_the_player_acts_after_another_player()
+    {
+        var game = Game(new(DominoesStyle.Draw), "6-6 5-5 4-4 3-3 2-2 1-1 0-1", "0-2 0-3 0-4 0-5 1-2 1-3 1-4");
+        Assert.True(game.TryPlay(0, Tile.Parse("6-6"), 0, out var error), error);
+        Assert.True(game.TryDraw(1, out error), error);
+        Assert.True(game.TryDraw(1, out error), error);
+        var first = Assert.Single(game.DrawnTiles(1), t => t != Tile.Parse("0-6"));
+        Assert.Equal([first, Tile.Parse("0-6")], game.DrawnTiles(1));
+
+        var move = game.Moves(1).First(m => m.Tile == Tile.Parse("0-6"));
+        Assert.True(game.TryPlay(1, move.Tile, move.Target, out error), error);
+        Assert.Equal([first], game.DrawnTiles(1));
+        Assert.Empty(game.DrawnTiles(0));
+
+        Assert.True(game.Moves(0).Count > 0 ? game.TryPlay(0, game.Moves(0)[0].Tile, game.Moves(0)[0].Target, out error)
+            : game.TryDraw(0, out error), error);
+        Assert.Equal([first], game.DrawnTiles(1));
+        Assert.True(game.Moves(1).Count > 0 ? game.TryPlay(1, game.Moves(1)[0].Tile, game.Moves(1)[0].Target, out error)
+            : game.TryDraw(1, out error), error);
+        Assert.DoesNotContain(first, game.DrawnTiles(1));
+    }
+
+    [Fact]
     public void In_draw_a_player_who_cannot_play_draws_until_they_can()
     {
         var game = Game(new(DominoesStyle.Draw), "6-6 5-5 4-4 3-3 2-2 1-1 0-1", "0-2 0-3 0-4 0-5 1-2 1-3 1-4");

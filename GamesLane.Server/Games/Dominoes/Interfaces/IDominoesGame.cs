@@ -49,6 +49,9 @@ public interface IDominoesGame
     /// <summary>A player's tiles, in hand order.</summary>
     IReadOnlyList<Tile> Hand(int player);
 
+    /// <summary>The tiles in a player's hand that they drew (see <see cref="Games.DrawnCards{T}"/>).</summary>
+    IReadOnlyList<Tile> DrawnTiles(int player);
+
     /// <summary>The plays <paramref name="player"/> may make now: none unless it is their turn.</summary>
     IReadOnlyList<DominoesMove> Moves(int player);
 

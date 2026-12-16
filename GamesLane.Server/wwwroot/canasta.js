@@ -34,9 +34,6 @@ let selectedSeat = null;
 let selectedCards = new Set();
 let currentGame = null;
 let currentView = null;
-let canastaActionKey = null;
-let handCardSnapshots = new Map();
-let drawnCards = new Set();
 let selectionVersion = 0;
 let canastaActionPending = false;
 let canastaWildSelects = new Map();
@@ -73,32 +70,6 @@ function drawCard(hand) {
 // At the start of the turn the discard pile can always be tapped: when it cannot be taken, the server says why.
 function takeDiscard(hand) {
     if (hand?.canDraw || hand?.canTakeDiscard) sendCanasta("TakeCanastaDiscard", hand.seat);
-}
-
-function newlyDrawnCards(action, previousCards, cards) {
-    if (!["Drew", "DrewTurnCard", "PlayedRedThree", "TookDiscard"].includes(action?.kind)) return [];
-    return cards.filter((card) => !previousCards.has(card));
-}
-
-function updateDrawnCards(game, state, view) {
-    const actionKey = `${state.gameNumber}:${game.roundNumber}:${game.actions}`;
-    if (actionKey !== canastaActionKey) {
-        canastaActionKey = actionKey;
-        drawnCards = new Set();
-    }
-
-    const action = game.lastAction;
-    const hand = view.private?.hands?.find((candidate) => candidate.seat === action?.seat);
-    const previousCards = handCardSnapshots.get(action?.seat);
-    if (hand && previousCards) {
-        for (const card of newlyDrawnCards(action, previousCards, hand.cards)) {
-            drawnCards.add(card);
-        }
-    }
-
-    for (const privateHand of view.private?.hands ?? []) {
-        handCardSnapshots.set(privateHand.seat, new Set(privateHand.cards));
-    }
 }
 
 function renderCard(card, selected, drawn, enabled, myTurn, onClick) {
@@ -524,9 +495,10 @@ function renderHands(game, view) {
         // The cards can be picked only once the player has drawn (or is taking the discard pile), or at the start of a turn
         // with red threes to replace.
         const enabled = !!(hand.canMeld || hand.canDiscard || hand.canPlayRedThree);
+        const isDrawn = drawnMarker(hand.drawn);
         for (const card of canastaCardSort(hand.cards)) {
             const selected = selectedSeat === hand.seat && selectedCards.has(card);
-            const button = renderCard(card, selected, drawnCards.has(card), enabled, myTurn, () => {
+            const button = renderCard(card, selected, isDrawn(card), enabled, myTurn, () => {
                 toggleCanastaCardSelection(hand, card);
                 canasta.refresh();
             });
@@ -605,7 +577,6 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     renderStatus(game, state, view);
     renderPiles(game, view);
     renderPlayers(game, state, view);
-    updateDrawnCards(game, state, view);
     syncCanastaSelection(game, view);
     renderHands(game, view);
     renderResult(game, state, view);

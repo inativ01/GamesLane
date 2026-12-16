@@ -125,8 +125,10 @@ function handPanel(game, state, view, hand) {
 
     // Each card sits in a slot that narrows when the hand is wider than the screen, so the cards overlap to fit. On a
     // phone, a long hand is split into two rows.
+    const isDrawn = drawnMarker(hand.drawn);
     const slots = shown.map(([card, index]) => {
         const face = cardElement(card);
+        face.classList.toggle("just-drawn", isDrawn(card));
         const marked = highlight.indexOf(card);
         if (marked >= 0) {
             highlight.splice(marked, 1);

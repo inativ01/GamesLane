@@ -33,7 +33,7 @@ public partial class RummyGame : IRummyGame
     private readonly int[] _scores;
     private readonly List<int> _winners = [];
     private List<RummyCard> _lastPlayed = [];
-    private readonly RummyCard?[] _lastDrawnCards;
+    private readonly DrawnCards<RummyCard> _drawnCards = new();
     private RummyCard? _drawn;
     private bool _tookDiscard;
     private int _starter;
@@ -51,7 +51,6 @@ public partial class RummyGame : IRummyGame
         _hands = [.. Enumerable.Range(0, players).Select(_ => new List<RummyCard>())];
         _opened = new bool[players];
         _scores = new int[players];
-        _lastDrawnCards = new RummyCard?[players];
         Deal();
     }
 
@@ -85,7 +84,7 @@ public partial class RummyGame : IRummyGame
     public RummyCard? TookDiscard => _tookDiscard ? _drawn : null;
 
     /// <inheritdoc />
-    public RummyCard? LastDrawnCard(int player) => _lastDrawnCards[player];
+    public IReadOnlyList<RummyCard> DrawnCards(int player) => _drawnCards.Of(player);
 
     /// <inheritdoc />
     public IReadOnlyList<IReadOnlyList<RummyCard>> Table => _table;

@@ -63,6 +63,7 @@ public partial class CanastaGame
     private readonly bool[] _meldedThisTurn;
     private readonly bool[] _hadMeldedAtTurnStart;
     private readonly List<int> _winners = [];
+    private readonly DrawnCards<CanastaCard> _drawnCards = new();
     private Action<CanastaCard[]> _shuffle;
     private bool _hasDrawn;
     private bool _discardFrozen;
@@ -139,6 +140,11 @@ public partial class CanastaGame
     public IReadOnlyList<CanastaCard> RedThrees(int team) => _redThrees[team];
     public bool HasMelded(int team) => _opened[team];
     public IReadOnlyList<CanastaCard> Hand(int player) => _hands[player];
+
+    /// <summary>
+    /// The cards in <paramref name="player"/>'s hand that they drew or took (see <see cref="DrawnCards{T}"/>).
+    /// </summary>
+    public IReadOnlyList<CanastaCard> DrawnCards(int player) => _drawnCards.In(player, _hands[player]);
     public bool IsOver => Phase == CanastaPhase.GameOver;
     public int TeamOf(int player) => Players == 2 ? player : player % 2;
 
@@ -200,6 +206,7 @@ public partial class CanastaGame
             return false;
         }
 
+        _drawnCards.Acting(player);
         if (_stock.Count == 0)
         {
             if (MustTakeDiscard(player))
@@ -287,6 +294,7 @@ public partial class CanastaGame
 
     private void PlayRedThree(int player, CanastaCard card)
     {
+        _drawnCards.Acting(player);
         _hands[player].Remove(card);
         _redThrees[TeamOf(player)].Add(card);
         CanastaCard? replacement = null;
@@ -333,6 +341,7 @@ public partial class CanastaGame
             return false;
         }
 
+        _drawnCards.Acting(player);
         var team = TeamOf(player);
         _pickupUndoHand.AddRange(_hands[player]);
         _pickupUndoMelds.AddRange(_melds[team].Select(m => new CanastaMeld(m.Rank, [.. m.Cards])));
@@ -344,6 +353,7 @@ public partial class CanastaGame
         _pickupCards.AddRange(_discardPile);
         _discardPile.Clear();
         _hands[player].Add(top);
+        _drawnCards.Add(player, top);
         _hasDrawn = true;
         _tookDiscardThisTurn = true;
         LastAction = new CanastaAction(player, CanastaActionKind.TakingDiscard, _pickupCards.Count + 1, top);
@@ -400,6 +410,7 @@ public partial class CanastaGame
             else
             {
                 _hands[player].Add(card);
+                _drawnCards.Add(player, card);
             }
         }
 
@@ -908,6 +919,7 @@ public partial class CanastaGame
         Array.Clear(_meldedThisTurn);
         Array.Clear(_hadMeldedAtTurnStart);
         Array.ForEach(_hands, hand => hand.Clear());
+        _drawnCards.Clear();
         Array.ForEach(_melds, melds => melds.Clear());
         _discardPile.Clear();
         _stock.Clear();

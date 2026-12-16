@@ -43,10 +43,11 @@ public record HeartsState(
 
 /// <summary>
 /// A seat's private Hearts information: its cards (by suit, from 2 to A), those it may play now, the seat it passes to
-/// in this hand, the cards it chose to pass (or null), and those it received.
+/// in this hand, the cards it chose to pass (or null), those it received, and those still marked as received (see
+/// <see cref="Games.DrawnCards{T}"/>).
 /// </summary>
 public record HeartsHand(int Seat, IReadOnlyList<string> Cards, IReadOnlyList<string> Playable, int PassTo,
-    IReadOnlyList<string>? Passed, IReadOnlyList<string> Received);
+    IReadOnlyList<string>? Passed, IReadOnlyList<string> Received, IReadOnlyList<string> Drawn);
 
 /// <summary>
 /// The private information of a user's seats in the game.
@@ -105,6 +106,7 @@ public class HeartsSession(string id, Action<Card[]>? shuffle = null) : TrickTak
             Text(game.Playable(player)),
             SeatOf(HeartsRules.PassTarget(player, game.Pass)),
             game.Passed(player) is { } passed ? Text(passed) : null,
-            Text(game.Received(player))))]);
+            Text(game.Received(player)),
+            Text(game.DrawnCards(player))))]);
     }
 }

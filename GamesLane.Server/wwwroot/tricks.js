@@ -131,12 +131,14 @@ addFitter(fitTrickTable);
 
 // One of the user's hands, in a box as in Rich man, poor man that glows while `myTurn`: its `cards` (by default the
 // hand's, sorted by the server; while `active`, those `canPick(card)` allows are buttons calling `onPick(card)`, and the
-// others are greyed; the `chosen` ones are raised and the `marked` ones outlined), and under them `foot` (e.g. buttons).
-function trickHand(state, view, hand, { cards = hand.cards, myTurn = false, active = false, canPick = () => false, chosen = [], marked = [], onPick = () => {}, foot = [] }) {
+// others are greyed; the `chosen` ones are raised and those the hand lists as `drawn` starred), and under them `foot`
+// (e.g. buttons).
+function trickHand(state, view, hand, { cards = hand.cards, myTurn = false, active = false, canPick = () => false, chosen = [], onPick = () => {}, foot = [] }) {
+    const isDrawn = drawnMarker(hand.drawn);
     const slots = cards.map((card) => {
         const face = cardElement(card);
         face.classList.toggle("chosen", chosen.includes(card));
-        face.classList.toggle("received", marked.includes(card));
+        face.classList.toggle("just-drawn", isDrawn(card));
         if (!active) {
             return el("span", "rp-slot", face);
         }

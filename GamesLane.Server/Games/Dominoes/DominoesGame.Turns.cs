@@ -10,6 +10,8 @@ public partial class DominoesGame
             return false;
         }
 
+        _drawnTiles.Acting(player);
+
         error = !Rules.Draws ? "In Block, a player who cannot play passes"
             : Moves(player).Count > 0 ? "You can play a tile"
             : _boneyard.Count == 0 ? "The boneyard is empty"
@@ -22,6 +24,7 @@ public partial class DominoesGame
         var tile = _boneyard[0];
         _boneyard.RemoveAt(0);
         AddToHand(player, tile);
+        _drawnTiles.Add(player, tile);
         HasDrawn = true;
         Actions++;
         LastAction = new DominoesAction(player, DominoesActionKind.Drew);
@@ -36,6 +39,8 @@ public partial class DominoesGame
         {
             return false;
         }
+
+        _drawnTiles.Acting(player);
 
         error = Moves(player).Count > 0 ? "You can play a tile"
             : CanDraw(player) ? "Draw a tile first"

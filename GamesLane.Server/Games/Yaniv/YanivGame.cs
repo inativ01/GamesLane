@@ -18,6 +18,7 @@ public class YanivGame : IYanivGame
     private readonly int[] _scores;
     private readonly bool[] _out;
     private readonly List<int> _lastTurns = [];
+    private readonly DrawnCards<Card> _drawnCards = new();
 
     /// <summary>
     /// Deals the first round for <paramref name="players"/> players (2 to 4).
@@ -94,6 +95,9 @@ public class YanivGame : IYanivGame
     public IReadOnlyList<Card> Hand(int player) => _hands[player];
 
     /// <inheritdoc />
+    public IReadOnlyList<Card> DrawnCards(int player) => _drawnCards.In(player, _hands[player]);
+
+    /// <inheritdoc />
     public int HandScore(int player) => YanivCards.Score(_hands[player]);
 
     /// <inheritdoc />
@@ -140,6 +144,11 @@ public class YanivGame : IYanivGame
         }
 
         hand.AddRange(taken);
+        foreach (var card in taken)
+        {
+            _drawnCards.Add(player, card);
+        }
+
         _open.AddRange(ordered);
         Actions++;
         LastTurn = new YanivTurn(player, ordered, takeOpen, takeOpen ? taken : []);
@@ -244,6 +253,7 @@ public class YanivGame : IYanivGame
         LastTurn = null;
         Actions++;
         Phase = YanivPhase.Playing;
+        _drawnCards.Clear();
         for (var p = 0; p < Players; p++)
         {
             _hands[p].Clear();
@@ -381,6 +391,11 @@ public class YanivGame : IYanivGame
             : Phase == YanivPhase.RoundOver ? "This round is over"
             : player != Turn ? "It is not your turn"
             : null;
+        if (error is null)
+        {
+            _drawnCards.Acting(player);
+        }
+
         return error is null;
     }
 }
