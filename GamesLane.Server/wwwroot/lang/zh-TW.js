@@ -310,9 +310,9 @@ TRANSLATIONS["zh-TW"] = {
     "Without the cube": "不使用加倍骰",
     "Every game is worth 1, 2 (gammon) or 3 (backgammon) points": "每局計 1 分、2 分（全勝）或 3 分（完勝）",
 
-    // Rich man, poor man
-    "Rich man, poor man": "富翁與窮人",
-    "Rich man, poor man - GamesLane": "富翁與窮人 - GamesLane",
+    // Rich Man, Poor Man
+    "Rich Man, Poor Man": "富翁與窮人",
+    "Rich Man, Poor Man - GamesLane": "富翁與窮人 - GamesLane",
     "Get rid of your cards first and become the rich man": "率先出完手牌，成為富翁",
     "4–12 players": "4–12 位玩家",
     "Table": "牌桌",
@@ -369,7 +369,7 @@ TRANSLATIONS["zh-TW"] = {
     "The seats are the places: seat 1 is the rich man and the last seat the poor man. The pairs exchange cards before the first game, and the poorest player starts":
         "座位即排名：1 號座位是富翁，最後一個座位是窮人。各組在第一局前換牌，由最窮的玩家先出",
 
-    // Rich man, poor man: throws read aloud
+    // Rich Man, Poor Man: throws read aloud
     "A single two": "單張二", "A single three": "單張三", "A single four": "單張四",
     "A single five": "單張五", "A single six": "單張六", "A single seven": "單張七",
     "A single eight": "單張八", "A single nine": "單張九", "A single ten": "單張十",
@@ -391,7 +391,7 @@ TRANSLATIONS["zh-TW"] = {
     "This device has no voice for this language, so the throws are read in English. On Windows, add one in Settings > Time & language > Speech":
         "此裝置沒有中文語音，因此出牌將以英語朗讀。在 Windows 上，可以在「設定 > 時間與語言 > 語音」中新增",
 
-    // Rich man, poor man: messages from the server
+    // Rich Man, Poor Man: messages from the server
     "Choose the cards to throw": "請選擇要出的牌",
     "Throw cards of one number only": "只能出同一點數的牌",
     "You do not have those cards": "您沒有這些牌",

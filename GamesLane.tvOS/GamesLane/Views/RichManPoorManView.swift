@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Rich man, poor man as observers see it on the page (rich-man-poor-man.js): on the felt, the throw to beat (or the
+/// Rich Man, Poor Man as observers see it on the page (rich-man-poor-man.js): on the felt, the throw to beat (or the
 /// last round's, faded, with who won it), the exchange's note, or after a game the next game's places; then the players'
 /// table: each player's place, name, Rich man and Poor man, their last call in the middle, and their cards left or
 /// finishing place. A player who has just emptied their hand glows for a moment.

@@ -311,9 +311,9 @@ TRANSLATIONS.es = {
     "Without the cube": "Sin cubo",
     "Every game is worth 1, 2 (gammon) or 3 (backgammon) points": "Cada juego vale 1, 2 (gammon) o 3 (backgammon) puntos",
 
-    // Rich man, poor man
-    "Rich man, poor man": "Rico o pobretón",
-    "Rich man, poor man - GamesLane": "Rico o pobretón - GamesLane",
+    // Rich Man, Poor Man
+    "Rich Man, Poor Man": "Rico o pobretón",
+    "Rich Man, Poor Man - GamesLane": "Rico o pobretón - GamesLane",
     "Get rid of your cards first and become the rich man": "Quédate sin cartas antes que nadie y conviértete en el rico",
     "4–12 players": "4–12 jugadores",
     "Table": "Mesa",
@@ -370,7 +370,7 @@ TRANSLATIONS.es = {
     "The seats are the places: seat 1 is the rich man and the last seat the poor man. The pairs exchange cards before the first game, and the poorest player starts":
         "Los lugares son los puestos: el lugar 1 es el rico y el último lugar el pobretón. Las parejas intercambian cartas antes de la primera partida, y empieza el más pobre",
 
-    // Rich man, poor man: throws read aloud
+    // Rich Man, Poor Man: throws read aloud
     "A single two": "Un dos solo", "A single three": "Un tres solo", "A single four": "Un cuatro solo", "A single five": "Un cinco solo",
     "A single six": "Un seis solo", "A single seven": "Un siete solo", "A single eight": "Un ocho solo", "A single nine": "Un nueve solo",
     "A single ten": "Un diez solo", "A single jack": "Una jota sola", "A single queen": "Una reina sola", "A single king": "Un rey solo",
@@ -391,7 +391,7 @@ TRANSLATIONS.es = {
     "This device has no voice for this language, so the throws are read in English. On Windows, add one in Settings > Time & language > Speech":
         "Este dispositivo no tiene una voz en español, así que las tiradas se leen en inglés. En Windows, agrega una en Configuración > Hora e idioma > Voz",
 
-    // Rich man, poor man: messages from the server
+    // Rich Man, Poor Man: messages from the server
     "Choose the cards to throw": "Elige las cartas que vas a tirar",
     "Throw cards of one number only": "Tira cartas de un solo número",
     "You do not have those cards": "No tienes esas cartas",

@@ -2227,7 +2227,7 @@ public class GameSessionTests
     private static RummyState Rummy(RummySession session) =>
         Assert.IsType<RummyState>(session.GetPublicState().Game);
 
-    // Rich man, poor man
+    // Rich Man, Poor Man
 
     private static readonly string[] Players = [.. Enumerable.Range(0, 9).Select(i => $"user:p{i}")];
 
