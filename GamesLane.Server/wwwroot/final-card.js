@@ -355,8 +355,15 @@ function handPanel(game, state, view, hand) {
     const choosing = picking?.seat === hand.seat && hand.playable.includes(picking.card) ? picking.card : null;
     const drawn = myTurn && game.hasDrawn ? hand.playable[0] : null;
 
+    // A drawn card holds a star until it is played; of identical cards, the first ones hold them.
+    const starsLeft = [...hand.drawn];
     const slots = hand.cards.map((card) => {
         const face = finalCard(card);
+        const star = starsLeft.indexOf(card);
+        if (star >= 0) {
+            starsLeft.splice(star, 1);
+            face.classList.add("just-drawn");
+        }
         if (!myTurn && !breaking) {
             return el("span", "rp-slot", face);
         }

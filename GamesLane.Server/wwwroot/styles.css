@@ -6047,18 +6047,10 @@ svg.final-card-suit {
     white-space: nowrap;
 }
 
-/* The hand: on the user's turn, the card drawn is marked with a star and the cards that cannot be played are greyed (see
+/* The hand: on the user's turn, the card drawn that can be played now is outlined and the cards that cannot be played are greyed (see
    .card.unplayable). */
-.final-card-hand .card.drawn::after {
-    content: "★";
-    position: absolute;
-    bottom: 0.2em;
-    left: 0.2em;
-    color: var(--gold);
-    font-size: 1.1em;
-    line-height: 1;
-    text-shadow: 0 0 2px #000, 0 0 2px #000;
-    pointer-events: none;
+.final-card-hand .card.drawn {
+    box-shadow: 0 0 0 3px var(--gold), 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 .final-card-colors {
@@ -6805,20 +6797,23 @@ button.domino-button:not(:disabled):hover {
     padding: calc(var(--rummy-foot-fit, 1) * 0.5rem) calc(var(--rummy-foot-room) * 0.8rem);
 }
 
-.card.rummy-new {
-    box-shadow: 0 0 0 3px var(--gold), 0 2px 5px rgba(0, 0, 0, 0.3);
-}
-
+/* A card drawn: a star in the corner, the same on every game's cards (no smaller than on Canasta's small cards). */
+.card.just-drawn::after,
+.canasta-card.just-drawn::after,
 .card.rummy-drawn::after {
     content: "★";
     position: absolute;
     bottom: 0.2em;
     left: 0.2em;
     color: var(--gold);
-    font-size: 1.1em;
+    font-size: max(1.1rem, 0.65em);
     line-height: 1;
     text-shadow: 0 0 2px #000, 0 0 2px #000;
     pointer-events: none;
+}
+
+.card.rummy-new {
+    box-shadow: 0 0 0 3px var(--gold), 0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
 .rummy-piles {
@@ -7878,18 +7873,6 @@ main.canasta > * {
 button.canasta-card:disabled {
     opacity: 1;
     cursor: default;
-}
-
-.canasta-card.just-drawn::after {
-    content: "★";
-    position: absolute;
-    bottom: 0.2rem;
-    left: 0.2rem;
-    color: var(--gold);
-    font-size: 1.1rem;
-    line-height: 1;
-    text-shadow: 0 0 2px #000, 0 0 2px #000;
-    pointer-events: none;
 }
 
 .canasta-empty {
