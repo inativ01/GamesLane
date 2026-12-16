@@ -334,9 +334,9 @@
                 <li><strong>Les cartes :</strong> un paquet de 52 cartes, 13 cartes par joueur. On joue dans le sens des aiguilles d'une montre (vers la gauche). Chaque cœur vaut 1 point et la dame de pique (Q♠) 13 ; les autres cartes ne valent rien (26 points en tout).</li>
                 <li><strong>Passer des cartes :</strong> avant chaque donne, chaque joueur choisit 3 cartes à passer : à la première donne vers la gauche, à la deuxième vers la droite, à la troisième en face, et à la quatrième personne ne passe ; puis on recommence. Tout le monde choisit en même temps, et reçoit les cartes qu'on lui passe quand tous ont passé.</li>
                 <li><strong>Les plis :</strong> le joueur qui a le 2♣ l'entame au premier pli. Chaque joueur, à son tour, joue une carte, en fournissant à la couleur demandée s'il peut ; sinon, n'importe quelle carte. La plus haute carte de la couleur demandée remporte le pli (il n'y a pas d'atout), et son gagnant entame le pli suivant.</li>
-                <li><strong>Le premier pli :</strong> personne ne peut y jouer un cœur ni la Q♠, sauf s'il n'a rien d'autre.</li>
+                <li><strong>Premier pli</strong> (option) : <strong>N'importe quelle carte</strong> (par défaut) : qui ne peut pas fournir peut jouer n'importe quelle carte ; ou <strong>Pas de points au premier pli</strong> : personne ne peut y jouer un cœur ni la Q♠, sauf s'il n'a rien d'autre.</li>
                 <li><strong>Ouvrir les cœurs :</strong> on ne peut pas entamer à cœur tant qu'aucun cœur n'a été joué dans la donne, sauf si celui qui entame n'a que des cœurs. La Q♠ peut être entamée à tout moment.</li>
-                <li><strong>Le score :</strong> après les 13 plis, chaque joueur marque les points des cartes qu'il a prises. Grand chelem : un joueur qui prend les 13 cœurs et la Q♠ ne marque rien, et chacun des autres marque 26 points.</li>
+                <li><strong>Le score :</strong> après les 13 plis, chaque joueur marque les points des cartes qu'il a prises. Grand chelem : un joueur qui prend les 13 cœurs et la Q♠ choisit 26 de moins pour lui, ou 26 points pour chacun des autres. Avec l'option <strong>Grand chelem</strong> sur <strong>Toujours 26 aux autres</strong>, il ne marque rien et chacun des autres marque 26 points.</li>
                 <li><strong>La fin :</strong> après une donne où un joueur atteint 100 points ou plus, la partie est finie et le plus petit score gagne (à égalité, tous les plus petits gagnent).</li>
             </ul>
         </details>
@@ -349,6 +349,7 @@
             <summary>Plus de détails</summary>
             <ul>
                 <li>Une fois passées, les 3 cartes quittent ta main. Les cartes que tu reçois sont marquées d'une ★ jusqu'à ton coup suivant.</li>
+                <li>Si tu fais le grand chelem, touche <strong>Retirer 26 de mon score</strong> ou <strong>Donner 26 aux autres</strong>.</li>
                 <li>Un verre se brise quand le premier cœur est joué, et une fanfare funeste retentit quand la dame de pique est jouée.</li>
                 <li>Entre deux plis, le dernier pli reste sur la table avec la carte du gagnant entourée. Après une donne, <strong>Donne suivante</strong> distribue la suivante.</li>
             </ul>
@@ -371,9 +372,10 @@
                 <li><strong>Les plis :</strong> le joueur à gauche du donneur entame le premier pli. Chaque joueur, à son tour, joue une carte, en fournissant à la couleur demandée s'il peut ; sinon, n'importe quelle carte. Le plus haut pique joué remporte le pli, sinon la plus haute carte de la couleur demandée, et son gagnant entame le pli suivant.</li>
                 <li><strong>Ouvrir les piques :</strong> on ne peut pas entamer à pique tant qu'aucun pique n'a été joué dans la donne, sauf si celui qui entame n'a que des piques.</li>
                 <li><strong>Le score :</strong> une équipe qui fait au moins son contrat marque 10 points par pli annoncé, et 1 point par pli en trop ; sinon elle perd 10 points par pli annoncé. Les plis en trop s'additionnent d'une donne à l'autre : tous les 10, l'équipe perd 100 points.</li>
-                <li><strong>La fin :</strong> après une donne où une équipe atteint 500 points, ou tombe à −200 ou moins, l'équipe au plus haut score gagne ; à égalité, on continue.</li>
+                <li><strong>La fin :</strong> après une donne où une équipe atteint 500 points, l'équipe au score le plus haut gagne ; en cas d'égalité, on continue. <strong>Score perdant</strong> (option) : <strong>Aucun</strong> (par défaut), <strong>−500 points</strong> ou <strong>−200 points</strong> : une équipe qui tombe à ce score ou en dessous termine aussi la partie.</li>
                 <li><strong>Nil</strong> (option, activée par défaut) : annoncer 0, pour ne faire aucun pli : 100 points si le joueur n'en fait aucun, sinon 100 de moins. L'annonce du partenaire compte seule.</li>
-                <li><strong>Nil aveugle</strong> (option, avec Nil ; désactivée par défaut) : les cartes sont distribuées face cachée. Avant de les regarder, un joueur peut annoncer Nil aveugle : 200 points s'il ne fait aucun pli, sinon 200 de moins.</li>
+                <li><strong>Nil aveugle</strong> (option, avec Nil) : <strong>Jamais</strong> (par défaut), <strong>À tout moment</strong>, ou <strong>Seulement avec 100 points de retard ou plus</strong> (pour un joueur dont l'équipe a au moins 100 points de retard). Qui peut l'annoncer reçoit ses cartes face cachée. Avant de les regarder, il peut annoncer Nil aveugle : 200 points s'il ne fait aucun pli, sinon 200 de moins.</li>
+                <li><strong>Échange de cartes au Nil aveugle</strong> (option, avec Nil aveugle) : <strong>2 cartes</strong> (par défaut) : après les annonces, qui a annoncé Nil aveugle peut donner 2 cartes à son partenaire, et en reçoit 2 ; pas quand les deux partenaires annoncent Nil aveugle. <strong>Aucun :</strong> qui annonce Nil aveugle garde ses cartes.</li>
             </ul>
         </details>
         <h4>Sur cet écran</h4>
@@ -385,6 +387,7 @@
             <summary>Plus de détails</summary>
             <ul>
                 <li>Avec Nil aveugle, tes cartes sont face cachée : touche <strong>Nil aveugle</strong> pour l'annoncer, ou <strong>Voir mes cartes</strong> pour les regarder d'abord.</li>
+                <li>Pendant l'échange, touche 2 cartes puis <strong>Donner 2 cartes</strong> ; après une annonce de Nil aveugle, tu peux toucher <strong>Garder mes cartes</strong> à la place. Les cartes que tu reçois sont marquées d'une ★ jusqu'à ton coup suivant.</li>
                 <li>Un verre se brise quand le premier pique de la donne est joué.</li>
                 <li>Entre deux plis, le dernier pli reste sur la table avec la carte du gagnant entourée. Après une donne, le résultat de chaque équipe est affiché, et <strong>Donne suivante</strong> distribue la suivante.</li>
             </ul>

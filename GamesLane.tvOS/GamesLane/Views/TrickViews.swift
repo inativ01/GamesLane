@@ -15,7 +15,7 @@ struct HeartsView: View {
             HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView, EmptyView>.columnSpacing) {
                 PlayersTable(head: hearts.head, count: game.players.count) {
                     ForEach(game.players, id: \.seat) { player in
-                        PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat) {
+                        PlayerRow(turn: game.acting == player.seat) {
                             SeatLabel(seat: state.seat(player.seat), fallback: hearts.name(player.seat), texts: texts, server: server, size: 36)
                             if game.phase == "Passing" && player.hasPassed {
                                 Tag(text: texts.t("Passed"), kind: .given)
@@ -31,7 +31,7 @@ struct HeartsView: View {
                 }
                 .frame(width: GameScreen<EmptyView, EmptyView, EmptyView>.sideWidth)
                 VStack(spacing: 16) {
-                    TrickTableView(trick: game.shownTrick, turn: game.phase == "Playing" ? game.turn : nil, state: state, texts: texts,
+                    TrickTableView(trick: game.shownTrick, turn: game.acting, state: state, texts: texts,
                                    server: server, name: hearts.name) { seat in
                         if game.phase == "Passing" && game.player(seat)?.hasPassed == true {
                             Tag(text: texts.t("Passed"), kind: .given)
@@ -40,7 +40,7 @@ struct HeartsView: View {
                     if !hearts.message.isEmpty {
                         Text(hearts.message).font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.feltInk)
                     }
-                    if game.phase != "Playing" && game.phase != "Passing", let result = game.lastResult {
+                    if game.showsResult, let result = game.lastResult {
                         ForEach(result.players, id: \.seat) { player in
                             TrickResultRow(points: hearts.points(player)) {
                                 SeatLabel(seat: state.seat(player.seat), fallback: hearts.name(player.seat), texts: texts, server: server, size: 34)
@@ -77,7 +77,7 @@ struct SpadesView: View {
             HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView, EmptyView>.columnSpacing) {
                 PlayersTable(head: spades.head, count: game.teams.count) {
                     ForEach(game.teams, id: \.team) { team in
-                        PlayerRow(turn: game.acting.map(team.seats.contains) ?? false, stacked: true) {
+                        PlayerRow(turn: team.seats.contains(where: game.actingSeats.contains), stacked: true) {
                             Text(spades.teamNames(team.team))
                         } end: {
                             Tag(text: texts.t("Bid: {bid}", ["bid": spades.teamBid(team)]), kind: .call)

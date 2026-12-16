@@ -1,8 +1,9 @@
 "use strict";
 
 // Hearts: before each hand's play, every player passes 3 cards (left, right, across, or every fourth hand not at all);
-// then 13 tricks, following suit. Each heart taken is 1 point and the Q♠ 13; the lowest score wins once someone reaches
-// 100. Each player's own cards come in view.private. On top, the four players around the trick; below, the user's hands,
+// then 13 tricks, following suit. Each heart taken is 1 point and the Q♠ 13; a player who takes all 26 shoots the moon
+// (and, with the option, chooses how it scores). The lowest score wins once someone reaches 100. Each player's own cards
+// come in view.private. On top, the four players around the trick; below, the user's hands,
 // then the players' table (players can hide it).
 
 const PASS_COUNT = 3;
@@ -43,6 +44,12 @@ function statusText(game, state, view) {
         return `🏁 ${t("Hand {n} is over", { n: game.handNumber })}`;
     }
     const hands = myHands(game, view);
+    if (game.phase === "MoonChoice") {
+        const hand = hands.find((h) => h.seat === game.moonShooter);
+        return hand
+            ? `👉 ${view.mySeats.length > 1 ? `${trickPlayerName(state, hand.seat)}: ` : ""}${t("You shot the moon! Choose how it scores")}`
+            : `⏳ ${t("{name} shot the moon and is choosing how it scores", { name: trickPlayerName(state, game.moonShooter) })}`;
+    }
     if (game.phase === "Passing") {
         const hand = hands.find((h) => !h.passed);
         return hand
@@ -123,7 +130,7 @@ function playSounds(game, state) {
 // After a hand: each player's points in it and their score, with who shot the moon and the winners.
 function renderResult(game, state, view) {
     const result = game.lastResult;
-    const shown = game.phase !== "Playing" && game.phase !== "Passing" && result;
+    const shown = (game.phase === "HandOver" || game.phase === "GameOver") && result;
     $("hearts-result").hidden = !shown;
     $("hearts-result").replaceChildren(...(shown ? trickResult(result.players.map((p) => ({
         who: [seatLabel(state, p.seat, view)],
@@ -131,12 +138,13 @@ function renderResult(game, state, view) {
             ...(result.moonSeat === p.seat ? [[`🌙 ${t("Shot the moon!")}`, "finished"]] : []),
             ...(game.winners.includes(p.seat) ? [[`🏆 ${t("Winner")}`, "finished"]] : []),
         ],
-        points: `+${p.points} · ${t("{n} points", { n: p.score })}`,
+        points: `${p.points >= 0 ? "+" : ""}${p.points} · ${t("{n} points", { n: p.score })}`,
     }))) : []));
 }
 
 // One of the user's hands: while passing, the cards to choose and Pass; once passed, the hand without the cards passed;
-// while playing, the cards it may play on its turn, with the cards received starred (see drawnMarker).
+// while playing, the cards it may play on its turn, with the cards received starred (see drawnMarker); after shooting
+// the moon, the two ways it can score.
 function handPanel(game, state, view, hand) {
     const passing = game.phase === "Passing" && !hand.passed;
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
@@ -144,7 +152,10 @@ function handPanel(game, state, view, hand) {
     const passed = game.phase === "Passing" ? hand.passed ?? [] : [];
     const received = game.phase === "Playing" && hand.cards.length === 13 ? hand.received : [];
     const foot = [];
-    if (passing) {
+    if (game.phase === "MoonChoice" && game.moonShooter === hand.seat) {
+        foot.push(trickButton(t("Take 26 off my score"), () => send("ChooseMoonScore", hand.seat, false)),
+            trickButton(t("Give 26 to the others"), () => send("ChooseMoonScore", hand.seat, true)));
+    } else if (passing) {
         const pass = trickButton(t("Pass {n} cards", { n: PASS_COUNT }), () => send("PassCards", hand.seat, picks));
         pass.disabled = picks.length !== PASS_COUNT;
         foot.push(pass);
@@ -155,7 +166,7 @@ function handPanel(game, state, view, hand) {
     }
     return trickHand(state, view, hand, {
         cards: hand.cards.filter((card) => !passed.includes(card)),
-        myTurn: passing || myTurn,
+        myTurn: passing || myTurn || (game.phase === "MoonChoice" && game.moonShooter === hand.seat),
         active: passing || myTurn,
         canPick: (card) => passing || hand.playable.includes(card),
         chosen: passing ? picks : [],
@@ -177,9 +188,12 @@ function playerItem(game, state, view, player) {
     if (player.tookQueen) end.append(el("span", "rp-tag queen", "Q♠"));
     end.append(el("strong", "trick-player-score", t("{n} points", { n: player.score })));
     const item = el("li", null, start, end);
-    item.classList.toggle("turn", game.phase === "Playing" && game.turn === player.seat);
+    item.classList.toggle("turn", acting(game) === player.seat);
     return item;
 }
+
+// The seat outlined at the table: the one to play, or the one choosing how shooting the moon scores.
+const acting = (game) => (game.phase === "Playing" ? game.turn : game.phase === "MoonChoice" ? game.moonShooter : null);
 
 // Confetti for the user's success: winning the game, or shooting the moon.
 function noticeSuccess(game, state, view) {
@@ -197,7 +211,7 @@ const hearts = startSessionPage("Hearts", (game, state, view) => {
     noticeShuffles(view, state, game.shuffles);
     playSounds(game, state);
     $("hearts-table").replaceChildren(trickTable(game, state, view, {
-        turn: game.phase === "Playing" ? game.turn : null,
+        turn: acting(game),
         facts: (seat) => facts(game, seat),
         arrived: trickArrival(game, view),
     }));

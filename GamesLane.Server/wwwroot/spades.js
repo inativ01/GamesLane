@@ -1,16 +1,20 @@
 "use strict";
 
 // Spades: 4 players in 2 teams of partners sitting across. Each hand, starting on the dealer's left, every player bids
-// the tricks they expect to take (or Nil, or Blind Nil before looking at their cards, with the options); then 13 tricks,
-// following suit, spades trumps. A team that makes its bid scores 10 a trick bid and 1 a bag; 10 bags cost 100. The first
-// team to 500 wins. Each player's own cards come in view.private. On top, the four players around the trick (the
+// the tricks they expect to take (or Nil, or Blind Nil before looking at their cards, with the options); a Blind Nil
+// bidder may then give their partner 2 cards and get 2 back (with the option); then 13 tricks, following suit, spades
+// trumps. A team that makes its bid scores 10 a trick bid and 1 a bag; 10 bags cost 100. The first team to 500 wins. Each player's own cards come in view.private. On top, the four players around the trick (the
 // partner at the top); below, the user's hands with the bid, then the teams' table (players can hide it).
 
 const TABLE_SHOWN_KEY = "spades.tableShown";
 const TABLE_IDS = { head: "spades-hand-number", toggle: "spades-toggle-table", body: "spades-table-body", players: "spades-teams" };
 
+const EXCHANGE_COUNT = 2;
+
 // The bid chosen in a hand's box before pressing Bid, by seat.
 const chosenBids = {};
+// The cards chosen to give the partner: the seat, its cards when chosen (so a change clears them), and the cards.
+let chosen = { seat: null, cards: "", picks: [] };
 let currentGame = null;
 
 const playerOf = (game, seat) => game.players.find((p) => p.seat === seat);
@@ -18,8 +22,20 @@ const myHands = (game, view) => (view.private?.hands ?? []).filter((h) => player
 const teamNames = (state, team) => team.seats.map((seat) => trickPlayerName(state, seat)).join(" & ");
 const myTeam = (game, view) => (view.mySeats.length > 0 ? playerOf(game, view.mySeats[0])?.team ?? null : null);
 
+const picksOf = (hand) => (chosen.seat === hand.seat && chosen.cards === hand.cards.join(",") ? chosen.picks : []);
+const partnerOf = (seat) => (seat + 2) % 4;
+const giving = (game) => game.players.filter((p) => p.toGive > 0).map((p) => p.seat);
+
 function send(method, ...args) {
+    chosen.picks = [];
     call(method, spades.sessionId, ...args).catch(() => {});
+}
+
+function pick(hand, card) {
+    const picks = picksOf(hand);
+    const next = picks.includes(card) ? picks.filter((c) => c !== card) : picks.length < EXCHANGE_COUNT ? [...picks, card] : picks;
+    chosen = { seat: hand.seat, cards: hand.cards.join(","), picks: next };
+    spades.refresh();
 }
 
 // A bid as text: "Nil", "Blind Nil" or the number of tricks.
@@ -39,6 +55,16 @@ function statusText(game, state, view) {
         return hand
             ? `👉 ${prefix(hand)}${t(hand.looked ? "Bid the tricks you expect to take" : "Bid Blind Nil, or look at your cards")}`
             : `⏳ ${t("Waiting for {name} to bid", { name: trickPlayerName(state, game.bidder) })}`;
+    }
+    if (game.phase === "Exchanging") {
+        const hand = myHands(game, view).find((h) => playerOf(game, h.seat).toGive > 0);
+        if (!hand) {
+            return `⏳ ${t("Waiting for {name} to give cards", { name: giving(game).map((seat) => trickPlayerName(state, seat)).join(" & ") })}`;
+        }
+        const partner = trickPlayerName(state, partnerOf(hand.seat));
+        return `👉 ${prefix(hand)}${playerOf(game, hand.seat).blind
+            ? t("Give {name} 2 cards, or keep your cards", { name: partner })
+            : t("Give 2 cards back to {name}", { name: partner })}`;
     }
     const hand = myHands(game, view).find((h) => h.seat === game.turn);
     return hand ? `👉 ${prefix(hand)}${t("Play a card")}` : `⏳ ${t("Waiting for {name}", { name: trickPlayerName(state, game.turn) })}`;
@@ -83,20 +109,34 @@ function bidControls(game, hand) {
     return [el("label", "spades-bid", t("Your bid"), select), trickButton(t("Bid"), () => send("Bid", hand.seat, Number(select.value), false))];
 }
 
-// One of the user's hands: face down until it looks at them (with Blind Nil); the bid on its turn to bid; the cards it
-// may play on its turn.
+// While exchanging, under a hand that gives cards: Give 2 cards, and for the Blind Nil bidder, Keep my cards.
+function exchangeControls(game, hand, picks) {
+    const give = trickButton(t("Give {n} cards", { n: EXCHANGE_COUNT }), () => send("ExchangeCards", hand.seat, picks));
+    give.disabled = picks.length !== EXCHANGE_COUNT;
+    return playerOf(game, hand.seat).blind
+        ? [give, trickButton(t("Keep my cards"), () => send("ExchangeCards", hand.seat, []), "secondary")]
+        : [give];
+}
+
+// One of the user's hands: face down until it looks at them (with Blind Nil); the bid on its turn to bid; the 2 cards
+// to choose while it gives cards to its partner; the cards it may play on its turn, with the cards its partner gave it
+// starred (see drawnMarker).
 function handPanel(game, state, view, hand) {
     const bidding = game.phase === "Bidding" && game.bidder === hand.seat;
+    const exchanging = game.phase === "Exchanging" && playerOf(game, hand.seat).toGive > 0;
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
+    const picks = exchanging ? picksOf(hand) : [];
     const shown = hand.looked ? hand : { ...hand, cards: Array(playerOf(game, hand.seat).cardCount).fill(null) };
     return trickHand(state, view, shown, {
-        myTurn: bidding || myTurn,
-        active: myTurn,
-        canPick: (card) => hand.playable.includes(card),
-        onPick: (card) => send("PlayTrickCard", hand.seat, card),
+        myTurn: bidding || exchanging || myTurn,
+        active: exchanging || myTurn,
+        canPick: (card) => exchanging || hand.playable.includes(card),
+        chosen: picks,
+        onPick: (card) => (exchanging ? pick(hand, card) : send("PlayTrickCard", hand.seat, card)),
         foot: bidding ? bidControls(game, hand)
-            : game.phase === "Bidding" && !hand.looked ? [trickButton(t("Show my cards"), () => send("LookAtCards", hand.seat), "secondary")]
-                : [],
+            : exchanging ? exchangeControls(game, hand, picks)
+                : game.phase === "Bidding" && !hand.looked ? [trickButton(t("Show my cards"), () => send("LookAtCards", hand.seat), "secondary")]
+                    : [],
     });
 }
 
@@ -111,19 +151,23 @@ function teamItem(game, state, team) {
         ...(game.phase === "Bidding" ? [] : [el("span", "rp-count", t("Tricks: {n}", { n: players.reduce((sum, p) => sum + p.tricks, 0) }))]),
         el("span", "rp-count", t("Bags: {n}", { n: team.bags })),
         el("strong", "trick-player-score", t("{n} points", { n: team.score })));
-    const acting = game.phase === "Playing" ? game.turn : game.phase === "Bidding" ? game.bidder : null;
     const item = el("li", null, start, end);
-    item.classList.toggle("turn", team.seats.includes(acting));
+    item.classList.toggle("turn", team.seats.some((seat) => acting(game).includes(seat)));
     return item;
 }
 
-// A player's facts at the table: dealer, bid, and the tricks taken.
+// The seats to act: the one to bid or play, or those giving cards while exchanging.
+const acting = (game) => (game.phase === "Playing" ? [game.turn] : game.phase === "Bidding" ? [game.bidder]
+    : game.phase === "Exchanging" ? giving(game) : []);
+
+// A player's facts at the table: dealer, bid, the tricks taken, and Giving cards while exchanging.
 function facts(game, seat) {
     const player = playerOf(game, seat);
     const items = [];
     if (game.dealer === seat && game.phase === "Bidding") items.push(el("span", "rp-tag", t("Dealer")));
     items.push(el("span", "rp-tag call", player.bid === null ? "…" : t("Bid: {bid}", { bid: bidText(player) })));
-    if (game.phase !== "Bidding") items.push(el("span", "rp-tag", t("Tricks: {n}", { n: player.tricks })));
+    if (game.phase === "Exchanging" && player.toGive > 0) items.push(el("span", "rp-tag given", t("Giving cards")));
+    else if (game.phase !== "Bidding") items.push(el("span", "rp-tag", t("Tricks: {n}", { n: player.tricks })));
     return items;
 }
 
@@ -150,7 +194,7 @@ const spades = startSessionPage("Spades", (game, state, view) => {
     noticeShuffles(view, state, game.shuffles);
     playSounds(game, state);
     $("spades-table").replaceChildren(trickTable(game, state, view, {
-        turn: game.phase === "Playing" ? game.turn : game.phase === "Bidding" ? game.bidder : null,
+        turn: acting(game).length === 1 ? acting(game)[0] : null,
         facts: (seat) => facts(game, seat),
         arrived: trickArrival(game, view),
     }));

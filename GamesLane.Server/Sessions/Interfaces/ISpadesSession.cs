@@ -17,4 +17,10 @@ public interface ISpadesSession : ITrickTakingSession
     /// <paramref name="seat"/>, whose turn it is to bid, bids <paramref name="tricks"/> (0 for Nil), blind or not.
     /// </summary>
     bool TryBid(string userKey, int seat, int tricks, bool blind, [NotNullWhen(false)] out string? error);
+
+    /// <summary>
+    /// While exchanging, <paramref name="seat"/>, which <paramref name="userKey"/> must hold, gives its partner
+    /// <paramref name="cards"/> (2 of its cards, or none for a Blind Nil bidder who keeps its cards).
+    /// </summary>
+    bool TryExchange(string userKey, int seat, IReadOnlyList<string>? cards, [NotNullWhen(false)] out string? error);
 }

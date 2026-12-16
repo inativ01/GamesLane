@@ -334,9 +334,9 @@
                 <li><strong>As cartas:</strong> um baralho de 52 cartas, 13 cartas para cada jogador. Joga-se no sentido horário (para a esquerda). Cada carta de copas vale 1 ponto e a dama de espadas (Q♠) 13; as outras cartas não valem nada (26 pontos ao todo).</li>
                 <li><strong>Passar cartas:</strong> antes de cada mão, cada jogador escolhe 3 cartas para passar: na primeira mão para a esquerda, na segunda para a direita, na terceira para a frente, e na quarta ninguém passa; depois recomeça. Todos escolhem ao mesmo tempo, e recebem as cartas passadas a eles quando todos já passaram.</li>
                 <li><strong>As vazas:</strong> quem tem o 2♣ sai com ele na primeira vaza. Cada jogador, na sua vez, joga uma carta, seguindo o naipe da saída se puder; senão, qualquer carta. A carta mais alta do naipe da saída ganha a vaza (não há trunfo), e quem ganha sai na próxima.</li>
-                <li><strong>A primeira vaza:</strong> ninguém pode jogar nela copas nem a Q♠, a não ser que não tenha outra carta.</li>
+                <li><strong>Primeira vaza</strong> (opção): <strong>Qualquer carta</strong> (padrão): quem não pode seguir o naipe pode jogar qualquer carta; ou <strong>Sem pontos na primeira vaza</strong>: ninguém pode jogar nela uma carta de copas nem a Q♠, a menos que não tenha outra.</li>
                 <li><strong>Quebrar copas:</strong> não se pode sair com copas até que uma carta de copas tenha sido jogada na mão, a não ser que quem sai só tenha copas. A Q♠ pode sair a qualquer momento.</li>
-                <li><strong>A pontuação:</strong> depois das 13 vazas, cada jogador soma os pontos das cartas que levou. Levar tudo: um jogador que leva as 13 cartas de copas e a Q♠ não soma nada, e cada um dos outros soma 26 pontos.</li>
+                <li><strong>A pontuação:</strong> depois das 13 vazas, cada jogador soma os pontos das cartas que levou. Levar tudo: um jogador que leva as 13 cartas de copas e a Q♠ escolhe tirar 26 da própria pontuação ou dar 26 pontos a cada um dos outros. Com a opção <strong>Levar tudo</strong> em <strong>Sempre 26 aos outros</strong>, ele não soma nada e cada um dos outros soma 26 pontos.</li>
                 <li><strong>O fim:</strong> depois de uma mão em que alguém chega a 100 pontos ou mais, o jogo termina e vence a menor pontuação (se empatar, vencem todos os de menor pontuação).</li>
             </ul>
         </details>
@@ -349,6 +349,7 @@
             <summary>Mais detalhes</summary>
             <ul>
                 <li>Depois de passar, as 3 cartas saem da sua mão. As cartas que você recebe ficam marcadas com uma ★ até sua próxima jogada.</li>
+                <li>Se você levar tudo, toque em <strong>Tirar 26 da minha pontuação</strong> ou em <strong>Dar 26 aos outros</strong>.</li>
                 <li>Um vidro se quebra quando a primeira carta de copas é jogada, e uma fanfarra sombria soa quando a dama de espadas é jogada.</li>
                 <li>Entre as vazas, a última vaza fica na mesa com a carta do vencedor contornada. Depois de uma mão, <strong>Próxima mão</strong> distribui a seguinte.</li>
             </ul>
@@ -371,9 +372,10 @@
                 <li><strong>As vazas:</strong> quem está à esquerda de quem distribui sai na primeira vaza. Cada jogador, na sua vez, joga uma carta, seguindo o naipe da saída se puder; senão, qualquer carta. A espada mais alta jogada ganha a vaza, ou então a carta mais alta do naipe da saída, e quem ganha sai na próxima.</li>
                 <li><strong>Quebrar espadas:</strong> não se pode sair com espadas até que uma espada tenha sido jogada na mão, a não ser que quem sai só tenha espadas.</li>
                 <li><strong>A pontuação:</strong> uma equipe que ganha pelo menos a sua aposta soma 10 pontos por vaza apostada, e 1 ponto por vaza a mais; senão perde 10 pontos por vaza apostada. As vazas a mais se acumulam de mão em mão: a cada 10, a equipe perde 100 pontos.</li>
-                <li><strong>O fim:</strong> depois de uma mão em que uma equipe chega a 500 pontos, ou cai para −200 ou menos, vence a equipe com mais pontos; se empatar, o jogo continua.</li>
+                <li><strong>O fim:</strong> depois de uma mão em que uma equipe chega a 500 pontos, vence a equipe com a pontuação mais alta; em caso de empate, o jogo continua. <strong>Pontuação de derrota</strong> (opção): <strong>Nenhum</strong> (padrão), <strong>−500 pontos</strong> ou <strong>−200 pontos</strong>: uma equipe que cai para ela ou menos também termina o jogo.</li>
                 <li><strong>Nil</strong> (opção, ativada por padrão): apostar 0, para não ganhar nenhuma vaza: 100 pontos se o jogador não ganhar nenhuma; senão, 100 a menos. A aposta do parceiro conta sozinha.</li>
-                <li><strong>Nil às cegas</strong> (opção, com Nil; desativada por padrão): as cartas são distribuídas viradas para baixo. Antes de olhar para elas, um jogador pode apostar Nil às cegas: 200 pontos se não ganhar nenhuma vaza; senão, 200 a menos.</li>
+                <li><strong>Nil às cegas</strong> (opção, com Nil): <strong>Nunca</strong> (padrão), <strong>A qualquer momento</strong>, ou <strong>Só com 100 ou mais de desvantagem</strong> (para um jogador cuja equipe está pelo menos 100 pontos atrás). Quem pode apostá-lo recebe as cartas viradas para baixo. Antes de olhar para elas, pode apostar Nil às cegas: 200 pontos se não ganhar nenhuma vaza; senão, 200 a menos.</li>
+                <li><strong>Troca de cartas no Nil às cegas</strong> (opção, com Nil às cegas): <strong>2 cartas</strong> (padrão): depois das apostas, quem apostou Nil às cegas pode dar 2 cartas ao parceiro e recebe 2 de volta; não quando os dois parceiros apostam Nil às cegas. <strong>Nenhum:</strong> quem aposta Nil às cegas fica com suas cartas.</li>
             </ul>
         </details>
         <h4>Nesta tela</h4>
@@ -385,6 +387,7 @@
             <summary>Mais detalhes</summary>
             <ul>
                 <li>Com Nil às cegas, suas cartas ficam viradas para baixo: toque em <strong>Nil às cegas</strong> para apostá-lo, ou em <strong>Ver minhas cartas</strong> para olhar para elas antes.</li>
+                <li>Na troca de cartas, toque em 2 cartas e em <strong>Dar 2 cartas</strong>; depois de apostar Nil às cegas, você pode tocar em <strong>Ficar com minhas cartas</strong>. As cartas que você recebe ficam marcadas com uma ★ até sua próxima jogada.</li>
                 <li>Um vidro se quebra quando a primeira espada da mão é jogada.</li>
                 <li>Entre as vazas, a última vaza fica na mesa com a carta do vencedor contornada. Depois de uma mão, o resultado de cada equipe é mostrado, e <strong>Próxima mão</strong> distribui a seguinte.</li>
             </ul>

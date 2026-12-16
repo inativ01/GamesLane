@@ -724,6 +724,24 @@ TRANSLATIONS.fr = {
     "Lead the 2♣": "Entame avec le 2♣",
     "Hearts are not broken yet": "Aucun cœur n'a encore été joué",
     "No points on the first trick: play another card": "Pas de points au premier pli : joue une autre carte",
+    "Only a player who shot the moon chooses how it scores": "Seul le joueur qui a fait le grand chelem choisit comment il compte",
+
+    // Hearts: shooting the moon
+    "You shot the moon! Choose how it scores": "Grand chelem ! Choisis comment il compte",
+    "{name} shot the moon and is choosing how it scores": "{name} a fait le grand chelem et choisit comment il compte",
+    "Take 26 off my score": "Retirer 26 de mon score",
+    "Give 26 to the others": "Donner 26 aux autres",
+
+    // Hearts options (from the server)
+    "First trick": "Premier pli",
+    "A player who cannot follow suit may play any card, a heart or the Q♠ too": "Qui ne peut pas fournir peut jouer n'importe quelle carte, même un cœur ou la Q♠",
+    "No points on the first trick": "Pas de points au premier pli",
+    "Nobody may play a heart or the Q♠ on the first trick, unless they hold nothing else": "Personne ne peut jouer un cœur ni la Q♠ au premier pli, sauf s'il n'a rien d'autre",
+    "Shooting the moon": "Grand chelem",
+    "The shooter chooses": "Le joueur choisit",
+    "A player who takes all 26 points chooses: 26 off their own score, or 26 added to every other player's": "Un joueur qui prend les 26 points choisit : 26 de moins pour lui, ou 26 de plus pour chacun des autres",
+    "Always 26 to the others": "Toujours 26 aux autres",
+    "A player who takes all 26 points scores nothing, and every other player gets 26": "Un joueur qui prend les 26 points ne marque rien, et chacun des autres marque 26",
 
     // Spades
     "Spades": "Pique",
@@ -751,17 +769,38 @@ TRANSLATIONS.fr = {
     "Bid: {bid}": "Annonce : {bid}",
     "Tricks: {n}": "Plis : {n}",
     "Bags: {n}": "En trop : {n}",
+    "Waiting for {name} to give cards": "En attente que {name} donne des cartes",
+    "Give {name} 2 cards, or keep your cards": "Donne 2 cartes à {name}, ou garde tes cartes",
+    "Give 2 cards back to {name}": "Rends 2 cartes à {name}",
+    "Give {n} cards": "Donner {n} cartes",
+    "Keep my cards": "Garder mes cartes",
+    "Giving cards": "Donne des cartes",
 
     // Spades options (from the server)
     "Nil allowed": "Avec Nil",
     "Bid to take no trick: 100 points if you take none, otherwise 100 off": "Annonce de ne faire aucun pli : 100 points si tu réussis, sinon 100 de moins",
     "No Nil": "Sans Nil",
     "Every player bids at least 1 trick": "Chaque joueur annonce au moins 1 pli",
-    "No Blind Nil": "Sans Nil aveugle",
     "Every player looks at their cards before bidding": "Chaque joueur regarde ses cartes avant d'annoncer",
-    "Blind Nil allowed": "Avec Nil aveugle",
     "Bid Nil before looking at your cards: 200 points if you take no trick, otherwise 200 off":
         "Annonce Nil avant de regarder tes cartes : 200 points si tu ne fais aucun pli, sinon 200 de moins",
+
+    // Spades options (from the server): Blind Nil, its card exchange and the losing score
+    "Never": "Jamais",
+    "Any time": "À tout moment",
+    "Only when 100 or more behind": "Seulement avec 100 points de retard ou plus",
+    "As Any time, but only for a player whose team is at least 100 points behind": "Comme À tout moment, mais seulement pour un joueur dont l'équipe a au moins 100 points de retard",
+    "Blind Nil card exchange": "Échange de cartes au Nil aveugle",
+    "2 cards": "2 cartes",
+    "After the bids, a Blind Nil bidder may give their partner 2 cards, and gets 2 back": "Après les annonces, qui a annoncé Nil aveugle peut donner 2 cartes à son partenaire, et en reçoit 2",
+    "None": "Aucun",
+    "Blind Nil bidders keep their cards": "Qui annonce Nil aveugle garde ses cartes",
+    "Losing score": "Score perdant",
+    "Only reaching 500 points ends the game": "Seul le fait d'atteindre 500 points termine la partie",
+    "−500 points": "−500 points",
+    "A team that falls to −500 or below ends the game: the higher score wins": "Une équipe qui tombe à −500 ou moins termine la partie : le score le plus haut gagne",
+    "−200 points": "−200 points",
+    "A team that falls to −200 or below ends the game: the higher score wins": "Une équipe qui tombe à −200 ou moins termine la partie : le score le plus haut gagne",
 
     // Spades: messages from the server
     "The bidding is over": "Les annonces sont terminées",
@@ -770,6 +809,9 @@ TRANSLATIONS.fr = {
     "Only Nil can be bid blind": "Seul Nil peut être annoncé à l'aveugle",
     "You have looked at your cards: Blind Nil is no longer possible": "Tu as regardé tes cartes : Nil aveugle n'est plus possible",
     "Spades are not broken yet": "Aucun pique n'a encore été joué",
+    "You have no cards to give now": "Tu n'as pas de cartes à donner maintenant",
+    "Choose {n} cards to give": "Choisis {n} cartes à donner",
+    "Blind Nil only when your team is 100 or more points behind": "Nil aveugle seulement quand ton équipe a 100 points de retard ou plus",
 
     // Dominoes
     "Dominoes": "Dominos",

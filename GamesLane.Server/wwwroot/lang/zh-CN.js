@@ -724,6 +724,24 @@ TRANSLATIONS["zh-CN"] = {
     "Lead the 2♣": "请先出梅花 2",
     "Hearts are not broken yet": "还没有人出过红心",
     "No points on the first trick: play another card": "第一墩不能出分牌：请出另一张牌",
+    "Only a player who shot the moon chooses how it scores": "只有全收的玩家才能选择计分方式",
+
+    // Hearts: shooting the moon
+    "You shot the moon! Choose how it scores": "您全收了！请选择计分方式",
+    "{name} shot the moon and is choosing how it scores": "{name} 全收了，正在选择计分方式",
+    "Take 26 off my score": "从我的分数扣 26 分",
+    "Give 26 to the others": "给其他人各加 26 分",
+
+    // Hearts options (from the server)
+    "First trick": "第一墩",
+    "A player who cannot follow suit may play any card, a heart or the Q♠ too": "无法跟花色的玩家可以出任意牌，红心或 Q♠ 也可以",
+    "No points on the first trick": "第一墩不能出分牌",
+    "Nobody may play a heart or the Q♠ on the first trick, unless they hold nothing else": "第一墩谁都不能出红心或 Q♠，除非没有其他牌",
+    "Shooting the moon": "全收",
+    "The shooter chooses": "由全收者选择",
+    "A player who takes all 26 points chooses: 26 off their own score, or 26 added to every other player's": "拿到全部 26 分的玩家选择：自己扣 26 分，或其他每位玩家各加 26 分",
+    "Always 26 to the others": "总是给其他人各加 26 分",
+    "A player who takes all 26 points scores nothing, and every other player gets 26": "拿到全部 26 分的玩家不得分，其他每位玩家各得 26 分",
 
     // Spades
     "Spades": "黑桃王",
@@ -751,17 +769,38 @@ TRANSLATIONS["zh-CN"] = {
     "Bid: {bid}": "叫墩：{bid}",
     "Tricks: {n}": "墩数：{n}",
     "Bags: {n}": "超墩：{n}",
+    "Waiting for {name} to give cards": "正在等待 {name} 交牌",
+    "Give {name} 2 cards, or keep your cards": "交给 {name} 2 张牌，或保留您的牌",
+    "Give 2 cards back to {name}": "还给 {name} 2 张牌",
+    "Give {n} cards": "交出 {n} 张牌",
+    "Keep my cards": "保留我的牌",
+    "Giving cards": "正在交牌",
 
     // Spades options (from the server)
     "Nil allowed": "允许零墩",
     "Bid to take no trick: 100 points if you take none, otherwise 100 off": "叫一墩都不赢：成功得 100 分，否则扣 100 分",
     "No Nil": "不允许零墩",
     "Every player bids at least 1 trick": "每位玩家至少叫 1 墩",
-    "No Blind Nil": "不允许盲零墩",
     "Every player looks at their cards before bidding": "每位玩家叫墩前先看牌",
-    "Blind Nil allowed": "允许盲零墩",
     "Bid Nil before looking at your cards: 200 points if you take no trick, otherwise 200 off":
         "看牌前叫零墩：一墩都不赢得 200 分，否则扣 200 分",
+
+    // Spades options (from the server): Blind Nil, its card exchange and the losing score
+    "Never": "从不",
+    "Any time": "随时",
+    "Only when 100 or more behind": "仅在落后 100 分或以上时",
+    "As Any time, but only for a player whose team is at least 100 points behind": "同“随时”，但仅限所在队伍至少落后 100 分的玩家",
+    "Blind Nil card exchange": "盲零墩换牌",
+    "2 cards": "2 张牌",
+    "After the bids, a Blind Nil bidder may give their partner 2 cards, and gets 2 back": "叫墩结束后，叫盲零墩的玩家可以交给搭档 2 张牌，并收回 2 张",
+    "None": "无",
+    "Blind Nil bidders keep their cards": "叫盲零墩的玩家保留自己的牌",
+    "Losing score": "落败分数",
+    "Only reaching 500 points ends the game": "只有达到 500 分才结束游戏",
+    "−500 points": "−500 分",
+    "A team that falls to −500 or below ends the game: the higher score wins": "队伍分数降到 −500 或以下时游戏结束：分数高者获胜",
+    "−200 points": "−200 分",
+    "A team that falls to −200 or below ends the game: the higher score wins": "队伍分数降到 −200 或以下时游戏结束：分数高者获胜",
 
     // Spades: messages from the server
     "The bidding is over": "叫墩已经结束",
@@ -770,6 +809,9 @@ TRANSLATIONS["zh-CN"] = {
     "Only Nil can be bid blind": "只有零墩可以盲叫",
     "You have looked at your cards: Blind Nil is no longer possible": "您已经看过牌了：不能再叫盲零墩",
     "Spades are not broken yet": "还没有人出过黑桃",
+    "You have no cards to give now": "您现在没有要交的牌",
+    "Choose {n} cards to give": "请选择 {n} 张要交出的牌",
+    "Blind Nil only when your team is 100 or more points behind": "只有您的队伍落后 100 分或以上时才能叫盲零墩",
 
     // Dominoes
     "Dominoes": "多米诺骨牌",

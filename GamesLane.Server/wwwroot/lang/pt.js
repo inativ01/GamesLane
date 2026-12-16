@@ -725,6 +725,24 @@ TRANSLATIONS.pt = {
     "Lead the 2♣": "Comece com o 2♣",
     "Hearts are not broken yet": "Nenhuma carta de copas foi jogada ainda",
     "No points on the first trick: play another card": "Na primeira vaza não se dão pontos: jogue outra carta",
+    "Only a player who shot the moon chooses how it scores": "Só quem levou tudo escolhe como pontua",
+
+    // Hearts: shooting the moon
+    "You shot the moon! Choose how it scores": "Você levou tudo! Escolha como pontua",
+    "{name} shot the moon and is choosing how it scores": "{name} levou tudo e está escolhendo como pontua",
+    "Take 26 off my score": "Tirar 26 da minha pontuação",
+    "Give 26 to the others": "Dar 26 aos outros",
+
+    // Hearts options (from the server)
+    "First trick": "Primeira vaza",
+    "A player who cannot follow suit may play any card, a heart or the Q♠ too": "Quem não pode seguir o naipe pode jogar qualquer carta, até uma de copas ou a Q♠",
+    "No points on the first trick": "Sem pontos na primeira vaza",
+    "Nobody may play a heart or the Q♠ on the first trick, unless they hold nothing else": "Ninguém pode jogar uma carta de copas nem a Q♠ na primeira vaza, a menos que não tenha outra",
+    "Shooting the moon": "Levar tudo",
+    "The shooter chooses": "Quem levou tudo escolhe",
+    "A player who takes all 26 points chooses: 26 off their own score, or 26 added to every other player's": "Quem leva os 26 pontos escolhe: tirar 26 da própria pontuação ou somar 26 a cada um dos outros",
+    "Always 26 to the others": "Sempre 26 aos outros",
+    "A player who takes all 26 points scores nothing, and every other player gets 26": "Quem leva os 26 pontos não marca nada, e cada um dos outros marca 26",
 
     // Spades
     "Spades": "Espadas",
@@ -752,17 +770,38 @@ TRANSLATIONS.pt = {
     "Bid: {bid}": "Aposta: {bid}",
     "Tricks: {n}": "Vazas: {n}",
     "Bags: {n}": "A mais: {n}",
+    "Waiting for {name} to give cards": "Esperando {name} dar cartas",
+    "Give {name} 2 cards, or keep your cards": "Dê 2 cartas a {name}, ou fique com suas cartas",
+    "Give 2 cards back to {name}": "Devolva 2 cartas a {name}",
+    "Give {n} cards": "Dar {n} cartas",
+    "Keep my cards": "Ficar com minhas cartas",
+    "Giving cards": "Dando cartas",
 
     // Spades options (from the server)
     "Nil allowed": "Com Nil",
     "Bid to take no trick: 100 points if you take none, otherwise 100 off": "Aposte não ganhar nenhuma vaza: 100 pontos se cumprir, senão 100 a menos",
     "No Nil": "Sem Nil",
     "Every player bids at least 1 trick": "Cada jogador aposta pelo menos 1 vaza",
-    "No Blind Nil": "Sem Nil às cegas",
     "Every player looks at their cards before bidding": "Cada jogador olha suas cartas antes de apostar",
-    "Blind Nil allowed": "Com Nil às cegas",
     "Bid Nil before looking at your cards: 200 points if you take no trick, otherwise 200 off":
         "Aposte Nil antes de olhar suas cartas: 200 pontos se não ganhar nenhuma vaza, senão 200 a menos",
+
+    // Spades options (from the server): Blind Nil, its card exchange and the losing score
+    "Never": "Nunca",
+    "Any time": "A qualquer momento",
+    "Only when 100 or more behind": "Só com 100 ou mais de desvantagem",
+    "As Any time, but only for a player whose team is at least 100 points behind": "Como A qualquer momento, mas só para um jogador cuja equipe está pelo menos 100 pontos atrás",
+    "Blind Nil card exchange": "Troca de cartas no Nil às cegas",
+    "2 cards": "2 cartas",
+    "After the bids, a Blind Nil bidder may give their partner 2 cards, and gets 2 back": "Depois das apostas, quem apostou Nil às cegas pode dar 2 cartas ao parceiro e recebe 2 de volta",
+    "None": "Nenhum",
+    "Blind Nil bidders keep their cards": "Quem aposta Nil às cegas fica com suas cartas",
+    "Losing score": "Pontuação de derrota",
+    "Only reaching 500 points ends the game": "Só chegar a 500 pontos termina o jogo",
+    "−500 points": "−500 pontos",
+    "A team that falls to −500 or below ends the game: the higher score wins": "Uma equipe que cai para −500 ou menos termina o jogo: vence a pontuação mais alta",
+    "−200 points": "−200 pontos",
+    "A team that falls to −200 or below ends the game: the higher score wins": "Uma equipe que cai para −200 ou menos termina o jogo: vence a pontuação mais alta",
 
     // Spades: messages from the server
     "The bidding is over": "As apostas terminaram",
@@ -771,6 +810,9 @@ TRANSLATIONS.pt = {
     "Only Nil can be bid blind": "Só Nil pode ser apostado às cegas",
     "You have looked at your cards: Blind Nil is no longer possible": "Você já olhou suas cartas: Nil às cegas não é mais possível",
     "Spades are not broken yet": "Nenhuma carta de espadas foi jogada ainda",
+    "You have no cards to give now": "Agora você não tem cartas para dar",
+    "Choose {n} cards to give": "Escolha {n} cartas para dar",
+    "Blind Nil only when your team is 100 or more points behind": "Nil às cegas só quando sua equipe está 100 pontos ou mais atrás",
 
     // Dominoes
     "Dominoes": "Dominó",

@@ -13,6 +13,9 @@ public enum HeartsPhase
     /// <summary>The players play the 13 tricks.</summary>
     Playing,
 
+    /// <summary>A player took all 26 points and chooses how they score (with <see cref="HeartsRules.ShooterChooses"/>).</summary>
+    MoonChoice,
+
     /// <summary>A hand has ended; the next one can be dealt.</summary>
     HandOver,
 
@@ -38,14 +41,17 @@ public enum HeartsPass
 public record HeartsHandPlayer(int Player, int Points, int Score);
 
 /// <summary>
-/// The end of a hand: each player's points, and the player who shot the moon (took all 26 points), or null.
+/// The end of a hand: each player's points, and the player who shot the moon (took all 26 points), or null. A shooter
+/// who chose to take 26 off their own score has -26 points.
 /// </summary>
 public record HeartsHandResult(HeartsHandPlayer[] Players, int? Moon);
 
 /// <summary>
-/// The rules of Hearts (the standard game, without options).
+/// The rules of Hearts. With <paramref name="NoPointsOnFirstTrick"/>, nobody may play a heart or the queen of spades on
+/// the first trick unless they hold nothing else. With <paramref name="ShooterChooses"/>, a player who shoots the moon
+/// chooses between 26 off their own score and 26 added to every other player's; otherwise the others always get 26.
 /// </summary>
-public static class HeartsRules
+public record HeartsRules(bool NoPointsOnFirstTrick = false, bool ShooterChooses = true)
 {
     /// <summary>The cards each player passes.</summary>
     public const int PassCount = 3;
@@ -76,4 +82,51 @@ public static class HeartsRules
         HeartsPass.Across => 2,
         _ => 0,
     }) % 4;
+}
+
+/// <summary>
+/// The options of Hearts (see <see cref="GameOptions"/>): what may be played on the first trick, and how shooting the
+/// moon scores.
+/// </summary>
+public static class HeartsOptions
+{
+    /// <summary>The key of the first trick option.</summary>
+    public const string FirstTrick = "firstTrick";
+
+    /// <summary>The key of the shooting the moon option.</summary>
+    public const string Moon = "moon";
+
+    private const string AnyCard = "Any";
+    private const string NoPoints = "NoPoints";
+    private const string Choose = "Choose";
+    private const string ToOthers = "ToOthers";
+
+    /// <summary>Every option, in the order they are shown.</summary>
+    public static IReadOnlyList<GameOption> All { get; } =
+    [
+        new GameOption(
+            FirstTrick,
+            "First trick",
+            [
+                new GameOptionChoice(AnyCard, "Any card", "A player who cannot follow suit may play any card, a heart or the Q♠ too"),
+                new GameOptionChoice(NoPoints, "No points on the first trick",
+                    "Nobody may play a heart or the Q♠ on the first trick, unless they hold nothing else"),
+            ],
+            AnyCard),
+        new GameOption(
+            Moon,
+            "Shooting the moon",
+            [
+                new GameOptionChoice(Choose, "The shooter chooses",
+                    "A player who takes all 26 points chooses: 26 off their own score, or 26 added to every other player's"),
+                new GameOptionChoice(ToOthers, "Always 26 to the others",
+                    "A player who takes all 26 points scores nothing, and every other player gets 26"),
+            ],
+            Choose),
+    ];
+
+    /// <summary>The rules the chosen options give.</summary>
+    public static HeartsRules RulesFrom(IReadOnlyDictionary<string, string> options) => new(
+        options.GetValueOrDefault(FirstTrick) == NoPoints,
+        options.GetValueOrDefault(Moon) != ToOthers);
 }

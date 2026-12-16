@@ -6,7 +6,7 @@ namespace GamesLane.Server.Tests;
 public class HeartsGameTests
 {
     // Unshuffled, player 0 holds the clubs, 1 the diamonds, 2 the spades and 3 the hearts.
-    private static HeartsGame Unshuffled() => new(_ => { });
+    private static HeartsGame Unshuffled(HeartsRules? rules = null) => new(rules, _ => { });
 
     [Fact]
     public void The_cards_go_left_right_across_and_then_are_held()
@@ -55,9 +55,21 @@ public class HeartsGameTests
     }
 
     [Fact]
-    public void The_two_of_clubs_leads_and_nobody_may_give_points_on_the_first_trick_or_lead_hearts_before_they_are_broken()
+    public void Without_the_option_a_player_who_cannot_follow_suit_may_give_points_on_the_first_trick()
     {
         var game = Unshuffled();
+        PassLowest(game);
+        Assert.True(game.TryPlay(1, Card("2♣"), out var error), error);
+        Assert.Contains(Card("Q♠"), game.Playable(2));
+        Assert.True(game.TryPlay(2, Card("Q♠"), out error), error);
+        Assert.True(game.TryPlay(3, Card("5♥"), out error), error);
+        Assert.True(game.HeartsBroken);
+    }
+
+    [Fact]
+    public void The_two_of_clubs_leads_and_with_the_option_nobody_may_give_points_on_the_first_trick_or_lead_hearts_before_they_are_broken()
+    {
+        var game = Unshuffled(new HeartsRules(NoPointsOnFirstTrick: true));
         PassLowest(game);
         // Player 0: 5♣ to A♣ and 2♥ 3♥ 4♥; 1: 2♣ 3♣ 4♣ and the diamonds from 5; 2: 2♦ 3♦ 4♦ and the spades from 5;
         // 3: 2♠ 3♠ 4♠ and the hearts from 5.
@@ -84,33 +96,50 @@ public class HeartsGameTests
     }
 
     [Fact]
-    public void A_player_who_takes_every_heart_and_the_queen_of_spades_shoots_the_moon()
+    public void With_the_option_a_player_who_takes_every_heart_and_the_queen_of_spades_gives_26_to_the_others()
     {
-        var game = Unshuffled();
-        for (var hand = 1; hand <= 3; hand++)
-        {
-            PlayHand(game);
-            Assert.Equal((HeartsPhase.HandOver, hand), (game.Phase, game.HandNumber));
-            Assert.True(game.TryNextHand(hand, out var error), error);
-        }
-
-        // The fourth hand is held: player 0 keeps the clubs, leads the 2♣ and wins every trick.
-        var before = game.Scores.ToArray();
-        Assert.Equal((HeartsPhase.Playing, HeartsPass.Hold, 0), (game.Phase, game.Pass, game.Turn));
-        PlayHand(game);
-
+        var game = Unshuffled(new HeartsRules(ShooterChooses: false));
+        var before = ShootTheMoon(game);
+        Assert.Equal((HeartsPhase.HandOver, null), (game.Phase, game.MoonShooter));
         Assert.Equal(0, game.LastResult!.Moon);
         Assert.Equal([0, 26, 26, 26], game.LastResult.Players.Select(p => p.Points));
         Assert.Equal(before.Select((score, p) => score + (p == 0 ? 0 : 26)), game.Scores);
     }
 
     [Fact]
+    public void A_player_who_shoots_the_moon_chooses_26_off_their_own_score_or_26_for_the_others()
+    {
+        var game = Unshuffled();
+        var before = ShootTheMoon(game);
+        Assert.Equal((HeartsPhase.MoonChoice, 0), (game.Phase, game.MoonShooter));
+        Assert.Equal([0], game.AwaitedPlayers);
+        AssertRefused(game.TryChooseMoon(1, true, out var error), error, "Only a player who shot the moon chooses how it scores");
+        AssertRefused(game.TryNextHand(4, out error), error, "This hand is not finished yet");
+
+        Assert.True(game.TryChooseMoon(0, false, out error), error);
+        Assert.Equal((HeartsPhase.HandOver, null, 0), (game.Phase, game.MoonShooter, game.LastResult!.Moon));
+        Assert.Equal([-26, 0, 0, 0], game.LastResult.Players.Select(p => p.Points));
+        Assert.Equal(before.Select((score, p) => score + (p == 0 ? -26 : 0)), game.Scores);
+        AssertRefused(game.TryChooseMoon(0, true, out error), error, "Only a player who shot the moon chooses how it scores");
+
+        game = Unshuffled();
+        before = ShootTheMoon(game);
+        Assert.True(game.TryChooseMoon(0, true, out error), error);
+        Assert.Equal(before.Select((score, p) => score + (p == 0 ? 0 : 26)), game.Scores);
+    }
+
+    [Fact]
     public void The_game_ends_once_a_player_reaches_100_and_the_lowest_score_wins()
     {
-        var game = new HeartsGame(new Random(7).Shuffle);
+        var game = new HeartsGame(null, new Random(7).Shuffle);
         while (!game.IsOver)
         {
             PlayHand(game);
+            if (game.MoonShooter is { } shooter)
+            {
+                Assert.True(game.TryChooseMoon(shooter, true, out var moonError), moonError);
+            }
+
             game.TryNextHand(game.HandNumber, out _);
         }
 
@@ -118,6 +147,28 @@ public class HeartsGameTests
         Assert.Equal(Enumerable.Range(0, 4).Where(p => game.Scores[p] == game.Scores.Min()), game.Winners);
         AssertRefused(game.TryNextHand(game.HandNumber, out var error), error, "The game is over");
         AssertRefused(game.TryPlay(game.Turn, game.Hand(game.Turn).FirstOrDefault(), out error), error, "The game is over");
+    }
+
+    // Plays three hands (a player who shoots the moon in them gives 26 to the others), then the fourth (held), in which
+    // player 0 keeps the clubs, leads the 2♣ and wins every trick. Returns the scores before the fourth hand.
+    private static int[] ShootTheMoon(HeartsGame game)
+    {
+        for (var hand = 1; hand <= 3; hand++)
+        {
+            PlayHand(game);
+            if (game.MoonShooter is { } shooter)
+            {
+                Assert.True(game.TryChooseMoon(shooter, true, out var moonError), moonError);
+            }
+
+            Assert.Equal((HeartsPhase.HandOver, hand), (game.Phase, game.HandNumber));
+            Assert.True(game.TryNextHand(hand, out var error), error);
+        }
+
+        var before = game.Scores.ToArray();
+        Assert.Equal((HeartsPhase.Playing, HeartsPass.Hold, 0), (game.Phase, game.Pass, game.Turn));
+        PlayHand(game);
+        return before;
     }
 
     // Each player passes their first 3 cards, if they have not passed yet.

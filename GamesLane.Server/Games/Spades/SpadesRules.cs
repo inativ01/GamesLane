@@ -8,6 +8,12 @@ public enum SpadesPhase
     /// <summary>The players bid, one by one.</summary>
     Bidding,
 
+    /// <summary>
+    /// Each Blind Nil bidder may give their partner 2 cards, and gets 2 back (with
+    /// <see cref="SpadesRules.BlindNilExchange"/>).
+    /// </summary>
+    Exchanging,
+
     /// <summary>The players play the 13 tricks.</summary>
     Playing,
 
@@ -46,15 +52,26 @@ public record SpadesNilResult(int Player, bool Blind, bool Made);
 public record SpadesHandResult(SpadesTeamResult[] Teams, SpadesNilResult[] Nils);
 
 /// <summary>
-/// The rules of a game, from its options: whether a player may bid Nil, and Blind Nil.
+/// The rules of a game, from its options: whether a player may bid Nil; Blind Nil, only for a team at least
+/// <see cref="BlindNilBehind"/> points behind (<paramref name="BlindNilOnlyBehind"/>), and with the exchange of 2 cards
+/// between a Blind Nil bidder and their partner (<paramref name="BlindNilExchange"/>); and the score at which a team ends
+/// the game by falling to it, or null for none.
 /// </summary>
-public record SpadesRules(bool Nil = true, bool BlindNil = false)
+public record SpadesRules(
+    bool Nil = true,
+    bool BlindNil = false,
+    bool BlindNilOnlyBehind = false,
+    bool BlindNilExchange = true,
+    int? LosingScore = null)
 {
     /// <summary>The score that wins the game, at the end of a hand.</summary>
     public const int Target = 500;
 
-    /// <summary>The score at which a team loses the game, at the end of a hand.</summary>
-    public const int LosingScore = -200;
+    /// <summary>How far behind the other team a team must be for Blind Nil with <see cref="BlindNilOnlyBehind"/>.</summary>
+    public const int BlindNilBehind = 100;
+
+    /// <summary>The cards a Blind Nil bidder and their partner exchange.</summary>
+    public const int ExchangeCount = 2;
 
     /// <summary>The points for each trick bid, won if the bid is made and lost if it is not.</summary>
     public const int PointsPerTrick = 10;
@@ -86,8 +103,17 @@ public static class SpadesOptions
     /// <summary>The key of the Blind Nil option (with Nil).</summary>
     public const string BlindNil = "blindNil";
 
+    /// <summary>The key of the Blind Nil card exchange option (with Blind Nil).</summary>
+    public const string BlindNilExchange = "blindNilExchange";
+
+    /// <summary>The key of the losing score option.</summary>
+    public const string LosingScore = "losingScore";
+
     private const string Yes = "Yes";
     private const string No = "No";
+    private const string Behind = "Behind";
+    private const string Two = "Two";
+    private const string None = "None";
 
     /// <summary>
     /// All options, in the order they are shown.
@@ -106,12 +132,32 @@ public static class SpadesOptions
             BlindNil,
             "Blind Nil",
             [
-                new GameOptionChoice(No, "No Blind Nil", "Every player looks at their cards before bidding"),
-                new GameOptionChoice(Yes, "Blind Nil allowed",
+                new GameOptionChoice(No, "Never", "Every player looks at their cards before bidding"),
+                new GameOptionChoice(Yes, "Any time",
                     "Bid Nil before looking at your cards: 200 points if you take no trick, otherwise 200 off"),
+                new GameOptionChoice(Behind, "Only when 100 or more behind",
+                    "As Any time, but only for a player whose team is at least 100 points behind"),
             ],
             No,
             ShownWhen: new GameOptionCondition(Nil, Yes)),
+        new GameOption(
+            BlindNilExchange,
+            "Blind Nil card exchange",
+            [
+                new GameOptionChoice(Two, "2 cards", "After the bids, a Blind Nil bidder may give their partner 2 cards, and gets 2 back"),
+                new GameOptionChoice(None, "None", "Blind Nil bidders keep their cards"),
+            ],
+            Two,
+            ShownWhen: new GameOptionCondition(BlindNil, Yes, Behind)),
+        new GameOption(
+            LosingScore,
+            "Losing score",
+            [
+                new GameOptionChoice(None, "None", "Only reaching 500 points ends the game"),
+                new GameOptionChoice("-500", "−500 points", "A team that falls to −500 or below ends the game: the higher score wins"),
+                new GameOptionChoice("-200", "−200 points", "A team that falls to −200 or below ends the game: the higher score wins"),
+            ],
+            None),
     ];
 
     /// <summary>
@@ -120,6 +166,12 @@ public static class SpadesOptions
     public static SpadesRules RulesFrom(IReadOnlyDictionary<string, string> options)
     {
         var nil = options.GetValueOrDefault(Nil) != No;
-        return new SpadesRules(nil, nil && options.GetValueOrDefault(BlindNil) == Yes);
+        var blindNil = nil ? options.GetValueOrDefault(BlindNil) : No;
+        return new SpadesRules(
+            nil,
+            blindNil is Yes or Behind,
+            blindNil == Behind,
+            options.GetValueOrDefault(BlindNilExchange) != None,
+            int.TryParse(options.GetValueOrDefault(LosingScore), out var losing) ? losing : null);
     }
 }

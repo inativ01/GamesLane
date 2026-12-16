@@ -12,4 +12,10 @@ public interface IHeartsSession : ITrickTakingSession
     /// cards) before the hand's play.
     /// </summary>
     bool TryPass(string userKey, int seat, IReadOnlyList<string>? cards, [NotNullWhen(false)] out string? error);
+
+    /// <summary>
+    /// <paramref name="seat"/>, which <paramref name="userKey"/> must hold and which shot the moon, chooses how it scores:
+    /// 26 for every other seat (<paramref name="addToOthers"/>), or 26 off its own score.
+    /// </summary>
+    bool TryChooseMoon(string userKey, int seat, bool addToOthers, [NotNullWhen(false)] out string? error);
 }

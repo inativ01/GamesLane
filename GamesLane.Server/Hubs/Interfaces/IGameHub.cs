@@ -422,6 +422,12 @@ public interface IGameHub
     Task PassCards(string sessionId, int seat, string[]? cards);
 
     /// <summary>
+    /// Hearts: <paramref name="seat"/>, which the caller must hold and which shot the moon, chooses how it scores: 26 for
+    /// every other seat (<paramref name="addToOthers"/>), or 26 off its own score.
+    /// </summary>
+    Task ChooseMoonScore(string sessionId, int seat, bool addToOthers);
+
+    /// <summary>
 
     /// Spades, while bidding with Blind Nil: <paramref name="seat"/>, which the caller must hold, looks at its cards, so it
     /// can no longer bid Blind Nil.
@@ -433,6 +439,12 @@ public interface IGameHub
     /// <paramref name="tricks"/> (1 to 13, or 0 for Nil with the option), <paramref name="blind"/> for Blind Nil.
     /// </summary>
     Task Bid(string sessionId, int seat, int tricks, bool blind);
+
+    /// <summary>
+    /// Spades, while exchanging after a Blind Nil: <paramref name="seat"/>, which the caller must hold, gives its partner
+    /// <paramref name="cards"/> (2 of its cards, short text such as "Q♠"; none for a Blind Nil bidder who keeps its cards).
+    /// </summary>
+    Task ExchangeCards(string sessionId, int seat, string[]? cards);
 
     /// <summary>
     /// Dominoes: <paramref name="seat"/>, which the caller must hold, plays <paramref name="tile"/> (short text such as

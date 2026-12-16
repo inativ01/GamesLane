@@ -6,9 +6,10 @@ namespace GamesLane.Server.Sessions;
 
 /// <summary>
 /// A player as everyone sees them: their seat, their team (0 or 1), how many cards they hold, their bid (null before they
-/// bid; 0 for Nil), whether it was blind, and the tricks they have taken in this hand.
+/// bid; 0 for Nil), whether it was blind, the tricks they have taken in this hand, and the cards they must give their
+/// partner now while exchanging (0 or 2).
 /// </summary>
-public record SpadesPlayerState(int Seat, int Team, int CardCount, int? Bid, bool Blind, int Tricks);
+public record SpadesPlayerState(int Seat, int Team, int CardCount, int? Bid, bool Blind, int Tricks, int ToGive);
 
 /// <summary>
 /// A team as everyone sees it: its seats, its score and its bags.
@@ -40,6 +41,7 @@ public record SpadesState(
     bool Nil,
     bool BlindNil,
     int Target,
+    int? LosingScore,
     int HandNumber,
     SpadesPhase Phase,
     int Dealer,
@@ -57,9 +59,10 @@ public record SpadesState(
 
 /// <summary>
 /// A seat's private Spades information: its cards (by suit, from 2 to A; none while it has not looked at them), those it
-/// may play now, and whether it has looked at them.
+/// may play now, whether it has looked at them, and those its partner gave it that are still marked (see
+/// <see cref="Games.DrawnCards{T}"/>).
 /// </summary>
-public record SpadesHand(int Seat, IReadOnlyList<string> Cards, IReadOnlyList<string> Playable, bool Looked);
+public record SpadesHand(int Seat, IReadOnlyList<string> Cards, IReadOnlyList<string> Playable, bool Looked, IReadOnlyList<string> Drawn);
 
 /// <summary>
 /// The private information of a user's seats in the game.
@@ -67,8 +70,8 @@ public record SpadesHand(int Seat, IReadOnlyList<string> Cards, IReadOnlyList<st
 public record SpadesPrivateState(IReadOnlyList<SpadesHand> Hands);
 
 /// <summary>
-/// A Spades game for 4 seats in 2 teams of partners across (see <see cref="SpadesGame"/>), with the options' Nil and Blind
-/// Nil. A game that waits for an absent player cannot skip them.
+/// A Spades game for 4 seats in 2 teams of partners across (see <see cref="SpadesGame"/>), with the options' Nil, Blind
+/// Nil, Blind Nil card exchange and losing score. A game that waits for an absent player cannot skip them.
 /// </summary>
 public class SpadesSession(string id, Action<Card[]>? shuffle = null) : TrickTakingSession<SpadesGame>(id, shuffle), ISpadesSession
 {
@@ -84,6 +87,12 @@ public class SpadesSession(string id, Action<Card[]>? shuffle = null) : TrickTak
         WithPlayer(userKey, seat, (game, player) => (game.TryBid(player, tricks, blind, out var e), e), out error);
 
     /// <inheritdoc />
+    public bool TryExchange(string userKey, int seat, IReadOnlyList<string>? cards, [NotNullWhen(false)] out string? error) =>
+        WithPlayer(userKey, seat, (game, player) => TryParse(cards, out var parsed)
+            ? (game.TryExchange(player, parsed, out var e), e)
+            : (false, "Unknown card"), out error);
+
+    /// <inheritdoc />
     protected override SpadesGame CreateGame(IReadOnlyDictionary<string, string> options) =>
         new(SpadesOptions.RulesFrom(options), Shuffle);
 
@@ -96,6 +105,7 @@ public class SpadesSession(string id, Action<Card[]>? shuffle = null) : TrickTak
             game.Rules.Nil,
             game.Rules.BlindNil,
             SpadesRules.Target,
+            game.Rules.LosingScore,
             game.HandNumber,
             game.Phase,
             SeatOf(game.Dealer),
@@ -105,7 +115,7 @@ public class SpadesSession(string id, Action<Card[]>? shuffle = null) : TrickTak
             CurrentTrick(),
             LastTrick(),
             [.. players.Select(p => new SpadesPlayerState(SeatOf(p), SpadesRules.TeamOf(p), game.Hand(p).Count,
-                game.BidOf(p)?.Tricks, game.BidOf(p)?.Blind ?? false, game.TricksWon[p]))],
+                game.BidOf(p)?.Tricks, game.BidOf(p)?.Blind ?? false, game.TricksWon[p], game.ToGive(p)))],
             [.. Enumerable.Range(0, 2).Select(team => new SpadesTeamState(team,
                 [.. players.Where(p => SpadesRules.TeamOf(p) == team).Select(SeatOf)], game.Scores[team], game.Bags[team]))],
             game.Actions,
@@ -126,6 +136,7 @@ public class SpadesSession(string id, Action<Card[]>? shuffle = null) : TrickTak
             SeatOf(player),
             game.HasLooked(player) ? Text(game.Hand(player)) : [],
             Text(game.Playable(player)),
-            game.HasLooked(player)))]);
+            game.HasLooked(player),
+            Text(game.DrawnCards(player))))]);
     }
 }
