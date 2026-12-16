@@ -3,7 +3,7 @@ using GamesLane.Server.Games.PlayingCards;
 namespace GamesLane.Server.Games.RichManPoorMan;
 
 /// <summary>
-/// Rich man, poor man, game after game. <c>shuffle</c> shuffles the deck before each deal, which gives #1 the first 13
+/// Rich Man, Poor Man, game after game. <c>shuffle</c> shuffles the deck before each deal, which gives #1 the first 13
 /// cards, #2 the next 13, and so on (for tests); <c>random</c> breaks a tie between identical hands when choosing who
 /// starts the first game.
 /// </summary>

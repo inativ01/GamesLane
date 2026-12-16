@@ -29,7 +29,7 @@ public partial class NotificationTexts
         [GameType.TicTacToe] = "Tic-tac-toe",
         [GameType.PokerHeist] = "Poker Heist",
         [GameType.Backgammon] = "Backgammon",
-        [GameType.RichManPoorMan] = "Rich man, poor man",
+        [GameType.RichManPoorMan] = "Rich Man, Poor Man",
         [GameType.FiveDice] = "5 Dice",
         [GameType.FinalCard] = "Final Card",
         [GameType.Yaniv] = "Yaniv",

@@ -8,7 +8,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 - [Public games](#public-games)
 - [During a game](#during-a-game)
 - [Game options](#game-options)
-- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich man, poor man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Canasta](#canasta), [Speed](#speed), [Wolf and Sheep](#wolf-and-sheep), [Mancala](#mancala), [Nine Men's Morris](#nine-mens-morris)
+- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich Man, Poor Man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Canasta](#canasta), [Speed](#speed), [Wolf and Sheep](#wolf-and-sheep), [Mancala](#mancala), [Nine Men's Morris](#nine-mens-morris)
 - [Installing the app](#installing-the-app)
 - [Watching on a TV](#watching-on-a-tv)
 - [Languages](#languages)
@@ -58,7 +58,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   | --- | --- |
   | Tic-tac-toe, Backgammon, Speed, Wolf and Sheep, Mancala, Nine Men's Morris | 2 |
   | Poker Heist | 3–8 |
-  | Rich man, poor man | 4–12 |
+  | Rich Man, Poor Man | 4–12 |
   | 5 Dice | 1–8 |
   | Final Card | 2–10 |
   | Yaniv | 2–4 |
@@ -82,7 +82,7 @@ Play with other people on GamesLane.
 - **Join a game** seats you in a game of your choice that is waiting for players. If there is none, you can create one.
 - A public game has no code or invite link and no chat, and nobody can watch it, except a TV one of its players watches their games on (see [Watching on a TV](#watching-on-a-tv)).
 - It starts by itself once all its seats are taken; the creator can also start it once enough players are seated. Until then, the lobby shows the players who have joined and says that it is waiting for more players.
-- **Leave game** (on your seat, or in the ☰ menu) gives up your seat. During a game, this ends the game for everyone and returns to the lobby, except in Rich man, poor man and Yaniv, which go on.
+- **Leave game** (on your seat, or in the ☰ menu) gives up your seat. During a game, this ends the game for everyone and returns to the lobby, except in Rich Man, Poor Man and Yaniv, which go on.
 - If your seat is freed while you are away, you cannot return to that game.
 
 ## During a game
@@ -101,7 +101,7 @@ Play with other people on GamesLane.
 ### If you lose the connection
 
 - The page reconnects by itself and you keep your seats: in the lobby, if you are back within a minute; during a game, at any time, unless someone else has taken your seat.
-- The game goes on without a missing player until it needs them. Then the others see **Waiting for …**, with **Skip player** (Rich man, poor man, Yaniv and Dominoes) or **End game**.
+- The game goes on without a missing player until it needs them. Then the others see **Waiting for …**, with **Skip player** (Rich Man, Poor Man, Yaniv and Dominoes) or **End game**.
 - In a private game, someone who opens the game while a seat is missing its player is offered **Take this seat**, to continue that player's game.
 
 ## Game options
@@ -154,7 +154,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - In Advanced mode, tap a challenge or specialist card to read it. For a decision, any player proposes; it takes effect once everyone has tapped 👍. The chip table shows what each card did.
 - On a shared screen such as a TV, the whole table fits on the screen.
 
-### Rich man, poor man
+### Rich Man, Poor Man
 
 - Tap cards of one number, then **Select** to throw them, or **Pass**. When you start a round, tapping a card picks all your cards of that number (tap a picked card to throw fewer); otherwise it picks as many as are needed.
 - When it is your turn, your hand's box turns light gold with a glowing border, and the status bar says what to do.
@@ -304,7 +304,7 @@ Each player has 9 pieces and takes turns. First place pieces on empty points; on
 - **Jokers** (option, off by default): the deck has two jokers. A player dealt a joker swaps it for one of two new cards. A joker among the shared cards is replaced by two cards, and each hand may use one of them.
 - **Advanced mode** (option **Mode**; Basic by default) adds challenge and specialist cards. The first heist gets 0–3 challenge cards (option, default 1); after a successful heist, one challenge card is added, and after a failed one, a specialist card. They stay for the rest of the game. Players can turn cards off, and the option **Cards that cancel each other** can keep such pairs apart. The "Decide which of you…" specialist cards are optional, each at most once per heist; the others apply by themselves. The full card texts are in [`poker-heist/`](poker-heist/).
 
-### Rich man, poor man rules
+### Rich Man, Poor Man rules
 
 4–12 players. A shedding card game.
 

@@ -32,7 +32,7 @@ public record RichManPoorManPlayerState(
 public record RichManPoorManJoinRequest(string PlayerId, string Name, string Icon);
 
 /// <summary>
-/// Public rich man, poor man state. <see cref="Players"/> are in place order, from #1 (the rich man) to the last (the
+/// Public Rich Man, Poor Man state. <see cref="Players"/> are in place order, from #1 (the rich man) to the last (the
 /// poor man). <see cref="Turn"/>, <see cref="LastRoundWinner"/> and <see cref="Ranking"/> are seats.
 /// <see cref="CurrentThrow"/> is the throw to beat in this round (null when its starter is to throw);
 /// <see cref="LastThrow"/> is kept after its round ends. <see cref="Throws"/> counts all throws, so a page can tell a
@@ -53,7 +53,7 @@ public record RichManPoorManState(
     int Shuffles);
 
 /// <summary>
-/// A seat's private rich man, poor man information: its cards from low to high, and in the exchange, its partner's seat,
+/// A seat's private Rich Man, Poor Man information: its cards from low to high, and in the exchange, its partner's seat,
 /// the cards it must give (for the poorer player of a pair), the cards it has given, and once exchanged, those it
 /// received. Cards are short text such as "10♥".
 /// </summary>
@@ -71,7 +71,7 @@ public record RichManPoorManHand(
 public record RichManPoorManPrivateState(IReadOnlyList<RichManPoorManHand> Hands);
 
 /// <summary>
-/// Rich man, poor man for 4 to 12 seats. The game's players are seat numbers: the first game seats them in seat order
+/// Rich Man, Poor Man for 4 to 12 seats. The game's players are seat numbers: the first game seats them in seat order
 /// (and starts with an exchange if <see cref="RichManPoorManOptions.FirstGame"/> says so),
 /// and each later game gives them their places by the last game's ranking. It never ends by itself: after each game, a
 /// player starts the next one. An absent player (disconnected, or whose seat is empty) keeps their turn: the others can

@@ -4639,7 +4639,7 @@ a.button.is-busy {
     10%, 85% { opacity: 1; transform: translate(-50%, -50%); }
 }
 
-/* Rich man, poor man: the line of a player who has just emptied their hand glows gold for a moment. */
+/* Rich Man, Poor Man: the line of a player who has just emptied their hand glows gold for a moment. */
 .rp-players li.just-finished {
     animation: just-finished 2.5s ease-out both;
 }
@@ -5037,7 +5037,7 @@ main.backgammon {
     }
 }
 
-/* Rich man, poor man: the user's own hands on top, and the table (the cards to beat and the players) on green felt. */
+/* Rich Man, Poor Man: the user's own hands on top, and the table (the cards to beat and the players) on green felt. */
 main.rich-poor,
 main.yaniv,
 main.tricks {
@@ -6076,7 +6076,7 @@ svg.final-card-suit {
 }
 
 /* Yaniv: the piles on top (closed, open, and the cards about to be discarded next to the open pile), the user's hand
-   with its score centred under it, then the players' table (shared with Rich man, poor man). */
+   with its score centred under it, then the players' table (shared with Rich Man, Poor Man). */
 .yaniv-piles {
     display: flex;
     flex-wrap: wrap;
@@ -6235,7 +6235,7 @@ button.yaniv-pass:not(:disabled):hover {
 
 /* The trick-taking games: on felt as wide as the screen, the four players around the trick (the user at the bottom,
    then clockwise on the left, at the top and on the right, in every language), each with the card they played; the
-   user's hand in a box that glows on their turn, as in Rich man, poor man. The rest of the game screen keeps the
+   user's hand in a box that glows on their turn, as in Rich Man, Poor Man. The rest of the game screen keeps the
    page's width. */
 main.hearts:has(#game-screen:not([hidden])),
 main.spades:has(#game-screen:not([hidden])) {
