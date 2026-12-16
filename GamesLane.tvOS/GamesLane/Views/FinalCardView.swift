@@ -115,7 +115,7 @@ struct FinalCardView: View {
     // pyramid) and, when playing for points, their points.
     private func pill(_ finalCard: FinalCardTexts, _ player: FinalCardState.Player) -> some View {
         TVPlayerPill(state: state, seat: player.seat, fallback: finalCard.name(player.seat), texts: texts, server: server,
-                     cards: player.finished.map { "🏁 \($0)" } ?? "🂠 \(player.cardCount)",
+                     cards: player.finished.map { "🏁 \($0)" } ?? texts.cards(player.cardCount),
                      points: game.end == "Score" ? texts.t("{n} points", ["n": player.score]) : nil,
                      turn: game.phase == "Playing" && game.turn == player.seat) {
             if player.protected {

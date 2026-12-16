@@ -155,7 +155,7 @@ function renderPiles(game, state, view) {
         const [start, end] = tvPlayerSides(game.players.map((p) => tvPlayerPill(state, view, p.seat, {
             tags: [...(game.caller === p.seat && game.phase === "Playing" ? [el("span", "rp-tag yaniv", t("Yaniv!"))] : []),
                 ...(p.isOut ? [el("span", "rp-tag poor", t("Out"))] : [])],
-            cards: `🂠 ${p.cardCount}`,
+            cards: cardCountText(p.cardCount),
             points: t("{n} points", { n: p.score }),
             turn: game.phase === "Playing" && game.turn === p.seat,
             faded: p.isOut,

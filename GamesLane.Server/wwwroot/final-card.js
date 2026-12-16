@@ -198,7 +198,7 @@ function pileSides(game, state, view) {
     if (tvDisplay) {
         return tvPlayerSides(game.players.map((p) => tvPlayerPill(state, view, p.seat, {
             tags: p.protected ? [el("span", null, "🛡")] : [],
-            cards: p.finished !== null ? `🏁 ${p.finished}` : `🂠 ${p.cardCount}`,
+            cards: p.finished !== null ? `🏁 ${p.finished}` : cardCountText(p.cardCount),
             points: game.end === "Score" ? t("{n} points", { n: p.score }) : null,
             turn: game.phase === "Playing" && game.turn === p.seat,
         })));

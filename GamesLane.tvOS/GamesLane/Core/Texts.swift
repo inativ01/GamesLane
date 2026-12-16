@@ -26,6 +26,11 @@ struct Texts {
         Self.fill(table[text] ?? text, values)
     }
 
+    /// "7 cards", or "1 card".
+    func cards(_ count: Int) -> String {
+        count == 1 ? t("1 card") : t("{n} cards", ["n": count])
+    }
+
     /// A text from the server (a card's name, a hand ranking, a fact) in this language, as `translateServerText` in
     /// i18n.js: a translation with varying parts also matches the server's text with any value in them.
     func server(_ text: String?) -> String {

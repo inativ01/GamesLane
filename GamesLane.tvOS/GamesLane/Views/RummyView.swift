@@ -80,8 +80,7 @@ struct RummyView: View {
         .foregroundStyle(.white)
     }
 
-    // A player in the column: the player, with "Not opened" at the line's end, then their cards at its start and their
-    // points at its end.
+    // A player in the column: the player, then their cards at the line's start and their points at its end.
     private func players(_ rummy: RummyTexts) -> some View {
         PlayersTable(head: rummy.round, count: game.players.count, columns: 1) {
             ForEach(game.players, id: \.seat) { player in
@@ -89,13 +88,9 @@ struct RummyView: View {
                 VStack(spacing: 4) {
                     HStack(spacing: 12) {
                         SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 36)
-                        Spacer(minLength: 0)
-                        if !player.opened && game.opening > 0 {
-                            Tag(text: texts.t("Not opened"))
-                        }
                     }
                     HStack {
-                        Text(texts.t("{n} cards", ["n": player.cardCount])).foregroundStyle(Theme.muted)
+                        Text(texts.cards(player.cardCount)).foregroundStyle(Theme.muted)
                         Spacer(minLength: 0)
                         Text(texts.t("{n} points", ["n": player.score])).bold()
                     }

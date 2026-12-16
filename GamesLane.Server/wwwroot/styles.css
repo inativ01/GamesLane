@@ -6291,13 +6291,13 @@ html.tv-display main:is(.hearts, .spades, .rummy) .rp-players li {
     flex-wrap: wrap;
 }
 
-/* Rummy: "Not opened" at the end of the first line, the cards at the start of the second and the points at its end. */
-html.tv-display main.rummy .rp-start .rp-tag {
-    margin-inline-start: auto;
-}
-
+/* Rummy: the cards at the start of the second line and the points at its end. */
 html.tv-display main.rummy .rp-end {
     justify-content: space-between;
+}
+
+html.tv-display main.rummy .rp-count {
+    margin-inline-start: 0;
 }
 
 html.tv-display main:is(.spades, .rummy) .rp-players li > :first-child {

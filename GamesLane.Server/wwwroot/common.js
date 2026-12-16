@@ -1868,6 +1868,9 @@ function seatSpot(view, seat, handsId, listId) {
     return shown ? shown.getBoundingClientRect() : new DOMRect(innerWidth / 2 - 30, -90, 60, 90);
 }
 
+// "7 cards", or "1 card".
+const cardCountText = (n) => n === 1 ? t("1 card") : t("{n} cards", { n });
+
 // On a TV, the players are not in a table: each is a block of two lines beside the piles, with the player and their tags
 // on the first line and the cards (at the line's start) and the points (at its end) on the second (see tvPlayerSides).
 function tvPlayerPill(state, view, player, { tags = [], cards, points = null, turn = false, faded = false }) {
