@@ -100,6 +100,6 @@ public interface ISpitGame
     /// </summary>
     bool TryTurnUp(int player, int pile, out string? error);
 
-    /// <summary>the <see cref="Chooser"/> takes centre pile <paramref name="pile"/>; the other player takes the other.</summary>
+    /// <summary>The <see cref="Chooser"/> takes centre pile <paramref name="pile"/>; the other player takes the other.</summary>
     bool TryTakePile(int player, int pile, out string? error);
 }

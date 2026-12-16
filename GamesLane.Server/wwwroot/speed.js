@@ -41,6 +41,10 @@ const drawPileText = (n) => t(n === 1 ? "Draw pile: 1 card" : "Draw pile: {n} ca
 // is refused. Then the card slides back from the pile to the hand with the "wrong" buzz, and "Too slow!" shows by the pile.
 function playQuietly(source, pile) {
     selected = null;
+    if (!isSame(lifted, source)) {
+        lifted = source;
+        speed.refresh();
+    }
     const sent = lifted;
     const settle = () => {
         if (lifted === sent) lifted = null;
