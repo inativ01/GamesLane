@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// Canasta as observers see it on the page on a TV (canasta.js): under the top line, three columns the whole height, each
-/// on the felt. The first, a fifth of the width, has the round and the target, then the stock above the discard pile, each
-/// with its count (Frozen under a frozen discard pile), their cards as large as fill the column. Each team has one of the other two: its players (each with their
-/// cards, the player to play outlined) and its score, between rounds the team's result (its tags and points), then its
-/// red 3's and its melds with their number of cards (complete canastas highlighted, as one card on a pile; the others as
-/// overlapping cards), its cards as large as let both teams' melds fit their columns, but no larger than the piles'.
+/// Canasta as observers see it on the page on a TV (canasta.js): under the top line, three columns the whole height,
+/// each on the felt. The first, a fifth of the width, has the round and the target, then the stock above the discard
+/// pile, each with its count (Frozen under a frozen discard pile), their cards as large as fill the column. Each team
+/// has one of the other two: its players (each with their cards, the player to play outlined) and its score, between
+/// rounds the team's result (its tags and points), then its red 3's and its melds with their number of cards (complete
+/// canastas highlighted, as one card on a pile; the others as overlapping cards), its cards as large as let both teams'
+/// melds fit their columns, but no larger than the piles'.
 struct CanastaView: View {
     let game: CanastaState
     let state: SessionState
@@ -44,8 +45,8 @@ struct CanastaView: View {
         }
     }
 
-    // The round and the target, then the stock above the discard pile, each with its count, their cards as large as fill
-    // the column; while a player takes the discard pile it is faded.
+    // The round and the target, then the stock above the discard pile, each with its count, their cards as large as
+    // fill the column; while a player takes the discard pile it is faded.
     private func piles(_ labels: CanastaTexts, size: CGFloat) -> some View {
         VStack(spacing: 0) {
             VStack(spacing: 4) {
