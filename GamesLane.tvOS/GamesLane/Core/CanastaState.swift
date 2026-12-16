@@ -110,9 +110,9 @@ struct CanastaTexts {
     static let smallestMeldCardSize: CGFloat = 10
     static let smallestPileCardSize: CGFloat = 20
     static let pilesHeadHeight: CGFloat = 80
-    static let pileLabelHeight: CGFloat = 34
-    static let pileLabelSpacing: CGFloat = 8
-    static let pileSpacing: CGFloat = 24
+    static let pileLabelHeight: CGFloat = 30
+    static let pileLabelSpacing: CGFloat = 6
+    static let pileSpacing: CGFloat = 12
     /// The piles' column's height apart from the cards: the round and the target, the piles' counts and Frozen (its room
     /// kept so that the cards do not change size), and the spaces around the piles.
     static let pilesFixedHeight = pilesHeadHeight + 3 * pileSpacing + 3 * (pileLabelSpacing + pileLabelHeight)

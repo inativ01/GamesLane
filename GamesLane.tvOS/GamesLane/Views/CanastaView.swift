@@ -146,6 +146,8 @@ struct CanastaView: View {
         .foregroundStyle(Theme.ink)
     }
 
+    // A meld, read from left to right in every language (its label, its cards, then its number of cards), as
+    // `.canasta-meld` on the page.
     private func meldView(_ item: CanastaTexts.MeldItem, size: CGFloat) -> some View {
         HStack(spacing: CanastaTexts.meldTextSpacing) {
             if let label = item.label {
@@ -175,5 +177,6 @@ struct CanastaView: View {
         .padding(CanastaTexts.meldPadding)
         .background(item.stacked ? Theme.gold.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(item.stacked ? Theme.gold : .white.opacity(0.35), lineWidth: item.stacked ? 4 : 2))
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
