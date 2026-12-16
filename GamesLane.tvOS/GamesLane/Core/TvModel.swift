@@ -17,7 +17,7 @@ final class TvModel {
         let banner: Banner
     }
 
-    /// Spit's countdown on screen: from 3 seconds at `started`, then its word from `finished`.
+    /// Spit's and Speed's countdown on screen: from 3 seconds at `started`, then its word from `finished`.
     struct Countdown: Equatable {
         static let seconds = 3
 
@@ -237,8 +237,8 @@ final class TvModel {
         }
     }
 
-    /// Spit's countdown: a beep each second, a whole tone higher each time, then its word with a burst (`startCountdown`
-    /// in spit.js).
+    /// Spit's and Speed's countdown: a beep each second, a whole tone higher each time, then its word with a burst
+    /// (`startCountdown` in race.js).
     private func startCountdown(_ word: String) {
         shown += 1
         let id = shown

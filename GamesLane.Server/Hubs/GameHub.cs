@@ -694,6 +694,20 @@ public class GameHub(
     public Task TakeSpitPile(string sessionId, int seat, int pile) =>
         Act(sessionId, (ISpitSession s, out string? error) => s.TryTakePile(UserKey, seat, pile, out error));
 
+    /// <inheritdoc />
+    public async Task CallSpeed(string sessionId, int seat)
+    {
+        await Act(sessionId, (ISpeedSession s, out string? error) => s.TryCall(UserKey, seat, timeProvider.GetUtcNow(), out error));
+        if (await store.GetAsync(sessionId) is ISpeedSession { CountdownEndsAt: { } endsAt } session)
+        {
+            _ = EndCountdownAsync(hubContext.Clients, store, notifier, timeProvider, logger, session, endsAt);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task PlaySpeedCard(string sessionId, int seat, string? card, int pile) =>
+        Act(sessionId, (ISpeedSession s, out string? error) => s.TryPlay(UserKey, seat, card, pile, out error));
+
     /// <summary>
     /// Turns up the cards when a countdown ends at <paramref name="endsAt"/>, and sends the new state, in the background
     /// (the hub is gone by then, so it uses the hub context). <see cref="DisconnectedSeatsMonitor"/> also ends countdowns,

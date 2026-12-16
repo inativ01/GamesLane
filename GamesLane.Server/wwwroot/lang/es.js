@@ -1356,15 +1356,13 @@ TRANSLATIONS.es = {
     "Rummy!": "¡Rummy!",
     "Lowest cards": "Menos puntos",
 
-    // Speed
+    // Spit and Speed
     "Speed": "Velocidad",
-    "No turns: both play at once, as fast as you can, a card above or below": "Sin turnos: los dos juegan a la vez, lo más rápido posible, una carta arriba o abajo",
+    "A hidden hand of five, no turns: play a card above or below, as fast as you can": "Una mano oculta de cinco, sin turnos: juega una carta arriba o abajo, lo más rápido posible",
+    "All cards in view, no turns: empty your five piles first, deal after deal": "Todas las cartas a la vista, sin turnos: vacía primero tus cinco pilas, reparto tras reparto",
     "Spit": "Spit",
-    "Five stock piles in a row, all to see. Deal after deal, until a player has no cards left": "Cinco pilas en fila, a la vista de todos. Reparto tras reparto, hasta que a un jugador no le queden cartas",
-    "A hidden hand of five and a draw pile. The first to play all 20 cards wins": "Una mano oculta de cinco y un mazo para robar. Gana quien juegue primero sus 20 cartas",
     "Spit!": "Spit!",
     "Flip!": "¡Volteo!",
-    "Draw pile": "Mazo para robar",
     "Spit cards": "Cartas de Spit",
     "Side pile": "Pila lateral",
     "Take a centre pile": "Toma una pila del centro",
@@ -1400,7 +1398,6 @@ TRANSLATIONS.es = {
     "Play on a centre pile": "Juega en una pila del centro",
     "That card is not on top of your stock piles": "Esa carta no está arriba de tus pilas",
     "Play a card one rank above or below the top card": "Juega una carta un valor arriba o abajo de la carta de arriba",
-    "Speed has no stock piles": "Speed no tiene pilas",
     "Choose two of your stock piles": "Elige dos de tus pilas",
     "Move a card to an empty place or onto a card of the same rank": "Mueve una carta a un lugar vacío o sobre una carta del mismo valor",
     "There is no pile to choose": "No hay pila que elegir",

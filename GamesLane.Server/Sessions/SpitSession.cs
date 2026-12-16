@@ -10,10 +10,10 @@ namespace GamesLane.Server.Sessions;
 public record SpitStockPileState(IReadOnlyList<string> FaceUp, int FaceDown);
 
 /// <summary>
-/// A player as everyone sees them: their seat, the cards they hold, whether they have called Spit (or Flip), and in
-/// Spit their stock piles and spit cards, in Speed how many cards are in their hand and draw pile.
+/// A player as everyone sees them: their seat, the cards they hold, whether they have called Spit, their stock piles and
+/// their spit cards.
 /// </summary>
-public record SpitPlayerState(int Seat, int Cards, bool Called, IReadOnlyList<SpitStockPileState> Stock, int SpitCards, int Hand, int Draw);
+public record SpitPlayerState(int Seat, int Cards, bool Called, IReadOnlyList<SpitStockPileState> Stock, int SpitCards);
 
 /// <summary>
 /// A centre pile: its top card (or null while empty) and how many cards it has.
@@ -26,28 +26,26 @@ public record SpitPileState(string? Top, int Count);
 public record SpitPlayState(int Seat, string Card, int Pile);
 
 /// <summary>
-/// A player at the end of a Spit deal: the centre pile they took (-1 for none) and the cards they then hold.
+/// A player at the end of a deal: the centre pile they took (-1 for none) and the cards they then hold.
 /// </summary>
 public record SpitDealPlayerState(int Seat, int Taken, int Cards);
 
 /// <summary>
-/// How the last Spit deal ended: the seat that played all its stock cards first (null when blocked) and the players.
+/// How the last deal ended: the seat that played all its stock cards first (null when blocked) and the players.
 /// </summary>
 public record SpitDealState(int Deal, int? FirstOut, bool Blocked, IReadOnlyList<SpitDealPlayerState> Players);
 
 /// <summary>
-/// Public Spit / Speed state. <see cref="Chooser"/>, <see cref="Winner"/> and the players' seats are seats; the players
+/// Public Spit state. <see cref="Chooser"/>, <see cref="Winner"/> and the players' seats are seats; the players
 /// are in seat order. <see cref="OnePile"/> is the only centre pile of a deal that has one. <see cref="Stuck"/> tells
 /// that neither player can play. <see cref="Countdowns"/> counts the countdowns, <see cref="Actions"/> the cards played
 /// and moved, and <see cref="Shuffles"/> the shuffles, so a page can tell a new one.
 /// </summary>
 public record SpitState(
-    SpitStyle Style,
     SpitPhase Phase,
     int Deal,
     IReadOnlyList<SpitPileState> Piles,
     int? OnePile,
-    IReadOnlyList<int> SidePiles,
     IReadOnlyList<SpitPlayerState> Players,
     bool Stuck,
     int Countdowns,
@@ -60,19 +58,9 @@ public record SpitState(
     int Shuffles);
 
 /// <summary>
-/// A seat's private information: its hand in Speed (empty in Spit, where everything is seen), and whether it can play.
-/// </summary>
-public record SpitHand(int Seat, IReadOnlyList<string> Cards, bool CanPlay);
-
-/// <summary>
-/// The private information of a user's seats in the game.
-/// </summary>
-public record SpitPrivateState(IReadOnlyList<SpitHand> Hands);
-
-/// <summary>
-/// A Spit / Speed game for 2 seats, with the options' style. The players are the game's seats in seat order. To start a
-/// deal, and when neither can play, the game waits for the seats that have not called Spit (or Flip); at the end of a
-/// Spit deal, for the one that chooses a pile. Absent players cannot be skipped. The countdown ends in <see cref="GameSession.UpdateTimers"/>.
+/// A Spit game for 2 seats, where every card is seen (there is no private information). The players are the game's seats
+/// in seat order. To start a deal, and when neither can play, the game waits for the seats that have not called Spit; at
+/// the end of a deal, for the one that chooses a pile. Absent players cannot be skipped. The countdown ends in <see cref="GameSession.UpdateTimers"/>.
 /// </summary>
 public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSession(id), ISpitSession
 {
@@ -127,7 +115,7 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
         WithPlayer(userKey, seat, (game, player) => (game.TryTakePile(player, pile, out var e), e), out error);
 
     /// <inheritdoc />
-    protected override void StartNewGame(IReadOnlyList<int> seats) => _game = new SpitGame(SpitOptions.RulesFrom(Options), shuffle);
+    protected override void StartNewGame(IReadOnlyList<int> seats) => _game = new SpitGame(shuffle);
 
     /// <inheritdoc />
     protected override void OnRestored() => _game?.Reattach(shuffle);
@@ -147,23 +135,18 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
     protected override object GetGameState()
     {
         var game = Game;
-        var speed = game.Rules.Style == SpitStyle.Speed;
         return new SpitState(
-            game.Rules.Style,
             game.Phase,
             game.Deal,
             [.. Players.Select(i => new SpitPileState(game.Centre(i) is [.., var top] ? top.ToString() : null, game.Centre(i).Count))],
             game.OnePile,
-            speed ? [.. Players.Select(game.SideCount)] : [],
             [.. Players.Select(p => new SpitPlayerState(
                 SeatOf(p),
                 game.CardCount(p),
                 game.HasCalled(p),
-                speed ? [] : [.. Enumerable.Range(0, SpitRules.StockPiles).Select(i => new SpitStockPileState(
+                [.. Enumerable.Range(0, SpitRules.StockPiles).Select(i => new SpitStockPileState(
                     Text(game.Stock(p, i).TakeLast(game.FaceUp(p, i))), game.Stock(p, i).Count - game.FaceUp(p, i)))],
-                game.SpitCount(p),
-                game.Hand(p).Count,
-                game.DrawCount(p)))],
+                game.SpitCount(p)))],
             game.IsStuck,
             game.Countdowns,
             game.FlipAt,
@@ -176,14 +159,6 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
                 : null,
             game.Winner is { } winner ? SeatOf(winner) : null,
             game.Shuffles);
-    }
-
-    /// <inheritdoc />
-    protected override object? GetPrivateGameState(IReadOnlyList<int> seats)
-    {
-        var game = Game;
-        return new SpitPrivateState([.. seats.Select(PlayerOf).Select(player =>
-            new SpitHand(SeatOf(player), Text(game.Hand(player)), game.CanPlay(player)))]);
     }
 
     private static IEnumerable<int> Players => Enumerable.Range(0, SpitRules.Players);

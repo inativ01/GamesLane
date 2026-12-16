@@ -5,7 +5,7 @@ namespace GamesLane.Server.Games.Spit;
 public partial class SpitGame
 {
     /// <summary>
-    /// Spit: ends the deal, once <paramref name="firstOut"/> played all their stock cards, or (null) when the play was
+    /// Ends the deal, once <paramref name="firstOut"/> played all their stock cards, or (null) when the play was
     /// blocked with no spit cards left. With one centre pile, the other player (when blocked, the one with more stock
     /// cards, or else the one who spat on it) takes it. With two, the first out (when blocked, the one with fewer stock
     /// cards) chooses one; when blocked with as many stock cards each, each takes the pile they spat on.
@@ -33,7 +33,7 @@ public partial class SpitGame
     }
 
     /// <summary>
-    /// Spit: each player gathers their stock and spit cards with the centre pile they took (<paramref name="taken"/>, -1
+    /// Each player gathers their stock and spit cards with the centre pile they took (<paramref name="taken"/>, -1
     /// for none). A player left with no cards wins; otherwise each shuffles their cards and lays out the next deal.
     /// </summary>
     private void Collect(int[] taken)
@@ -110,7 +110,7 @@ public partial class SpitGame
     private int StockCount(int player) => _stock[player].Sum(pile => pile.Count);
 
     /// <summary>
-    /// Spit: whether <paramref name="player"/> can turn up a face-down card, or uncover one with a move: a face-down
+    /// Whether <paramref name="player"/> can turn up a face-down card, or uncover one with a move: a face-down
     /// card on top of a pile; the only face-up card of a pile with face-down cards under it, which can go to an empty
     /// place or onto a face-up card of the same rank; or, while a pile has face-down cards, a pile of one card that can go
     /// onto a face-up card of the same rank, making an empty place.
@@ -125,26 +125,6 @@ public partial class SpitGame
         return all.Any(i => piles[i].Count > 0 && up[i] == 0)
             || all.Any(q => up[q] == 1 && HasDown(q) && all.Any(t => t != q && (piles[t].Count == 0 || SameRank(q, t))))
             || (all.Any(HasDown) && all.Any(q => piles[q].Count == 1 && up[q] == 1 && all.Any(t => SameRank(q, t))));
-    }
-
-    /// <summary>
-    /// Speed: shuffles the centre piles' cards but their top ones, with what is left of the side piles, into two new side piles.
-    /// </summary>
-    private void RefillSides()
-    {
-        var cards = _centre.SelectMany(c => c.Take(Math.Max(0, c.Count - 1))).Concat(_side.SelectMany(s => s)).ToArray();
-        foreach (var centre in _centre.Where(c => c.Count > 1))
-        {
-            centre.RemoveRange(0, centre.Count - 1);
-        }
-
-        _shuffle(cards);
-        Shuffles++;
-        var half = (cards.Length + 1) / 2;
-        _side[0].Clear();
-        _side[0].AddRange(cards[..half]);
-        _side[1].Clear();
-        _side[1].AddRange(cards[half..]);
     }
 
     private static void MoveTop(List<Card> from, List<Card> to)

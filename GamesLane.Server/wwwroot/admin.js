@@ -7,13 +7,13 @@
 
 const GAME_LABELS = {
     PokerHeist: "Poker Heist", Backgammon: "Backgammon", RichManPoorMan: "Rich Man, Poor Man", FinalCard: "Final Card",
-    Yaniv: "Yaniv", Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Speed",
+    Yaniv: "Yaniv", Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Spit", Speed: "Speed",
     FiveDice: "5 Dice", TicTacToe: "Tic-tac-toe", WolfAndSheep: "Wolf and Sheep", Mancala: "Mancala",
     NineMensMorris: "Nine Men's Morris", Canasta: "Canasta",
 };
 const GAME_COLORS = {
     PokerHeist: "#d62828", Backgammon: "#8a5a2b", RichManPoorMan: "#e5a400", FinalCard: "#1d5bd6",
-    Yaniv: "#23913a", Hearts: "#e0567a", Spades: "#2c3e50", Dominoes: "#5d4037", Rummy: "#e67e22", Spit: "#00897b",
+    Yaniv: "#23913a", Hearts: "#e0567a", Spades: "#2c3e50", Dominoes: "#5d4037", Rummy: "#e67e22", Spit: "#00897b", Speed: "#f39c12",
     FiveDice: "#8e44ad", TicTacToe: "#17a2b8", WolfAndSheep: "#6d4c41", Mancala: "#c0392b",
     NineMensMorris: "#3f51b5", Canasta: "#00695c",
 };

@@ -1,8 +1,8 @@
 import Foundation
 
-/// Spit / Speed's public state (`SpitState` in Sessions/SpitSession.cs). Seats are session seats; `style` is "Spit"
-/// (each player's five stock piles on the table) or "Speed" (a hidden hand and a draw pile). `phase` is "Ready",
-/// "Countdown", "Playing", "Choosing" or "Over"; `countdowns` counts the countdowns started.
+/// Spit's public state (`SpitState` in Sessions/SpitSession.cs). Seats are session seats; each player's five stock piles
+/// are on the table. `phase` is "Ready", "Countdown", "Playing", "Choosing" or "Over"; `countdowns` counts the countdowns
+/// started.
 struct SpitState: Decodable, Equatable {
     struct StockPile: Decodable, Equatable {
         let faceUp: [String]
@@ -15,8 +15,6 @@ struct SpitState: Decodable, Equatable {
         let called: Bool
         let stock: [StockPile]
         let spitCards: Int
-        let hand: Int
-        let draw: Int
     }
 
     struct Pile: Decodable, Equatable {
@@ -41,12 +39,10 @@ struct SpitState: Decodable, Equatable {
         let players: [DealPlayer]
     }
 
-    let style: String
     let phase: String
     let deal: Int
     let piles: [Pile]
     let onePile: Int?
-    let sidePiles: [Int]
     let players: [Player]
     let stuck: Bool
     let countdowns: Int
@@ -57,14 +53,12 @@ struct SpitState: Decodable, Equatable {
     let winner: Int?
     let shuffles: Int
 
-    var isSpeed: Bool { style == "Speed" }
-
     /// The player at the bottom (for observers, the first) and the one at the top.
     var near: Player? { players.first }
     var far: Player? { players.dropFirst().first }
 }
 
-/// What the Spit / Speed screen says, as an observer sees it on the page (`spit.js` is the reference).
+/// What the Spit screen says, as an observer sees it on the page (`spit.js` is the reference).
 struct SpitTexts {
     let game: SpitState
     let state: SessionState
@@ -74,10 +68,8 @@ struct SpitTexts {
         seat.flatMap(state.name) ?? texts.t("Seat {n}", ["n": (seat ?? 0) + 1])
     }
 
-    /// The call that starts a deal: Spit! (Flip! in Speed).
-    var callWord: String {
-        texts.t(game.isSpeed ? "Flip!" : "Spit!")
-    }
+    /// The call that starts a deal.
+    var callWord: String { texts.t("Spit!") }
 
     var status: String {
         let waiting = game.players.filter { !$0.called }.map { name($0.seat) }.joined(separator: ", ")
@@ -90,7 +82,7 @@ struct SpitTexts {
         }
     }
 
-    /// How the last Spit deal ended, while the next one is about to start.
+    /// How the last deal ended, while the next one is about to start.
     var message: String {
         guard let deal = game.lastDeal, game.phase == "Ready" || game.phase == "Over" else {
             return ""

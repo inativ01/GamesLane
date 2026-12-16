@@ -22,7 +22,7 @@ enum GameEffect: Equatable {
     /// Confetti with the fanfare.
     case celebrate
     case banner(Banner, sound: GameSounds.Sound?, after: Double = 0)
-    /// Spit's countdown starts (with `word` at its end), ends with the cards turned up, or stops.
+    /// Spit's or Speed's countdown starts (with `word` at its end), ends with the cards turned up, or stops.
     case countdown(word: String)
     case countdownEnd
     case countdownStop
@@ -68,6 +68,20 @@ struct GameNotices {
         }
         func changed(_ name: String, _ value: String) -> Bool {
             tracker.changed(name, value)
+        }
+        // Spit's and Speed's countdown, once both players have called.
+        func countdown(_ phase: String, _ countdowns: Int, word: String) {
+            let key = "\(state.gameNumber):\(countdowns)"
+            if phase == "Countdown" {
+                if countdownKey != key {
+                    countdownKey = key
+                    countdownDone = false
+                    effects.append(.countdown(word: word))
+                }
+            } else if countdownKey != nil && !countdownDone {
+                effects.append(countdownKey == key ? .countdownEnd : .countdownStop)
+                countdownDone = true
+            }
         }
         switch game {
         case .wolfAndSheep(let game):
@@ -208,17 +222,14 @@ struct GameNotices {
             if changed("actions", "\(state.gameNumber):\(game.actions)") && game.actions > 0 {
                 effects.append(.sound(.card))
             }
-            let key = "\(state.gameNumber):\(game.countdowns)"
-            if game.phase == "Countdown" {
-                if countdownKey != key {
-                    countdownKey = key
-                    countdownDone = false
-                    effects.append(.countdown(word: SpitTexts(game: game, state: state, texts: texts).callWord))
-                }
-            } else if countdownKey != nil && !countdownDone {
-                effects.append(countdownKey == key ? .countdownEnd : .countdownStop)
-                countdownDone = true
+            countdown(game.phase, game.countdowns, word: SpitTexts(game: game, state: state, texts: texts).callWord)
+            success(game.phase == "Over" && game.winner != nil ? "win" : nil)
+        case .speed(let game):
+            shuffles(game.shuffles)
+            if changed("actions", "\(state.gameNumber):\(game.actions)") && game.actions > 0 {
+                effects.append(.sound(.card))
             }
+            countdown(game.phase, game.countdowns, word: SpeedTexts(game: game, state: state, texts: texts).callWord)
             success(game.phase == "Over" && game.winner != nil ? "win" : nil)
         case .canasta(let game):
             if changed("action", "\(state.gameNumber):\(game.roundNumber):\(game.actions)") && game.actions > 0 {

@@ -1,13 +1,13 @@
 import AVFoundation
 
 /// The sounds the TV plays, always on (the TV has no profile): the same notes as `GAME_SOUNDS` and `playFanfare` in
-/// common.js and the games' own sounds (Hearts' and Spades' breaking glass, Hearts' regal doom, Spit's countdown),
-/// each built the first time it plays and played on an audio engine, several at a time.
+/// common.js and the games' own sounds (Hearts' and Spades' breaking glass, Hearts' regal doom, Spit's and Speed's
+/// countdown), each built the first time it plays and played on an audio engine, several at a time.
 @MainActor
 final class GameSounds {
     enum Sound: Hashable {
         case card, chip, shuffle, fanfare, checker, dice, finished, yaniv, assaf, protect, caught, glass, doom, burst
-        /// A second of Spit's countdown, from 0 (3 seconds left).
+        /// A second of Spit's and Speed's countdown, from 0 (3 seconds left).
         case beep(Int)
     }
 
@@ -59,7 +59,7 @@ final class GameSounds {
     }
 
     /// The sound's samples (see `GAME_SOUNDS` and `playFanfare` in common.js, `playGlassBreak` in tricks.js,
-    /// `playRegalDoom` in hearts.js, and `beep` and `burst` in spit.js).
+    /// `playRegalDoom` in hearts.js, and `beep` and `burst` in race.js).
     nonisolated static func samples(_ sound: Sound) -> [Float] {
         var synth = SoundSynth()
         switch sound {

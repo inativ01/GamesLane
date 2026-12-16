@@ -8,7 +8,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 - [Public games](#public-games)
 - [During a game](#during-a-game)
 - [Game options](#game-options)
-- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich Man, Poor Man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Canasta](#canasta), [Speed](#speed), [Wolf and Sheep](#wolf-and-sheep), [Mancala](#mancala), [Nine Men's Morris](#nine-mens-morris)
+- [Playing each game](#playing-each-game): [Tic-tac-toe](#tic-tac-toe), [Backgammon](#backgammon), [Poker Heist](#poker-heist), [Rich Man, Poor Man](#rich-man-poor-man), [5 Dice](#5-dice), [Final Card](#final-card), [Yaniv](#yaniv), [Hearts](#hearts), [Spades](#spades), [Dominoes](#dominoes), [Rummy](#rummy), [Canasta](#canasta), [Spit](#spit), [Speed](#speed), [Wolf and Sheep](#wolf-and-sheep), [Mancala](#mancala), [Nine Men's Morris](#nine-mens-morris)
 - [Installing the app](#installing-the-app)
 - [Watching on a TV](#watching-on-a-tv)
 - [Languages](#languages)
@@ -56,7 +56,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
   | Game | Players |
   | --- | --- |
-  | Tic-tac-toe, Backgammon, Speed, Wolf and Sheep, Mancala, Nine Men's Morris | 2 |
+  | Tic-tac-toe, Backgammon, Spit, Speed, Wolf and Sheep, Mancala, Nine Men's Morris | 2 |
   | Poker Heist | 3–8 |
   | Rich Man, Poor Man | 4–12 |
   | 5 Dice | 1–8 |
@@ -222,12 +222,19 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - The page has three parts, as in Rummy: the top table (the stock and the discard pile, each with its number of cards, **Frozen** under a frozen discard pile, and after a round each team's points), your hand, which glows on your turn, with the turn's buttons, and the bottom table (the round and the target, then for each team its players with their cards, its score, its red 3's and its melds, and the game options), which you can hide or show. Every meld shows its number of cards (×5). A complete canasta is highlighted and shows as one card on a pile: a red card on top for a natural canasta, a black one for a mixed canasta. The other melds show their cards overlapping, the closest to a canasta first. Your hand is private. Everyone sees the teams' melds, scores and discard pile. A TV shows no hand: it shows the round, the target and the piles beside each team's players, points, round result and melds.
 - Every card you draw or take, red-three replacements included, is marked with a gold star until you play it or make your next move.
 
+### Spit
+
+- There are no turns: both players play at the same time. Every card is in view: the other player is at the top, the centre piles in the middle, and your cards at the bottom.
+- Tap **Spit!** to start a deal, and whenever nobody can play: only then can it be tapped, and it flashes. Once you both have tapped it, a big countdown from 3 runs, with a beep each second, and new cards turn up.
+- Tap a card to pick it up, then tap where it goes; or drag the card there. While you drag it, its place shows what is under it. Nothing shows which cards can be played or where: a card put where it cannot go slides back to its place, with a short buzz. If you both go for the same pile at once, the first card to reach the server counts; the other card slides back with the buzz, and **Too slow!** shows by the pile.
+- The cards under a pile's top card are face down. Once the top card is played or moved, tap the face-down card left on top to turn it up; only then can you use it. To move a card in your row, tap it, then an empty place or a card of the same rank (or drag it there). At the end of a deal, the player who chooses taps the centre pile to take.
+
 ### Speed
 
-- There are no turns: both players play at the same time. The other player is at the top, the centre piles in the middle, and your cards at the bottom.
-- Tap **Spit!** (in Speed, **Flip!**) to start a deal, and whenever nobody can play: only then can it be tapped, and it flashes. Once you both have tapped it, a big countdown from 3 runs, with a beep each second, and new cards turn up.
-- Tap a card to pick it up, then tap where it goes; or drag the card there. While you drag it, its place shows what is under it. Nothing shows which cards can be played or where: a card put where it cannot go slides back to its place, with a short buzz. If you both go for the same pile at once, the first card to reach the server counts; the other card slides back with the buzz, and **Too slow!** shows by the pile.
-- **Spit:** the cards under a pile's top card are face down. Once the top card is played or moved, tap the face-down card left on top to turn it up; only then can you use it. To move a card in your row, tap it, then an empty place or a card of the same rank (or drag it there). At the end of a deal, the player who chooses taps the centre pile to take.
+- There are no turns: both players play at the same time. On top are the two centre piles, each with its side pile beside it; under them, your hand of five, which only you see; at the bottom, the table with the cards each player has in their hand and in their draw pile, which you can hide or show.
+- Tap **Flip!** to start, and whenever nobody can play: only then can it be tapped, and it flashes. Once you both have tapped it, a big countdown from 3 runs, with a beep each second, and each side pile turns up a card. Until then, your cards show that they cannot be played yet.
+- Tap a card in your hand, then a centre pile; or drag the card onto the pile. Nothing shows which cards can be played or where: a card put where it cannot go goes back to your hand, with a short buzz. If you both go for the same pile at once, the first card to reach the server counts; the other card slides back with the buzz, and **Too slow!** shows by the pile.
+- A TV shows the centre piles and how many cards each player has in their hand and in their draw pile, never the hands themselves.
 
 ## Installing the app
 
@@ -488,15 +495,23 @@ The rules follow [Pagat's descriptions](https://pagat.com/rummy/canasta.html), w
 - **Special hands:** a team that has not melded can go out at once with a straight (one card of each rank and a joker, 3,000 points), seven pairs (2,500, or 2,000 with twos, sevens and aces) or garbage (two sets of four and two of three cards, 2,000). The other team scores normally.
 - **Scoring:** canastas score 500 (natural), 300 (mixed), 2,500 (natural aces or sevens), 3,000 (seven twos), 2,500 (four jokers and three twos) or 2,000 (other wild canastas). Melded cards count for a team with a canasta and against one without. Incomplete aces, sevens (pure) or wild melds cost 2,500 (2,000 for wild cards), and three or more aces or sevens left in one hand cost 1,500. The target is 8,500 points.
 
-### Speed rules
+### Spit rules
 
 2 players with one 52-card deck, without turns: both play at once, as fast as they can.
 
 - **Playing a card:** on either centre pile, one rank above or below its top card, whatever the suit; an ace goes on a king or a two (and a king or a two on an ace).
-- **Style** (option): **Spit** (the default) or **Speed**.
-- **Spit! / Flip!:** to start a deal, and whenever neither player can play, both call it; after a countdown of 3 seconds, a card turns up on each centre pile.
-- **Spit:** each player gets 26 cards: five stock piles of 1 to 5 cards, the top card of each face up, and the other 11 as spit cards, which turn up on the centre piles (each player on their own pile). When a stock pile's top card is played or moved, the card under it stays face down until its player turns it up, and only then can be played or moved. A face-up top card can also move to an empty place or onto a face-up card of the same rank, to uncover a face-down card.
+- **Spit!:** to start a deal, and whenever neither player can play, both call it; after a countdown of 3 seconds, a card turns up on each centre pile.
+- **The deal:** each player gets 26 cards: five stock piles of 1 to 5 cards, the top card of each face up, and the other 11 as spit cards, which turn up on the centre piles (each player on their own pile). When a stock pile's top card is played or moved, the card under it stays face down until its player turns it up, and only then can be played or moved. A face-up top card can also move to an empty place or onto a face-up card of the same rank, to uncover a face-down card.
   - **End of a deal:** the first player to play all their stock cards takes one of the two centre piles, and the other player the other. If nobody can play and no spit cards are left, the player with fewer stock cards chooses (with as many each, each takes the pile they spat on). Each player adds their remaining stock and spit cards to the pile they took, shuffles, and deals again.
   - **One centre pile:** a player with 15 cards or fewer cannot make a full row and has no spit cards, so only the other player spits, on one pile. The first to play all their stock cards then takes nothing, and the other player takes the pile with their own cards. The player with no cards left wins.
-- **Speed:** each player gets 20 cards, a hand of 5 and a draw pile of 15; the other 12 make two side piles of 6. After each card played, the hand fills up to 5 from the draw pile. At each Flip!, each side pile turns up a card on its centre pile; when they run out, the centre cards under the top ones are shuffled into new side piles. The first to play all 20 cards wins.
+- **A missing player** cannot be skipped: the other waits for them or ends the game.
+
+### Speed rules
+
+2 players with one 52-card deck, without turns: both play at once, as fast as they can.
+
+- **Playing a card:** from your hand, on either centre pile, one rank above or below its top card, whatever the suit; an ace goes on a king or a two (and a king or a two on an ace).
+- **The deal:** each player gets 20 cards, a hidden hand of 5 and a draw pile of 15; the other 12 make two side piles of 6. After each card played, the hand fills up to 5 from the draw pile.
+- **Flip!:** to start, and whenever neither player can play, both call it; after a countdown of 3 seconds, each side pile turns up a card on its centre pile. When they run out, the centre cards under the top ones are shuffled into new side piles.
+- **Winning:** the first to play all 20 cards wins.
 - **A missing player** cannot be skipped: the other waits for them or ends the game.

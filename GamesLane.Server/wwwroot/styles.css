@@ -5040,6 +5040,7 @@ main.backgammon {
 /* Rich Man, Poor Man: the user's own hands on top, and the table (the cards to beat and the players) on green felt. */
 main.rich-poor,
 main.yaniv,
+main.speed,
 main.tricks {
     max-width: 980px;
 }
@@ -5048,6 +5049,7 @@ main.tricks {
 main.rich-poor:has(#game-screen:not([hidden])),
 main.yaniv:has(#game-screen:not([hidden])),
 main.final-card:has(#game-screen:not([hidden])),
+main.speed:has(#game-screen:not([hidden])),
 main.canasta:has(#game-screen:not([hidden])),
 main.tricks:has(#game-screen:not([hidden])) {
     padding-top: 0.25rem;
@@ -5056,6 +5058,7 @@ main.tricks:has(#game-screen:not([hidden])) {
 main.rich-poor .my-hand,
 main.yaniv .my-hand,
 main.final-card .my-hand,
+main.speed .my-hand,
 main.canasta .my-hand,
 main.tricks .my-hand {
     margin: 0.3rem 0;
@@ -5770,16 +5773,16 @@ main.final-card {
     display: none;
 }
 
-/* A TV: the felt of Final Card, Yaniv, Rummy and Canasta takes all the height under the status bar; the players are
+/* A TV: the felt of Final Card, Yaniv, Speed, Rummy and Canasta takes all the height under the status bar; the players are
    not in a table at the bottom (Rummy's are in a column at the start of the screen, a quarter of it wide, as in Hearts;
    Canasta's teams each have a column), but beside the piles, as blocks of two lines (see tvPlayerSides in common.js). */
-html.tv-display body:has(:is(main.final-card, main.yaniv, main.rummy, main.canasta) #game-screen:not([hidden])) {
+html.tv-display body:has(:is(main.final-card, main.yaniv, main.speed, main.rummy, main.canasta) #game-screen:not([hidden])) {
     display: flex;
     flex-direction: column;
     height: 100vh;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.rummy, main.canasta):has(#game-screen:not([hidden])) {
+html.tv-display :is(main.final-card, main.yaniv, main.speed, main.rummy, main.canasta):has(#game-screen:not([hidden])) {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
@@ -5790,9 +5793,9 @@ html.tv-display :is(main.final-card, main.yaniv, main.rummy, main.canasta):has(#
     padding-bottom: 0.4rem;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.rummy, main.canasta) > #session,
-html.tv-display :is(main.final-card, main.yaniv) #game-screen:not([hidden]),
-html.tv-display :is(main.final-card, main.yaniv) .rp-top {
+html.tv-display :is(main.final-card, main.yaniv, main.speed, main.rummy, main.canasta) > #session,
+html.tv-display :is(main.final-card, main.yaniv, main.speed) #game-screen:not([hidden]),
+html.tv-display :is(main.final-card, main.yaniv, main.speed) .rp-top {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
@@ -5800,15 +5803,15 @@ html.tv-display :is(main.final-card, main.yaniv) .rp-top {
     margin-block: 0;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.rummy, main.canasta) > #session[hidden] {
+html.tv-display :is(main.final-card, main.yaniv, main.speed, main.rummy, main.canasta) > #session[hidden] {
     display: none;
 }
 
-html.tv-display :is(main.final-card, main.yaniv) #game-screen > :not(.rp-top) {
+html.tv-display :is(main.final-card, main.yaniv, main.speed) #game-screen > :not(.rp-top) {
     display: none;
 }
 
-html.tv-display :is(main.final-card, main.yaniv) .rp-top {
+html.tv-display :is(main.final-card, main.yaniv, main.speed) .rp-top {
     position: relative;
 }
 
@@ -5839,7 +5842,8 @@ html.tv-display .yaniv-message {
     margin-block: 0.4rem 0.2rem;
 }
 
-html.tv-display .yaniv-pile-cards {
+html.tv-display .yaniv-pile-cards,
+html.tv-display .speed-pile-cards {
     display: flex;
     align-items: center;
     gap: 0.6rem 1rem;
@@ -5847,12 +5851,38 @@ html.tv-display .yaniv-pile-cards {
 }
 
 html.tv-display .final-card-pile .card,
-html.tv-display .yaniv-pile .card {
+html.tv-display .yaniv-pile .card,
+html.tv-display .speed-pile .card {
     font-size: calc(10.4vh * var(--card-fit, 1));
 }
 
+/* Speed on a TV: the piles in the middle, and the two players side by side under them, wide enough for the cards in
+   their hands and draw piles. */
+html.tv-display .speed-piles {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4vh;
+    min-height: 0;
+}
+
+.speed-tv-players {
+    display: flex;
+    gap: 2vw;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1.5vw;
+}
+
+.speed-tv-players .tv-player {
+    min-width: 26vw;
+}
+
 html.tv-display .final-card-pile,
-html.tv-display .yaniv-pile {
+html.tv-display .yaniv-pile,
+html.tv-display .speed-pile {
     font-size: 1.5vw;
 }
 
@@ -7011,7 +7041,7 @@ button.rummy-pile:disabled {
     font-size: var(--rummy-card);
 }
 
-/* Spit / Speed: on green felt, the other player at the top, the centre piles in the middle and the user at the bottom.
+/* Spit: on green felt, the other player at the top, the centre piles in the middle and the user at the bottom.
    Cards are sized with the screen, so the whole table fits, and the table has the screen's full width, with at least a
    quarter of a card (0.65em of a card's 2.6em) beside the cards. */
 main.spit {
@@ -7065,6 +7095,7 @@ main.spit {
 [dir="rtl"] .spit-count,
 [dir="rtl"] .final-card-pile-label,
 [dir="rtl"] .yaniv-pile-label,
+[dir="rtl"] .speed-pile-label,
 [dir="rtl"] .canasta-pile-label,
 [dir="rtl"] .canasta-meld strong {
     direction: rtl;
@@ -7318,7 +7349,8 @@ button.spit-call.urgent {
     50% { transform: scale(1.08); }
 }
 
-/* The countdown: a huge number in the middle of the screen, popping in each second; then Spit! (or Flip!). */
+/* Spit and Speed (see race.js): the call button, Spit! or Flip!, which pulses when the user has to tap it, and the
+   countdown: a huge number in the middle of the screen, popping in each second; then the call. */
 .spit-countdown {
     position: fixed;
     inset: 0;
@@ -7359,6 +7391,71 @@ button.spit-call.urgent {
     }
 }
 
+
+/* Speed: the centre piles on top, each with its side pile beside it (on a TV, the players beside them), the user's
+   hidden hand of five, then the players' table (shared with the other card games). The cards of the hand do not
+   overlap, so each is quick to tap or drag. */
+.speed-piles {
+    display: flex;
+    justify-content: center;
+}
+
+.speed-pile-cards {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    direction: ltr;
+}
+
+button.speed-pile {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.3rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: #e9f2ea;
+    font-size: 0.85rem;
+    box-shadow: none;
+}
+
+button.speed-pile:not(:disabled):hover,
+button.speed-pile:not(:disabled):focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+button.speed-pile:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+.speed-pile .card {
+    font-size: calc(clamp(1.4rem, min(6vw, 4vh), 2.4rem) * var(--card-fit, 1));
+    user-select: none;
+}
+
+.card.speed-no-card {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+.speed-hand .rp-cards {
+    justify-content: center;
+}
+
+.speed-hand .rp-slot {
+    flex: 0 1 calc(2.8 * var(--rp-card));
+}
+
+.speed-hand .rp-slot:last-child {
+    flex: none;
+}
+
+.speed-hand .rp-card {
+    touch-action: none;
+}
 
 /* Spades: the bid under the hand, a number of tricks (or Nil) to choose and Bid. */
 .spades-bid {
