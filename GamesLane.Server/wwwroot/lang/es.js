@@ -724,6 +724,24 @@ TRANSLATIONS.es = {
     "Lead the 2♣": "Sal con el 2♣",
     "Hearts are not broken yet": "Todavía no se ha jugado ningún corazón",
     "No points on the first trick: play another card": "En la primera baza no se dan puntos: juega otra carta",
+    "Only a player who shot the moon chooses how it scores": "Solo quien se llevó todo elige cómo puntúa",
+
+    // Hearts: shooting the moon
+    "You shot the moon! Choose how it scores": "¡Te llevaste todo! Elige cómo puntúa",
+    "{name} shot the moon and is choosing how it scores": "{name} se llevó todo y está eligiendo cómo puntúa",
+    "Take 26 off my score": "Restar 26 a mi puntuación",
+    "Give 26 to the others": "Dar 26 a los demás",
+
+    // Hearts options (from the server)
+    "First trick": "Primera baza",
+    "A player who cannot follow suit may play any card, a heart or the Q♠ too": "Quien no puede seguir el palo puede jugar cualquier carta, también un corazón o la Q♠",
+    "No points on the first trick": "Sin puntos en la primera baza",
+    "Nobody may play a heart or the Q♠ on the first trick, unless they hold nothing else": "Nadie puede jugar un corazón ni la Q♠ en la primera baza, salvo que no tenga otra cosa",
+    "Shooting the moon": "Llevarse todo",
+    "The shooter chooses": "Elige quien se lo lleva",
+    "A player who takes all 26 points chooses: 26 off their own score, or 26 added to every other player's": "Quien se lleva los 26 puntos elige: restar 26 a su puntuación o sumar 26 a cada uno de los demás",
+    "Always 26 to the others": "Siempre 26 a los demás",
+    "A player who takes all 26 points scores nothing, and every other player gets 26": "Quien se lleva los 26 puntos no suma nada, y cada uno de los demás suma 26",
 
     // Spades
     "Spades": "Picas",
@@ -751,17 +769,38 @@ TRANSLATIONS.es = {
     "Bid: {bid}": "Apuesta: {bid}",
     "Tricks: {n}": "Bazas: {n}",
     "Bags: {n}": "De más: {n}",
+    "Waiting for {name} to give cards": "Esperando a que {name} dé cartas",
+    "Give {name} 2 cards, or keep your cards": "Da 2 cartas a {name}, o quédate con tus cartas",
+    "Give 2 cards back to {name}": "Devuelve 2 cartas a {name}",
+    "Give {n} cards": "Dar {n} cartas",
+    "Keep my cards": "Quedarme con mis cartas",
+    "Giving cards": "Dando cartas",
 
     // Spades options (from the server)
     "Nil allowed": "Con Nil",
     "Bid to take no trick: 100 points if you take none, otherwise 100 off": "Apuesta no ganar ninguna baza: 100 puntos si lo cumples, si no, 100 menos",
     "No Nil": "Sin Nil",
     "Every player bids at least 1 trick": "Cada jugador apuesta al menos 1 baza",
-    "No Blind Nil": "Sin Nil a ciegas",
     "Every player looks at their cards before bidding": "Cada jugador mira sus cartas antes de apostar",
-    "Blind Nil allowed": "Con Nil a ciegas",
     "Bid Nil before looking at your cards: 200 points if you take no trick, otherwise 200 off":
         "Apuesta Nil antes de mirar tus cartas: 200 puntos si no ganas ninguna baza, si no, 200 menos",
+
+    // Spades options (from the server): Blind Nil, its card exchange and the losing score
+    "Never": "Nunca",
+    "Any time": "En cualquier momento",
+    "Only when 100 or more behind": "Solo con 100 o más de desventaja",
+    "As Any time, but only for a player whose team is at least 100 points behind": "Como En cualquier momento, pero solo para un jugador cuyo equipo va al menos 100 puntos por detrás",
+    "Blind Nil card exchange": "Intercambio de cartas en Nil a ciegas",
+    "2 cards": "2 cartas",
+    "After the bids, a Blind Nil bidder may give their partner 2 cards, and gets 2 back": "Tras las apuestas, quien apostó Nil a ciegas puede dar 2 cartas a su compañero y recibe 2 a cambio",
+    "None": "Ninguno",
+    "Blind Nil bidders keep their cards": "Quien apuesta Nil a ciegas se queda con sus cartas",
+    "Losing score": "Puntuación para perder",
+    "Only reaching 500 points ends the game": "Solo llegar a 500 puntos termina la partida",
+    "−500 points": "−500 puntos",
+    "A team that falls to −500 or below ends the game: the higher score wins": "Un equipo que baja a −500 o menos termina la partida: gana la puntuación más alta",
+    "−200 points": "−200 puntos",
+    "A team that falls to −200 or below ends the game: the higher score wins": "Un equipo que baja a −200 o menos termina la partida: gana la puntuación más alta",
 
     // Spades: messages from the server
     "The bidding is over": "Las apuestas terminaron",
@@ -770,6 +809,9 @@ TRANSLATIONS.es = {
     "Only Nil can be bid blind": "Solo Nil se puede apostar a ciegas",
     "You have looked at your cards: Blind Nil is no longer possible": "Ya miraste tus cartas: ya no puedes apostar Nil a ciegas",
     "Spades are not broken yet": "Todavía no se ha jugado ninguna pica",
+    "You have no cards to give now": "Ahora no tienes que dar cartas",
+    "Choose {n} cards to give": "Elige {n} cartas para dar",
+    "Blind Nil only when your team is 100 or more points behind": "Nil a ciegas solo cuando tu equipo va 100 puntos o más por detrás",
 
     // Dominoes
     "Dominoes": "Dominó",
@@ -1008,7 +1050,7 @@ TRANSLATIONS.es = {
     "The group chooses a player, whose hand beats every other hand of the same ranking at the reveal": "El grupo elige a un jugador cuya mano le gana, al revelar, a cualquier otra de la misma jugada",
     "Mode": "Modo",
     "Basic": "Básico",
-    "The standard rules": "Las reglas normales",
+    "No challenge or specialist cards": "Sin cartas de desafío ni de especialista",
     "Advanced": "Avanzado",
     "With challenge and specialist cards: after a successful heist, a challenge card is added; after a failed one, a specialist card. Cards stay for the rest of the game":
         "Con cartas de reto y de especialista: tras un golpe exitoso se agrega una carta de reto; tras uno fallido, una de especialista. Las cartas se quedan el resto del juego",
@@ -1020,7 +1062,7 @@ TRANSLATIONS.es = {
         "Un comodín en tu mano se cambia: elige una de dos cartas nuevas. Un comodín en la mesa se vuelve dos cartas apiladas en una columna; cada mano usa una de ellas",
     "My hand's ranking": "La jugada de mi mano",
     "Hidden": "Oculta",
-    "As in the original game: players work out their hands themselves": "Como en el juego original: cada jugador descubre su jugada por su cuenta",
+    "Players work out their hands themselves": "Cada jugador descubre su jugada por su cuenta",
     "Shown": "Visible",
     "Each player sees the ranking their own cards make with the shared cards so far (e.g. Two pair), next to their cards":
         "Cada jugador ve, junto a sus cartas, la jugada que forman con las cartas comunitarias hasta ahora (p. ej., Dos pares)",
@@ -1029,8 +1071,8 @@ TRANSLATIONS.es = {
     "Specialist cards": "Cartas de especialista",
     "Cards that cancel each other": "Cartas que se anulan entre sí",
     "Allow": "Permitir",
-    "As in the original game. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect":
-        "Como en el juego original. P. ej., con Acceso rápido, Detector de movimiento y Rayos láser no tienen efecto",
+    "Cards that cancel each other can be drawn together. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect":
+        "Las cartas que se anulan entre sí pueden salir juntas. P. ej., con Acceso rápido, Detector de movimiento y Rayos láser no tienen efecto",
     "Avoid": "Evitar",
     "Never draw them for the same heist": "Nunca sacarlas para el mismo golpe",
 

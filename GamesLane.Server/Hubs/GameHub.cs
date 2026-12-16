@@ -579,6 +579,10 @@ public class GameHub(
         Act(sessionId, (IHeartsSession s, out string? error) => s.TryPass(UserKey, seat, cards, out error));
 
     /// <inheritdoc />
+    public Task ChooseMoonScore(string sessionId, int seat, bool addToOthers) =>
+        Act(sessionId, (IHeartsSession s, out string? error) => s.TryChooseMoon(UserKey, seat, addToOthers, out error));
+
+    /// <inheritdoc />
 
     public Task LookAtCards(string sessionId, int seat) =>
         Act(sessionId, (ISpadesSession s, out string? error) => s.TryLook(UserKey, seat, out error));
@@ -586,6 +590,10 @@ public class GameHub(
     /// <inheritdoc />
     public Task Bid(string sessionId, int seat, int tricks, bool blind) =>
         Act(sessionId, (ISpadesSession s, out string? error) => s.TryBid(UserKey, seat, tricks, blind, out error));
+
+    /// <inheritdoc />
+    public Task ExchangeCards(string sessionId, int seat, string[]? cards) =>
+        Act(sessionId, (ISpadesSession s, out string? error) => s.TryExchange(UserKey, seat, cards, out error));
 
     /// <inheritdoc />
 

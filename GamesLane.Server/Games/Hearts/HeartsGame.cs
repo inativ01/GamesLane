@@ -5,8 +5,8 @@ namespace GamesLane.Server.Games.Hearts;
 
 /// <summary>
 /// Hearts rules for one game (see <see cref="IHeartsGame"/>). <c>shuffle</c> shuffles the deck before each deal (see
-/// <see cref="TrickTakingGame"/>). On the first trick, nobody may play a heart or the queen of spades unless they hold
-/// nothing else; hearts cannot be led until one has been played, unless the leader holds only hearts.
+/// <see cref="TrickTakingGame"/>). Hearts cannot be led until one has been played, unless the leader holds only hearts;
+/// what may be played on the first trick and how shooting the moon scores follow <see cref="Rules"/>.
 /// </summary>
 public class HeartsGame : TrickTakingGame, IHeartsGame
 {
@@ -19,7 +19,14 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
     /// <summary>
     /// Deals the first hand.
     /// </summary>
-    public HeartsGame(Action<Card[]>? shuffle = null) : base(shuffle) => StartHand();
+    public HeartsGame(HeartsRules? rules = null, Action<Card[]>? shuffle = null) : base(shuffle)
+    {
+        Rules = rules ?? new HeartsRules();
+        StartHand();
+    }
+
+    /// <inheritdoc />
+    public HeartsRules Rules { get; }
 
     /// <inheritdoc />
     public HeartsPhase Phase { get; private set; }
@@ -40,11 +47,15 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
     public IReadOnlyList<int> Winners => _winners;
 
     /// <inheritdoc />
+    public int? MoonShooter { get; private set; }
+
+    /// <inheritdoc />
     public override bool IsOver => Phase == HeartsPhase.GameOver;
 
     /// <inheritdoc />
     public override IReadOnlyList<int> AwaitedPlayers => Phase == HeartsPhase.Passing
         ? [.. Enumerable.Range(0, PlayerCount).Where(p => _passed[p] is null)]
+        : Phase == HeartsPhase.MoonChoice ? [MoonShooter!.Value]
         : base.AwaitedPlayers;
 
     /// <inheritdoc />
@@ -93,6 +104,23 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
     }
 
     /// <inheritdoc />
+    public bool TryChooseMoon(int player, bool addToOthers, out string? error)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(player);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(player, PlayerCount);
+        error = Phase == HeartsPhase.GameOver ? "The game is over"
+            : Phase != HeartsPhase.MoonChoice || player != MoonShooter ? "Only a player who shot the moon chooses how it scores"
+            : null;
+        if (error is not null)
+        {
+            return false;
+        }
+
+        Score(player, addToOthers);
+        return true;
+    }
+
+    /// <inheritdoc />
     protected override string? RuleError(int player, Card card)
     {
         var hand = Hand(player);
@@ -104,7 +132,7 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
                 : null;
         }
 
-        return firstTrick && HeartsRules.Points(card) > 0 && hand.Any(c => HeartsRules.Points(c) == 0)
+        return firstTrick && Rules.NoPointsOnFirstTrick && HeartsRules.Points(card) > 0 && hand.Any(c => HeartsRules.Points(c) == 0)
             ? "No points on the first trick: play another card"
             : null;
     }
@@ -117,20 +145,42 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
     }
 
     /// <summary>
-    /// Scores the hand: each player gains the points they took, unless one took all 26 (shot the moon): then every other
-    /// player gains 26. Once a player has 100 or more, the game is over and the lowest score wins.
+    /// Scores the hand: each player gains the points they took, unless one took all 26 (shot the moon). Then, with
+    /// <see cref="HeartsRules.ShooterChooses"/>, the game waits for the shooter's choice; otherwise every other player
+    /// gains 26.
     /// </summary>
     protected override void OnHandPlayed()
     {
-        var points = Enumerable.Range(0, PlayerCount).Select(HandPoints).ToArray();
-        int? moon = Array.IndexOf(points, HeartsRules.AllPoints) is var shooter and >= 0 ? shooter : null;
-        for (var p = 0; p < PlayerCount; p++)
+        var shooter = Array.IndexOf(Enumerable.Range(0, PlayerCount).Select(HandPoints).ToArray(), HeartsRules.AllPoints);
+        if (shooter >= 0 && Rules.ShooterChooses)
         {
-            _scores[p] += moon is null ? points[p] : p == moon ? 0 : HeartsRules.AllPoints;
+            MoonShooter = shooter;
+            Phase = HeartsPhase.MoonChoice;
+            Actions++;
+            return;
         }
 
+        Score(shooter >= 0 ? shooter : null, addToOthers: true);
+    }
+
+    /// <summary>
+    /// Adds the hand's points to the scores: those each player took, or when <paramref name="moon"/> shot the moon, 26 for
+    /// every other player (<paramref name="addToOthers"/>) or 26 off the shooter's score. Once a player has 100 or more,
+    /// the game is over and the lowest score wins.
+    /// </summary>
+    private void Score(int? moon, bool addToOthers)
+    {
+        var points = Enumerable.Range(0, PlayerCount).Select(p => moon is null ? HandPoints(p)
+            : p == moon ? (addToOthers ? 0 : -HeartsRules.AllPoints)
+            : addToOthers ? HeartsRules.AllPoints : 0).ToArray();
+        for (var p = 0; p < PlayerCount; p++)
+        {
+            _scores[p] += points[p];
+        }
+
+        MoonShooter = null;
         LastResult = new HeartsHandResult(
-            [.. Enumerable.Range(0, PlayerCount).Select(p => new HeartsHandPlayer(p, moon is null ? points[p] : p == moon ? 0 : HeartsRules.AllPoints, _scores[p]))],
+            [.. Enumerable.Range(0, PlayerCount).Select(p => new HeartsHandPlayer(p, points[p], _scores[p]))],
             moon);
         Actions++;
         if (_scores.Max() >= HeartsRules.Target)

@@ -2883,20 +2883,29 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             note.textContent = t("The game's creator chooses the options");
         }
 
-        // One group per option: radio buttons for a choice, tick boxes for a set. Choices without hints sit in one row.
-        // A choice with a picture (e.g. a card) shows it before the text; its box is hidden behind the picture.
+        // One question per option. A choice is a list showing only the chosen answer, with that answer's hint under it.
+        // A set shows how many of its choices are on, and opens to their tick boxes; a choice with a picture (e.g. a
+        // card) shows it before the text, its box hidden behind the picture.
         form.querySelector(".option-list").replaceChildren(...state.optionList.map((option) => {
-            const fieldset = document.createElement("fieldset");
-            fieldset.className = "option";
-            fieldset.dataset.key = option.key;
-            fieldset.classList.toggle("inline", option.choices.every((c) => !c.hint));
-            const legend = document.createElement("legend");
-            legend.textContent = translateServerText(option.label);
-            fieldset.append(legend, ...option.choices.map((choice) => {
+            const question = translateServerText(option.label);
+            if (option.kind !== "Set") {
+                const select = Object.assign(document.createElement("select"), { name: option.key });
+                select.append(...option.choices.map((choice) => Object.assign(document.createElement("option"), {
+                    value: choice.value, textContent: translateServerText(choice.label),
+                })));
+                const label = el("label", "option-question", el("span", "option-label", question), select);
+                const item = el("div", "option", label, el("small", "option-hint"));
+                item.dataset.key = option.key;
+                return item;
+            }
+            const details = el("details", "option option-set", el("summary", null,
+                el("span", "option-label", question), el("span", "option-count")));
+            details.dataset.key = option.key;
+            details.append(...option.choices.map((choice) => {
                 const label = document.createElement("label");
                 label.className = "option-choice";
                 const input = document.createElement("input");
-                input.type = option.kind === "Set" ? "checkbox" : "radio";
+                input.type = "checkbox";
                 input.name = option.key;
                 input.value = choice.value;
                 const text = document.createElement("span");
@@ -2916,30 +2925,41 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                 label.append(text);
                 return label;
             }));
-            return fieldset;
+            return details;
         }));
 
-        const inputs = (option) => [...form.querySelectorAll(`input[name="${option.key}"]`)];
+        const item = (option) => form.querySelector(`.option[data-key="${option.key}"]`);
+        const inputs = (option) => [...item(option).querySelectorAll("input")];
         const chosen = () => Object.fromEntries(state.optionList.map((option) => [option.key, option.kind === "Set"
             ? inputs(option).filter((i) => !i.checked).map((i) => i.value).join(",")
-            : inputs(option).find((i) => i.checked)?.value ?? option.default]));
-        // Shows only the options that apply to the current choices.
-        const showApplicable = () => {
+            : item(option).querySelector("select").value || option.default]));
+        // Shows only the options that apply to the current choices, each chosen answer's hint and each set's count.
+        const update = () => {
             const values = chosen();
             state.optionList.forEach((option) => {
-                form.querySelector(`fieldset[data-key="${option.key}"]`).hidden = !applies(option, values, state.optionList);
+                item(option).hidden = !applies(option, values, state.optionList);
+                if (option.kind === "Set") {
+                    const on = inputs(option).filter((i) => i.checked).length;
+                    item(option).querySelector(".option-count").textContent = on === option.choices.length
+                        ? t("all") : t("{on} of {total}", { on, total: option.choices.length });
+                } else {
+                    const hint = option.choices.find((c) => c.value === values[option.key])?.hint;
+                    item(option).querySelector(".option-hint").textContent = hint ? translateServerText(hint) : "";
+                }
             });
         };
         const fill = (values) => {
             state.optionList.forEach((option) => {
                 const value = values[option.key] ?? option.default;
-                inputs(option).forEach((input) => {
-                    input.checked = option.kind === "Set" ? !turnedOff(value).includes(input.value) : input.value === value;
-                });
+                if (option.kind === "Set") {
+                    inputs(option).forEach((input) => { input.checked = !turnedOff(value).includes(input.value); });
+                } else {
+                    item(option).querySelector("select").value = value;
+                }
             });
-            showApplicable();
+            update();
         };
-        form.addEventListener("change", showApplicable);
+        form.addEventListener("change", update);
         const url = `/api/options/${state.gameType}`;
         const unreachable = t("Could not reach the server. Check your connection and try again");
         fill(state.options);

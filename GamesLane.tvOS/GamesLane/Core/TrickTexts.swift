@@ -15,6 +15,8 @@ struct HeartsTexts {
         case "GameOver": return "🏆 " + game.winners.map { texts.t("{name} wins!", ["name": name($0)]) }.joined(separator: " ")
         case "HandOver": return "🏁 " + texts.t("Hand {n} is over", ["n": game.handNumber])
         case "Passing": return "⏳ " + texts.t("Waiting for the others to pass their cards")
+        case "MoonChoice":
+            return "⏳ " + texts.t("{name} shot the moon and is choosing how it scores", ["name": name(game.moonShooter ?? game.turn)])
         default: return "⏳ " + texts.t("Waiting for {name}", ["name": name(game.turn)])
         }
     }
@@ -34,9 +36,9 @@ struct HeartsTexts {
         "\(texts.t("Hand {n}", ["n": game.handNumber])) · \(texts.t("To {n} points", ["n": game.target]))"
     }
 
-    /// After a hand, each player's points in it and their score.
+    /// After a hand, each player's points in it (-26 for a shooter who took 26 off their own score) and their score.
     func points(_ player: HeartsState.ResultPlayer) -> String {
-        "+\(player.points) · \(texts.t("{n} points", ["n": player.score]))"
+        "\(player.points >= 0 ? "+" : "")\(player.points) · \(texts.t("{n} points", ["n": player.score]))"
     }
 }
 
@@ -67,6 +69,7 @@ struct SpadesTexts {
         case "GameOver": return "🏆 " + texts.t("{name} win!", ["name": teamNames(game.winner ?? 0)])
         case "HandOver": return "🏁 " + texts.t("Hand {n} is over", ["n": game.handNumber])
         case "Bidding": return "⏳ " + texts.t("Waiting for {name} to bid", ["name": name(game.bidder)])
+        case "Exchanging": return "⏳ " + texts.t("Waiting for {name} to give cards", ["name": game.giving.map(name).joined(separator: " & ")])
         default: return "⏳ " + texts.t("Waiting for {name}", ["name": name(game.turn)])
         }
     }
@@ -82,7 +85,8 @@ struct SpadesTexts {
         "\(texts.t("Hand {n}", ["n": game.handNumber])) · \(texts.t("To {n} points", ["n": game.target]))"
     }
 
-    /// A player's tags at the table: dealer while bidding, their bid, and the tricks they took.
+    /// A player's tags at the table: dealer while bidding, their bid, and the tricks they took (Giving cards instead while
+    /// they give cards to their partner).
     func facts(_ seat: Int) -> [(text: String, isBid: Bool)] {
         guard let player = game.player(seat) else {
             return []
@@ -92,7 +96,9 @@ struct SpadesTexts {
             facts.append((texts.t("Dealer"), false))
         }
         facts.append((player.bid == nil ? "…" : texts.t("Bid: {bid}", ["bid": bidText(player)]), true))
-        if game.phase != "Bidding" {
+        if game.phase == "Exchanging" && player.toGive > 0 {
+            facts.append((texts.t("Giving cards"), false))
+        } else if game.phase != "Bidding" {
             facts.append((texts.t("Tricks: {n}", ["n": player.tricks]), false))
         }
         return facts

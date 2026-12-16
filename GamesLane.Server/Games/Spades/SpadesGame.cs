@@ -6,7 +6,9 @@ namespace GamesLane.Server.Games.Spades;
 /// <summary>
 /// Spades rules for one game (see <see cref="ISpadesGame"/>). <c>shuffle</c> shuffles the deck before each deal (see
 /// <see cref="TrickTakingGame"/>). Player 3 deals the first hand, so player 0 bids first and leads. The tricks of a Nil
-/// bidder do not count for their partner's bid; they are bags of their team.
+/// bidder do not count for their partner's bid; they are bags of their team. With the exchange, a Blind Nil bidder whose
+/// partner did not also bid Blind Nil may give the partner 2 cards after the bids, and the partner gives 2 back (any of
+/// their cards, those just received too).
 /// </summary>
 public class SpadesGame : TrickTakingGame, ISpadesGame
 {
@@ -16,6 +18,8 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
     private readonly int[] _bags = new int[Teams];
     private readonly SpadesBid?[] _bids = new SpadesBid?[PlayerCount];
     private readonly bool[] _looked = new bool[PlayerCount];
+    private readonly int[] _toGive = new int[PlayerCount];
+    private readonly DrawnCards<Card> _drawnCards = new();
 
     /// <summary>
     /// Deals the first hand.
@@ -58,7 +62,12 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
     public override bool IsOver => Phase == SpadesPhase.GameOver;
 
     /// <inheritdoc />
-    public override IReadOnlyList<int> AwaitedPlayers => Phase == SpadesPhase.Bidding ? [Bidder] : base.AwaitedPlayers;
+    public override IReadOnlyList<int> AwaitedPlayers => Phase switch
+    {
+        SpadesPhase.Bidding => [Bidder],
+        SpadesPhase.Exchanging => [.. Enumerable.Range(0, PlayerCount).Where(p => _toGive[p] > 0)],
+        _ => base.AwaitedPlayers,
+    };
 
     /// <inheritdoc />
     protected override Suit? Trump => Suit.Spades;
@@ -71,6 +80,16 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
 
     /// <inheritdoc />
     public bool HasLooked(int player) => _looked[player];
+
+    /// <inheritdoc />
+    public bool CanBidBlind(int player) => Rules.BlindNil
+        && (!Rules.BlindNilOnlyBehind || _scores[SpadesRules.TeamOf(player)] <= _scores[1 - SpadesRules.TeamOf(player)] - SpadesRules.BlindNilBehind);
+
+    /// <inheritdoc />
+    public int ToGive(int player) => _toGive[player];
+
+    /// <inheritdoc />
+    public IReadOnlyList<Card> DrawnCards(int player) => _drawnCards.In(player, Hand(player));
 
     /// <inheritdoc />
     public bool TryLook(int player, out string? error)
@@ -96,6 +115,7 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
             : tricks is < 0 or > HandSize ? $"Bid 1 to {HandSize} tricks"
             : tricks == 0 && !Rules.Nil ? $"Bid 1 to {HandSize} tricks"
             : blind && (tricks != 0 || !Rules.BlindNil) ? "Only Nil can be bid blind"
+            : blind && !CanBidBlind(player) ? "Blind Nil only when your team is 100 or more points behind"
             : blind && _looked[player] ? "You have looked at your cards: Blind Nil is no longer possible"
             : null;
         if (error is not null)
@@ -109,8 +129,59 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
         Bidder = (player + 1) % PlayerCount;
         if (_bids.All(b => b is not null))
         {
-            Phase = SpadesPhase.Playing;
-            StartPlay((Dealer + 1) % PlayerCount);
+            for (var p = 0; p < PlayerCount; p++)
+            {
+                _toGive[p] = Rules.BlindNilExchange && _bids[p]!.Blind && !_bids[Partner(p)]!.Blind ? SpadesRules.ExchangeCount : 0;
+            }
+
+            if (_toGive.Any(n => n > 0))
+            {
+                Phase = SpadesPhase.Exchanging;
+            }
+            else
+            {
+                StartPlaying();
+            }
+        }
+
+        return true;
+    }
+
+    /// <inheritdoc />
+    public bool TryExchange(int player, IReadOnlyList<Card> cards, out string? error)
+    {
+        CheckPlayer(player);
+        var hand = Hand(player);
+        var blind = _bids[player]?.Blind ?? false;
+        error = Phase == SpadesPhase.GameOver ? "The game is over"
+            : Phase != SpadesPhase.Exchanging ? "The cards are not being exchanged now"
+            : _toGive[player] == 0 ? "You have no cards to give now"
+            : (cards.Count != SpadesRules.ExchangeCount && !(blind && cards.Count == 0)) || cards.Distinct().Count() != cards.Count
+                ? $"Choose {SpadesRules.ExchangeCount} cards to give"
+            : !cards.All(hand.Contains) ? "You do not have those cards"
+            : null;
+        if (error is not null)
+        {
+            return false;
+        }
+
+        _toGive[player] = 0;
+        if (cards.Count > 0)
+        {
+            var partner = Partner(player);
+            TakeFromHand(player, cards);
+            AddToHand(partner, cards);
+            _drawnCards.Give(partner, cards);
+            if (blind)
+            {
+                _toGive[partner] = SpadesRules.ExchangeCount;
+            }
+        }
+
+        Actions++;
+        if (_toGive.All(n => n == 0))
+        {
+            StartPlaying();
         }
 
         return true;
@@ -123,11 +194,15 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
             : null;
 
     /// <inheritdoc />
-    protected override void OnCardPlayed(int player, Card card) => SpadesBroken |= card.Suit == Suit.Spades;
+    protected override void OnCardPlayed(int player, Card card)
+    {
+        _drawnCards.Acting(player);
+        SpadesBroken |= card.Suit == Suit.Spades;
+    }
 
     /// <summary>
-    /// Scores the hand for each team, then ends the game once a team has 500 or more, or -200 or less, and the scores
-    /// differ: the higher score wins.
+    /// Scores the hand for each team, then ends the game once a team has 500 or more, or with a losing score is at it or
+    /// below, and the scores differ: the higher score wins.
     /// </summary>
     protected override void OnHandPlayed()
     {
@@ -136,7 +211,8 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
         var teams = Enumerable.Range(0, Teams).Select(ScoreTeam).ToArray();
         LastResult = new SpadesHandResult(teams, nils);
         Actions++;
-        var decided = (_scores.Max() >= SpadesRules.Target || _scores.Min() <= SpadesRules.LosingScore) && _scores[0] != _scores[1];
+        var decided = (_scores.Max() >= SpadesRules.Target || (Rules.LosingScore is { } losing && _scores.Min() <= losing))
+            && _scores[0] != _scores[1];
         Winner = decided ? (_scores[0] > _scores[1] ? 0 : 1) : null;
         Phase = decided ? SpadesPhase.GameOver : SpadesPhase.HandOver;
     }
@@ -148,7 +224,13 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
         Deal();
         SpadesBroken = false;
         Array.Fill(_bids, null);
-        Array.Fill(_looked, !Rules.BlindNil);
+        Array.Clear(_toGive);
+        _drawnCards.Clear();
+        for (var p = 0; p < PlayerCount; p++)
+        {
+            _looked[p] = !CanBidBlind(p);
+        }
+
         Phase = SpadesPhase.Bidding;
         Bidder = (Dealer + 1) % PlayerCount;
     }
@@ -183,6 +265,15 @@ public class SpadesGame : TrickTakingGame, ISpadesGame
         _scores[team] += points;
         return new SpadesTeamResult(team, bid, tricks, made, points, newBags, penalty, _scores[team], _bags[team]);
     }
+
+    // The player on the dealer's left leads the first trick.
+    private void StartPlaying()
+    {
+        Phase = SpadesPhase.Playing;
+        StartPlay((Dealer + 1) % PlayerCount);
+    }
+
+    private static int Partner(int player) => (player + 2) % PlayerCount;
 
     private static void CheckPlayer(int player)
     {

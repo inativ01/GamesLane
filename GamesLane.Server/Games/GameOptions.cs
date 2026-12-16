@@ -4,6 +4,7 @@ using GamesLane.Server.Games.Dominoes;
 using GamesLane.Server.Games.RichManPoorMan;
 using GamesLane.Server.Games.PokerHeist;
 using GamesLane.Server.Games.FinalCard;
+using GamesLane.Server.Games.Hearts;
 using GamesLane.Server.Games.Spades;
 using GamesLane.Server.Games.Rummy;
 using GamesLane.Server.Games.Canasta;
@@ -83,6 +84,7 @@ public static class GameOptions
         GameType.FinalCard => FinalCardOptions.All,
         GameType.RichManPoorMan => RichManPoorManOptions.All,
         GameType.Yaniv => YanivOptions.All,
+        GameType.Hearts => HeartsOptions.All,
         GameType.Spades => SpadesOptions.All,
         GameType.Dominoes => DominoesOptions.All,
         GameType.Rummy => RummyOptions.All,

@@ -724,6 +724,24 @@ TRANSLATIONS.he = {
     "Lead the 2♣": "פתחו ב־2♣",
     "Hearts are not broken yet": "עוד לא שוחק לב, אי אפשר לפתוח בלב",
     "No points on the first trick: play another card": "בלקיחה הראשונה אסור לתת נקודות: הניחו קלף אחר",
+    "Only a player who shot the moon chooses how it scores": "רק מי שלקח את כל הנקודות בוחר איך לחשב אותן",
+
+    // Hearts: shooting the moon
+    "You shot the moon! Choose how it scores": "לקחת את כל הנקודות! בחרו איך לחשב אותן",
+    "{name} shot the moon and is choosing how it scores": "{name}: כל הנקודות! ממתינים לבחירה איך לחשב אותן",
+    "Take 26 off my score": "להוריד 26 מהניקוד שלי",
+    "Give 26 to the others": "לתת 26 לכל האחרים",
+
+    // Hearts options (from the server)
+    "First trick": "לקיחה ראשונה",
+    "A player who cannot follow suit may play any card, a heart or the Q♠ too": "שחקן שאין לו קלף מהצורה שהובלה יכול להניח כל קלף, גם לב או Q♠",
+    "No points on the first trick": "בלי נקודות בלקיחה הראשונה",
+    "Nobody may play a heart or the Q♠ on the first trick, unless they hold nothing else": "אסור להניח לב או Q♠ בלקיחה הראשונה, אלא אם אין קלף אחר",
+    "Shooting the moon": "לקיחת כל הנקודות",
+    "The shooter chooses": "הלוקח בוחר",
+    "A player who takes all 26 points chooses: 26 off their own score, or 26 added to every other player's": "שחקן שלוקח את כל 26 הנקודות בוחר: מינוס 26 לעצמו, או פלוס 26 לכל שאר השחקנים",
+    "Always 26 to the others": "תמיד 26 לאחרים",
+    "A player who takes all 26 points scores nothing, and every other player gets 26": "שחקן שלוקח את כל 26 הנקודות לא מקבל כלום, וכל שאר השחקנים מקבלים 26",
 
     // Spades
     "Spades": "ספיידס",
@@ -751,17 +769,38 @@ TRANSLATIONS.he = {
     "Bid: {bid}": "הכרזה: {bid}",
     "Tricks: {n}": "לקיחות: {n}",
     "Bags: {n}": "עודפים: {n}",
+    "Waiting for {name} to give cards": "ממתינים למסירת הקלפים של {name}",
+    "Give {name} 2 cards, or keep your cards": "מסרו ל־{name} 2 קלפים, או השאירו את הקלפים שלכם",
+    "Give 2 cards back to {name}": "החזירו 2 קלפים ל־{name}",
+    "Give {n} cards": "מסירת {n} קלפים",
+    "Keep my cards": "השארת הקלפים שלי",
+    "Giving cards": "מסירת קלפים",
 
     // Spades options (from the server)
     "Nil allowed": "מותר להכריז אפס",
     "Bid to take no trick: 100 points if you take none, otherwise 100 off": "הכרזה שלא תיקחו אף לקיחה: 100 נקודות אם הצלחתם, אחרת מינוס 100",
     "No Nil": "בלי אפס",
     "Every player bids at least 1 trick": "כל שחקן מכריז על לקיחה אחת לפחות",
-    "No Blind Nil": "בלי אפס עיוור",
     "Every player looks at their cards before bidding": "כל שחקן מסתכל בקלפים לפני ההכרזה",
-    "Blind Nil allowed": "מותר להכריז אפס עיוור",
     "Bid Nil before looking at your cards: 200 points if you take no trick, otherwise 200 off":
         "הכרזת אפס לפני שמסתכלים בקלפים: 200 נקודות אם לא לקחתם אף לקיחה, אחרת מינוס 200",
+
+    // Spades options (from the server): Blind Nil, its card exchange and the losing score
+    "Never": "אף פעם",
+    "Any time": "בכל עת",
+    "Only when 100 or more behind": "רק בפיגור של 100 או יותר",
+    "As Any time, but only for a player whose team is at least 100 points behind": "כמו בכל עת, אבל רק לשחקן שהקבוצה שלו מפגרת ב־100 נקודות לפחות",
+    "Blind Nil card exchange": "החלפת קלפים באפס עיוור",
+    "2 cards": "2 קלפים",
+    "After the bids, a Blind Nil bidder may give their partner 2 cards, and gets 2 back": "אחרי ההכרזות, מי שהכריז אפס עיוור יכול למסור לשותף 2 קלפים, ומקבל 2 בחזרה",
+    "None": "ללא",
+    "Blind Nil bidders keep their cards": "מי שהכריז אפס עיוור נשאר עם הקלפים שלו",
+    "Losing score": "ניקוד הפסד",
+    "Only reaching 500 points ends the game": "רק הגעה ל־500 נקודות מסיימת את המשחק",
+    "−500 points": "‎−500 נקודות",
+    "A team that falls to −500 or below ends the game: the higher score wins": "קבוצה שיורדת ל־‎−500 או פחות מסיימת את המשחק: הניקוד הגבוה מנצח",
+    "−200 points": "‎−200 נקודות",
+    "A team that falls to −200 or below ends the game: the higher score wins": "קבוצה שיורדת ל־‎−200 או פחות מסיימת את המשחק: הניקוד הגבוה מנצח",
 
     // Spades: messages from the server
     "The bidding is over": "ההכרזות הסתיימו",
@@ -770,6 +809,9 @@ TRANSLATIONS.he = {
     "Only Nil can be bid blind": "רק אפס אפשר להכריז בלי להסתכל",
     "You have looked at your cards: Blind Nil is no longer possible": "כבר הסתכלת בקלפים: אי אפשר להכריז אפס עיוור",
     "Spades are not broken yet": "עוד לא שוחק עלה, אי אפשר לפתוח בעלה",
+    "You have no cards to give now": "אין לך קלפים למסור עכשיו",
+    "Choose {n} cards to give": "בחרו {n} קלפים למסירה",
+    "Blind Nil only when your team is 100 or more points behind": "אפס עיוור רק כשהקבוצה שלך מפגרת ב־100 נקודות או יותר",
 
     // Dominoes
     "Dominoes": "דומינו",
@@ -1008,7 +1050,7 @@ TRANSLATIONS.he = {
     "The group chooses a player, whose hand beats every other hand of the same ranking at the reveal": "הקבוצה בוחרת שחקן, שהיד שלו מנצחת בחשיפה כל יד אחרת באותה דרגה",
     "Mode": "מצב",
     "Basic": "בסיסי",
-    "The standard rules": "החוקים הרגילים",
+    "No challenge or specialist cards": "ללא קלפי אתגר או קלפי מומחה",
     "Advanced": "מתקדם",
     "With challenge and specialist cards: after a successful heist, a challenge card is added; after a failed one, a specialist card. Cards stay for the rest of the game":
         "עם קלפי אתגר ומומחה: אחרי שוד מוצלח מתווסף קלף אתגר; אחרי שוד כושל, קלף מומחה. הקלפים נשארים עד סוף המשחק",
@@ -1020,7 +1062,7 @@ TRANSLATIONS.he = {
         "ג'וקר ביד שלכם מוחלף: בחרו אחד משני קלפים חדשים. ג'וקר על השולחן הופך לשני קלפים זה מעל זה בעמודה אחת; כל יד משתמשת באחד מהם",
     "My hand's ranking": "הדרגה של היד שלי",
     "Hidden": "מוסתרת",
-    "As in the original game: players work out their hands themselves": "כמו במשחק המקורי: השחקנים מבינים בעצמם מה היד שלהם",
+    "Players work out their hands themselves": "השחקנים מבינים בעצמם מה היד שלהם",
     "Shown": "מוצגת",
     "Each player sees the ranking their own cards make with the shared cards so far (e.g. Two pair), next to their cards":
         "כל שחקן רואה ליד הקלפים שלו את הדרגה שהם יוצרים עם הקלפים המשותפים עד עכשיו (למשל שני זוגות)",
@@ -1029,8 +1071,8 @@ TRANSLATIONS.he = {
     "Specialist cards": "קלפי מומחה",
     "Cards that cancel each other": "קלפים שמבטלים זה את זה",
     "Allow": "לאפשר",
-    "As in the original game. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect":
-        "כמו במשחק המקורי. למשל, עם גישה מהירה, לגלאי תנועה ולקרני לייזר אין השפעה",
+    "Cards that cancel each other can be drawn together. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect":
+        "קלפים שמבטלים זה את זה יכולים לצאת יחד. למשל, עם גישה מהירה, לגלאי תנועה ולקרני לייזר אין השפעה",
     "Avoid": "להימנע",
     "Never draw them for the same heist": "לעולם לא לשלוף אותם לאותו שוד",
 

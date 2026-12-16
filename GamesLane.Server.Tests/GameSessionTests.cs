@@ -1921,6 +1921,50 @@ public class GameSessionTests
         Assert.All(players, p => Assert.Equal(p.HandPoints, p.HeartsTaken + (p.TookQueen ? 13 : 0)));
     }
 
+    [Fact]
+    public void A_hearts_seat_that_shoots_the_moon_chooses_how_it_scores_while_the_others_wait()
+    {
+        var session = new HeartsSession("ABC123", _ => { });
+        for (var i = 0; i < 4; i++)
+        {
+            Sit(session, i);
+        }
+
+        session.TryNewGame(Players[0], 0, out _);
+        string? error;
+        while (Hearts(session).MoonShooter is null)
+        {
+            if (Hearts(session).Phase == HeartsPhase.HandOver)
+            {
+                Assert.True(session.TryNextRound(Players[0], Hearts(session).HandNumber, out error), error);
+            }
+
+            for (var seat = 0; seat < 4 && Hearts(session).Phase == HeartsPhase.Passing; seat++)
+            {
+                var cards = Assert.IsType<HeartsPrivateState>(session.GetPrivateState(Players[seat])).Hands.Single().Cards.Take(3).ToArray();
+                Assert.True(session.TryPass(Players[seat], seat, cards, out error), error);
+            }
+
+            while (Hearts(session).Phase == HeartsPhase.Playing)
+            {
+                var turn = Hearts(session).Turn;
+                var card = Assert.IsType<HeartsPrivateState>(session.GetPrivateState(Players[turn])).Hands.Single().Playable[0];
+                Assert.True(session.TryPlayCard(Players[turn], turn, card, out error), error);
+            }
+        }
+
+        var shooter = Hearts(session).MoonShooter!.Value;
+        Assert.Equal(HeartsPhase.MoonChoice, Hearts(session).Phase);
+        session.Disconnect($"conn-{shooter}", Now);
+        AssertWaiting(session, [shooter], canSkip: false);
+        Assert.False(session.TryChooseMoon(Players[(shooter + 1) % 4], (shooter + 1) % 4, true, out error));
+        Assert.Equal("Only a player who shot the moon chooses how it scores", error);
+
+        Assert.True(session.TryChooseMoon(Players[shooter], shooter, false, out error), error);
+        Assert.Equal((HeartsPhase.HandOver, null, shooter), (Hearts(session).Phase, Hearts(session).MoonShooter, Hearts(session).LastResult!.MoonSeat));
+        Assert.Equal(-26, Hearts(session).LastResult!.Players.Single(p => p.Seat == shooter).Points);
+    }
+
     private static HeartsState Hearts(HeartsSession session) =>
         Assert.IsType<HeartsState>(session.GetPublicState().Game);
 
@@ -1981,6 +2025,29 @@ public class GameSessionTests
             var hand = Assert.IsType<SpadesPrivateState>(session.GetPrivateState(Players[seat])).Hands.Single();
             return (hand.Cards, hand.Looked);
         }
+    }
+
+    [Fact]
+    public void A_blind_nil_seat_and_its_partner_exchange_2_cards_and_see_the_cards_they_got_starred()
+    {
+        var session = StartedSpades(new() { [SpadesOptions.BlindNil] = "Yes" });
+        Assert.True(session.TryBid(Players[0], 0, 0, true, out var error), error);
+        foreach (var seat in new[] { 1, 2, 3 })
+        {
+            Assert.True(session.TryBid(Players[seat], seat, 3, false, out error), error);
+        }
+
+        Assert.Equal(SpadesPhase.Exchanging, Spades(session).Phase);
+        Assert.Equal([2, 0, 0, 0], Spades(session).Players.Select(p => p.ToGive));
+        Assert.False(session.TryExchange(Players[0], 0, ["X"], out error));
+        Assert.Equal("Unknown card", error);
+        Assert.True(session.TryExchange(Players[0], 0, ["2♣", "3♣"], out error), error);
+        Assert.Equal(["2♣", "3♣"], Hand(2).Drawn);
+        Assert.True(session.TryExchange(Players[2], 2, ["A♠", "K♠"], out error), error);
+        Assert.Equal((SpadesPhase.Playing, 0), (Spades(session).Phase, Spades(session).Turn));
+        Assert.Equal(["A♠", "K♠"], Hand(0).Drawn);
+
+        SpadesHand Hand(int seat) => Assert.IsType<SpadesPrivateState>(session.GetPrivateState(Players[seat])).Hands.Single();
     }
 
     private static SpadesState Spades(SpadesSession session) =>

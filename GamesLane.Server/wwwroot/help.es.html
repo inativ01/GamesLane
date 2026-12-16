@@ -334,9 +334,9 @@
                 <li><strong>Las cartas:</strong> una baraja de 52 cartas, 13 cartas por jugador. Se juega en el sentido de las manecillas del reloj (hacia la izquierda). Cada corazón vale 1 punto y la reina de picas (Q♠) 13; las demás cartas no valen nada (26 puntos en total).</li>
                 <li><strong>Pasar cartas:</strong> antes de cada mano, cada jugador elige 3 cartas para pasar: en la primera mano a la izquierda, en la segunda a la derecha, en la tercera al frente, y en la cuarta nadie pasa; luego se vuelve a empezar. Todos eligen al mismo tiempo, y reciben las cartas que les pasan cuando todos ya pasaron.</li>
                 <li><strong>Las bazas:</strong> quien tiene el 2♣ sale con él en la primera baza. Cada jugador, en su turno, juega una carta, siguiendo el palo de salida si puede; si no, cualquier carta. La carta más alta del palo de salida gana la baza (no hay triunfos), y quien la gana sale en la siguiente.</li>
-                <li><strong>La primera baza:</strong> nadie puede jugar en ella un corazón ni la Q♠, salvo que no tenga otra cosa.</li>
+                <li><strong>Primera baza</strong> (opción): <strong>Cualquier carta</strong> (por defecto): quien no puede seguir el palo puede jugar cualquier carta; o <strong>Sin puntos en la primera baza</strong>: nadie puede jugar en ella un corazón ni la Q♠, salvo que no tenga otra cosa.</li>
                 <li><strong>Romper corazones:</strong> no se puede salir con corazones hasta que se haya jugado un corazón en la mano, salvo que quien sale solo tenga corazones. Se puede salir con la Q♠ en cualquier momento.</li>
-                <li><strong>La puntuación:</strong> después de las 13 bazas, cada jugador suma los puntos de las cartas que se llevó. Llevárselo todo: un jugador que se lleva los 13 corazones y la Q♠ no suma nada, y cada uno de los demás suma 26 puntos.</li>
+                <li><strong>La puntuación:</strong> después de las 13 bazas, cada jugador suma los puntos de las cartas que se llevó. Llevárselo todo: un jugador que se lleva los 13 corazones y la Q♠ elige restar 26 a su puntuación o sumar 26 puntos a cada uno de los demás. Con la opción <strong>Llevarse todo</strong> en <strong>Siempre 26 a los demás</strong>, no suma nada y cada uno de los demás suma 26 puntos.</li>
                 <li><strong>El final:</strong> después de una mano en la que alguien llega a 100 puntos o más, el juego termina y gana la puntuación más baja (si empatan, ganan todos los más bajos).</li>
             </ul>
         </details>
@@ -349,6 +349,7 @@
             <summary>Más detalles</summary>
             <ul>
                 <li>Al pasar, las 3 cartas salen de tu mano. Las cartas que recibes se marcan con una ★ hasta tu siguiente jugada.</li>
+                <li>Si te llevas todo, toca <strong>Restar 26 a mi puntuación</strong> o <strong>Dar 26 a los demás</strong>.</li>
                 <li>Se rompe un cristal cuando se juega el primer corazón, y suena una fanfarria fatídica cuando se juega la reina de picas.</li>
                 <li>Entre bazas, la última baza se queda en la mesa con la carta del ganador resaltada. Después de una mano, <strong>Siguiente mano</strong> reparte la siguiente.</li>
             </ul>
@@ -371,9 +372,10 @@
                 <li><strong>Las bazas:</strong> quien está a la izquierda de quien reparte sale en la primera baza. Cada jugador, en su turno, juega una carta, siguiendo el palo de salida si puede; si no, cualquier carta. La pica más alta jugada gana la baza, o si no, la carta más alta del palo de salida, y quien la gana sale en la siguiente.</li>
                 <li><strong>Romper picas:</strong> no se puede salir con picas hasta que se haya jugado una pica en la mano, salvo que quien sale solo tenga picas.</li>
                 <li><strong>La puntuación:</strong> un equipo que gana al menos su apuesta suma 10 puntos por baza apostada, y 1 punto por cada baza de más; si no, pierde 10 puntos por baza apostada. Las bazas de más se acumulan de mano en mano: cada 10 le cuestan al equipo 100 puntos.</li>
-                <li><strong>El final:</strong> después de una mano en la que un equipo llega a 500 puntos, o baja a −200 o menos, gana el equipo con más puntos; si empatan, se sigue jugando.</li>
+                <li><strong>El final:</strong> después de una mano en la que un equipo llega a 500 puntos, gana el equipo con la puntuación más alta; en caso de empate, se sigue jugando. <strong>Puntuación para perder</strong> (opción): <strong>Ninguno</strong> (por defecto), <strong>−500 puntos</strong> o <strong>−200 puntos</strong>: un equipo que baja a ella o menos también termina la partida.</li>
                 <li><strong>Nil</strong> (opción, activada por defecto): apostar 0, para no ganar ninguna baza: 100 puntos si el jugador no gana ninguna; si no, 100 menos. La apuesta de la pareja cuenta sola.</li>
-                <li><strong>Nil a ciegas</strong> (opción, con Nil; desactivada por defecto): las cartas se reparten boca abajo. Antes de mirarlas, un jugador puede apostar Nil a ciegas: 200 puntos si no gana ninguna baza; si no, 200 menos.</li>
+                <li><strong>Nil a ciegas</strong> (opción, con Nil): <strong>Nunca</strong> (por defecto), <strong>En cualquier momento</strong>, o <strong>Solo con 100 o más de desventaja</strong> (para un jugador cuyo equipo va al menos 100 puntos por detrás). Quien puede apostarlo recibe las cartas boca abajo. Antes de mirarlas, puede apostar Nil a ciegas: 200 puntos si no gana ninguna baza; si no, 200 menos.</li>
+                <li><strong>Intercambio de cartas en Nil a ciegas</strong> (opción, con Nil a ciegas): <strong>2 cartas</strong> (por defecto): tras las apuestas, quien apostó Nil a ciegas puede dar 2 cartas a su compañero y recibe 2 a cambio; no cuando los dos compañeros apuestan Nil a ciegas. <strong>Ninguno:</strong> quien apuesta Nil a ciegas se queda con sus cartas.</li>
             </ul>
         </details>
         <h4>En esta pantalla</h4>
@@ -385,6 +387,7 @@
             <summary>Más detalles</summary>
             <ul>
                 <li>Con Nil a ciegas, tus cartas están boca abajo: toca <strong>Nil a ciegas</strong> para apostarlo, o <strong>Ver mis cartas</strong> para mirarlas antes.</li>
+                <li>En el intercambio de cartas, toca 2 cartas y <strong>Dar 2 cartas</strong>; tras apostar Nil a ciegas, puedes tocar <strong>Quedarme con mis cartas</strong> en su lugar. Las cartas que recibes se marcan con una ★ hasta tu siguiente jugada.</li>
                 <li>Se rompe un cristal cuando se juega la primera pica de la mano.</li>
                 <li>Entre bazas, la última baza se queda en la mesa con la carta del ganador resaltada. Después de una mano se muestra el resultado de cada equipo, y <strong>Siguiente mano</strong> reparte la siguiente.</li>
             </ul>

@@ -1,6 +1,8 @@
 using GamesLane.Server.Games;
 using GamesLane.Server.Games.Canasta;
+using GamesLane.Server.Games.Hearts;
 using GamesLane.Server.Games.PokerHeist;
+using GamesLane.Server.Games.Spades;
 using GamesLane.Server.Sessions;
 
 namespace GamesLane.Server.Tests;
@@ -51,6 +53,46 @@ public class GameOptionsTests
 
         Assert.Equal(4, CanastaOptions.PlayerCount(options));
         Assert.Equal(new CanastaRules(8500, CanastaVariant.ModernAmerican), CanastaOptions.RulesFrom(options));
+    }
+
+    [Fact]
+    public void Hearts_defaults_to_any_card_on_the_first_trick_and_the_shooter_choosing()
+    {
+        Assert.Equal(new HeartsRules(), HeartsOptions.RulesFrom(GameOptions.Defaults(GameType.Hearts)));
+        Assert.Equal(new HeartsRules(NoPointsOnFirstTrick: false, ShooterChooses: true), new HeartsRules());
+        Assert.Equal(new HeartsRules(true, false), HeartsOptions.RulesFrom(new Dictionary<string, string>
+        {
+            [HeartsOptions.FirstTrick] = "NoPoints", [HeartsOptions.Moon] = "ToOthers",
+        }));
+    }
+
+    [Fact]
+    public void Spades_defaults_to_nil_without_blind_nil_and_without_a_losing_score()
+    {
+        var defaults = GameOptions.Defaults(GameType.Spades);
+        Assert.Equal(new SpadesRules(), SpadesOptions.RulesFrom(defaults));
+        Assert.Equal(new SpadesRules(Nil: true, BlindNil: false, BlindNilOnlyBehind: false, BlindNilExchange: true, LosingScore: null), new SpadesRules());
+        Assert.Equal(["No", "Yes", "Behind"], SpadesOptions.All[1].Choices.Select(choice => choice.Value));
+        Assert.Equal(["None", "-500", "-200"], SpadesOptions.All[3].Choices.Select(choice => choice.Value));
+
+        Assert.Equal(new SpadesRules(true, true, true, false, -200), SpadesOptions.RulesFrom(new Dictionary<string, string>
+        {
+            [SpadesOptions.Nil] = "Yes", [SpadesOptions.BlindNil] = "Behind", [SpadesOptions.BlindNilExchange] = "None",
+            [SpadesOptions.LosingScore] = "-200",
+        }));
+        Assert.Equal(new SpadesRules(false), SpadesOptions.RulesFrom(new Dictionary<string, string>
+        {
+            [SpadesOptions.Nil] = "No", [SpadesOptions.BlindNil] = "Yes",
+        }));
+    }
+
+    [Fact]
+    public void The_blind_nil_card_exchange_is_shown_only_when_blind_nil_is_allowed()
+    {
+        var exchange = SpadesOptions.All.Single(option => option.Key == SpadesOptions.BlindNilExchange);
+        Assert.Equal(new GameOptionCondition(SpadesOptions.BlindNil, "Yes", "Behind").Key, exchange.ShownWhen!.Key);
+        Assert.Equal(["Yes", "Behind"], exchange.ShownWhen.Values);
+        Assert.Equal(SpadesOptions.Nil, SpadesOptions.All.Single(option => option.Key == SpadesOptions.BlindNil).ShownWhen!.Key);
     }
 
     [Theory]

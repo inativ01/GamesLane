@@ -99,9 +99,93 @@ public class SpadesGameTests
     }
 
     [Fact]
-    public void The_first_team_to_500_wins_and_a_team_at_minus_200_loses()
+    public void A_blind_nil_bidder_may_give_their_partner_2_cards_and_gets_2_back()
     {
-        var game = new SpadesGame(null, new Random(4).Shuffle);
+        var game = Unshuffled(new SpadesRules(BlindNil: true));
+        Assert.True(game.TryBid(0, 0, true, out var error), error);
+        Bid(game, 3, 4, 3);
+        Assert.Equal((SpadesPhase.Exchanging, false), (game.Phase, game.IsPlaying));
+        Assert.Equal([0], game.AwaitedPlayers);
+        Assert.Equal([2, 0, 0, 0], Enumerable.Range(0, 4).Select(game.ToGive));
+        AssertRefused(game.TryExchange(2, [Card("2♠"), Card("3♠")], out error), error, "You have no cards to give now");
+        AssertRefused(game.TryExchange(0, [Card("2♣")], out error), error, "Choose 2 cards to give");
+        AssertRefused(game.TryExchange(0, [Card("2♣"), Card("2♦")], out error), error, "You do not have those cards");
+        AssertRefused(game.TryPlay(0, Card("2♣"), out error), error, "Wait until it is time to play a card");
+
+        Assert.True(game.TryExchange(0, [Card("2♣"), Card("3♣")], out error), error);
+        Assert.Equal([2], game.AwaitedPlayers);
+        Assert.Equal((11, 15), (game.Hand(0).Count, game.Hand(2).Count));
+        Assert.Equal([Card("2♣"), Card("3♣")], game.DrawnCards(2));
+        AssertRefused(game.TryExchange(2, [], out error), error, "Choose 2 cards to give");
+
+        Assert.True(game.TryExchange(2, [Card("2♣"), Card("A♠")], out error), error);
+        Assert.Equal((SpadesPhase.Playing, 0), (game.Phase, game.Turn));
+        Assert.Equal((13, 13), (game.Hand(0).Count, game.Hand(2).Count));
+        Assert.Contains(Card("A♠"), game.Hand(0));
+        Assert.Equal([Card("2♣"), Card("A♠")], game.DrawnCards(0));
+        Assert.Equal([Card("3♣")], game.DrawnCards(2));
+    }
+
+    [Fact]
+    public void A_blind_nil_bidder_may_keep_their_cards_and_there_is_no_exchange_without_its_option_or_between_two_blind_nils()
+    {
+        var game = Unshuffled(new SpadesRules(BlindNil: true));
+        Assert.True(game.TryBid(0, 0, true, out var error), error);
+        Bid(game, 3, 4, 3);
+        Assert.True(game.TryExchange(0, [], out error), error);
+        Assert.Equal((SpadesPhase.Playing, 13, 13), (game.Phase, game.Hand(0).Count, game.Hand(2).Count));
+
+        game = Unshuffled(new SpadesRules(BlindNil: true, BlindNilExchange: false));
+        Assert.True(game.TryBid(0, 0, true, out error), error);
+        Bid(game, 3, 4, 3);
+        Assert.Equal(SpadesPhase.Playing, game.Phase);
+
+        game = Unshuffled(new SpadesRules(BlindNil: true));
+        Assert.True(game.TryBid(0, 0, true, out error), error);
+        Bid(game, 3);
+        Assert.True(game.TryBid(2, 0, true, out error), error);
+        Bid(game, 3);
+        Assert.Equal(SpadesPhase.Playing, game.Phase);
+    }
+
+    [Fact]
+    public void With_the_option_blind_nil_is_only_for_a_team_100_or_more_points_behind()
+    {
+        var game = Unshuffled(new SpadesRules(BlindNil: true, BlindNilOnlyBehind: true));
+        Assert.All(Enumerable.Range(0, 4), p => Assert.True(game.HasLooked(p)));
+        Assert.All(Enumerable.Range(0, 4), p => Assert.False(game.CanBidBlind(p)));
+        AssertRefused(game.TryBid(0, 0, true, out var error), error, "Blind Nil only when your team is 100 or more points behind");
+
+        // Team 0 bids 5 and takes 13 (58); team 1 bids 8 and takes none (-80).
+        Bid(game, 4, 4, 1, 4);
+        PlayOut(game);
+        Assert.Equal([58, -80], game.Scores);
+        Assert.True(game.TryNextHand(1, out error), error);
+        Assert.Equal([false, true, false, true], Enumerable.Range(0, 4).Select(game.CanBidBlind));
+        Assert.Equal([true, false, true, false], Enumerable.Range(0, 4).Select(game.HasLooked));
+        Assert.True(game.TryBid(1, 0, true, out error), error);
+    }
+
+    [Fact]
+    public void Without_a_losing_score_a_team_below_minus_200_plays_on_and_with_one_the_higher_score_wins()
+    {
+        // Team 1 bids 26 and takes no trick (-260); team 0 bids 2 and takes 13 (31, less 100 for 10 bags).
+        var game = Unshuffled();
+        Bid(game, 1, 13, 1, 13);
+        PlayOut(game);
+        Assert.Equal([-69, -260], game.Scores);
+        Assert.Equal((SpadesPhase.HandOver, null), (game.Phase, game.Winner));
+
+        game = Unshuffled(new SpadesRules(LosingScore: -200));
+        Bid(game, 1, 13, 1, 13);
+        PlayOut(game);
+        Assert.Equal((SpadesPhase.GameOver, 0), (game.Phase, game.Winner));
+    }
+
+    [Fact]
+    public void The_first_team_to_500_wins_and_with_the_option_a_team_at_minus_200_loses()
+    {
+        var game = new SpadesGame(new SpadesRules(LosingScore: -200), new Random(4).Shuffle);
         while (!game.IsOver)
         {
             for (var i = 0; i < 4; i++)
@@ -113,7 +197,7 @@ public class SpadesGameTests
             game.TryNextHand(game.HandNumber, out _);
         }
 
-        Assert.True(game.Scores.Max() >= SpadesRules.Target || game.Scores.Min() <= SpadesRules.LosingScore);
+        Assert.True(game.Scores.Max() >= SpadesRules.Target || game.Scores.Min() <= -200);
         Assert.Equal(game.Scores[0] > game.Scores[1] ? 0 : 1, game.Winner);
     }
 

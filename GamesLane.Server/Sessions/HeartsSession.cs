@@ -22,7 +22,8 @@ public record HeartsResultPlayerState(int Seat, int Points, int Score);
 public record HeartsResultState(IReadOnlyList<HeartsResultPlayerState> Players, int? MoonSeat);
 
 /// <summary>
-/// Public Hearts state. <see cref="Turn"/>, <see cref="Winners"/> and the seats in the tricks and players are seats;
+/// Public Hearts state. <see cref="Turn"/>, <see cref="Winners"/>, <see cref="MoonShooter"/> (the seat that shot the
+/// moon and is choosing how it scores, or null) and the seats in the tricks and players are seats;
 /// <see cref="Players"/> are in seat order. <see cref="Actions"/> counts the actions, so a page can tell a new one, and <see cref="Shuffles"/> the shuffles
 /// of the deck, so a page can show each one.
 /// </summary>
@@ -39,6 +40,7 @@ public record HeartsState(
     int Actions,
     HeartsResultState? LastResult,
     IReadOnlyList<int> Winners,
+    int? MoonShooter,
     int Shuffles);
 
 /// <summary>
@@ -55,7 +57,8 @@ public record HeartsHand(int Seat, IReadOnlyList<string> Cards, IReadOnlyList<st
 public record HeartsPrivateState(IReadOnlyList<HeartsHand> Hands);
 
 /// <summary>
-/// A Hearts game for 4 seats (see <see cref="HeartsGame"/>). A game that waits for an absent player cannot skip them.
+/// A Hearts game for 4 seats (see <see cref="HeartsGame"/>), with the options' first trick and shooting the moon rules. A
+/// game that waits for an absent player cannot skip them.
 /// </summary>
 public class HeartsSession(string id, Action<Card[]>? shuffle = null) : TrickTakingSession<HeartsGame>(id, shuffle), IHeartsSession
 {
@@ -69,7 +72,12 @@ public class HeartsSession(string id, Action<Card[]>? shuffle = null) : TrickTak
             : (false, "Unknown card"), out error);
 
     /// <inheritdoc />
-    protected override HeartsGame CreateGame(IReadOnlyDictionary<string, string> options) => new(Shuffle);
+    public bool TryChooseMoon(string userKey, int seat, bool addToOthers, [NotNullWhen(false)] out string? error) =>
+        WithPlayer(userKey, seat, (game, player) => (game.TryChooseMoon(player, addToOthers, out var e), e), out error);
+
+    /// <inheritdoc />
+    protected override HeartsGame CreateGame(IReadOnlyDictionary<string, string> options) =>
+        new(HeartsOptions.RulesFrom(options), Shuffle);
 
     /// <inheritdoc />
     protected override object GetGameState()
@@ -93,6 +101,7 @@ public class HeartsSession(string id, Action<Card[]>? shuffle = null) : TrickTak
                     result.Moon is { } moon ? SeatOf(moon) : null)
                 : null,
             [.. game.Winners.Select(SeatOf)],
+            game.MoonShooter is { } shooter ? SeatOf(shooter) : null,
             game.Shuffles);
     }
 

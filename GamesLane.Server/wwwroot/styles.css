@@ -438,6 +438,10 @@ button:not(.cell):disabled {
     margin-top: 0;
 }
 
+.dialog h2:focus {
+    outline: none;
+}
+
 .dialog h2 {
     margin: 0;
 }
@@ -3904,6 +3908,56 @@ button.lobby-options::after {
 .option legend {
     margin-bottom: 0.35rem;
     font-weight: 700;
+}
+
+/* A game option in the options window: its question, with a list that shows only the chosen answer, and that answer's
+   explanation under it. */
+.option-question {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    font-weight: 700;
+}
+
+.option-question select {
+    flex: 1 1 12rem;
+    max-width: 100%;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 400;
+}
+
+.option-hint {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--muted);
+}
+
+.option-hint:empty {
+    display: none;
+}
+
+/* A game option with several choices on at once (e.g. Poker Heist's cards): its question and how many are on; it opens
+   to their tick boxes. */
+.option-set > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.option-count {
+    color: var(--muted);
+    font-weight: 400;
 }
 
 .option-choice {

@@ -72,11 +72,22 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(try hearts(["phase": "Passing"]).status, "⏳ Waiting for the others to pass their cards")
         XCTAssertEqual(try hearts(["phase": "GameOver", "winners": [1, 3]]).status, "🏆 Ben wins! Dan wins!")
         XCTAssertEqual(between.points(HeartsState.ResultPlayer(seat: 0, points: 26, score: 52)), "+26 · 52 points")
+        XCTAssertEqual(between.points(HeartsState.ResultPlayer(seat: 0, points: -26, score: 4)), "-26 · 4 points")
+        XCTAssertNil(between.game.moonShooter)
+        XCTAssertFalse(between.game.showsResult)
+    }
+
+    func testHeartsWaitsForTheShooterToChooseHowTheMoonScores() throws {
+        let choosing = try hearts(["phase": "MoonChoice", "moonShooter": 3])
+        XCTAssertEqual(choosing.status, "⏳ Dan shot the moon and is choosing how it scores")
+        XCTAssertEqual(choosing.game.acting, 3)
+        XCTAssertFalse(choosing.game.showsResult)
+        XCTAssertTrue(try hearts(["phase": "HandOver"]).game.showsResult)
     }
 
     private func spades(_ changes: [String: Any] = [:]) throws -> SpadesTexts {
         let player: (Int, Any) -> [String: Any] = { seat, bid in
-            ["seat": seat, "team": seat % 2, "cardCount": 13, "bid": bid, "blind": false, "tricks": seat]
+            ["seat": seat, "team": seat % 2, "cardCount": 13, "bid": bid, "blind": false, "tricks": seat, "toGive": 0]
         }
         var value: [String: Any] = [
             "nil": true, "blindNil": true, "target": 500, "handNumber": 1, "phase": "Bidding", "dealer": 3, "bidder": 2, "turn": 0,
@@ -100,7 +111,7 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(bidding.facts(3).map(\.text), ["Dealer", "…"])
         XCTAssertEqual(bidding.facts(1).map(\.text), ["Bid: Nil"])
         XCTAssertEqual(bidding.teamBid(bidding.game.teams[0]), "…")
-        let playing = try spades(["phase": "Playing", "players": (0..<4).map { ["seat": $0, "team": $0 % 2, "cardCount": 12, "bid": 2, "blind": false, "tricks": 1] }])
+        let playing = try spades(["phase": "Playing", "players": (0..<4).map { ["seat": $0, "team": $0 % 2, "cardCount": 12, "bid": 2, "blind": false, "tricks": 1, "toGive": 0] }])
         XCTAssertEqual(playing.facts(0).map(\.text), ["Bid: 2", "Tricks: 1"])
         XCTAssertEqual(playing.teamBid(playing.game.teams[1]), "4")
         XCTAssertEqual(playing.teamTricks(playing.game.teams[1]), 2)
@@ -115,6 +126,17 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(over.resultPoints(team), "Bid 5, took 6 · +51 · 171 points")
         XCTAssertNil(over.game.acting)
         XCTAssertEqual(try spades(["phase": "GameOver", "winner": 1]).status, "🏆 Ben & Dan win!")
+    }
+
+    func testSpadesWaitsForTheCardsABlindNilBidderAndTheirPartnerGive() throws {
+        let players: [[String: Any]] = (0..<4).map {
+            ["seat": $0, "team": $0 % 2, "cardCount": 13, "bid": $0 == 1 ? 0 : 3, "blind": $0 == 1, "tricks": 0, "toGive": $0 == 1 ? 2 : 0]
+        }
+        let exchanging = try spades(["phase": "Exchanging", "players": players])
+        XCTAssertEqual(exchanging.status, "⏳ Waiting for Ben to give cards")
+        XCTAssertEqual(exchanging.game.acting, 1)
+        XCTAssertEqual(exchanging.facts(1).map(\.text), ["Bid: Blind Nil", "Giving cards"])
+        XCTAssertEqual(exchanging.facts(0).map(\.text), ["Bid: 3", "Tricks: 0"])
     }
 
     private func dominoes(_ changes: [String: Any] = [:]) throws -> DominoesTexts {

@@ -70,7 +70,7 @@ public static class PokerHeistOptions
             Mode,
             "Mode",
             [
-                new GameOptionChoice(nameof(PokerHeistMode.Basic), "Basic", "The standard rules"),
+                new GameOptionChoice(nameof(PokerHeistMode.Basic), "Basic", "No challenge or specialist cards"),
                 new GameOptionChoice(nameof(PokerHeistMode.Advanced), "Advanced",
                     "With challenge and specialist cards: after a successful heist, a challenge card is added; after a failed one, a specialist card. Cards stay for the rest of the game"),
             ],
@@ -88,7 +88,7 @@ public static class PokerHeistOptions
             ShowHandRanking,
             "My hand's ranking",
             [
-                new GameOptionChoice(No, "Hidden", "As in the original game: players work out their hands themselves"),
+                new GameOptionChoice(No, "Hidden", "Players work out their hands themselves"),
                 new GameOptionChoice(Yes, "Shown",
                     "Each player sees the ranking their own cards make with the shared cards so far (e.g. Two pair), next to their cards"),
             ],
@@ -105,7 +105,7 @@ public static class PokerHeistOptions
             AvoidClashes,
             "Cards that cancel each other",
             [
-                new GameOptionChoice(No, "Allow", "As in the original game. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect"),
+                new GameOptionChoice(No, "Allow", "Cards that cancel each other can be drawn together. E.g. with Quick Access, Motion Detector and Laser Tripwires have no effect"),
                 new GameOptionChoice(Yes, "Avoid", "Never draw them for the same heist"),
             ],
             No,

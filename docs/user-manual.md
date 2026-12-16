@@ -107,6 +107,7 @@ Play with other people on GamesLane.
 ## Game options
 
 - In the lobby, the **Game options:** button shows the chosen options. Tap it to change them: anyone in a private game, only the creator in a public game.
+- Each option is a question with its chosen answer: tap the answer to choose another. Under it, a short line explains the answer. An option shows only when it matters for the answers chosen (e.g. Spades' card exchange only with Blind Nil). Options where several choices can be on at once, such as Poker Heist's cards, show how many are on: tap them to open the list.
 - The options apply to the next game. During a game, they are listed at the bottom of the screen.
 - With an account, you can save the options as your preferences for that game, and load them back. Games you create start with them.
 
@@ -188,10 +189,12 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - To pass, tap 3 cards and **Pass 3 cards**; the status bar says to whom. The cards you pass then leave your hand.
 - The cards you receive are marked with a gold star until your next move.
 - On your turn, tap a card to play it; the cards you cannot play are greyed.
+- If you shoot the moon, choose **Take 26 off my score** or **Give 26 to the others**; everyone waits for your choice.
 
 ### Spades
 
-- On your turn to bid, choose **Your bid** (a number, or **Nil**) and tap **Bid**. With Blind Nil, your cards start face down: tap **Blind Nil**, or **Show my cards**.
+- On your turn to bid, choose **Your bid** (a number, or **Nil**) and tap **Bid**. With Blind Nil, your cards start face down when you may bid it: tap **Blind Nil**, or **Show my cards**.
+- With the card exchange, after a Blind Nil bid: the bidder taps 2 cards and **Give 2 cards**, or **Keep my cards**; then the partner gives 2 cards back the same way. The cards you receive are marked with a gold star until your next move.
 - On your turn, tap a card to play it; the cards you cannot play are greyed. Your partner sits across from you, at the top.
 
 ### Dominoes
@@ -417,9 +420,10 @@ Each player has 9 pieces and takes turns. First place pieces on empty points; on
 - **Goal:** take as few points as possible. Each heart taken in a trick is 1 point, the queen of spades (Q♠) 13; the other cards are worth nothing (26 points in all).
 - **Passing:** before each hand, every player passes 3 cards: to the left, then to the right, then across, then no passing, and again.
 - **Tricks:** the holder of the 2♣ leads it to the first trick. Each player in turn plays a card, following the suit led if they can; otherwise any card. The highest card of the suit led wins the trick (there are no trumps), and its winner leads the next one.
-  - **First trick:** nobody may play a heart or the Q♠ on it, unless they hold nothing else.
+  - **First trick** (option): **Any card** (the default): a player who cannot follow suit may play any card. **No points on the first trick:** nobody may play a heart or the Q♠ on it, unless they hold nothing else.
   - **Breaking hearts:** hearts cannot be led until a heart has been played in the hand, unless the leader holds only hearts. The Q♠ can be led at any time.
-- **Scoring:** after the 13 tricks, each player gains the points they took. A player who takes all 26 points **shoots the moon**: they gain nothing, and every other player gains 26.
+- **Scoring:** after the 13 tricks, each player gains the points they took. A player who takes all 26 points **shoots the moon**.
+  - **Shooting the moon** (option): **The shooter chooses** (the default): 26 off their own score, or 26 added to every other player's score. **Always 26 to the others:** the shooter gains nothing, and every other player gains 26.
 - **The end:** after a hand in which someone reaches 100 points or more, the lowest score wins.
 
 ### Spades rules
@@ -429,10 +433,12 @@ Each player has 9 pieces and takes turns. First place pieces on empty points; on
 - **The deal** moves one seat to the left each hand; the fourth seat deals first.
 - **Bidding:** starting on the dealer's left, each player in turn bids the number of tricks they expect to take, 1 to 13. A team's bid is the sum of its partners' bids (but Nil bids).
   - **Nil** (option, on by default): bid 0, to take no trick at all: 100 points if the player takes none, otherwise 100 off. The partner's bid stands alone, and a Nil bidder's tricks do not count for it (they count as bags). **No Nil:** every player bids at least 1.
-  - **Blind Nil** (option, with Nil; off by default): before looking at their cards, a player may bid **Blind Nil**: 200 points if they take no trick, otherwise 200 off.
+  - **Blind Nil** (option, with Nil): **Never** (the default), **Any time**, or **Only when 100 or more behind** (for a player whose team is at least 100 points behind). Before looking at their cards, a player may bid **Blind Nil**: 200 points if they take no trick, otherwise 200 off.
+  - **Blind Nil card exchange** (option, with Blind Nil): **2 cards** (the default): after the bids, a Blind Nil bidder may give their partner 2 cards, and the partner gives 2 cards back (any of their cards). There is no exchange when both partners bid Blind Nil. **None:** Blind Nil bidders keep their cards.
 - **Tricks:** the player on the dealer's left leads the first trick. Each player in turn plays a card, following the suit led if they can; otherwise any card. Spades are trumps: the highest spade played wins the trick, or else the highest card of the suit led; its winner leads the next one. Spades cannot be led until a spade has been played in the hand, unless the leader holds only spades.
 - **Scoring,** for each team after the 13 tricks: if it took at least its bid, 10 points per trick bid, and 1 point per trick over (a **bag**); otherwise it loses 10 points per trick bid. Each Nil scores on its own. Bags add up from hand to hand: once a team has 10, it loses 100 points and 10 bags.
-- **The end:** after a hand in which a team reaches 500 points (or falls to −200 or below), the team with the higher score wins; on a tie, play goes on.
+- **The end:** after a hand in which a team reaches 500 points, the team with the higher score wins; on a tie, play goes on.
+  - **Losing score** (option): **None** (the default), **−500** or **−200**: a team that falls to it or below also ends the game, and the higher score wins.
 
 ### Dominoes rules
 
