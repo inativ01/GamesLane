@@ -12,6 +12,7 @@ public class RichManPoorManGame : IRichManPoorManGame
     private Action<Card[]> _shuffle;
     private Random _random;
     private readonly Dictionary<int, PlayerState> _players = [];
+    private readonly DrawnCards<Card> _drawnCards = new();
     private readonly List<int> _order = [];
     private readonly HashSet<int> _passedSinceThrow = [];
     private readonly List<int> _ranking = [];
@@ -127,12 +128,17 @@ public class RichManPoorManGame : IRichManPoorManGame
     public IReadOnlyList<Card>? Received(int player) => Player(player).Received;
 
     /// <inheritdoc />
+    public IReadOnlyList<Card> DrawnCards(int player) => _drawnCards.In(player, Player(player).Hand);
+
+    /// <inheritdoc />
     public bool TryThrow(int player, IReadOnlyList<Card> cards, out string? error)
     {
         if (!TryCheckTurn(player, out error))
         {
             return false;
         }
+
+        _drawnCards.Acting(player);
 
         var hand = Player(player).Hand;
         error = cards.Count == 0 ? "Choose the cards to throw"
@@ -198,6 +204,7 @@ public class RichManPoorManGame : IRichManPoorManGame
             return false;
         }
 
+        _drawnCards.Acting(player);
         Player(player).Passed = true;
         _passedSinceThrow.Add(player);
         PassTurn(player);
@@ -368,6 +375,7 @@ public class RichManPoorManGame : IRichManPoorManGame
 
         CurrentThrow = null;
         _passedSinceThrow.Clear();
+        _drawnCards.Clear();
     }
 
     /// <summary>
@@ -399,7 +407,9 @@ public class RichManPoorManGame : IRichManPoorManGame
                 state.Hand.Remove(card);
             }
 
-            _players[ExchangePartner(player)!.Value].Received = state.Gift;
+            var partner = ExchangePartner(player)!.Value;
+            _players[partner].Received = state.Gift;
+            _drawnCards.Give(partner, state.Gift!);
         }
 
         foreach (var player in givers)

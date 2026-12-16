@@ -93,19 +93,35 @@ public class RummyGameTests
     }
 
     [Fact]
-    public void The_last_drawn_card_stays_marked_until_the_player_starts_their_next_turn()
+    public void A_card_drawn_stays_marked_until_the_player_acts_after_another_player()
     {
         var game = Game(new(), "2C", "2D");
         var firstHand = game.Hand(0).ToHashSet();
 
         Assert.True(game.TryDraw(0, false, out var error), error);
-        var firstDraw = Assert.IsType<RummyCard>(game.LastDrawnCard(0));
+        var firstDraw = Assert.Single(game.DrawnCards(0));
         Assert.Contains(firstDraw, game.Hand(0));
         Assert.DoesNotContain(firstDraw, firstHand);
 
         Assert.True(game.TryDraw(1, false, out error), error);
-        Assert.Null(game.LastDrawnCard(0));
-        Assert.NotNull(game.LastDrawnCard(1));
+        Assert.Equal([firstDraw], game.DrawnCards(0));
+        Assert.Single(game.DrawnCards(1));
+
+        Assert.True(game.TryDraw(0, false, out error), error);
+        Assert.DoesNotContain(firstDraw, game.DrawnCards(0));
+        Assert.Single(game.DrawnCards(0));
+    }
+
+    [Fact]
+    public void In_classic_the_card_taken_from_the_discard_pile_is_marked_with_the_cards_played_on_the_turn()
+    {
+        var game = Game(Classic, "AC 2C 3C 4C 5C 6C 7C 8C 9C 10C", "2H");
+
+        Assert.True(game.TryDraw(0, fromDiscard: true, out var error), error);
+        var taken = Assert.Single(game.DrawnCards(0));
+        Play(game, 0, "AC 2C 3C");
+
+        Assert.Equal([taken], game.DrawnCards(0));
     }
 
     [Fact]
@@ -170,7 +186,7 @@ public class RummyGameTests
         game.TimeOut();
         Assert.Equal((0, 15, 0, deck - 2), (game.Turn, game.Hand(1).Count, game.Table.Count, game.DeckCount));
         Assert.Equal(new RummyAction(1, RummyActionKind.TimedOut, Drawn: 1), game.LastAction);
-        Assert.NotNull(game.LastDrawnCard(1));
+        Assert.Single(game.DrawnCards(1));
     }
 
     [Fact]
@@ -279,15 +295,15 @@ public class RummyGameTests
         Assert.Equal((1, 10, deck - 1, discards + 1), (game.Turn, game.Hand(0).Count, game.DeckCount, game.Discards.Count));
         Assert.Equal(new RummyAction(0, RummyActionKind.TimedOut, Discard: game.Discards[^1]), game.LastAction);
         Assert.DoesNotContain(game.Discards[^1], game.Hand(0));
-        Assert.Null(game.LastDrawnCard(0));
+        Assert.Empty(game.DrawnCards(0));
 
         Assert.True(game.TryDraw(1, false, out var error), error);
-        var drawn = game.LastDrawnCard(1)!;
+        var drawn = Assert.Single(game.DrawnCards(1));
         Assert.True(game.TryMove(1, C("2D"), RummyGame.NewSet, out error), error);
         game.TimeOut();
         Assert.Equal((0, 10, 0, drawn), (game.Turn, game.Hand(1).Count, game.Table.Count, game.Discards[^1]));
         Assert.Equal(new RummyAction(1, RummyActionKind.TimedOut, 0, drawn), game.LastAction);
-        Assert.Null(game.LastDrawnCard(1));
+        Assert.Empty(game.DrawnCards(1));
     }
 
     [Fact]
@@ -304,7 +320,7 @@ public class RummyGameTests
 
         var kept = Game(Classic, "AC 2C 3C 4C 5C 6C 7C 8C 9C 10C", "2H");
         Assert.True(kept.TryDraw(0, false, out error), error);
-        var drawn = kept.LastDrawnCard(0)!;
+        var drawn = Assert.Single(kept.DrawnCards(0));
         Play(kept, 0, "AC 2C 3C");
         kept.TimeOut();
         Assert.Equal((7, drawn), (kept.Hand(0).Count, kept.Discards[^1]));

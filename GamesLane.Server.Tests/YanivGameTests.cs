@@ -99,6 +99,22 @@ public class YanivGameTests
     }
 
     [Fact]
+    public void The_card_a_player_takes_is_marked_until_they_act_after_another_player()
+    {
+        var game = Game(null, "A♣ 2♣ 3♣ 9♠ 5♥ 6♦ 7♦ 8♦ K♦ K♥ 4♠ Q♥");
+
+        Assert.True(game.TryDiscard(0, Cards("3♣ A♣ 2♣"), false, out var error), error);
+        Assert.Equal(Cards("Q♥"), game.DrawnCards(0));
+        Assert.True(game.TryDiscard(1, Cards("K♦ K♥"), true, out error), error);
+        Assert.Equal(Cards("Q♥"), game.DrawnCards(0));
+        Assert.Equal(Cards("3♣"), game.DrawnCards(1));
+
+        Assert.True(game.TryDiscard(0, Cards("9♠"), false, out error), error);
+        Assert.DoesNotContain(Card("Q♥"), game.DrawnCards(0));
+        Assert.Single(game.DrawnCards(0));
+    }
+
+    [Fact]
     public void The_turn_of_an_absent_player_can_be_skipped()
     {
         var game = Game(null, $"{Low} 3♣ 4♣ 5♣ 6♣ 7♣");

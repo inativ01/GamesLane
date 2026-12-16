@@ -55,7 +55,8 @@ public record RichManPoorManState(
 /// <summary>
 /// A seat's private Rich Man, Poor Man information: its cards from low to high, and in the exchange, its partner's seat,
 /// the cards it must give (for the poorer player of a pair), the cards it has given, and once exchanged, those it
-/// received. Cards are short text such as "10♥".
+/// received and those still marked as received (see <see cref="Games.DrawnCards{T}"/>). Cards are short text such
+/// as "10♥".
 /// </summary>
 public record RichManPoorManHand(
     int Seat,
@@ -63,7 +64,8 @@ public record RichManPoorManHand(
     int? PartnerSeat,
     IReadOnlyList<string>? RequiredGift,
     IReadOnlyList<string>? Gift,
-    IReadOnlyList<string>? Received);
+    IReadOnlyList<string>? Received,
+    IReadOnlyList<string> Drawn);
 
 /// <summary>
 /// The private information of a user's seats in the game.
@@ -395,7 +397,8 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
             game.ExchangePartner(seat),
             Text(game.RequiredGift(seat)),
             Text(game.Gift(seat)),
-            Text(game.Received(seat))))]);
+            Text(game.Received(seat)),
+            Text(game.DrawnCards(seat))!))]);
     }
 
     private bool IsExchanging => IsPlaying && _game?.Phase == RichManPoorManPhase.Exchanging;

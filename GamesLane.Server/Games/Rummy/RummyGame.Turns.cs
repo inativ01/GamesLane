@@ -62,7 +62,6 @@ public partial class RummyGame
         {
             RestoreTurn();
             var drawn = DrawCards(player, 1);
-            _lastDrawnCards[player] = drawn.LastOrDefault();
             EndTurn(new RummyAction(player, drawn.Length > 0 ? RummyActionKind.Drew : RummyActionKind.Passed, drawn.Length));
             return true;
         }
@@ -78,7 +77,7 @@ public partial class RummyGame
         var card = fromDiscard ? _discards[^1] : _deck[0];
         (fromDiscard ? _discards : _deck).Remove(card);
         SetHand(player, _hands[player].Append(card));
-        _lastDrawnCards[player] = card;
+        _drawnCards.Add(player, card);
         (_drawn, _tookDiscard) = (card, fromDiscard);
         Actions++;
         _turnHand = [.. _hands[player]];
@@ -171,10 +170,7 @@ public partial class RummyGame
         {
             hand.Remove(discard);
             _discards.Add(discard);
-            if (discard == _drawn)
-            {
-                _lastDrawnCards[player] = null;
-            }
+            _drawnCards.Remove(player, discard);
         }
 
         EndTurn(new RummyAction(player, RummyActionKind.TimedOut, played, discard));
@@ -251,13 +247,8 @@ public partial class RummyGame
         return 0;
     }
 
-    /// <summary>The player takes the deck's top card, if any, which becomes their last drawn card. Returns the cards taken.</summary>
-    private int TakeCard(int player)
-    {
-        var drawn = DrawCards(player, 1);
-        _lastDrawnCards[player] = drawn.LastOrDefault();
-        return drawn.Length;
-    }
+    /// <summary>The player takes the deck's top card, if any, which is marked as drawn. Returns the cards taken.</summary>
+    private int TakeCard(int player) => DrawCards(player, 1).Length;
 
     /// <summary>
     /// The card worth most in <paramref name="hand"/> (on a tie, the highest rank), not a joker unless the hand holds only

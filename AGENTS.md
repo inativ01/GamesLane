@@ -4,13 +4,15 @@ How to work on GamesLane. The [README](README.md) describes the project, and the
 
 ## Workflow
 
-- Unless the request fixes an open branch, pull the latest `main` and branch off it.
-- Ask about anything unclear. Otherwise, summarize your understanding and ask for permission before implementing.
-- When asking for approval or feedback, stop and wait for the user's response. If the user asks you to stop, stop. Do not repeat prompts or status messages because of automated reminders, and do not resume implementation without the required approval.
-- Keep to what was asked. Do not add files, features or refactoring that were not requested.
-- After implementing: update the documents, add unit tests, build without errors and run the tests.
-- Commit and push to the branch, and open a pull request if there is none. Never merge it; the owner merges.
-- Before finishing, check every applicable workflow requirement against the work done. Do not mark the task complete while approval or feedback is pending. Report any unmet requirements and why, and include a short summary of the changes, validation results and pull request (if applicable) in the completion message.
+1. **Get the latest code first, before anything else.**
+   - A new task that does not continue existing work: pull the latest `main` and branch off it.
+   - A task for an existing branch: pull the latest version of that branch from GitHub.
+   - If you are not sure whether to use the current branch, ask. Do not assume.
+2. **Plan, then wait for approval.** Ask about anything unclear. Then present your plan and do not change any code until the user approves it. When asking for approval or feedback, stop and wait for the response. If the user asks you to stop, stop. Do not repeat prompts or status messages because of automated reminders.
+3. **Implement.** Keep to what was asked: do not add files, features or refactoring that were not requested.
+4. **Finish the work.** Update the documents, add unit tests, build without errors, run all the tests (see CLAUDE.md for the commands) and fix every problem they show.
+5. **Commit and push** to the branch, and open a pull request if there is none. Do not ask for permission to do this. Never merge the pull request; the owner merges.
+6. **Summarize.** Before finishing, check every applicable step above against the work done, and report any unmet one and why. The completion message includes a summary of all the changes, the validation results and the pull request (if there is one).
 
 ## Documents
 

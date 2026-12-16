@@ -245,6 +245,27 @@ public class RichManPoorManGameTests
     }
 
     [Fact]
+    public void The_cards_received_are_marked_until_the_player_acts_even_when_they_start()
+    {
+        var game = new RichManPoorManGame([3, 7, 1, 9, 0, 4], RankSorted, exchangeFirst: true);
+        foreach (var player in game.Order)
+        {
+            var gift = game.RequiredGift(player) ?? [.. game.Hand(player).Take(game.ExchangeCount(player))];
+            Assert.True(game.TryGive(player, gift, out var error), error);
+        }
+
+        Assert.All(game.Order, p => Assert.Equal(game.Received(p)!, game.DrawnCards(p)));
+        var received = game.Received(4)!;
+        var thrown = game.Hand(4).First(c => !received.Contains(c));
+        Assert.True(game.TryThrow(4, [thrown], out var throwError), throwError);
+        Assert.Empty(game.DrawnCards(4));
+        Assert.NotEmpty(game.DrawnCards(game.Turn));
+        var nextPlayer = game.Turn;
+        Assert.True(game.TryPass(nextPlayer, out var passError), passError);
+        Assert.Empty(game.DrawnCards(nextPlayer));
+    }
+
+    [Fact]
     public void A_player_added_or_dropped_in_the_exchange_changes_the_deck_by_one_set_and_every_pair_gives_again()
     {
         var game = Exchanging(Six);

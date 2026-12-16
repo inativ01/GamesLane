@@ -225,8 +225,10 @@ function renderResult(game, state, view) {
 function handPanel(game, state, view, hand) {
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
     const picks = chosenCards(hand);
+    const isDrawn = drawnMarker(hand.drawn);
     const slots = hand.cards.map((card, index) => {
         const face = cardElement(card);
+        face.classList.toggle("just-drawn", isDrawn(card));
         const picked = picks.length > 0 && chosen.picks.includes(index);
         face.classList.toggle("chosen", picked);
         if (!myTurn) {

@@ -13,6 +13,7 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
     private readonly int[] _scores = new int[PlayerCount];
     private readonly Card[]?[] _passed = new Card[]?[PlayerCount];
     private readonly Card[][] _received = [.. Enumerable.Range(0, PlayerCount).Select(_ => Array.Empty<Card>())];
+    private readonly DrawnCards<Card> _drawnCards = new();
     private readonly List<int> _winners = [];
 
     /// <summary>
@@ -62,6 +63,9 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
     public IReadOnlyList<Card> Received(int player) => _received[player];
 
     /// <inheritdoc />
+    public IReadOnlyList<Card> DrawnCards(int player) => _drawnCards.In(player, Hand(player));
+
+    /// <inheritdoc />
     public bool TryPass(int player, IReadOnlyList<Card> cards, out string? error)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(player);
@@ -106,7 +110,11 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
     }
 
     /// <inheritdoc />
-    protected override void OnCardPlayed(int player, Card card) => HeartsBroken |= card.Suit == Suit.Hearts;
+    protected override void OnCardPlayed(int player, Card card)
+    {
+        _drawnCards.Acting(player);
+        HeartsBroken |= card.Suit == Suit.Hearts;
+    }
 
     /// <summary>
     /// Scores the hand: each player gains the points they took, unless one took all 26 (shot the moon): then every other
@@ -142,6 +150,7 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
         HeartsBroken = false;
         Array.Fill(_passed, null);
         Array.Fill(_received, []);
+        _drawnCards.Clear();
         Pass = HeartsRules.PassFor(HandNumber);
         Phase = Pass == HeartsPass.Hold ? HeartsPhase.Playing : HeartsPhase.Passing;
         if (Pass == HeartsPass.Hold)
@@ -163,6 +172,7 @@ public class HeartsGame : TrickTakingGame, IHeartsGame
             var target = HeartsRules.PassTarget(p, Pass);
             _received[target] = [.. TrickCards.Sorted(_passed[p]!)];
             AddToHand(target, _passed[p]!);
+            _drawnCards.Give(target, _passed[p]!);
         }
 
         Phase = HeartsPhase.Playing;

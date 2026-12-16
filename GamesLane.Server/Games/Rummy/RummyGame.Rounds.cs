@@ -31,7 +31,7 @@ public partial class RummyGame
         _table = [];
         Array.Fill(_opened, false);
         _lastPlayed = [];
-        Array.Fill(_lastDrawnCards, null);
+        _drawnCards.Clear();
         _passes = 0;
         LastAction = null;
         Phase = RummyPhase.Playing;
@@ -46,7 +46,6 @@ public partial class RummyGame
     {
         TurnNumber++;
         (_drawn, _tookDiscard) = (null, false);
-        _lastDrawnCards[Turn] = null;
         _turnTable = Copy(_table);
         _turnHand = [.. _hands[Turn]];
         _history.Clear();
@@ -86,6 +85,11 @@ public partial class RummyGame
         var drawn = _deck.Take(count).ToArray();
         _deck.RemoveRange(0, drawn.Length);
         SetHand(player, _hands[player].Concat(drawn));
+        foreach (var card in drawn)
+        {
+            _drawnCards.Add(player, card);
+        }
+
         return drawn;
     }
 
@@ -160,6 +164,11 @@ public partial class RummyGame
             : Phase == RummyPhase.RoundOver ? "This round is over"
             : player != Turn ? "It is not your turn"
             : null;
+        if (error is null)
+        {
+            _drawnCards.Acting(player);
+        }
+
         return error is null;
     }
 }

@@ -355,8 +355,10 @@ function handPanel(game, state, view, hand) {
     const choosing = picking?.seat === hand.seat && hand.playable.includes(picking.card) ? picking.card : null;
     const drawn = myTurn && game.hasDrawn ? hand.playable[0] : null;
 
+    const isDrawn = drawnMarker(hand.drawn);
     const slots = hand.cards.map((card) => {
         const face = finalCard(card);
+        face.classList.toggle("just-drawn", isDrawn(card));
         if (!myTurn && !breaking) {
             return el("span", "rp-slot", face);
         }

@@ -308,8 +308,10 @@ function wireTileDrag(button, face, hand, tile) {
 function handPanel(game, state, view, hand) {
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
     const playable = new Set(hand.moves.map((m) => m.tile));
+    const isDrawn = drawnMarker(hand.drawn);
     const tiles = hand.tiles.map((tile) => {
         const face = dominoTile(tile);
+        face.classList.toggle("just-drawn", isDrawn(tile));
         face.classList.toggle("chosen", chosen.seat === hand.seat && chosen.tile === tile);
         if (!myTurn) return face;
         if (!playable.has(tile)) {

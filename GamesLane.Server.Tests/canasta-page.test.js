@@ -20,22 +20,6 @@ function loadFunction(name, globals = {}, code = source) {
     return context.testFunction;
 }
 
-function loadDrawState() {
-    const definitions = ["newlyDrawnCards", "updateDrawnCards"].map((name) => {
-        const start = source.indexOf(`function ${name}(`);
-        const end = source.indexOf("\n}\n", start);
-        assert.ok(start >= 0 && end >= 0);
-        return source.slice(start, end + 2);
-    }).join("\n");
-    const context = vm.createContext({
-        canastaActionKey: null,
-        handCardSnapshots: new Map(),
-        drawnCards: new Set(),
-    });
-    vm.runInContext(`${definitions}\nthis.updateDrawnCards = updateDrawnCards;`, context);
-    return context;
-}
-
 function loadCanastaInteraction(call = () => Promise.resolve()) {
     const nodes = new Map();
     const element = (tag, className, ...children) => ({
@@ -150,7 +134,7 @@ test("while taking the discard pile the hand can be picked and the rest of the p
     const $ = handNodes();
     const renderHands = loadFunction("renderHands", {
         $, el: layoutElement, t: (text) => text, tvDisplay: false, canastaCardSort: (cards) => cards,
-        selectedSeat: 0, selectedCards: new Set(["7♣#1"]), drawnCards: new Set(),
+        selectedSeat: 0, selectedCards: new Set(["7♣#1"]), drawnMarker: () => () => false,
         renderCard: (card, selected, drawn, enabled) => ({ card, selected, enabled }), layoutCanastaCards: () => {},
         cardElement: () => "back",
     });
@@ -438,12 +422,12 @@ test("Canasta hands put each card in a slot and lay the hand out", () => {
         canastaCardSort: (cards) => cards,
         selectedSeat: 0,
         selectedCards: new Set(["7♣#1"]),
-        drawnCards: new Set(["A♥#1"]),
+        drawnMarker: (drawn) => (card) => drawn.includes(card),
         renderCard: (card, selected, drawn, enabled) => ({ card, selected, drawn, enabled }),
         layoutCanastaCards: (cards) => laidOut.push(cards),
     });
 
-    renderHands({ turn: 0, phase: "Playing" }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "A♥#1"], canDiscard: true }] } });
+    renderHands({ turn: 0, phase: "Playing" }, { private: { hands: [{ seat: 0, cards: ["7♣#1", "A♥#1"], canDiscard: true, drawn: ["A♥#1"] }] } });
 
     const panel = root.children[0];
     assert.deepEqual(panel.className.split(" "), ["my-hand", "rp-hand", "canasta-hand", "my-turn"]);
@@ -464,7 +448,7 @@ test("the hand can be tapped only after drawing, or at the start of a turn with 
         const root = $("canasta-hands");
         const renderHands = loadFunction("renderHands", {
             $, el: layoutElement, t: (text) => text, tvDisplay: false, canastaCardSort: (cards) => cards,
-            selectedSeat: null, selectedCards: new Set(), drawnCards: new Set(),
+            selectedSeat: null, selectedCards: new Set(), drawnMarker: () => () => false,
             renderCard: (card, selected, drawn, enabled) => ({ enabled }), layoutCanastaCards: () => {},
         });
         renderHands({ turn: 0 }, { private: { hands: [{ seat: 0, cards: ["7♣#1"], ...hand }] } });
@@ -481,7 +465,7 @@ test("the turn's buttons go in the panel of the seat to play, and each panel is 
     const $ = handNodes();
     const renderHands = loadFunction("renderHands", {
         $, el: layoutElement, t: (text, values) => `${text} ${values?.n ?? ""}`.trim(), tvDisplay: false,
-        canastaCardSort: (cards) => cards, selectedSeat: null, selectedCards: new Set(), drawnCards: new Set(),
+        canastaCardSort: (cards) => cards, selectedSeat: null, selectedCards: new Set(), drawnMarker: () => () => false,
         renderCard: () => ({}), layoutCanastaCards: () => {},
     });
 
@@ -821,57 +805,4 @@ test("Final Card forces GamesLane cards and four colors", () => {
     }, finalCardSource);
     render("R7");
     assert.deepEqual(calls, [["7♥", "New", "Four"]]);
-});
-
-test("a stock draw highlights each card added to the hand", () => {
-    const newlyDrawnCards = loadFunction("newlyDrawnCards");
-    const added = Array.from(newlyDrawnCards(
-        { kind: "Drew" },
-        new Set(["7♥#1", "7♥#2"]),
-        ["7♥#1", "7♥#2", "A♣#1", "JOKER#2"],
-    ));
-
-    assert.deepEqual(added, ["A♣#1", "JOKER#2"]);
-});
-
-test("the highlight waits for the private hand update after a public draw action", () => {
-    const context = loadDrawState();
-    const state = { gameNumber: 1 };
-    const previousCards = ["7♥#1"];
-    const view = { private: { hands: [{ seat: 0, cards: previousCards }] } };
-
-    context.updateDrawnCards(
-        { roundNumber: 1, actions: 3, lastAction: { seat: 0, kind: "Discarded" } },
-        state,
-        view,
-    );
-    const draw = { roundNumber: 1, actions: 4, lastAction: { seat: 0, kind: "Drew" } };
-    context.updateDrawnCards(draw, state, view);
-    assert.deepEqual(Array.from(context.drawnCards), []);
-
-    view.private.hands[0].cards = ["7♥#1", "A♣#1", "JOKER#2"];
-    context.updateDrawnCards(draw, state, view);
-    assert.deepEqual(Array.from(context.drawnCards), ["A♣#1", "JOKER#2"]);
-});
-
-test("a red three replacement and the discard pile once shown are highlighted, but other hand additions are not", () => {
-    const newlyDrawnCards = loadFunction("newlyDrawnCards");
-    const previous = new Set(["3♥#1", "9♠#1"]);
-
-    assert.deepEqual(
-        Array.from(newlyDrawnCards({ kind: "PlayedRedThree" }, previous, ["9♠#1", "Q♦#1"])),
-        ["Q♦#1"],
-    );
-    assert.deepEqual(
-        Array.from(newlyDrawnCards({ kind: "PlayedRedThree" }, previous, ["9♠#1", "Q♦#1", "K♣#1"])),
-        ["Q♦#1", "K♣#1"],
-    );
-    assert.deepEqual(
-        Array.from(newlyDrawnCards({ kind: "TookDiscard" }, previous, ["9♠#1", "Q♦#1"])),
-        ["Q♦#1"],
-    );
-    assert.deepEqual(
-        Array.from(newlyDrawnCards({ kind: "TakingDiscard" }, previous, ["9♠#1", "Q♦#1"])),
-        [],
-    );
 });

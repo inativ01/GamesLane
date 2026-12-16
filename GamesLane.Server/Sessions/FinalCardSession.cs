@@ -63,7 +63,7 @@ public record FinalCardState(
 /// <summary>
 /// A seat's private Final Card information: its cards, sorted by color and value, and those it can play now.
 /// </summary>
-public record FinalCardHand(int Seat, IReadOnlyList<string> Cards, IReadOnlyList<string> Playable);
+public record FinalCardHand(int Seat, IReadOnlyList<string> Cards, IReadOnlyList<string> Playable, IReadOnlyList<string> Drawn);
 
 /// <summary>
 /// The private information of a user's seats in the game.
@@ -200,7 +200,8 @@ public class FinalCardSession(string id, Action<FinalCardCard[]>? shuffle = null
         return new FinalCardPrivateState([.. seats.Select(seat => new FinalCardHand(
             seat,
             Text(game.Hand(PlayerOf(seat)).OrderBy(c => c.Color).ThenBy(c => c.Value)),
-            Text(game.Playable(PlayerOf(seat)))))]);
+            Text(game.Playable(PlayerOf(seat))),
+            Text(game.DrawnCards(PlayerOf(seat)))))]);
     }
 
     private int PlayerOf(int seat) => GameSeats.ToList().IndexOf(seat);

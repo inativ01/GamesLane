@@ -126,6 +126,9 @@ public interface IRichManPoorManGame
     /// </summary>
     IReadOnlyList<Card>? Received(int player);
 
+    /// <summary>The cards in a player's hand that they received in the exchange (see <see cref="Games.DrawnCards{T}"/>).</summary>
+    IReadOnlyList<Card> DrawnCards(int player);
+
     /// <summary>
     /// <paramref name="player"/>, whose turn it is, throws <paramref name="cards"/>, all of one number.
     /// </summary>
