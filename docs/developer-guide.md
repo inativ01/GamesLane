@@ -133,7 +133,7 @@ GamesLane.Server/              ASP.NET Core backend
     spades.html/.js            Spades page, using tricks.js
     dominoes.html/.js          Dominoes page, using dominoes-layout.js and shared trick-taking components
     rummy.html/.js             Rummy page, using shared trick-taking components
-    canasta.html/.js           Canasta page, built like Rummy's with tricks.js: top table (stock and discard piles, tappable to draw, and the discard pile, with one card selected later in the turn, to discard it; round result), the player's private hands, bottom table (a box per team: its players with their cards, its score, red 3's, then complete canastas as one card on a pile and the other melds as overlapping cards, by number of cards; options); a TV (`tvDisplay`) hides the hands and shows three columns the whole height: the top table (with the round and the target, `canasta-tv-head`, above the stock and the discard pile) in a fifth of the width, then each team's box in two fifths, with its result between rounds (`canastaResultRow`) under its players, and `fitCanastaMelds` sizes the melds' cards so that each column fits them, up to the piles' size
+    canasta.html/.js           Canasta page, built like Rummy's with tricks.js: top table (stock and discard piles, tappable to draw, and the discard pile, with one card selected later in the turn, to discard it; round result), the player's private hands, bottom table (a box per team: its players with their cards, its score, red 3's, then complete canastas as one card on a pile and the other melds as overlapping cards, by number of cards; options); a TV (`tvDisplay`) hides the hands and shows three columns the whole height: the top table (with the round and the target, `canasta-tv-head`, above the stock and the discard pile) in a fifth of the width, then each team's box in two fifths, its head (`canastaTeamHead`) a line per player, the first one ending with the team's name with four players and the last one with its score, and its result between rounds (`canastaResultRow`) under its players, and `fitCanastaMelds` sizes the melds' cards so that each column fits them, up to the piles' size
     spit.html/.js              Speed page
     wolf-and-sheep.html/.js    Wolf and Sheep page, with a board of squares
     mancala.html/.js           Mancala page
@@ -178,21 +178,21 @@ The Byron Knoll Classic card faces, including the joker (on the website, and cop
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-15. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-16. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
-| C# | 41,051 | 27,876 |
-| CSS | 7,895 | 6,411 |
+| C# | 41,518 | 28,221 |
+| CSS | 8,011 | 6,507 |
 | Groovy (Gradle) | 154 | 123 |
-| HTML | 6,078 | 5,775 |
+| HTML | 6,123 | 5,818 |
 | Java | 446 | 341 |
-| JavaScript | 21,846 | 19,355 |
-| Swift | 9,634 | 8,220 |
+| JavaScript | 21,901 | 19,397 |
+| Swift | 10,117 | 8,632 |
 | TypeScript | 40 | 27 |
-| **Total** | **87,248** | **68,175** |
+| **Total** | **88,414** | **69,113** |
 
 ## Sessions and seats
 
@@ -673,7 +673,7 @@ Wolf and Sheep, Mancala and Nine Men's Morris decode their public boards in `Boa
 
 For Dominoes, `DominoesLayout` runs the shared `dominoes-layout.js` through JavaScriptCore to calculate a board for the available space.
 
-Canasta's `CanastaState` and `CanastaView` use the public teams, melds, discard, player card counts and results; player hands remain private. While a player is taking the discard pile (`takingDiscardSeat`), the status names them and the pile is faded, as on the web TV. As on the web TV, the screen has three columns (`CanastaTexts.columnWidths`): the round, the target and the piles (their cards as large as fill the column, `pileCardSize`, with room for Frozen only while the pile is frozen), then a column per team with its players and their cards, its score, between rounds its result (`shownResult`, with its `resultTags` and `resultPoints`), and its `CanastaTexts.items` (red 3's, complete canastas as a pile's top card, other melds by number of cards), with the cards sized by `meldCardSize` and `meldsHeight` so that both teams' melds fit under their players and results.
+Canasta's `CanastaState` and `CanastaView` use the public teams, melds, discard, player card counts and results; player hands remain private. While a player is taking the discard pile (`takingDiscardSeat`), the status names them and the pile is faded, as on the web TV. As on the web TV, the screen has three columns (`CanastaTexts.columnWidths`): the round, the target and the piles (their cards as large as fill the column, `pileCardSize`, with room for Frozen only while the pile is frozen), then a column per team with a line per player and their cards (`CanastaTexts.headLines`, the first one ending with the team's name with four players and the last one with its score), between rounds its result (`shownResult`, with its `resultTags` and `resultPoints`), and its `CanastaTexts.items` (red 3's, complete canastas as a pile's top card, other melds by number of cards), with the cards sized by `meldCardSize` and `meldsHeight` so that both teams' melds fit under their players and results.
 
 **Project:** `GamesLane.tvOS/GamesLane.xcodeproj` (tvOS 18 or later, SwiftUI; requires Xcode 26+), a separate project, not a target in `GamesLane.Mobile/ios/App/App.xcodeproj`, which Capacitor's `cap sync` rewrites. Its folders are synchronized groups, so a file added to `GamesLane/` or `GamesLaneTests/` is in the app or the tests without editing the project.
 - Bundle ID `com.gameslane.app`, the iPhone app's, so the App Store offers both as one app (universal purchase, one listing); team `7Z69JFQYCV`. No third-party packages.

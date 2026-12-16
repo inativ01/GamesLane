@@ -6022,12 +6022,28 @@ html.tv-display main.canasta .canasta-team {
 }
 
 html.tv-display main.canasta .canasta-team h3 {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
     margin: 0;
     font-size: 1em;
 }
 
+html.tv-display main.canasta .canasta-team-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
 html.tv-display main.canasta .canasta-team .rp-tag {
+    color: var(--ink);
     font-size: 0.75em;
+}
+
+html.tv-display main.canasta .canasta-team-line > :last-child {
+    flex-shrink: 0;
 }
 
 html.tv-display main.canasta .canasta-team .trick-result {

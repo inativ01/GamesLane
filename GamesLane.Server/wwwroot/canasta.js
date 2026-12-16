@@ -359,7 +359,8 @@ function renderPiles(game, view) {
 
 // The bottom table: its head (the round and the target), then a box per team: its players, each with their cards (the
 // player to play outlined), the team's score, then its red threes and melds. On a TV the round and the target are above
-// the piles, and each team's box, a column of its own, has the team's result after a round under its players.
+// the piles, and each team's box, a column of its own, has a line per player and the team's result after a round under
+// them.
 function renderPlayers(game, state, view) {
     const round = t("Round {n}", { n: game.roundNumber });
     const target = t("To {n} points", { n: game.target });
@@ -373,10 +374,7 @@ function renderPlayers(game, state, view) {
             player.classList.toggle("turn", game.phase === "Playing" && game.turn === seat);
             return player;
         });
-        section.append(el("h3", "canasta-team-head",
-            ...(game.players > 2 ? [el("span", "rp-tag", t("Team {n}", { n: team.team + 1 }))] : []),
-            ...players,
-            el("strong", "trick-player-score", t("{points} points", { points: team.score }))));
+        section.append(canastaTeamHead(game, team, players));
         if (result) section.append(el("div", "trick-result", ...trickResult([{ ...canastaResultRow(game, state, view, team), who: [] }])));
         const melds = el("div", "canasta-melds");
         if (team.redThrees.length) {
@@ -388,6 +386,16 @@ function renderPlayers(game, state, view) {
         section.append(melds);
         return section;
     }));
+}
+
+// A team's head: its team (with four players), its players and its score in one wrapping line; on a TV, a line per
+// player, the first one ending with the team (with four players) and the last one with the score.
+function canastaTeamHead(game, team, players) {
+    const score = el("strong", "trick-player-score", t("{points} points", { points: team.score }));
+    const tag = game.players > 2 ? el("span", "rp-tag", t("Team {n}", { n: team.team + 1 })) : null;
+    if (!tvDisplay) return el("h3", "canasta-team-head", ...(tag ? [tag] : []), ...players, score);
+    return el("h3", "canasta-team-head", ...players.map((player, index) =>
+        el("div", "canasta-team-line", player, index === players.length - 1 ? score : tag)));
 }
 
 // A team's melds in the order shown: complete canastas first, then the others, each from most cards to fewest.
