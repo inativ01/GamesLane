@@ -113,9 +113,11 @@ struct CanastaTexts {
     static let pileLabelHeight: CGFloat = 30
     static let pileLabelSpacing: CGFloat = 6
     static let pileSpacing: CGFloat = 12
-    /// The piles' column's height apart from the cards: the round and the target, the piles' counts and Frozen (its room
-    /// kept so that the cards do not change size), and the spaces around the piles.
-    static let pilesFixedHeight = pilesHeadHeight + 3 * pileSpacing + 3 * (pileLabelSpacing + pileLabelHeight)
+    /// The piles' column's height apart from the cards: the round and the target, the piles' counts, Frozen under a
+    /// frozen discard pile, and the spaces around the piles.
+    static func pilesFixedHeight(frozen: Bool) -> CGFloat {
+        pilesHeadHeight + 3 * pileSpacing + CGFloat(frozen ? 3 : 2) * (pileLabelSpacing + pileLabelHeight)
+    }
     static let columnSpacing: CGFloat = 20
     static let feltPadding: CGFloat = 19
     static let headSpacing: CGFloat = 14
@@ -134,8 +136,8 @@ struct CanastaTexts {
 
     /// The piles' card size: as large as lets both piles (2.6 × 3.9 card sizes each, one above the other) fill `room`,
     /// the inside of their column, as on the web TV.
-    static func pileCardSize(in room: CGSize) -> CGFloat {
-        let size = min((room.height - pilesFixedHeight) / (2 * 3.9), room.width / 2.6)
+    static func pileCardSize(in room: CGSize, frozen: Bool) -> CGFloat {
+        let size = min((room.height - pilesFixedHeight(frozen: frozen)) / (2 * 3.9), room.width / 2.6)
         return max(size.rounded(.down), smallestPileCardSize)
     }
 

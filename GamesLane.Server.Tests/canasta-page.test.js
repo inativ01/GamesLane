@@ -717,7 +717,7 @@ function face(text) {
     return { text, classes, classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) } };
 }
 
-function loadPiles(hand, game) {
+function loadPiles(hand, game, selected = []) {
     const piles = layoutElement("div", "");
     const sent = [];
     const button = (tag, className, ...children) => ({
@@ -738,6 +738,9 @@ function loadPiles(hand, game) {
         canastaCardElement: face,
         drawCard: () => sent.push("draw"),
         takeDiscard: () => sent.push("take"),
+        sendCanasta: (method, seat, card) => sent.push(`${method} ${seat} ${card}`),
+        selectedSeat: selected.length ? hand?.seat : null,
+        selectedCards: new Set(selected),
     });
     renderPiles(game, {});
     return { piles: piles.children, sent };
@@ -936,4 +939,18 @@ test("on a TV, the round and the target are above the piles, and each team's col
 
     const page = renderBottomTable(game);
     assert.equal(page.list[1].children[1].className, "canasta-melds");
+});
+
+test("with one card selected after drawing, tapping the discard pile discards it", () => {
+    const hand = { seat: 2, canDraw: false, canTakeDiscard: false, canDiscard: true };
+    const game = { deck: 40, discard: "7♣#1", discardCount: 3, discardFrozen: false };
+    const one = loadPiles(hand, game, ["K♠#1"]);
+    assert.equal(one.piles[1].disabled, false);
+    assert.equal(one.piles[1].title, "Discard selected card");
+    one.piles[1].listeners[0]();
+    assert.deepEqual(one.sent, ["DiscardCanastaCard 2 K♠#1"]);
+
+    assert.equal(loadPiles(hand, game, ["K♠#1", "K♣#1"]).piles[1].disabled, true);
+    assert.equal(loadPiles(hand, game).piles[1].disabled, true);
+    assert.equal(loadPiles({ ...hand, canDiscard: false }, game, ["K♠#1"]).piles[1].disabled, true);
 });

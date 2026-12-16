@@ -115,10 +115,11 @@ final class CardGamesTests: XCTestCase {
     }
 
     func testCanastaPilesFillTheirColumn() {
-        let tall = CanastaTexts.pileCardSize(in: CGSize(width: 320, height: CanastaTexts.pilesFixedHeight + 2 * 3.9 * 60))
-        XCTAssertEqual(tall, 60)
-        XCTAssertEqual(CanastaTexts.pileCardSize(in: CGSize(width: 2.6 * 40, height: 2000)), 40)
-        XCTAssertEqual(CanastaTexts.pileCardSize(in: CGSize(width: 320, height: 100)), CanastaTexts.smallestPileCardSize)
+        let room = CGSize(width: 320, height: CanastaTexts.pilesFixedHeight(frozen: false) + 2 * 3.9 * 60)
+        XCTAssertEqual(CanastaTexts.pileCardSize(in: room, frozen: false), 60)
+        XCTAssertLessThan(CanastaTexts.pileCardSize(in: room, frozen: true), 60)
+        XCTAssertEqual(CanastaTexts.pileCardSize(in: CGSize(width: 2.6 * 40, height: 2000), frozen: false), 40)
+        XCTAssertEqual(CanastaTexts.pileCardSize(in: CGSize(width: 320, height: 100), frozen: true), CanastaTexts.smallestPileCardSize)
     }
 
     private let four = ["Ada", "Ben", "Cleo", "Dan"]

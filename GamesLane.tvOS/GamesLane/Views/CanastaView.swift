@@ -25,7 +25,8 @@ struct CanastaView: View {
                     let room = CGSize(width: widths.team - 2 * CanastaTexts.feltPadding,
                                       height: max(geometry.size.height - 2 * CanastaTexts.feltPadding - head - CanastaTexts.headSpacing, 0))
                     let pileSize = CanastaTexts.pileCardSize(in: CGSize(width: widths.piles - 2 * CanastaTexts.feltPadding,
-                                                                        height: geometry.size.height - 2 * CanastaTexts.feltPadding))
+                                                                        height: geometry.size.height - 2 * CanastaTexts.feltPadding),
+                                                            frozen: game.discardFrozen)
                     let size = CanastaTexts.meldCardSize(game.teams.map(labels.items), in: room, largest: pileSize)
                     HStack(alignment: .top, spacing: CanastaTexts.columnSpacing) {
                         piles(labels, size: pileSize)
@@ -64,7 +65,9 @@ struct CanastaView: View {
                 CardView(text: game.discard.map(RummyState.face), size: size)
                     .opacity(game.takingDiscardSeat != nil ? (game.discardCount > 0 ? 0.45 : 0.3) : game.discard == nil ? 0.3 : 1)
                 pileLabel(Text(texts.cards("{n} cards", game.discardCount, ["n": game.discardCount])))
-                pileLabel(Text(game.discardFrozen ? texts.t("Frozen") : "").bold().foregroundStyle(Theme.gold))
+                if game.discardFrozen {
+                    pileLabel(Text(texts.t("Frozen")).bold().foregroundStyle(Theme.gold))
+                }
             }
             .padding(.top, CanastaTexts.pileSpacing)
             Spacer(minLength: CanastaTexts.pileSpacing)

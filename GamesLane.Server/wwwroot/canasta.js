@@ -355,10 +355,12 @@ function renderCanastaActions(game, view) {
 }
 
 // The top table: the stock (face down) and the discard pile's top card, each with its count underneath, and Frozen
-// under a frozen discard pile. At the start of the user's turn both are buttons to draw from. While a player is taking
-// the discard pile, it is faded and shows only the rest of the pile, face down, until the top card is melded.
+// under a frozen discard pile. At the start of the user's turn both are buttons to draw from; later in the turn, with one
+// card selected, the discard pile discards it (as Discard selected card). While a player is taking the discard pile, it
+// is faded and shows only the rest of the pile, face down, until the top card is melded.
 function renderPiles(game, view) {
     const hand = handToAct(game, view);
+    const toDiscard = hand?.canDiscard && selectedSeat === hand.seat && selectedCards.size === 1 ? [...selectedCards][0] : null;
     const pile = (face, label, title, enabled, onTap) => {
         const button = el("button", "canasta-pile", face, el("span", "canasta-pile-label", label));
         button.type = "button";
@@ -372,8 +374,11 @@ function renderPiles(game, view) {
     const top = game.discard ? canastaCardElement(game.discard)
         : taking && game.discardCount > 0 ? cardElement() : el("span", "card yaniv-no-card");
     top.classList.toggle("faded", taking);
-    const discard = pile(top, t(game.discardCount === 1 ? "1 card" : "{n} cards", { n: game.discardCount }), t("Take discard pile"),
-        !!(hand?.canDraw || hand?.canTakeDiscard), () => takeDiscard(hand));
+    const discard = toDiscard
+        ? pile(top, t(game.discardCount === 1 ? "1 card" : "{n} cards", { n: game.discardCount }), t("Discard selected card"), true,
+            () => sendCanasta("DiscardCanastaCard", hand.seat, toDiscard))
+        : pile(top, t(game.discardCount === 1 ? "1 card" : "{n} cards", { n: game.discardCount }), t("Take discard pile"),
+            !!(hand?.canDraw || hand?.canTakeDiscard), () => takeDiscard(hand));
     if (game.discardFrozen) discard.append(el("span", "canasta-frozen", t("Frozen")));
     $("canasta-piles").replaceChildren(
         pile(cardElement(), t(game.deck === 1 ? "1 card" : "{n} cards", { n: game.deck }), t("Draw from stock"), !!hand?.canDraw, () => drawCard(hand)),
@@ -617,10 +622,10 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
     currentGame = game;
     currentView = view;
     renderStatus(game, state, view);
-    renderPiles(game, view);
     renderPlayers(game, state, view);
     updateDrawnCards(game, state, view);
     syncCanastaSelection(game, view);
+    renderPiles(game, view);
     renderHands(game, view);
     renderResult(game, state, view);
 
