@@ -1947,11 +1947,11 @@ function tvPlayerPill(state, view, player, { tags = [], cards, points = null, tu
     return item;
 }
 
-// The players' panel of Final Card and Yaniv, which have no table of the players on a TV: `title` over the list the
-// page fills with bubbles.
+// The players' panel of Final Card, Yaniv and Spit, which have no table of the players on a TV: `title`, if the game has
+// one, over the list the page fills with bubbles.
 function setUpTvPillPanel(title, board) {
-    title.classList.add("tv-title");
-    const players = el("div", null, title, Object.assign(el("ol", "tv-player-list"), { id: "tv-players" }));
+    title?.classList.add("tv-title");
+    const players = el("div", null, ...(title ? [title] : []), Object.assign(el("ol", "tv-player-list"), { id: "tv-players" }));
     $("game-screen").prepend(players);
     setUpTvPanels(players, board);
 }

@@ -8271,6 +8271,15 @@ html.tv-display main.yaniv .yaniv-piles {
     align-items: center;
 }
 
+/* Spit on a TV: a side has only its cards, in the middle, with no room kept beside them for a name. */
+html.tv-display main.spit .spit-player {
+    justify-content: center;
+}
+
+html.tv-display main.spit .spit-player::after {
+    content: none;
+}
+
 /* Mancala on a TV: each player's name under the board, at their store's side; the names above the stores give way. */
 html.tv-display .mancala-store-name {
     visibility: hidden;

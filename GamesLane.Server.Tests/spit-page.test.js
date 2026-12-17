@@ -18,7 +18,7 @@ function loadFunction(name, globals = {}) {
     return context.testFunction;
 }
 
-test("the Spit table fitter sizes the table to the width inside its padding and the height down to the screen's bottom", () => {
+test("the Spit table fitter sizes the table to the width inside its padding and the height down to the screen's bottom, or its TV panel's", () => {
     let fit = 1;
     const screen = { hidden: false };
     const table = {
@@ -33,6 +33,8 @@ test("the Spit table fitter sizes the table to the width inside its padding and 
             { get scrollWidth() { return 500 * fit; } },
         ],
         getBoundingClientRect() { return { bottom: 400 * fit }; },
+        clientHeight: 800,
+        get scrollHeight() { return 400 * fit; },
     };
     const widest = () => 500 * fit;
     const load = (tvDisplay) => loadFunction("fitSpitTable", {
@@ -57,8 +59,8 @@ test("the Spit table fitter sizes the table to the width inside its padding and 
     assert.ok(fit > 1.5, "a wide, short screen is limited by its height, and the table grows to fill it");
 
     load(true)();
-    assert.ok(table.getBoundingClientRect().bottom <= 700);
-    assert.ok(fit > 1.7, "a TV's table reaches the screen's bottom");
+    assert.ok(table.scrollHeight <= table.clientHeight + 1);
+    assert.ok(fit > 1.9, "a TV's table fills its panel");
 
     table.clientWidth = 5000;
     table.getBoundingClientRect = () => ({ bottom: 10 * fit });

@@ -106,7 +106,7 @@ test("on a TV the players and the game are two panels of felt, a quarter and the
     for (const page of ["tictactoe", "backgammon", "wolf-and-sheep", "nine-mens-morris"]) {
         assert.match(read(`${page}.js`), /if \(tvDisplay\) setUpTvScorePanels\(/, page);
     }
-    for (const page of ["final-card", "yaniv"]) {
+    for (const page of ["final-card", "spit", "yaniv"]) {
         assert.match(read(`${page}.js`), /if \(tvDisplay\) setUpTvPillPanel\(/, page);
     }
 });
