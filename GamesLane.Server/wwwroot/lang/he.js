@@ -769,6 +769,7 @@ TRANSLATIONS.he = {
     "Bid: {bid}": "הכרזה: {bid}",
     "Tricks: {n}": "לקיחות: {n}",
     "Bags: {n}": "עודפים: {n}",
+    "Points: {n}": "נקודות: {n}",
     "Waiting for {name} to give cards": "ממתינים למסירת הקלפים של {name}",
     "Give {name} 2 cards, or keep your cards": "מסרו ל־{name} 2 קלפים, או השאירו את הקלפים שלכם",
     "Give 2 cards back to {name}": "החזירו 2 קלפים ל־{name}",

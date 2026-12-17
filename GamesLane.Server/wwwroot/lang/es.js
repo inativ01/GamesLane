@@ -769,6 +769,7 @@ TRANSLATIONS.es = {
     "Bid: {bid}": "Apuesta: {bid}",
     "Tricks: {n}": "Bazas: {n}",
     "Bags: {n}": "De más: {n}",
+    "Points: {n}": "Puntos: {n}",
     "Waiting for {name} to give cards": "Esperando a que {name} dé cartas",
     "Give {name} 2 cards, or keep your cards": "Da 2 cartas a {name}, o quédate con tus cartas",
     "Give 2 cards back to {name}": "Devuelve 2 cartas a {name}",

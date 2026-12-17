@@ -140,11 +140,15 @@ function handPanel(game, state, view, hand) {
     });
 }
 
+// The compass point of each seat on a TV, which sees the table from seat 0 at the bottom (see tableSeats in tricks.js).
+const TV_COMPASS = { 0: "South", 1: "West", 2: "North", 3: "East" };
+
 // A team in the teams' table: its players, its bid (the sum of its non-Nil bids, … until both have bid), the tricks
 // it has taken in this hand, its score and its bags; the team to bid or play is outlined.
-function teamItem(game, state, team) {
+function teamItem(game, state, view, team) {
     const players = team.seats.map((seat) => playerOf(game, seat));
     const bid = players.some((p) => p.bid === null) ? "…" : String(players.reduce((sum, p) => sum + p.bid, 0));
+    if (tvDisplay) return tvTeamItem(game, state, view, team, bid);
     const start = el("span", "rp-start", el("span", "seat-label", teamNames(state, team)));
     const end = el("span", "rp-end",
         el("span", "rp-tag call", t("Bid: {bid}", { bid })),
@@ -152,6 +156,24 @@ function teamItem(game, state, team) {
         el("span", "rp-count", t("Bags: {n}", { n: team.bags })),
         el("strong", "trick-player-score", t("{n} points", { n: team.score })));
     const item = el("li", null, start, end);
+    item.classList.toggle("turn", team.seats.some((seat) => acting(game).includes(seat)));
+    return item;
+}
+
+// On a TV, a team's block: a line per player, the one at the top or on the left first, each with its compass point;
+// then the bid and the points; then the tricks (not while bidding) and the bags.
+function tvTeamItem(game, state, view, team, bid) {
+    const first = team.seats.find((seat) => seat === 1 || seat === 2);
+    const players = [first, team.seats.find((seat) => seat !== first)].map((seat) => el("div", "spades-team-line",
+        el("span", "rp-place", t(TV_COMPASS[seat])), seatLabel(state, seat, view)));
+    const tricks = team.seats.reduce((sum, seat) => sum + playerOf(game, seat).tricks, 0);
+    const item = el("li", "spades-team", ...players,
+        el("div", "spades-team-line",
+            el("span", "rp-tag call", t("Bid: {bid}", { bid })),
+            el("strong", "trick-player-score", t("Points: {n}", { n: team.score }))),
+        el("div", "spades-team-line",
+            ...(game.phase === "Bidding" ? [] : [el("span", "rp-count", t("Tricks: {n}", { n: tricks }))]),
+            el("span", "rp-count", t("Bags: {n}", { n: team.bags }))));
     item.classList.toggle("turn", team.seats.some((seat) => acting(game).includes(seat)));
     return item;
 }
@@ -205,7 +227,7 @@ const spades = startSessionPage("Spades", (game, state, view) => {
     $("spades-hands").replaceChildren(...myHands(game, view).map((hand) => handPanel(game, state, view, hand)));
     renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS,
         `${t("Hand {n}", { n: game.handNumber })} · ${t("To {n} points", { n: game.target })}`,
-        game.teams.map((team) => teamItem(game, state, team)));
+        game.teams.map((team) => teamItem(game, state, view, team)));
     $("next-round").hidden = !(view.isPlayer && game.phase === "HandOver");
 });
 

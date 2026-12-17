@@ -770,6 +770,7 @@ TRANSLATIONS.pt = {
     "Bid: {bid}": "Aposta: {bid}",
     "Tricks: {n}": "Vazas: {n}",
     "Bags: {n}": "A mais: {n}",
+    "Points: {n}": "Pontos: {n}",
     "Waiting for {name} to give cards": "Esperando {name} dar cartas",
     "Give {name} 2 cards, or keep your cards": "Dê 2 cartas a {name}, ou fique com suas cartas",
     "Give 2 cards back to {name}": "Devolva 2 cartas a {name}",

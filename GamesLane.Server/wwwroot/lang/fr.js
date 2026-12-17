@@ -769,6 +769,7 @@ TRANSLATIONS.fr = {
     "Bid: {bid}": "Annonce : {bid}",
     "Tricks: {n}": "Plis : {n}",
     "Bags: {n}": "En trop : {n}",
+    "Points: {n}": "Points : {n}",
     "Waiting for {name} to give cards": "En attente que {name} donne des cartes",
     "Give {name} 2 cards, or keep your cards": "Donne 2 cartes à {name}, ou garde tes cartes",
     "Give 2 cards back to {name}": "Rends 2 cartes à {name}",

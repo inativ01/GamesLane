@@ -769,6 +769,7 @@ TRANSLATIONS["zh-TW"] = {
     "Bid: {bid}": "叫墩：{bid}",
     "Tricks: {n}": "墩數：{n}",
     "Bags: {n}": "超墩：{n}",
+    "Points: {n}": "分數：{n}",
     "Waiting for {name} to give cards": "正在等待 {name} 交牌",
     "Give {name} 2 cards, or keep your cards": "交給 {name} 2 張牌，或保留您的牌",
     "Give 2 cards back to {name}": "還給 {name} 2 張牌",

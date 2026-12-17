@@ -104,6 +104,17 @@ struct SpadesTexts {
         return facts
     }
 
+    /// A team's players on a TV, the one at the top or on the left first (the North or West line), then the other.
+    func tvSeats(_ team: SpadesState.Team) -> [Int] {
+        let first = team.seats.first { $0 == 1 || $0 == 2 } ?? team.seats.first ?? 0
+        return [first] + team.seats.filter { $0 != first }
+    }
+
+    /// A seat's compass point on a TV, which sees the table from seat 0 at the bottom (`tableSeats` in tricks.js).
+    func compass(_ seat: Int) -> String {
+        texts.t(["South", "West", "North", "East"][seat % 4])
+    }
+
     /// A team's bid in the teams' table: the sum of its bids, or … until both have bid.
     func teamBid(_ team: SpadesState.Team) -> String {
         let bids = team.seats.map { game.player($0)?.bid }
