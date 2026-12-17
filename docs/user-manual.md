@@ -61,7 +61,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   | Rich Man, Poor Man | 4–12 |
   | 5 Dice | 1–8 |
   | Final Card | 2–10 |
-  | Yaniv | 2–4 |
+  | Yaniv | 2–5 |
   | Hearts, Spades | 4 |
   | Dominoes | 2–4 with double-six; 2–8 with double-nine (up to 6 in Draw) |
   | Rummy | 2–4 (2–6 in Classic) |
@@ -181,7 +181,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 ### Yaniv
 
 - Tap the cards to discard (outlined in red if they cannot go together), then tap the pile to take a card from. The card you take is marked with a gold star until your next move.
-- **Yaniv!** appears next to your hand score when it is 7 or less. After a Yaniv call, **Assaf!** keeps your hand as it is.
+- **Yaniv!** appears next to your hand score when you can call it. With the **After Yaniv** option, **Assaf!** keeps your hand as it is in your last turn after a Yaniv call.
 - In a public game, the turn of a player who is away is skipped by itself.
 
 ### Hearts
@@ -400,18 +400,19 @@ Each player has 9 pieces and takes turns. First place pieces on empty points; on
 
 ### Yaniv rules
 
-2–4 players, with a 52-card deck and 2 jokers. Each round, every player gets 5 cards, the next card starts the **open pile**, and the rest is the **closed pile**. Each round is started by the winner of the round before.
+2–5 players, with a 52-card deck and 2 jokers. Each round, every player gets 5 cards, the next card starts the **open pile**, and the rest is the **closed pile**. A random player starts round 1, and each later round is started by the winner of the round before.
 
 - **Goal:** lower your **hand score**, the sum of your cards' values: an ace 1, a joker 0, 2 to 10 their number, J, Q and K 10.
 - **A turn:** discard, then take one card: from the closed pile, or the top card of the open pile. You may discard:
   - one card;
   - a **series** of 2 to 4 cards of the same value (e.g. 7♥ 7♣, or Q♦ Q♣ Q♠);
   - a **straight** of 3 or more cards in a row of one suit (e.g. 5♣ 6♣ 7♣). The ace is low only: A-2-3 is a straight, Q-K-A is not.
-  - A joker can stand for any card in a series or a straight (e.g. 9♥ joker J♥ Q♥).
-- **Yaniv:** with a hand score of 7 or less, a player may call **Yaniv** on their turn instead of discarding. Every other player then plays one last turn, as usual or calling **Assaf** to keep their hand. If no hand is lower than the caller's (a tie goes to the caller), the caller wins the round. Otherwise the caller is **Assaf** and gains 30 points on top of their hand score, and the lowest hand wins. The round's winner gains no points; every other player gains their hand score.
+  - A joker can stand for any card in a straight (e.g. 9♥ joker J♥ Q♥); with the **Jokers** option, also in a series.
+- **Yaniv:** with a hand score of 5 or less (or 7, with the option), a player may call **Yaniv** on their turn instead of discarding. The hands are shown at once; with the **After Yaniv** option, every other player first plays one last turn, as usual or calling **Assaf** to keep their hand. If every other hand is higher than the caller's, the caller wins the round (with the **A tie with the caller** option, a tie goes to the caller too). Otherwise the caller is **Assaf** and gains 30 points on top of their hand score, and the lowest hand wins (on a tie, the first after the caller). The round's winner gains no points; every other player gains their hand score.
 - **Options:**
   - **Game end:** **One round** (its winner wins the game), or **Score target** (100, 150, 200 (the default) or 300 points): a player whose points go above the target is out; the last player left wins.
-  - **Bonus** (with a score target; on by default): landing exactly on half the target or on the target takes 50 points off. **No bonus:** points only go up.
+  - **Call Yaniv with:** 5 points or less (the default) or 7 points or less. **After Yaniv:** the round ends at once (the default) or everyone plays one last turn. **A tie with the caller:** the caller loses (the default) or wins. **Jokers:** only in a straight (the default), or in a straight or a series.
+  - **Bonus at a score of exactly** (with a score target): a multiple of 100 (the default) or of 50. **Bonus:** the score is halved (the default; e.g. 200 becomes 100) or loses 50 points.
 
 ### Hearts rules
 

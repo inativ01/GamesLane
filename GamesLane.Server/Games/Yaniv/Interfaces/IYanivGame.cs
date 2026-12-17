@@ -3,8 +3,8 @@ using GamesLane.Server.Games.PlayingCards;
 namespace GamesLane.Server.Games.Yaniv;
 
 /// <summary>
-/// Yaniv rules for one game of 2 to 4 players, numbered from 0 in turn order. Players lower their hand score by
-/// discarding cards and taking new ones, and call Yaniv with 7 or less.
+/// Yaniv rules for one game of 2 to 5 players, numbered from 0 in turn order. Players lower their hand score by
+/// discarding cards and taking new ones, and call Yaniv with <see cref="YanivRules.CallLimit"/> or less.
 /// </summary>
 public interface IYanivGame
 {
@@ -87,8 +87,8 @@ public interface IYanivGame
     bool TryDiscard(int player, IReadOnlyList<Card> cards, bool takeOpen, out string? error);
 
     /// <summary>
-    /// <paramref name="player"/>, whose turn it is, calls Yaniv with a hand score of 7 or less: every other player plays
-    /// one last turn, then the hands are revealed.
+    /// <paramref name="player"/>, whose turn it is, calls Yaniv with a hand score of <see cref="YanivRules.CallLimit"/> or
+    /// less: the hands are revealed, after one last turn of every other player with <see cref="YanivRules.ExtraTurns"/>.
     /// </summary>
     bool TryCallYaniv(int player, out string? error);
 

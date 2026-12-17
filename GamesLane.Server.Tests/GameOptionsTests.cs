@@ -3,6 +3,7 @@ using GamesLane.Server.Games.Canasta;
 using GamesLane.Server.Games.Hearts;
 using GamesLane.Server.Games.PokerHeist;
 using GamesLane.Server.Games.Spades;
+using GamesLane.Server.Games.Yaniv;
 using GamesLane.Server.Sessions;
 
 namespace GamesLane.Server.Tests;
@@ -54,6 +55,34 @@ public class GameOptionsTests
 
         Assert.Equal(4, CanastaOptions.PlayerCount(options));
         Assert.Equal(new CanastaRules(8500, CanastaVariant.ModernAmerican), CanastaOptions.RulesFrom(options));
+    }
+
+    [Fact]
+    public void Yaniv_defaults_follow_the_standard_rules_and_each_option_sets_its_rule()
+    {
+        var defaults = GameOptions.Defaults(GameType.Yaniv);
+
+        Assert.Equal(new YanivRules(), YanivOptions.RulesFrom(defaults));
+        Assert.Equal(
+            new YanivRules(YanivEndMode.Score, 200, 5, ExtraTurns: false, CallerWinsTies: false, JokersInSets: false,
+                YanivBonusAt.Hundreds, YanivBonusBy.Half),
+            YanivOptions.RulesFrom(defaults));
+        Assert.Equal(
+            new YanivRules(YanivEndMode.OneRound, 150, 7, true, true, true, YanivBonusAt.Fifties, YanivBonusBy.Fifty),
+            YanivOptions.RulesFrom(new Dictionary<string, string>
+            {
+                [YanivOptions.End] = "OneRound", [YanivOptions.Target] = "150", [YanivOptions.CallLimit] = "7",
+                [YanivOptions.ExtraTurns] = "Yes", [YanivOptions.Tie] = "CallerWins", [YanivOptions.Jokers] = "StraightOrSet",
+                [YanivOptions.BonusAt] = "Fifties", [YanivOptions.BonusBy] = "Fifty",
+            }));
+        Assert.Equal(["end", "target", "callLimit", "extraTurns", "tie", "jokers", "bonusAt", "bonusBy"],
+            YanivOptions.All.Select(option => option.Key));
+        Assert.Equal(["100", "150", "200", "300"], YanivOptions.All.Single(o => o.Key == YanivOptions.Target).Choices.Select(c => c.Value).Order());
+        foreach (var option in YanivOptions.All.Where(o => o.Key is "target" or "bonusAt" or "bonusBy"))
+        {
+            Assert.Equal("end", option.ShownWhen!.Key);
+            Assert.Equal(["Score"], option.ShownWhen.Values);
+        }
     }
 
     [Fact]

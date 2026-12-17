@@ -17,10 +17,11 @@ public record YanivPlayerState(int Seat, int CardCount, int Score, bool IsOut);
 public record YanivTurnState(int Seat, IReadOnlyList<string> Cards, bool TookOpen, string? Taken, bool Skipped, bool Passed);
 
 /// <summary>
-/// A player at the end of a round: their cards, hand score, the points they gained, whether the bonus took 50 points off,
-/// their points after the round, and whether they are out.
+/// A player at the end of a round: their cards, hand score, the points they gained, whether the bonus took points off and
+/// how many, their points after the round, and whether they are out.
 /// </summary>
-public record YanivRoundPlayerState(int Seat, IReadOnlyList<string> Cards, int HandScore, int Points, bool Bonus, int Score, bool IsOut);
+public record YanivRoundPlayerState(
+    int Seat, IReadOnlyList<string> Cards, int HandScore, int Points, bool Bonus, int BonusPoints, int Score, bool IsOut);
 
 /// <summary>
 /// How the last round ended: the seat that called Yaniv, the round's winner, whether the caller was Assaf, and the players.
@@ -29,14 +30,18 @@ public record YanivResultState(int CallerSeat, int WinnerSeat, bool Assaf, IRead
 
 /// <summary>
 /// Public Yaniv state. <see cref="Turn"/>, <see cref="Caller"/>, <see cref="LastTurns"/> and <see cref="Winner"/> are
-/// seats; <see cref="Players"/> are in seat order. <see cref="OpenTop"/> is the card that can be taken, or null.
+/// seats; <see cref="Players"/> are in seat order. <see cref="CallLimit"/> is the highest hand score with which a player
+/// may call Yaniv, <see cref="ExtraTurns"/> whether every other player then plays one last turn, and
+/// <see cref="JokersInSets"/> whether a joker can stand for a card in a series as well as in a straight. <see cref="OpenTop"/> is the card that can be taken, or null.
 /// <see cref="Actions"/> counts the actions, so a page can tell a new one, and <see cref="Shuffles"/> the shuffles, so a
 /// page can show each one.
 /// </summary>
 public record YanivState(
     YanivEndMode End,
     int Target,
-    bool Bonus,
+    int CallLimit,
+    bool ExtraTurns,
+    bool JokersInSets,
     int RoundNumber,
     YanivPhase Phase,
     int Turn,
@@ -64,11 +69,11 @@ public record YanivHand(int Seat, IReadOnlyList<string> Cards, int HandScore, bo
 public record YanivPrivateState(IReadOnlyList<YanivHand> Hands);
 
 /// <summary>
-/// A Yaniv game for 2 to 4 seats, with the options' end (one round, or a score target) and bonus. The players are the
+/// A Yaniv game for 2 to 5 seats, with the options' end (one round, or a score target) and the rest of the rules. The players are the
 /// game's seats in seat order. The players can skip the turn of an absent player; in a public game, the turn of a player
 /// who is Away or has left is skipped by itself, and the game goes on when a player leaves.
 /// </summary>
-public class YanivSession(string id, Action<Card[]>? shuffle = null) : GameSession(id), IYanivSession
+public class YanivSession(string id, Action<Card[]>? shuffle = null, int? first = null) : GameSession(id), IYanivSession
 {
     private YanivGame? _game;
 
@@ -122,7 +127,7 @@ public class YanivSession(string id, Action<Card[]>? shuffle = null) : GameSessi
 
     /// <inheritdoc />
     protected override void StartNewGame(IReadOnlyList<int> seats) =>
-        _game = new YanivGame(seats.Count, YanivOptions.RulesFrom(Options), shuffle);
+        _game = new YanivGame(seats.Count, YanivOptions.RulesFrom(Options), shuffle, first);
 
     /// <inheritdoc />
     protected override void OnRestored() => _game?.Reattach(shuffle);
@@ -154,7 +159,9 @@ public class YanivSession(string id, Action<Card[]>? shuffle = null) : GameSessi
         return new YanivState(
             game.Rules.End,
             game.Rules.Target,
-            game.Rules.Bonus,
+            game.Rules.CallLimit,
+            game.Rules.ExtraTurns,
+            game.Rules.JokersInSets,
             game.RoundNumber,
             game.Phase,
             seats[game.Turn],
@@ -172,7 +179,7 @@ public class YanivSession(string id, Action<Card[]>? shuffle = null) : GameSessi
             game.Actions,
             game.LastResult is { } result
                 ? new YanivResultState(seats[result.Caller], seats[result.Winner], result.Assaf, [.. result.Players.Select(p =>
-                    new YanivRoundPlayerState(seats[p.Player], Text(p.Cards), p.HandScore, p.Points, p.Bonus, p.Score, p.IsOut))])
+                    new YanivRoundPlayerState(seats[p.Player], Text(p.Cards), p.HandScore, p.Points, p.Bonus, p.BonusPoints, p.Score, p.IsOut))])
                 : null,
             game.Winner is { } winner ? seats[winner] : null,
             game.Shuffles);

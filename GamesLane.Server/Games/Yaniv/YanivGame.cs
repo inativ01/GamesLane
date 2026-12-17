@@ -7,7 +7,7 @@ namespace GamesLane.Server.Games.Yaniv;
 /// game the first 5 cards, the next one the next 5, and so on, turns up the next card to start the open pile, and leaves
 /// the rest as the closed pile, drawn from the top (for tests); it also shuffles the open pile but its top card into a new
 /// closed pile when the closed pile runs out, so a card is face up on the open pile after every shuffle.
-/// Round 1 is started by player 0, each later round by the winner of the round before.
+/// Round 1 is started by <c>first</c> (a random player if it is null), each later round by the winner of the round before.
 /// </summary>
 public class YanivGame : IYanivGame
 {
@@ -19,15 +19,18 @@ public class YanivGame : IYanivGame
     private readonly bool[] _out;
     private readonly List<int> _lastTurns = [];
     private readonly DrawnCards<Card> _drawnCards = new();
+    private readonly int _first;
 
     /// <summary>
-    /// Deals the first round for <paramref name="players"/> players (2 to 4).
+    /// Deals the first round for <paramref name="players"/> players (2 to 5); <paramref name="first"/> plays first, or a
+    /// random player if it is null.
     /// </summary>
-    public YanivGame(int players, YanivRules? rules = null, Action<Card[]>? shuffle = null)
+    public YanivGame(int players, YanivRules? rules = null, Action<Card[]>? shuffle = null, int? first = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(players, YanivRules.MinPlayers);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(players, YanivRules.MaxPlayers);
         Rules = rules ?? new YanivRules();
+        _first = first ?? Random.Shared.Next(players);
         _shuffle = shuffle ?? Random.Shared.Shuffle;
         _hands = [.. Enumerable.Range(0, players).Select(_ => new List<Card>())];
         _scores = new int[players];
@@ -105,7 +108,7 @@ public class YanivGame : IYanivGame
 
     /// <inheritdoc />
     public bool CanCallYaniv(int player) =>
-        Phase == YanivPhase.Playing && Turn == player && Caller is null && HandScore(player) <= YanivRules.YanivLimit;
+        Phase == YanivPhase.Playing && Turn == player && Caller is null && HandScore(player) <= Rules.CallLimit;
 
     /// <inheritdoc />
     public bool TryDiscard(int player, IReadOnlyList<Card> cards, bool takeOpen, out string? error)
@@ -118,15 +121,16 @@ public class YanivGame : IYanivGame
         var hand = _hands[player];
         error = cards.Count == 0 ? "Choose the cards to discard"
             : !Holds(hand, cards) ? "You do not have those cards"
-            : !YanivCards.TryArrange(cards, out _) ? YanivCards.InvalidDiscard
+            : !YanivCards.TryArrange(cards, out _, jokersInSets: true) ? YanivCards.InvalidDiscard
             : takeOpen && _open.Count == 0 ? "The open pile is empty. Take a card from the closed pile"
+            : !YanivCards.TryArrange(cards, out _, Rules.JokersInSets) ? "A joker only stands for a card in a straight"
             : null;
         if (error is not null)
         {
             return false;
         }
 
-        YanivCards.TryArrange(cards, out var ordered);
+        YanivCards.TryArrange(cards, out var ordered, Rules.JokersInSets);
         foreach (var card in cards)
         {
             hand.Remove(card);
@@ -165,7 +169,7 @@ public class YanivGame : IYanivGame
         }
 
         error = Caller is not null ? "Yaniv has already been called"
-            : HandScore(player) > YanivRules.YanivLimit ? $"You can call Yaniv only with {YanivRules.YanivLimit} points or less"
+            : HandScore(player) > Rules.CallLimit ? $"You can call Yaniv only with {Rules.CallLimit} points or less"
             : null;
         if (error is not null)
         {
@@ -175,6 +179,12 @@ public class YanivGame : IYanivGame
         Actions++;
         Caller = player;
         _lastTurns.Clear();
+        if (!Rules.ExtraTurns)
+        {
+            EndRound(player);
+            return true;
+        }
+
         for (var p = Next(player); p != player; p = Next(p))
         {
             _lastTurns.Add(p);
@@ -267,12 +277,12 @@ public class YanivGame : IYanivGame
         _open.Add(_closed[0]);
         _closed.RemoveAt(0);
 
-        Turn = LastResult?.Winner ?? 0;
+        Turn = LastResult?.Winner ?? _first;
     }
 
     /// <summary>
-    /// After <paramref name="player"/>'s turn: the next player plays; after a Yaniv call, the next player still to play
-    /// their last turn, and once all have, the round ends.
+    /// After <paramref name="player"/>'s turn: the next player plays; after a Yaniv call (with the last turns), the next
+    /// player still to play their last turn, and once all have, the round ends.
     /// </summary>
     private void EndTurn(int player)
     {
@@ -293,10 +303,11 @@ public class YanivGame : IYanivGame
     }
 
     /// <summary>
-    /// The hands are revealed. The caller wins the round unless another hand is lower (a tie goes to the caller); then the
-    /// caller is Assaf and gains 30 points more, and the lowest hand wins (the first after the caller, on a tie). The
-    /// winner gains nothing, everyone else their hand score. With a score target, the bonus takes 50 points off a player
-    /// who lands exactly on half the target or on the target, and players above the target are out.
+    /// The hands are revealed. The caller wins the round unless another hand is as low (or lower, if a tie goes to the
+    /// caller); then the caller is Assaf and gains 30 points more, and the lowest hand wins (the first after the caller,
+    /// on a tie). The winner gains nothing, everyone else their hand score. With a score target, the bonus takes points
+    /// off a player who lands exactly on a score of the bonus option (<see cref="YanivRules.BonusFor"/>), and players
+    /// above the target are out.
     /// </summary>
     private void EndRound(int caller)
     {
@@ -307,7 +318,7 @@ public class YanivGame : IYanivGame
         }
 
         var lowest = others.MinBy(HandScore);
-        var assaf = HandScore(lowest) < HandScore(caller);
+        var assaf = Rules.CallerWinsTies ? HandScore(lowest) < HandScore(caller) : HandScore(lowest) <= HandScore(caller);
         var winner = assaf ? lowest : caller;
         var players = new List<YanivRoundPlayer>();
         foreach (var p in Enumerable.Range(0, Players).Where(p => !_out[p]))
@@ -315,15 +326,11 @@ public class YanivGame : IYanivGame
             var handScore = HandScore(p);
             var points = p == winner ? 0 : handScore + (p == caller ? YanivRules.AssafPenalty : 0);
             _scores[p] += points;
-            var bonus = Rules.End == YanivEndMode.Score && Rules.Bonus && points > 0
-                && (_scores[p] == Rules.Target / 2 || _scores[p] == Rules.Target);
-            if (bonus)
-            {
-                _scores[p] -= YanivRules.BonusPoints;
-            }
+            var bonusPoints = points > 0 ? Rules.BonusFor(_scores[p]) : 0;
+            _scores[p] -= bonusPoints;
 
             _out[p] = Rules.End == YanivEndMode.Score && _scores[p] > Rules.Target;
-            players.Add(new YanivRoundPlayer(p, [.. YanivCards.Sorted(_hands[p])], handScore, points, bonus, _scores[p], _out[p]));
+            players.Add(new YanivRoundPlayer(p, [.. YanivCards.Sorted(_hands[p])], handScore, points, bonusPoints > 0, bonusPoints, _scores[p], _out[p]));
         }
 
         Actions++;

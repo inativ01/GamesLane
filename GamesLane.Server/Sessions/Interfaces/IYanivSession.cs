@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace GamesLane.Server.Sessions;
 
 /// <summary>
-/// A Yaniv game for 2 to 4 seats, who play in seat order. In a game to a score target, the next round starts with
+/// A Yaniv game for 2 to 5 seats, who play in seat order. In a game to a score target, the next round starts with
 /// <see cref="IRoundBasedSession.TryNextRound"/>. Cards are short text such as "10♥", "A♠" or "JOKER".
 /// </summary>
 public interface IYanivSession : IRoundBasedSession

@@ -394,18 +394,19 @@ public interface IGameHub
 
     /// <summary>
     /// Yaniv: <paramref name="seat"/>, which the caller must hold, discards <paramref name="cards"/> (short text such as
-    /// "10♥" or "JOKER": one card, 2 to 4 of the same value, or 3 or more in a row of one suit) and takes the open pile's
+    /// "10♥" or "JOKER": one card, 2 to 4 of the same value, or 3 or more in a row of one suit; a joker stands for a card in a
+    /// straight, and in the others only with the jokers option) and takes the open pile's
     /// top card (<paramref name="takeOpen"/>) or a card from the closed pile.
     /// </summary>
     Task Discard(string sessionId, int seat, string[]? cards, bool takeOpen);
 
     /// <summary>
-    /// Yaniv: <paramref name="seat"/>, which the caller must hold, calls Yaniv on its turn with a hand score of 7 or less.
+    /// Yaniv: <paramref name="seat"/>, which the caller must hold, calls Yaniv on its turn with a hand score within the call limit option (5 or 7).
     /// </summary>
     Task CallYaniv(string sessionId, int seat);
 
     /// <summary>
-    /// Yaniv: <paramref name="seat"/>, which the caller must hold, passes its last turn after a Yaniv call, keeping its hand.
+    /// Yaniv: <paramref name="seat"/>, which the caller must hold, passes its last turn after a Yaniv call (with the last turns option), keeping its hand.
     /// </summary>
     Task PassLastTurn(string sessionId, int seat);
 

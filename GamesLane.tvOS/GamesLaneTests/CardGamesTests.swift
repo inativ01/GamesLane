@@ -256,6 +256,11 @@ final class CardGamesTests: XCTestCase {
         XCTAssertEqual(try yaniv().message, "Ada discarded 5♦ and took Joker")
         XCTAssertEqual(try yaniv(["caller": 0]).message, "Ada discarded 5♦ and took Joker. Ada called Yaniv!")
         XCTAssertEqual(try yaniv().round, "Round 3 · To 200 points")
+        let bonus: [String: Any] = ["phase": "RoundOver", "lastResult": [
+            "callerSeat": 0, "winnerSeat": 1, "assaf": false,
+            "players": [["seat": 1, "cards": ["5♦"], "handScore": 5, "points": 5, "bonus": true, "bonusPoints": 100, "score": 100, "isOut": false]],
+        ]]
+        XCTAssertEqual(try yaniv(bonus).game.lastResult?.players.first?.bonusPoints, 100)
         let assaf: [String: Any] = ["phase": "RoundOver", "lastResult": ["callerSeat": 0, "winnerSeat": 1, "assaf": true, "players": []]]
         XCTAssertEqual(try yaniv(assaf).status, "🏁 Assaf! Ben has the lowest hand and wins round 3")
         let called: [String: Any] = ["phase": "RoundOver", "lastResult": ["callerSeat": 0, "winnerSeat": 0, "assaf": false, "players": []]]

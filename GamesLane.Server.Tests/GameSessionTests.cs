@@ -1116,9 +1116,9 @@ public class GameSessionTests
         AssertSameAfterReload(finalCard, () => new FinalCardSession("ABC123", UnshuffledFinalCard),
             s => s.TryPlay(Bob, 1, "R4", null, out var e) ? null : e);
 
-        var yaniv = Started(new YanivSession("ABC123", UnshuffledYaniv));
+        var yaniv = Started(new YanivSession("ABC123", UnshuffledYaniv, first: 0));
         yaniv.TryDiscard(Alice, 0, ["2♣", "3♣", "4♣"], false, out _);
-        AssertSameAfterReload(yaniv, () => new YanivSession("ABC123", UnshuffledYaniv),
+        AssertSameAfterReload(yaniv, () => new YanivSession("ABC123", UnshuffledYaniv, first: 0),
             s => s.TryDiscard(Bob, 1, ["7♣"], true, out var e) ? null : e);
 
         var hearts = new HeartsSession("ABC123", _ => { });
@@ -1763,7 +1763,7 @@ public class GameSessionTests
     [Fact]
     public void Yaniv_seats_play_their_own_cards_which_only_they_see()
     {
-        var session = Started(new YanivSession("ABC123", UnshuffledYaniv));
+        var session = Started(new YanivSession("ABC123", UnshuffledYaniv, first: 0));
         Assert.False(session.TryDiscard(Bob, 0, ["2♣"], false, out var error));
         Assert.Equal("Only players in this game can make moves", error);
         Assert.False(session.TryDiscard(Alice, 0, ["XX"], false, out error));
@@ -1789,13 +1789,14 @@ public class GameSessionTests
     [Fact]
     public void Yaniv_starts_with_the_chosen_options_and_an_absent_player_can_be_skipped()
     {
-        var session = Seated(new YanivSession("ABC123", UnshuffledYaniv));
+        var session = Seated(new YanivSession("ABC123", UnshuffledYaniv, first: 0));
         Assert.True(session.TrySetOptions(Alice, new Dictionary<string, string>
         {
-            [YanivOptions.End] = "Score", [YanivOptions.Target] = "100", [YanivOptions.Bonus] = "No",
+            [YanivOptions.End] = "Score", [YanivOptions.Target] = "100", [YanivOptions.CallLimit] = "7", [YanivOptions.ExtraTurns] = "Yes",
         }, out var error), error);
         Assert.True(session.TryNewGame(Alice, 0, out error), error);
-        Assert.Equal((YanivEndMode.Score, 100, false), (Yaniv(session).End, Yaniv(session).Target, Yaniv(session).Bonus));
+        Assert.Equal((YanivEndMode.Score, 100, 7, true, false),
+            (Yaniv(session).End, Yaniv(session).Target, Yaniv(session).CallLimit, Yaniv(session).ExtraTurns, Yaniv(session).JokersInSets));
 
         session.Disconnect("conn-a", Now);
         AssertWaiting(session, [0], canSkip: true);
@@ -1807,7 +1808,7 @@ public class GameSessionTests
     [Fact]
     public void A_public_Yaniv_game_skips_away_players_and_goes_on_when_a_player_leaves()
     {
-        var session = Public(new YanivSession("ABC123", UnshuffledYaniv));
+        var session = Public(new YanivSession("ABC123", UnshuffledYaniv, first: 0));
         session.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out _);
         session.TryTakeNextSeat(Bob, BobProfile, "conn-b", out _);
         session.TryTakeNextSeat(Carol, CarolProfile, "conn-c", out _);
