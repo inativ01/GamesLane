@@ -85,7 +85,7 @@ struct SpadesView: View {
                                 }
                             }
                             HStack(spacing: 14) {
-                                Tag(text: texts.t("Bid: {bid}", ["bid": spades.teamBid(team)]), kind: .call)
+                                Text(texts.t("Bid: {bid}", ["bid": spades.teamBid(team)])).bold()
                                 Spacer(minLength: 0)
                                 Text(texts.t("Points: {n}", ["n": team.score])).bold()
                             }

@@ -169,7 +169,7 @@ function tvTeamItem(game, state, view, team, bid) {
     const tricks = team.seats.reduce((sum, seat) => sum + playerOf(game, seat).tricks, 0);
     const item = el("li", "spades-team", ...players,
         el("div", "spades-team-line",
-            el("span", "rp-tag call", t("Bid: {bid}", { bid })),
+            el("strong", "trick-player-score", t("Bid: {bid}", { bid })),
             el("strong", "trick-player-score", t("Points: {n}", { n: team.score }))),
         el("div", "spades-team-line",
             ...(game.phase === "Bidding" ? [] : [el("span", "rp-count", t("Tricks: {n}", { n: tricks }))]),
