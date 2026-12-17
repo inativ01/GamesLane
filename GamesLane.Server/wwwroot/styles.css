@@ -6808,7 +6808,7 @@ main.dominoes .my-hand.my-turn {
     max-width: none;
 }
 
-/* On a TV the felt with the board takes all the height above the players' table, which is at the bottom. */
+/* On a TV the felt with the board takes all the height under the status bar. */
 html.tv-display body:has(main.dominoes #game-screen:not([hidden])) {
     display: flex;
     flex-direction: column;
@@ -6847,10 +6847,6 @@ html.tv-display main.dominoes .dominoes-board {
 
 html.tv-display main.dominoes .domino-layout {
     margin: 0 auto;
-}
-
-.tv-display main.dominoes .rp-players:has(li:nth-child(5)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .domino-layout {
@@ -7645,7 +7641,6 @@ html.tv-display .session-name {
 
 html.tv-display button.code {
     gap: 0.8rem;
-    direction: ltr;
     padding: 0;
     border: 0;
     background: none;
@@ -7658,8 +7653,10 @@ html.tv-display .code strong {
     font-size: 4rem;
 }
 
+/* The QR code, the key and the code follow the language's direction; the code itself reads left to right. */
 html.tv-display .code strong {
     font-weight: 650;
+    direction: ltr;
 }
 
 /* On a TV, a private game's code with the QR code of its invite link (see setUpTvInvite in common.js): small beside the
@@ -8191,4 +8188,120 @@ button.canasta-card:disabled {
         width: calc(100% - 1.5rem);
         max-width: none;
     }
+}
+
+/* On a TV, the players' scores or table are in a column at the start of the screen, a quarter of it wide, as in Hearts,
+   and the game takes the other three quarters. */
+html.tv-display main:is(.tictactoe, .backgammon, .wolf-and-sheep, .nine-mens-morris, .five-dice, .dominoes, .rich-poor) {
+    max-width: none;
+}
+
+html.tv-display main:is(.tictactoe, .backgammon, .wolf-and-sheep, .nine-mens-morris, .five-dice, .rich-poor) #game-screen:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    align-items: start;
+    column-gap: 0.75rem;
+}
+
+html.tv-display main:is(.wolf-and-sheep, .nine-mens-morris, .five-dice, .rich-poor) #game-screen > * {
+    grid-column: 2;
+}
+
+html.tv-display main:is(.wolf-and-sheep, .nine-mens-morris) #game-screen > .score-row {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+html.tv-display main:is(.five-dice, .rich-poor) #game-screen > .rp-table {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    max-width: none;
+    margin: 0;
+}
+
+html.tv-display main.tictactoe #game-screen {
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "scores board" "facts board" ". board";
+}
+
+html.tv-display main.backgammon #game-screen {
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "scores board" "scores message" "scores facts";
+}
+
+html.tv-display main.backgammon .score-row {
+    grid-area: scores;
+}
+
+html.tv-display main:is(.tictactoe, .backgammon) :is(.bg-side, .game-actions, .game-options),
+html.tv-display main:is(.wolf-and-sheep, .nine-mens-morris) :is(.game-actions, .game-options) {
+    display: none;
+}
+
+html.tv-display main.dominoes #game-screen:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+html.tv-display main.dominoes #game-screen > .rp-top {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+}
+
+html.tv-display main.dominoes #game-screen > .rp-table {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    margin: 0;
+}
+
+html.tv-display main.dominoes #game-screen > :not(.rp-top):not(.rp-table) {
+    display: none;
+}
+
+html.tv-display main:is(.five-dice, .dominoes, .rich-poor) .rp-players {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+html.tv-display main:is(.five-dice, .dominoes, .rich-poor) .rp-players li {
+    flex-wrap: wrap;
+}
+
+/* The name has its own line in the narrow column. */
+html.tv-display main:is(.five-dice, .dominoes, .rich-poor) .rp-start {
+    flex-basis: 100%;
+}
+
+html.tv-display main.five-dice .yz-player {
+    flex-wrap: wrap;
+}
+
+html.tv-display main .score-chip {
+    flex-wrap: wrap;
+    border-radius: 14px;
+}
+
+/* Mancala on a TV: each player's name under the board, at their store's side; the names above the stores give way. */
+html.tv-display .mancala-store-name {
+    visibility: hidden;
+}
+
+.mancala-tv-names {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    direction: ltr;
+    font-size: 2.2rem;
+    font-weight: 600;
+}
+
+.mancala-tv-name {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    min-width: 0;
+    white-space: nowrap;
 }

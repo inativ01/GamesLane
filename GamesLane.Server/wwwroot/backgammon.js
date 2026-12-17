@@ -496,7 +496,7 @@ function fitBoard() {
         const sideWidth = side.offsetWidth;
         side.style.width = "";
         const height = Math.max(160, screenBottom() - (board.getBoundingClientRect().top + scrollY) - 4);
-        const room = $("game-screen").clientWidth - sideWidth - 8;
+        const room = tvDisplay ? $("game-screen").clientWidth * 3 / 4 - 12 : $("game-screen").clientWidth - sideWidth - 8;
         board.style.maxHeight = `${height}px`;
         $("bg-board").style.width = `${Math.max(160, Math.min(room, height * WIDTH / HEIGHT))}px`;
         fitScores();

@@ -293,6 +293,12 @@ function fitPlay() {
     const width = (widths) => widths.reduce((sum, w) => sum + w, 0) * (landscape ? 2 : 1) + (landscape ? 0.6 * em : 0);
     let widths = columns(false);
     if (width(widths) > room) widths = columns(true);
+    // Beside a TV's players' column, the scorecard also shrinks until it fits the width.
+    const scale = tvDisplay ? Math.min(1, room / width(widths)) : 1;
+    if (scale < 1) {
+        play.style.fontSize = `${em * scale}px`;
+        widths = widths.map((w) => w * scale);
+    }
     setColumns(widths);
     play.querySelectorAll("th[scope='row']").forEach((th) => {
         th.classList.remove("no-note");
@@ -317,9 +323,11 @@ const fiveDice = startSessionPage("FiveDice", (game, state, view) => {
     const canAct = !game.isOver && view.isMe(game.turn);
     current = { game, canAct };
 
-    placeScores($("yz-dice-row"));
-    showScores(state, view, [],
-        game.players.map((player) => ({ seat: player.seat, score: player.total, acting: !game.isOver && player.seat === game.turn })));
+    if (!tvDisplay) {
+        placeScores($("yz-dice-row"));
+        showScores(state, view, [],
+            game.players.map((player) => ({ seat: player.seat, score: player.total, acting: !game.isOver && player.seat === game.turn })));
+    }
     const { status, message } = fiveDiceTexts(game, state, view);
     $("status").textContent = status;
     // Confetti for the winner, and for a player alone at the end of their game.
@@ -348,6 +356,6 @@ $("yz-toggle-table").addEventListener("click", () => {
     fiveDice.refresh();
 });
 addEventListener("resize", () => requestAnimationFrame(() => {
-    placeScores($("yz-dice-row"));
+    if (!tvDisplay) placeScores($("yz-dice-row"));
     fitPlay();
 }));

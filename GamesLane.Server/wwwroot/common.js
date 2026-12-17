@@ -2251,9 +2251,11 @@ function fitGameScreen() {
 addEventListener("resize", () => requestAnimationFrame(fitGameScreen));
 
 // The score row: in the status bar, or on a landscape screen, first in the game screen's element place (Tic-tac-toe,
-// Backgammon and FiveDice), which gives the board or the dice their full size and the scores the room left.
+// Backgammon and FiveDice), which gives the board or the dice their full size and the scores the room left. On a TV it
+// is always first in the game screen, in the column at its start.
 function placeScores(place) {
     const scores = $("scores");
+    if (tvDisplay) place = $("game-screen");
     if (landscapeScreen.matches) {
         if (scores.parentElement !== place) place.prepend(scores);
     } else if (scores.parentElement !== $("status-bar")) {
@@ -2760,7 +2762,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         observerCount.textContent = t("Observers: {count}", { count: state.observerCount });
     }
 
-    // Keep the game name in full when possible: leave out the role first, then the key on a non-TV page.
+    // Keep the game name in full when possible: leave out the role first, then the key on a non-TV page. On a TV,
+    // shrink the name and the code together, down to half their size.
     function fitSessionInfo() {
         const info = $("session-info");
         const name = info.closest(".session-bar").querySelector(".session-name");
@@ -2769,8 +2772,24 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         key.style.display = "";
         if (name.scrollWidth > name.clientWidth) info.style.display = "none";
         if (!tvDisplay && name.scrollWidth > name.clientWidth) key.style.display = "none";
+        if (tvDisplay) fitTvTitle(name, [name, key, $("session-code")]);
     }
     addEventListener("resize", fitSessionInfo);
+    // On a TV the room for the name also changes when the bar appears after the lobby and when the QR code loads.
+    if (tvDisplay) {
+        const resized = new ResizeObserver(fitSessionInfo);
+        resized.observe(document.querySelector(".session-bar"));
+        resized.observe($("session-code").closest(".code"));
+    }
+
+    function fitTvTitle(name, texts) {
+        const resize = (size) => texts.forEach((text) => text.style.fontSize = size);
+        resize("");
+        const full = parseFloat(getComputedStyle(name).fontSize);
+        for (let size = full - 1; size >= full / 2 && name.scrollWidth > name.clientWidth; size--) {
+            resize(`${size}px`);
+        }
+    }
 
     // A seat tile: a big icon, the name, and a note such as "Seat 2 · You" (or the seat's name, such as "North"). The
     // user's own seat is a button to leave it; an empty seat is a button to sit there (the server gives the next available

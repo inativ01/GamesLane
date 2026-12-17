@@ -99,6 +99,7 @@ function renderBoard(game, state, view) {
         $("status").textContent = `⏳ ${t("Waiting for {name}", { name: state.seats[activeSeat]?.name ?? t(side) })}`;
     }
 
+    if (tvDisplay) placeScores($("game-screen"));
     showScores(state, view, [], ["Wolf", "Sheep"].map((piece, seat) => ({
         seat,
         before: el("span", "score-mark", t(piece)),

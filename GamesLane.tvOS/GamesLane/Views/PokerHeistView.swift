@@ -34,7 +34,7 @@ struct PokerHeistTable: View {
 
     var body: some View {
         let game = heist.game
-        let inner = GameScreen<EmptyView, EmptyView, EmptyView>.width - 1.8 * f
+        let inner = GameScreen<EmptyView, EmptyView>.width - 1.8 * f
         let side = (inner - 1.5 * f) / 3
         VStack(spacing: 0) {
             HStack(spacing: 0.9 * f) {

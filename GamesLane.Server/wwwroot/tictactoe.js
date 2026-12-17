@@ -54,7 +54,7 @@ function fitBoard() {
         return width;
     }));
     const height = screenBottom() - (board.getBoundingClientRect().top + scrollY) - 8;
-    const room = $("game-screen").clientWidth - columnWidth - 8;
+    const room = tvDisplay ? $("game-screen").clientWidth * 3 / 4 - 12 : $("game-screen").clientWidth - columnWidth - 8;
     board.style.width = `${Math.max(160, Math.min(height, room))}px`;
     fitScores();
 }

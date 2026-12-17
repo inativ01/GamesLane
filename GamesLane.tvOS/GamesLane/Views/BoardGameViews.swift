@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Wolf and Sheep as observers see it on the page (wolf-and-sheep.js): the players' chips in the status bar and the
-/// board in a dark wooden frame, the wolf outlined in white.
+/// Wolf and Sheep as observers see it on the page (wolf-and-sheep.js): the players' chips in a column at the screen's
+/// start and the board in a dark wooden frame, the wolf outlined in white.
 struct WolfAndSheepView: View {
     let game: WolfAndSheepState
     let state: SessionState
@@ -13,45 +13,49 @@ struct WolfAndSheepView: View {
         let labels = BoardGameTexts(state: state, texts: texts, roles: roles)
         GameScreen(state: state, texts: texts, server: server,
                    status: Text(StatusText.clean(labels.status(turn: game.turnSeat, winner: game.winnerSeat)))) {
-            ForEach(0..<2, id: \.self) { seat in
-                ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
-                          score: game.board.filter { $0 == roles[seat] }.count,
-                          acting: game.winner == nil && game.turnSeat == seat, inStatusBar: true) {
-                    Text(texts.t(roles[seat]))
-                }
-            }
-        } content: {
-            Grid(horizontalSpacing: 0, verticalSpacing: 0) {
-                ForEach(0..<8, id: \.self) { row in
-                    GridRow {
-                        ForEach(0..<8, id: \.self) { column in
-                            let index = row * 8 + column
-                            let piece = game.board.indices.contains(index) ? game.board[index] : "None"
-                            ZStack {
-                                Rectangle().fill((row + column).isMultiple(of: 2) ? Color(hex: 0xE8D7B8) : Color(hex: 0x815A36))
-                                if piece == "Wolf" {
-                                    Text("🐺").font(.system(size: 88)).whiteOutline()
-                                } else if piece == "Sheep" {
-                                    Text("🐑").font(.system(size: 88))
+            BesideScores {
+                Grid(horizontalSpacing: 0, verticalSpacing: 0) {
+                    ForEach(0..<8, id: \.self) { row in
+                        GridRow {
+                            ForEach(0..<8, id: \.self) { column in
+                                let index = row * 8 + column
+                                let piece = game.board.indices.contains(index) ? game.board[index] : "None"
+                                ZStack {
+                                    Rectangle().fill((row + column).isMultiple(of: 2) ? Color(hex: 0xE8D7B8) : Color(hex: 0x815A36))
+                                    if piece == "Wolf" {
+                                        Text("🐺").font(.system(size: 88)).whiteOutline()
+                                    } else if piece == "Sheep" {
+                                        Text("🐑").font(.system(size: 88))
+                                    }
                                 }
+                                .frame(width: 92, height: 92)
                             }
-                            .frame(width: 92, height: 92)
                         }
                     }
                 }
+                .border(Color(hex: 0x6F4A27), width: 6)
+                .shadow(color: Theme.ink.opacity(0.08), radius: 2, y: 2)
+                .padding(.vertical, 24)
+                .environment(\.layoutDirection, .leftToRight)
+            } chips: {
+                ForEach(0..<2, id: \.self) { seat in
+                    ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
+                              score: game.board.filter { $0 == roles[seat] }.count,
+                              acting: game.winner == nil && game.turnSeat == seat) {
+                        Text(texts.t(roles[seat]))
+                    }
+                }
+            } facts: {
+                EmptyView()
             }
-            .border(Color(hex: 0x6F4A27), width: 6)
-            .shadow(color: Theme.ink.opacity(0.08), radius: 2, y: 2)
-            .padding(.vertical, 24)
-            .environment(\.layoutDirection, .leftToRight)
         }
     }
 }
 
-/// Mancala as observers see it on the page (mancala.js): the players' chips in the status bar, and the board: the north
-/// player's store on the left and the south player's on the right (the player to play outlined in gold), each with its
-/// player above it and its count below, and between them the two rows of pits with their counts outside; every bowl
-/// shows its seeds as coloured beads, laid out as the page lays them out.
+/// Mancala as observers see it on the page (mancala.js): the board, and under it each player's name on their
+/// store's side. The board has the north player's store on the left and the south player's on the right (the player to
+/// play outlined in gold), each with its count below, and between them the two rows of pits with their counts outside;
+/// every bowl shows its seeds as coloured beads, laid out as the page lays them out.
 struct MancalaView: View {
     let game: MancalaState
     let state: SessionState
@@ -65,38 +69,42 @@ struct MancalaView: View {
     var body: some View {
         let labels = BoardGameTexts(state: state, texts: texts, roles: ["East", "West"])
         GameScreen(state: state, texts: texts, server: server,
-                   status: Text(StatusText.clean(labels.status(turn: game.currentTurn, winner: game.winner, draw: game.isDraw)))) {
-            ForEach(0..<2, id: \.self) { seat in
-                ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
-                          score: count(seat == 0 ? 6 : 13),
-                          acting: game.winner == nil && !game.isDraw && game.currentTurn == seat, inStatusBar: true) {
-                    Text(texts.t(seat == 0 ? "East" : "West"))
-                }
-            }
-        } content: {
-            HStack(spacing: 16) {
-                store(13, seat: 1, labels: labels)
-                VStack(spacing: 16) {
-                    HStack(alignment: .bottom, spacing: 11) {
-                        ForEach(Array((7...12).reversed()), id: \.self) { bowl in
-                            VStack(spacing: 6) {
-                                countLabel(bowl)
-                                pit(bowl)
+                   status: Text(StatusText.clean(labels.status(turn: game.currentTurn, winner: game.winner, draw: game.isDraw))),
+                   contentFillsAvailableHeight: true) {
+            VStack(spacing: 0) {
+                HStack(spacing: 16) {
+                    store(13)
+                    VStack(spacing: 16) {
+                        HStack(alignment: .bottom, spacing: 11) {
+                            ForEach(Array((7...12).reversed()), id: \.self) { bowl in
+                                VStack(spacing: 6) {
+                                    countLabel(bowl)
+                                    pit(bowl)
+                                }
+                            }
+                        }
+                        HStack(alignment: .top, spacing: 11) {
+                            ForEach(0..<6, id: \.self) { bowl in
+                                VStack(spacing: 6) {
+                                    pit(bowl)
+                                    countLabel(bowl)
+                                }
                             }
                         }
                     }
-                    HStack(alignment: .top, spacing: 11) {
-                        ForEach(0..<6, id: \.self) { bowl in
-                            VStack(spacing: 6) {
-                                pit(bowl)
-                                countLabel(bowl)
-                            }
-                        }
-                    }
+                    store(6)
                 }
-                store(6, seat: 0, labels: labels)
+                .padding(.top, 24)
+                Spacer(minLength: 24)
+                // Each name on its player's store's side.
+                HStack(spacing: 40) {
+                    name(1, labels)
+                    Spacer(minLength: 0)
+                    name(0, labels)
+                }
+                .padding(.bottom, 24)
             }
-            .padding(.top, 24)
+            .frame(maxHeight: .infinity)
             .foregroundStyle(Theme.ink)
             .environment(\.layoutDirection, .leftToRight)
         }
@@ -111,11 +119,16 @@ struct MancalaView: View {
             .frame(width: 230, height: 200)
     }
 
-    private func store(_ bowl: Int, seat: Int, labels: BoardGameTexts) -> some View {
-        VStack(spacing: 6) {
-            SeatLabel(seat: state.seat(seat), fallback: labels.name(seat), texts: texts, server: server, size: 38)
-                .font(.system(size: 32))
-                .frame(width: 201, height: 48)
+    private func name(_ seat: Int, _ labels: BoardGameTexts) -> some View {
+        SeatLabel(seat: state.seat(seat), fallback: labels.name(seat), texts: texts, server: server, size: 52)
+            .font(.system(size: 46, weight: .semibold))
+            .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
+    }
+
+    private func store(_ bowl: Int) -> some View {
+        let seat = bowl == 6 ? 0 : 1
+        return VStack(spacing: 6) {
+            Color.clear.frame(width: 201, height: 48)
             MancalaBowl(count: count(bowl), bowl: bowl, store: true)
                 .frame(width: 201)
                 .frame(maxHeight: .infinity)
@@ -241,8 +254,8 @@ struct BeadView: View {
     }
 }
 
-/// Nine Men's Morris as observers see it on the page (nine-mens-morris.js): the players' chips in the status bar and
-/// the board on a grained wooden board, the empty points as dots and the pieces as white and black stones.
+/// Nine Men's Morris as observers see it on the page (nine-mens-morris.js): the players' chips in a column at the
+/// screen's start and the board on a grained wooden board, the empty points as dots and the pieces as white and black stones.
 struct NineMensMorrisView: View {
     static let side: CGFloat = 670
 
@@ -261,17 +274,21 @@ struct NineMensMorrisView: View {
         let labels = BoardGameTexts(state: state, texts: texts, roles: ["White", "Black"])
         GameScreen(state: state, texts: texts, server: server,
                    status: Text(StatusText.clean(labels.status(turn: game.currentTurn, winner: game.winner, draw: game.isDraw)))) {
-            ForEach(0..<2, id: \.self) { seat in
-                ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
-                          score: game.board.filter { $0 == (seat == 0 ? "PlayerOne" : "PlayerTwo") }.count,
-                          extra: game.phase == "Placing" && game.piecesToPlace.indices.contains(seat)
-                            ? texts.t("{n} to place", ["n": game.piecesToPlace[seat]]) : nil,
-                          acting: game.winner == nil && !game.isDraw && game.currentTurn == seat, inStatusBar: true) {
-                    Text(texts.t(seat == 0 ? "White" : "Black"))
+            BesideScores {
+                board.padding(.vertical, 0.11 * Self.side + 30)
+            } chips: {
+                ForEach(0..<2, id: \.self) { seat in
+                    ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
+                              score: game.board.filter { $0 == (seat == 0 ? "PlayerOne" : "PlayerTwo") }.count,
+                              extra: game.phase == "Placing" && game.piecesToPlace.indices.contains(seat)
+                                ? texts.t("{n} to place", ["n": game.piecesToPlace[seat]]) : nil,
+                              acting: game.winner == nil && !game.isDraw && game.currentTurn == seat) {
+                        Text(texts.t(seat == 0 ? "White" : "Black"))
+                    }
                 }
+            } facts: {
+                EmptyView()
             }
-        } content: {
-            board.padding(.vertical, 0.11 * Self.side + 30)
         }
     }
 

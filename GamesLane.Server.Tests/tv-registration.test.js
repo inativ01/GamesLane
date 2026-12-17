@@ -187,14 +187,16 @@ test("profile reopening is consumed once after the account is ready", async () =
     assert.equal(opened, 1);
 });
 
-test("TV game headers space the key between the QR code and game code, including in RTL", () => {
+test("TV game headers space the key between the QR code and game code, in the language's direction", () => {
     const root = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
     const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
     const rule = styles.match(/html\.tv-display button\.code\s*\{([^}]+)\}/);
     assert.ok(rule);
     const gap = rule[1].match(/gap:\s*([\d.]+)rem\s*;/);
     assert.ok(gap && Number(gap[1]) >= 0.6);
-    assert.match(rule[1], /direction:\s*ltr\s*;/);
+    // The QR code, key and code follow the page's direction; only the code itself always reads left to right.
+    assert.doesNotMatch(rule[1], /direction:/);
+    assert.match(styles, /html\.tv-display \.code strong\s*\{[^}]*direction:\s*ltr\s*;/);
     const pages = fs.readdirSync(root).filter((file) => file.endsWith(".html"));
     const games = pages.filter((file) => fs.readFileSync(path.join(root, file), "utf8").includes('id="session-code"'));
     assert.ok(games.length > 0);
@@ -219,7 +221,8 @@ test("the session header hides the role then the key only when needed, and resto
     };
     info.closest = () => ({ querySelector: () => name });
     const code = { closest: () => ({ querySelector: () => key }) };
-    const context = { $: (id) => id === "session-info" ? info : code, tvDisplay: false };
+    let titleFits = 0;
+    const context = { $: (id) => id === "session-info" ? info : code, tvDisplay: false, fitTvTitle: () => titleFits++ };
     vm.runInNewContext(`${common.slice(start, end + 6)}\nthis.fit = fitSessionInfo;`, context);
 
     context.fit();
@@ -233,8 +236,10 @@ test("the session header hides the role then the key only when needed, and resto
     context.fit();
     assert.equal(info.style.display, "none");
     assert.equal(key.style.display, "none");
+    assert.equal(titleFits, 0);
     context.tvDisplay = true;
     context.fit();
+    assert.equal(titleFits, 1);
     assert.equal(key.style.display, "");
     context.tvDisplay = false;
     available = 200;
@@ -336,4 +341,26 @@ test("a rejected TV token is replaced by a registration using the requested name
     assert.equal(loaded.context.token, "new-token");
     assert.equal(loaded.stored.get("tvToken"), "new-token");
     assert.equal(loaded.startedWithToken, "new-token");
+});
+
+test("a TV shrinks a long game name and the code together, down to half their size", () => {
+    const common = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "common.js"), "utf8").replace(/\r\n/g, "\n");
+    const start = common.indexOf("    function fitTvTitle(name, texts) {");
+    const end = common.indexOf("\n    }\n", start);
+    assert.ok(start >= 0 && end >= 0);
+    let widthPerPixel = 5;
+    const name = { style: {}, clientWidth: 300, get scrollWidth() { return widthPerPixel * (parseFloat(this.style.fontSize) || 64); } };
+    const code = { style: {} };
+    const context = { getComputedStyle: () => ({ fontSize: "64px" }) };
+    vm.runInNewContext(`${common.slice(start, end + 6)}\nthis.fit = fitTvTitle;`, context);
+    const sizes = () => [name.style.fontSize, code.style.fontSize];
+
+    context.fit(name, [name, code]);
+    assert.deepEqual(sizes(), ["60px", "60px"]);
+    widthPerPixel = 20;
+    context.fit(name, [name, code]);
+    assert.deepEqual(sizes(), ["32px", "32px"]);
+    widthPerPixel = 1;
+    context.fit(name, [name, code]);
+    assert.deepEqual(sizes(), ["", ""]);
 });

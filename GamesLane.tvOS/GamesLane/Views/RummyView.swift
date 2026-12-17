@@ -19,8 +19,8 @@ struct RummyView: View {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 20) {
                 ScreenTop(state: state, texts: texts, server: server, status: Text(StatusText.clean(rummy.status)))
-                HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView, EmptyView>.columnSpacing) {
-                    players(rummy).frame(width: GameScreen<EmptyView, EmptyView, EmptyView>.sideWidth)
+                HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
+                    players(rummy).frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
                     GeometryReader { geometry in
                         let width = geometry.size.width - 2 * 19
                         let room = CGSize(width: width, height: max(geometry.size.height - fixedHeight, 0))

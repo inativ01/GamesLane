@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Backgammon as observers see it on the page (backgammon.js) on a landscape screen: the board from white's side, and
-/// in a column at the screen's end the players' scores and pip counts (the seat to act outlined); under the board the
+/// in a column at the screen's start the players' scores and pip counts (the seat to act outlined); under the board the
 /// message, then the match facts.
 struct BackgammonView: View {
     let game: BackgammonState
@@ -20,7 +20,7 @@ struct BackgammonView: View {
                     ForEach(0..<2, id: \.self) { seat in
                         ScoreChip(state: state, seat: seat, fallback: backgammon.colorName(seat), texts: texts, server: server,
                                   score: game.scores[seat], extra: texts.t("{n} pips", ["n": game.pips[seat]]),
-                                  acting: !game.isOver && game.actingSeat == seat, fillsWidth: true) {
+                                  acting: !game.isOver && game.actingSeat == seat) {
                             Circle()
                                 .fill(seat == 0 ? Color(hex: 0xF4EFE6) : Color(hex: 0x2B2420))
                                 .overlay(Circle().strokeBorder(seat == 0 ? Color(hex: 0x8A7F70) : .clear, lineWidth: 2))

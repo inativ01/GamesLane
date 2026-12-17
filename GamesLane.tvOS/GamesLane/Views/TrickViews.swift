@@ -12,7 +12,7 @@ struct HeartsView: View {
     var body: some View {
         let hearts = HeartsTexts(game: game, state: state, texts: texts)
         GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(hearts.status)), contentFillsAvailableHeight: true) {
-            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView, EmptyView>.columnSpacing) {
+            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
                 PlayersTable(head: hearts.head, count: game.players.count) {
                     ForEach(game.players, id: \.seat) { player in
                         PlayerRow(turn: game.acting == player.seat) {
@@ -29,7 +29,7 @@ struct HeartsView: View {
                         }
                     }
                 }
-                .frame(width: GameScreen<EmptyView, EmptyView, EmptyView>.sideWidth)
+                .frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
                 VStack(spacing: 16) {
                     TrickTableView(trick: game.shownTrick, turn: game.acting, state: state, texts: texts,
                                    server: server, name: hearts.name) { seat in
@@ -74,7 +74,7 @@ struct SpadesView: View {
     var body: some View {
         let spades = SpadesTexts(game: game, state: state, texts: texts)
         GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(spades.status)), contentFillsAvailableHeight: true) {
-            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView, EmptyView>.columnSpacing) {
+            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
                 PlayersTable(head: spades.head, count: game.teams.count) {
                     ForEach(game.teams, id: \.team) { team in
                         VStack(alignment: .leading, spacing: 8) {
@@ -108,7 +108,7 @@ struct SpadesView: View {
                         .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
                     }
                 }
-                .frame(width: GameScreen<EmptyView, EmptyView, EmptyView>.sideWidth)
+                .frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
                 VStack(spacing: 16) {
                     TrickTableView(trick: game.shownTrick, turn: game.acting, state: state, texts: texts, server: server, name: spades.name) { seat in
                         ForEach(Array(spades.facts(seat).enumerated()), id: \.offset) { _, fact in

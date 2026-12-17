@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Dominoes as observers see it on the page (dominoes.js): on the felt, the connected board, what the last action did,
-/// and after a round each side's tiles left and points; then the players' table.
+/// and after a round each side's tiles left and points; the players' table is in a column at the screen's start.
 struct DominoesView: View {
     let game: DominoesState
     let state: SessionState
@@ -11,7 +11,22 @@ struct DominoesView: View {
     var body: some View {
         let dominoes = DominoesTexts(game: game, state: state, texts: texts)
         GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(dominoes.status)), contentFillsAvailableHeight: true) {
-            VStack(spacing: 22) {
+            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
+                PlayersTable(head: dominoes.head, count: game.sideScores.count, columns: 1) {
+                    ForEach(game.sideScores, id: \.side) { side in
+                        PlayerRow(turn: game.phase == "Playing" && side.seats.contains(game.turn), stacked: true) {
+                            if game.teams {
+                                Text(dominoes.sideNames(side.side))
+                            } else if let seat = side.seats.first {
+                                SeatLabel(seat: state.seat(seat), fallback: dominoes.name(seat), texts: texts, server: server, size: 36)
+                            }
+                        } end: {
+                            Text("🁢 \(side.seats.compactMap { game.player($0)?.tileCount }.reduce(0, +))").foregroundStyle(Theme.muted)
+                            Text(texts.t("{n} points", ["n": side.score])).bold()
+                        }
+                    }
+                }
+                .frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
                 VStack(spacing: 18) {
                     if game.style == "AllFives" {
                         Text(texts.t("Open ends: {n}", ["n": game.openEndSum]))
@@ -30,20 +45,6 @@ struct DominoesView: View {
                 .frame(maxWidth: .infinity)
                 .felt()
                 .frame(maxHeight: .infinity)
-                PlayersTable(head: dominoes.head, count: game.sideScores.count) {
-                    ForEach(game.sideScores, id: \.side) { side in
-                        PlayerRow(turn: game.phase == "Playing" && side.seats.contains(game.turn)) {
-                            if game.teams {
-                                Text(dominoes.sideNames(side.side))
-                            } else if let seat = side.seats.first {
-                                SeatLabel(seat: state.seat(seat), fallback: dominoes.name(seat), texts: texts, server: server, size: 36)
-                            }
-                        } end: {
-                            Text("🁢 \(side.seats.compactMap { game.player($0)?.tileCount }.reduce(0, +))").foregroundStyle(Theme.muted)
-                            Text(texts.t("{n} points", ["n": side.score])).bold()
-                        }
-                    }
-                }
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .animation(.easeInOut(duration: 0.3), value: game)

@@ -80,6 +80,7 @@ function renderMorris(game, state, view) {
         $("status").textContent = `⏳ ${t("Waiting for {name}", { name: names[game.currentTurn] })}`;
     }
 
+    if (tvDisplay) placeScores($("game-screen"));
     showScores(state, view, [], [0, 1].map(seat => ({
         seat,
         before: el("span", "score-mark", t(seat === 0 ? "White" : "Black")),
