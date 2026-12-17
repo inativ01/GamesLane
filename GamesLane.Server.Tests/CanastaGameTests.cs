@@ -314,26 +314,39 @@ public class CanastaGameTests
     }
 
     [Fact]
-    public void A_four_player_team_must_ask_and_receive_partner_approval_before_going_out()
+    public void A_four_player_partner_may_go_out_without_asking()
+    {
+        var game = PreparedGoOutGame();
+        SetUpGoOut(game, out var error);
+
+        Assert.True(game.TryMeld(0, 13, game.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), out error), error);
+        Assert.True(game.TryDiscard(0, game.Hand(0).Single(), out error), error);
+        Assert.Equal(CanastaPhase.RoundOver, game.Phase);
+    }
+
+    [Fact]
+    public void A_partners_answer_binds_the_player_who_asked()
     {
         var declinedGame = PreparedGoOutGame();
-        SetUpGoOut(declinedGame, out var error);
-
-        Assert.False(declinedGame.TryMeld(0, 13, declinedGame.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), out error));
-        Assert.Equal("You cannot meld down to one card unless you can go out", error);
+        Assert.True(declinedGame.TryDraw(0, out var error), error);
+        Assert.True(declinedGame.CanAskToGoOut(0));
         Assert.True(declinedGame.TryAskToGoOut(0, out error), error);
         Assert.True(declinedGame.CanAnswerGoOut(2));
-        Assert.False(declinedGame.TryDraw(0, out error));
+        Assert.False(declinedGame.TryMeld(0, Card.Ace, declinedGame.Hand(0).Where(card => card.Card.Rank == Card.Ace).ToArray(), out error));
         Assert.Equal("Wait for your partner's answer", error);
         Assert.True(declinedGame.TryAnswerGoOut(2, approve: false, out error), error);
+        Assert.True(declinedGame.TryMeld(0, Card.Ace, declinedGame.Hand(0).Where(card => card.Card.Rank == Card.Ace).ToArray(), out error), error);
         Assert.False(declinedGame.TryMeld(0, 13, declinedGame.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), out error));
         Assert.Equal("You cannot meld down to one card unless you can go out", error);
         Assert.Equal(5, declinedGame.Hand(0).Count);
 
         var approvedGame = PreparedGoOutGame();
-        SetUpGoOut(approvedGame, out error);
+        Assert.True(approvedGame.TryDraw(0, out error), error);
         Assert.True(approvedGame.TryAskToGoOut(0, out error), error);
         Assert.True(approvedGame.TryAnswerGoOut(2, approve: true, out error), error);
+        Assert.True(approvedGame.TryMeld(0, Card.Ace, approvedGame.Hand(0).Where(card => card.Card.Rank == Card.Ace).ToArray(), out error), error);
+        Assert.False(approvedGame.TryDiscard(0, approvedGame.Hand(0).First(card => card.Card.Rank == 13), out error));
+        Assert.Equal("Your partner said yes, so go out this turn", error);
         Assert.True(approvedGame.TryMeld(0, 13, approvedGame.Hand(0).Where(card => card.Card.Rank == 13).ToArray(), out error), error);
         Assert.True(approvedGame.TryDiscard(0, approvedGame.Hand(0).Single(), out error), error);
         Assert.Equal(CanastaPhase.RoundOver, approvedGame.Phase);
@@ -344,6 +357,55 @@ public class CanastaGameTests
         Assert.Equal(2, approvedGame.RoundNumber);
         Assert.Equal(CanastaPhase.Playing, approvedGame.Phase);
         Assert.Null(approvedGame.LastResult);
+    }
+
+    [Fact]
+    public void Asking_to_go_out_is_only_offered_right_after_drawing_and_when_the_player_can_go_out()
+    {
+        var melded = PreparedGoOutGame();
+        Assert.False(melded.CanAskToGoOut(0));
+        SetUpGoOut(melded, out var error);
+        Assert.True(melded.CanGoOutThisTurn(0));
+        Assert.False(melded.CanAskToGoOut(0));
+        Assert.False(melded.TryAskToGoOut(0, out error));
+        Assert.Equal("You cannot ask to go out now", error);
+
+        var noCanasta = PreparedGame(
+            ["A♣#1", "A♦#1", "A♥#1", "K♣#1", "K♦#1", "K♥#1", "Q♣#1", "Q♦#1", "Q♥#1", "J♣#1", "J♦#1"],
+            "J♥#1");
+        Assert.True(noCanasta.TryDraw(0, out error), error);
+        Assert.False(noCanasta.CanGoOutThisTurn(0));
+        Assert.False(noCanasta.CanAskToGoOut(0));
+        Assert.False(noCanasta.TryAskToGoOut(0, out error));
+        Assert.Equal("You cannot ask to go out now", error);
+
+        var leftOver = PreparedGame(
+            ["A♣#1", "A♦#1", "A♥#1", "A♠#1", "A♣#2", "A♦#2", "K♣#1", "K♦#1", "Q♥#1", "J♣#1", "9♣#1"],
+            "A♥#2");
+        Assert.True(leftOver.TryDraw(0, out error), error);
+        Assert.False(leftOver.CanAskToGoOut(0));
+
+        var withWilds = PreparedGame(
+            ["A♣#1", "A♦#1", "A♥#1", "A♠#1", "A♣#2", "2♣#1", "K♣#1", "K♦#1", "K♥#1", "JOKER#1", "9♣#1"],
+            "2♦#1");
+        Assert.True(withWilds.TryDraw(0, out error), error);
+        Assert.True(withWilds.CanAskToGoOut(0));
+    }
+
+    [Fact]
+    public void Asking_to_go_out_is_offered_after_melding_the_top_card_of_the_pile()
+    {
+        var game = PreparedGameWithDiscard("7♣#1",
+            ["7♠#1", "7♥#1", "7♦#1", "A♣#1", "A♦#1", "A♥#1", "A♠#1", "A♣#2", "A♦#2", "A♥#2", "K♣#1"]);
+        Assert.True(game.TryTakeDiscard(0, out var error), error);
+        Assert.True(game.TryMeldMultiple(0, game.Hand(0).Where(card => card.Card.Rank is 7 or Card.Ace).ToArray(), null, out error), error);
+
+        Assert.False(game.IsTakingDiscard);
+        Assert.True(game.CanAskToGoOut(0));
+        Assert.True(game.TryAskToGoOut(0, out error), error);
+        Assert.True(game.TryAnswerGoOut(2, approve: true, out error), error);
+        Assert.True(game.TryDiscard(0, game.Hand(0).Single(), out error), error);
+        Assert.Equal(CanastaPhase.RoundOver, game.Phase);
     }
 
     [Fact]

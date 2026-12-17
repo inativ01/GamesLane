@@ -69,6 +69,7 @@ public partial class CanastaGame
     private bool _discardFrozen;
     private bool _goOutAskedThisTurn;
     private bool _goOutApprovedThisTurn;
+    private bool _meldedSinceDrawing;
     private bool _tookDiscardThisTurn;
     private readonly List<CanastaCard> _pickupCards = [];
     private readonly List<CanastaCard> _pickupUndoHand = [];
@@ -150,7 +151,8 @@ public partial class CanastaGame
 
     public bool CanAskToGoOut(int player) =>
         Players == 4 && Phase == CanastaPhase.Playing && player == Turn && _hasDrawn && !IsTakingDiscard
-        && !(IsModern ? _goOutAskedThisHand : _goOutAskedThisTurn) && GoOutRequest is null && !HasRedThree(player);
+        && !(IsModern ? _goOutAskedThisHand : _goOutAskedThisTurn) && GoOutRequest is null && !HasRedThree(player)
+        && !_meldedSinceDrawing && CanGoOutThisTurn(player);
 
     public bool CanPlayRedThree(int player) =>
         Phase == CanastaPhase.Playing && player == Turn && GoOutRequest?.Player != player && HasRedThree(player);
@@ -389,6 +391,7 @@ public partial class CanastaGame
         _discardFrozen = _pickupUndoFrozen;
         _hasDrawn = false;
         _meldedThisTurn[player] = false;
+        _meldedSinceDrawing = false;
         _tookDiscardThisTurn = false;
         ClearPickup();
         LastAction = new CanastaAction(player, CanastaActionKind.UndidTakingDiscard);
@@ -472,6 +475,12 @@ public partial class CanastaGame
         if (IsModern ? _goOutAskedThisHand : _goOutAskedThisTurn)
         {
             error = IsModern ? "You already asked your partner this hand" : "You already asked your partner this turn";
+            return false;
+        }
+
+        if (_meldedSinceDrawing || !CanGoOutThisTurn(player))
+        {
+            error = "You cannot ask to go out now";
             return false;
         }
 
@@ -754,7 +763,7 @@ public partial class CanastaGame
         + ((meld?.Cards.Count ?? 0) < 7 && (meld?.Cards.Count ?? 0) + added >= 7 ? 1 : 0);
 
     private bool CanDiscardLast(int player, int canastasAfter) =>
-        canastasAfter >= CanastasNeeded && (IsModern ? !_goOutAskedThisTurn || _goOutApprovedThisTurn : Players == 2 || _goOutApprovedThisTurn);
+        canastasAfter >= CanastasNeeded && (!_goOutAskedThisTurn || _goOutApprovedThisTurn);
 
     private static string? MeldError(int rank, IReadOnlyList<CanastaCard> cards, CanastaMeld? meld)
     {
@@ -772,6 +781,7 @@ public partial class CanastaGame
     // joins the hand once its top card is melded.
     private void CompleteMeld(int player, int team, IReadOnlyList<CanastaCard> cards)
     {
+        _meldedSinceDrawing |= _pickupTop is not { } pickupTop || !cards.Contains(pickupTop);
         foreach (var card in cards)
         {
             _hands[player].Remove(card);
@@ -815,6 +825,12 @@ public partial class CanastaGame
         if (IsTakingDiscard)
         {
             error = TakingDiscardError;
+            return false;
+        }
+
+        if (_goOutApprovedThisTurn && _hands[player].Count > 1 && CanGoOutThisTurn(player))
+        {
+            error = "Your partner said yes, so go out this turn";
             return false;
         }
 
@@ -901,9 +917,7 @@ public partial class CanastaGame
 
     private bool HasGoOutPermission(int player, out string? error)
     {
-        error = IsModern && !_goOutAskedThisTurn || Players == 2 || _goOutApprovedThisTurn ? null
-            : _goOutAskedThisTurn ? "Your partner did not approve going out"
-            : "Ask your partner before going out";
+        error = !_goOutAskedThisTurn || _goOutApprovedThisTurn ? null : "Your partner did not approve going out";
         return error is null;
     }
 
@@ -930,6 +944,7 @@ public partial class CanastaGame
         _goOutAskedThisTurn = false;
         _goOutAskedThisHand = false;
         _goOutApprovedThisTurn = false;
+        _meldedSinceDrawing = false;
         _special = null;
         TurnCardDrawn = false;
         GoOutRequest = null;
@@ -977,6 +992,7 @@ public partial class CanastaGame
         _tookDiscardThisTurn = false;
         _goOutAskedThisTurn = false;
         _goOutApprovedThisTurn = false;
+        _meldedSinceDrawing = false;
         GoOutRequest = null;
     }
 

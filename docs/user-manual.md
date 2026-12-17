@@ -217,7 +217,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Canasta
 
-- Choose the rules in the game options: **Classic (Traditional) Canasta** (2 players, or 4 in partnerships, to a target of 3,000, 5,000 or 7,000 points) or **Modern American Canasta** (4 players in partnerships, to 8,500 points).
+- Choose the rules in the game options: **Classic (Traditional) Canasta** (2 players, or 4 in partnerships, to 5,000 points) or **Modern American Canasta** (4 players in partnerships, to 8,500 points).
 - Your hand is grouped and sorted by rank: jokers, twos, then 3s through aces. Selecting a non-wild card selects all cards of that rank; you can select multiple ranks. Wild cards are selected one at a time.
 - On your turn, red threes (all threes in Modern American) are selected for you. Replace them before continuing; any drawn as replacements are replaced too, while the stock lasts. In Modern American, a team that has not melded may keep one three in hand; **Replace red threes** lays it down whenever you choose.
 - At the start of your turn, tap the stock or the discard pile to draw. Then select cards to meld and discard one card to end your turn (select it, then press **Discard selected card** or tap the discard pile). Your cards can be selected only after you draw, except red threes to replace.
@@ -478,7 +478,8 @@ The rules follow [Pagat's descriptions](https://pagat.com/rummy/canasta.html), w
 - The game uses two standard decks and four jokers. In a four-player game, partners sit opposite each other.
 - **Melds:** make groups of cards of the same rank from 4 to ace, with at least two natural cards. Twos and jokers are wild. A canasta is a meld of seven cards; natural canastas score more than mixed ones.
 - **A turn:** draw a card from the stock, or take the discard pile when your cards allow it, make any melds, then discard one card. Before your team has melded, its first meld must reach a minimum of card points that rises with its score.
-- **Going out:** your team needs completed canastas, and in a partnership game you can ask your partner first. You cannot meld down to a single card unless you can go out.
+- **Going out:** your team needs completed canastas. You cannot meld down to a single card unless you can go out.
+- **Asking your partner:** in a partnership game, when you can go out this turn, you may ask your partner first, right after drawing or taking the discard pile (before any other meld). Asking is optional, and the answer binds: if they say yes, you must go out this turn; if they say no, you cannot go out that turn.
 - **Scoring:** jokers are worth 50, aces and twos 20, eights through kings 10, and fours through sevens 5. Add the melded cards and the bonuses, then subtract the cards left in hand. The first team to reach the target wins; if the teams are tied, play on.
 
 **Classic (Traditional) Canasta**
@@ -487,7 +488,7 @@ The rules follow [Pagat's descriptions](https://pagat.com/rummy/canasta.html), w
 - A meld has at most three wild cards, so a canasta has at least four natural cards. The first meld must reach 15 (a team below zero), 50, 90 or 120 points as the team's score rises, and the pile's top card can count toward it.
 - **The pile:** take it when its top card can go into a meld: onto a meld of your team, or with two natural cards, or a natural and a wild card, of its rank from your hand. When the pile is frozen, or your team has not melded, two natural cards are needed. Wild cards and black threes cannot be taken.
 - **Threes:** red threes score 100 each for a team that has melded (all four 800), or the same penalty if it has not, and are replaced from the stock. Black threes can only be melded when going out.
-- **Going out:** one canasta for four players, two for two players. In a partnership game, ask your partner and wait for approval before going out. Going out scores 100 points, or 200 when concealed. Natural canastas score 500 and mixed canastas 300. The target is 3,000, 5,000 or 7,000 points.
+- **Going out:** one canasta for four players, two for two players. You can ask your partner once per turn. Going out scores 100 points, or 200 when concealed. Natural canastas score 500 and mixed canastas 300. The target is 5,000 points.
 
 **Modern American Canasta** (4 players only)
 
@@ -497,7 +498,7 @@ The rules follow [Pagat's descriptions](https://pagat.com/rummy/canasta.html), w
 - **The pile:** you need a natural pair of its top card's rank in your hand, and your team must have melded. You cannot take it when the team's meld of that rank already has five or more cards. There is no frozen pile.
 - **Threes:** all threes are laid down and replaced, and never discarded. A team that has not melded may keep one three. They score 100, 300, 500 or 1,000 for one to four threes: a penalty with no canasta, nothing with one canasta, a bonus with two or more. A three drawn as the last card of the stock ends the hand.
 - **Discarding:** a wild card can only be the last card you discard when going out. When the pile is empty, you cannot discard an ace, a seven or a card of a closed rank while you hold other cards.
-- **Going out:** two canastas, with a final discard; you cannot go out by melding your whole hand. You can ask your partner once per hand: if they say no, you cannot go out that turn. Going out scores 100 points, and there is no concealed bonus.
+- **Going out:** two canastas, with a final discard; you cannot go out by melding your whole hand. You can ask your partner once per hand. Going out scores 100 points, and there is no concealed bonus.
 - **Special hands:** a team that has not melded can go out at once with a straight (one card of each rank and a joker, 3,000 points), seven pairs (2,500, or 2,000 with twos, sevens and aces) or garbage (two sets of four and two of three cards, 2,000). The other team scores normally.
 - **Scoring:** canastas score 500 (natural), 300 (mixed), 2,500 (natural aces or sevens), 3,000 (seven twos), 2,500 (four jokers and three twos) or 2,000 (other wild canastas). Melded cards count for a team with a canasta and against one without. Incomplete aces, sevens (pure) or wild melds cost 2,500 (2,000 for wild cards), and three or more aces or sevens left in one hand cost 1,500. The target is 8,500 points.
 
