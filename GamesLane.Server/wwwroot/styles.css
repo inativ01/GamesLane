@@ -8105,7 +8105,7 @@ html.tv-display .tv-players :is(.rp-table-head, .score-facts, .tv-title) {
     position: static;
     margin: 0 0 0.5em;
     color: #fff;
-    font-size: 1em;
+    font-size: 17px;
     font-weight: 700;
     text-align: start;
 }

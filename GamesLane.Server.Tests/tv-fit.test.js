@@ -153,6 +153,10 @@ test("a TV's bubbles are as large as fit their panel, up to a limit", () => {
     assert.equal(panels(400, 32, 100).bubble, 12.5);
 });
 
+test("on a TV the title of the players' panel keeps the Apple TV's size, whatever the bubbles' size", () => {
+    assert.match(read("styles.css"), /\.tv-players :is\(\.rp-table-head, \.score-facts, \.tv-title\)\s*\{[^}]*font-size: 17px;/);
+});
+
 test("what a TV's game panel cannot hold shrinks until it can", () => {
     assert.equal(panels(400, 8, 400).zoom, 1);
     const { zoom } = panels(400, 8, 500);
