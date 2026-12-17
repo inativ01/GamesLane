@@ -486,7 +486,7 @@ function showScoreboard(game, state, view) {
 // to under it.
 function fitBoard() {
     const board = document.querySelector("#bg-board .bg-svg");
-    if (!board || $("game-screen").hidden) return;
+    if (tvDisplay || !board || $("game-screen").hidden) return;
     board.style.maxHeight = "none";
     $("bg-board").style.width = "";
     if (landscapeScreen.matches) {
@@ -509,6 +509,8 @@ function fitBoard() {
 }
 
 let current = null;
+
+if (tvDisplay) setUpTvScorePanels($("bg-board"), $("bg-message"));
 
 const backgammon = startSessionPage("Backgammon", (game, state, view) => {
     noticeRoll(game);

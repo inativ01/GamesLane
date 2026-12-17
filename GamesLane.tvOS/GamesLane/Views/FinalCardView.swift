@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// Final Card as observers see it on the page on a TV (final-card.js): in the status line, the color to play and the
-/// direction of play; on the felt, the hand's number at the top, at the screen's start, the draw pile and the open pile
-/// with the players (the player to play outlined) at the start of the screen, in Hebrew at its end, and what the last
-/// action did. The players are there with their cards and points, so there is no table of them.
+/// direction of play; the players in their panel under the hand's number, with their cards and points (the player to
+/// play outlined); and beside it the draw pile, the open pile and what the last action did.
 struct FinalCardView: View {
     static let colors: [String: (Color, Color)] = [
         "Red": (Color(hex: 0xD62828), .white), "Yellow": (Color(hex: 0xE5A400), Theme.ink),
@@ -21,9 +20,15 @@ struct FinalCardView: View {
         let finalCard = FinalCardTexts(game: game, state: state, texts: texts)
         GameScreen(state: state, texts: texts, server: server, status: Self.richText(StatusText.clean(finalCard.status)),
                    contentFillsAvailableHeight: true) {
-            ViewThatFits {
-                ForEach(Self.sizes, id: \.self) { size in
-                    table(finalCard, cardSize: size)
+            TVPanels(head: texts.t("Hand {n}", ["n": game.handNumber])) {
+                ForEach(game.players, id: \.seat) { bubble(finalCard, $0) }
+            } board: {
+                ViewThatFits(in: .vertical) {
+                    ForEach(Self.sizes, id: \.self) { size in
+                        table(finalCard, cardSize: size)
+                    }
+                    // What does not fit even with the smallest cards is scaled down.
+                    ScaledToFit { table(finalCard, cardSize: Self.sizes[Self.sizes.count - 1]) }
                 }
             }
             .animation(.easeInOut(duration: 0.3), value: game)
@@ -33,29 +38,14 @@ struct FinalCardView: View {
     }
 
     private func table(_ finalCard: FinalCardTexts, cardSize: CGFloat) -> some View {
-        let rtl = texts.isRightToLeft
-        let sides = finalCard.sides
-        return VStack(spacing: 18) {
-            PlayersBesidePiles(rtl: rtl) {
-                piles(finalCard, cardSize: cardSize)
-            } start: {
-                ForEach(sides.start, id: \.seat) { pill(finalCard, $0) }
-            } end: {
-                ForEach(sides.end, id: \.seat) { pill(finalCard, $0) }
-            }
-            .frame(maxHeight: .infinity)
+        VStack(spacing: 18) {
+            piles(finalCard, cardSize: cardSize)
+                .frame(maxHeight: .infinity)
             if !finalCard.message.isEmpty {
                 Self.richText(finalCard.message).font(.system(size: 30, weight: .semibold)).foregroundStyle(Color.feltInk)
                     .multilineTextAlignment(.center)
             }
         }
-        .frame(maxWidth: .infinity)
-        .overlay(alignment: .topLeading) {
-            Text(texts.t("Hand {n}", ["n": game.handNumber]))
-                .font(.system(size: 34, weight: .bold)).foregroundStyle(Color.feltInk)
-        }
-        .felt()
-        .frame(maxHeight: .infinity)
     }
 
     /// A text with its marked colors and cards (see `FinalCardTexts.parts`) as labels in their color.
@@ -111,15 +101,20 @@ struct FinalCardView: View {
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    // A player beside the piles: icon and name, 🛡 while protected, the cards they hold (their place once finished in a
+    // A player in their panel: icon and name, 🛡 while protected, the cards they hold (their place once finished in a
     // pyramid) and, when playing for points, their points.
-    private func pill(_ finalCard: FinalCardTexts, _ player: FinalCardState.Player) -> some View {
-        TVPlayerPill(state: state, seat: player.seat, fallback: finalCard.name(player.seat), texts: texts, server: server,
-                     cards: player.finished.map { "🏁 \($0)" } ?? texts.cards("{n} cards", player.cardCount, ["n": player.cardCount]),
-                     points: game.end == "Score" ? texts.t("{n} points", ["n": player.score]) : nil,
-                     turn: game.phase == "Playing" && game.turn == player.seat) {
+    private func bubble(_ finalCard: FinalCardTexts, _ player: FinalCardState.Player) -> some View {
+        PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat, stacked: true) {
+            SeatLabel(seat: state.seat(player.seat), fallback: finalCard.name(player.seat), texts: texts, server: server, size: 36)
             if player.protected {
                 Text("🛡")
+            }
+        } middle: {
+            Text(player.finished.map { "🏁 \($0)" } ?? texts.cards("{n} cards", player.cardCount, ["n": player.cardCount]))
+                .foregroundStyle(Theme.muted)
+        } end: {
+            if game.end == "Score" {
+                Text(texts.t("{n} points", ["n": player.score])).bold()
             }
         }
     }

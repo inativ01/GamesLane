@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// A game's screen on the TV, as its page shows it on a TV (`?display=tv`): the shared top bar, the status bar with
-/// `extra` after the status and the `scores` row under it (for the games whose page shows its scores there), and
+/// `extra` after the status, and
 /// `content` (`width` wide) scaled down to fit the room left.
-struct GameScreen<Extra: View, Scores: View, Content: View>: View {
+struct GameScreen<Extra: View, Content: View>: View {
     static var width: CGFloat { 1860 }
     /// The gap between a column at the screen's start and the rest, and the column's width: a quarter of the screen's
     /// (`.rp-table` of the trick-taking games in styles.css, on a TV).
@@ -15,7 +15,6 @@ struct GameScreen<Extra: View, Scores: View, Content: View>: View {
     let server: URL
     let status: Text
     @ViewBuilder let extra: Extra
-    @ViewBuilder let scores: Scores
     @ViewBuilder let content: Content
     var contentFillsAvailableHeight = false
 
@@ -23,7 +22,7 @@ struct GameScreen<Extra: View, Scores: View, Content: View>: View {
         ZStack {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 20) {
-                ScreenTop(state: state, texts: texts, server: server, status: status, extra: { extra }, scores: { scores })
+                ScreenTop(state: state, texts: texts, server: server, status: status, extra: { extra })
                 FitToScreen(fillsAvailableHeight: contentFillsAvailableHeight) {
                     content.frame(width: Self.width)
                 }
@@ -35,53 +34,44 @@ struct GameScreen<Extra: View, Scores: View, Content: View>: View {
     }
 }
 
-extension GameScreen where Extra == EmptyView, Scores == EmptyView {
-    init(state: SessionState, texts: Texts, server: URL, status: Text, contentFillsAvailableHeight: Bool = false,
-         @ViewBuilder content: () -> Content) {
-        self.init(state: state, texts: texts, server: server, status: status, extra: { EmptyView() }, scores: { EmptyView() },
-                  content: content, contentFillsAvailableHeight: contentFillsAvailableHeight)
-    }
-}
-
-extension GameScreen where Scores == EmptyView {
-    init(state: SessionState, texts: Texts, server: URL, status: Text, contentFillsAvailableHeight: Bool = false,
-         @ViewBuilder content: () -> Content, @ViewBuilder extra: () -> Extra) {
-        self.init(state: state, texts: texts, server: server, status: status, extra: extra, scores: { EmptyView() },
-                  content: content, contentFillsAvailableHeight: contentFillsAvailableHeight)
-    }
-}
-
 extension GameScreen where Extra == EmptyView {
     init(state: SessionState, texts: Texts, server: URL, status: Text, contentFillsAvailableHeight: Bool = false,
-         @ViewBuilder scores: () -> Scores, @ViewBuilder content: () -> Content) {
-        self.init(state: state, texts: texts, server: server, status: status, extra: { EmptyView() }, scores: scores,
-                  content: content, contentFillsAvailableHeight: contentFillsAvailableHeight)
+         @ViewBuilder content: () -> Content) {
+        self.init(state: state, texts: texts, server: server, status: status, extra: { EmptyView() }, content: content,
+                  contentFillsAvailableHeight: contentFillsAvailableHeight)
+    }
+}
+
+extension GameScreen {
+    init(state: SessionState, texts: Texts, server: URL, status: Text, contentFillsAvailableHeight: Bool = false,
+         @ViewBuilder content: () -> Content, @ViewBuilder extra: () -> Extra) {
+        self.init(state: state, texts: texts, server: server, status: status, extra: extra, content: content,
+                  contentFillsAvailableHeight: contentFillsAvailableHeight)
     }
 }
 
 /// The top of every game screen, as the page's sticky top on a TV (`.masthead`): the top bar and the status bar, with
 /// a shadow under them.
-struct ScreenTop<Extra: View, Scores: View>: View {
+struct ScreenTop<Extra: View>: View {
     let state: SessionState
     let texts: Texts
     let server: URL
     let status: Text
     @ViewBuilder let extra: Extra
-    @ViewBuilder let scores: Scores
 
     var body: some View {
         VStack(spacing: 0) {
             GameHeader(state: state, texts: texts, server: server)
-            StatusBar(status: status, extra: { extra }, scores: { scores })
+            StatusBar(status: status, extra: { extra })
         }
         .compositingGroup()
         .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
     }
 }
 
-extension ScreenTop where Extra == EmptyView, Scores == EmptyView {
+extension ScreenTop where Extra == EmptyView {
     init(state: SessionState, texts: Texts, server: URL, status: Text) {
-        self.init(state: state, texts: texts, server: server, status: status, extra: { EmptyView() }, scores: { EmptyView() })
+        self.init(state: state, texts: texts, server: server, status: status, extra: { EmptyView() })
     }
 }
 
@@ -191,35 +181,6 @@ extension TVPlayerPill where Tags == EmptyView {
     }
 }
 
-/// The piles with the players' blocks in a column on each side (`tvPlayerSides` in common.js): all the players in the
-/// column at the start of the screen (its end in Hebrew) or, when there are too many, the second half in the other
-/// column, next to the piles. Every column's blocks are at its start.
-struct PlayersBesidePiles<Piles: View, Start: View, End: View>: View {
-    let rtl: Bool
-    @ViewBuilder let piles: Piles
-    @ViewBuilder let start: Start
-    @ViewBuilder let end: End
-
-    var body: some View {
-        HStack(spacing: 30) {
-            if rtl {
-                column(end)
-                piles
-                column(start)
-            } else {
-                column(start)
-                piles
-                column(end)
-            }
-        }
-        .environment(\.layoutDirection, .leftToRight)
-    }
-
-    private func column(_ content: some View) -> some View {
-        VStack(spacing: 10) { content }.frame(maxWidth: .infinity, alignment: rtl ? .trailing : .leading)
-    }
-}
-
 /// A line of the players' table (`.rp-players li` in styles.css): `start` (the player and their tags) and `end` (e.g.
 /// cards left and points) at equal widths, with `middle` (e.g. their last call) between them; the player to play is
 /// outlined in gold, and a player out of the game faded.
@@ -269,29 +230,82 @@ extension PlayerRow where Middle == EmptyView {
     }
 }
 
-/// The players' table under a card game (`.rp-table` in styles.css): its head (e.g. the round) and a line per player,
-/// in two columns when there are more than four.
-struct PlayersTable<Rows: View>: View {
-    let head: String
-    let count: Int
-    /// The rows on a line: two for more than four rows, unless the page says otherwise.
-    var columns: Int? = nil
-    @ViewBuilder let rows: Rows
+/// A TV's game screen under the status bar: the players in a panel of green felt at its start, and the game in another
+/// beside it, both down to the bottom of the screen.
+struct TVPanels<Players: View, Board: View>: View {
+    var head: String? = nil
+    @ViewBuilder let players: Players
+    @ViewBuilder let board: Board
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 13) {
-            Text(head).font(.system(size: 29, weight: .bold))
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: columns ?? (count > 4 ? 2 : 1)), spacing: 10) {
-                rows
-            }
+        HStack(spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
+            PlayersPanel(head: head) { players }
+            board.frame(maxWidth: .infinity, maxHeight: .infinity).felt()
         }
-        .felt(horizontal: 19, vertical: 16)
+        .padding(.bottom, 24)
     }
 }
 
-/// A player's chip in the score row (`showScores` in common.js, `.score-chip` in styles.css): what comes before the name
-/// (e.g. a mark, in bold), the icon and name, the score and an extra (e.g. a pip count); the seat to act is outlined.
-/// In the status bar the chip is see-through white; beside a board (`main .score-chip`) it is in the soft surface color.
+/// The players' panel (`.tv-players` in styles.css): `head` (e.g. the round) over a bubble per player, the bubbles as
+/// large, up to a limit, as all of them fit the panel with no name cut short.
+struct PlayersPanel<Rows: View>: View {
+    var head: String? = nil
+    @ViewBuilder let rows: Rows
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if let head {
+                Text(head).font(.system(size: 34, weight: .bold))
+            }
+            ScaledToFit(largest: 1.3) {
+                VStack(spacing: 12) { rows }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .felt(horizontal: 19, vertical: 16)
+        .frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
+    }
+}
+
+/// Its content at the largest scale, up to `largest`, at which it fits the room offered.
+struct ScaledToFit<Content: View>: View {
+    var largest: CGFloat = 1
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ViewThatFits {
+            ForEach(Array(stride(from: largest, through: 0.4, by: -0.05)), id: \.self) { scale in
+                ScaledLayout(scale: scale) {
+                    content.scaleEffect(scale, anchor: .topLeading)
+                }
+            }
+        }
+    }
+}
+
+/// Lays its view out in 1 / `scale` of the room, to be drawn at `scale` (`ScaledToFit`).
+private struct ScaledLayout: Layout {
+    let scale: CGFloat
+
+    private func unscaled(_ proposal: ProposedViewSize) -> ProposedViewSize {
+        ProposedViewSize(width: proposal.width.map { $0 / scale }, height: proposal.height.map { $0 / scale })
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews[0].sizeThatFits(unscaled(proposal))
+        return CGSize(width: size.width * scale, height: size.height * scale)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(at: bounds.origin, anchor: .topLeading,
+                          proposal: unscaled(ProposedViewSize(width: bounds.width, height: bounds.height)))
+    }
+}
+
+/// A player's bubble in a game that keeps a score (`showScores` in common.js, `.score-chip` in styles.css): what comes
+/// before the name (e.g. a mark, in bold), the icon and name, and on a second line the score and an extra (e.g. a pip
+/// count); the seat to act is outlined.
 struct ScoreChip<Before: View>: View {
     let state: SessionState
     let seat: Int
@@ -301,55 +315,22 @@ struct ScoreChip<Before: View>: View {
     let score: Int
     var extra: String? = nil
     var acting = false
-    var inStatusBar = false
-    /// Whether the chip is as wide as the score column it is in (`main .score-row`), its content at the start.
-    var fillsWidth = false
     @ViewBuilder let before: Before
 
     var body: some View {
-        HStack(spacing: 11) {
+        PlayerRow(turn: acting, stacked: true) {
             before.font(.system(size: 29, weight: .heavy))
             SeatLabel(seat: state.seat(seat), fallback: fallback, texts: texts, server: server, size: 34)
+        } middle: {
             Text(String(score)).font(.system(size: 34, weight: .bold).monospacedDigit())
+        } end: {
             if let extra {
                 Text(extra).font(.system(size: 26)).foregroundStyle(Theme.muted)
             }
         }
-        .font(.system(size: 29))
-        .lineLimit(1)
-        .foregroundStyle(Theme.ink)
-        .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: .leading)
-        .padding(.horizontal, 19)
-        .padding(.vertical, 3)
-        .background(inStatusBar ? Theme.scoreChip : Theme.surfaceSoft, in: Capsule())
-        .overlay(Capsule().strokeBorder(acting ? Theme.primary : .clear, lineWidth: 4))
     }
 }
 
-/// A board or the dice centred in the room beside a column at the screen's end with the players' score chips (as
-/// `placeScores` in common.js on a landscape screen) and `facts` under them.
-struct BesideScores<Main: View, Chips: View, Facts: View>: View {
-    @ViewBuilder let main: Main
-    @ViewBuilder let chips: Chips
-    @ViewBuilder let facts: Facts
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            main.frame(maxWidth: .infinity)
-            VStack(spacing: 8) {
-                chips
-                facts
-                    .font(.system(size: 32, weight: .semibold))
-                    .foregroundStyle(Theme.muted)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 8)
-            }
-            .fixedSize(horizontal: true, vertical: false)
-        }
-    }
-}
-
-/// A die's face showing `value` (1 to 6) as dots on a 3 by 3 grid, or a blank face for 0, in a rounded square of `size`.
 struct DieFace: View {
     static let pips: [Int: [(Int, Int)]] = [
         1: [(1, 1)], 2: [(0, 0), (2, 2)], 3: [(0, 0), (1, 1), (2, 2)], 4: [(0, 0), (2, 0), (0, 2), (2, 2)],

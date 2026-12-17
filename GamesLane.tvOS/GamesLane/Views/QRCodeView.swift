@@ -51,8 +51,8 @@ struct SessionCodeView: View {
                     .foregroundStyle(Theme.gold)
                     .lineLimit(1)
                     .fixedSize()
+                    .environment(\.layoutDirection, .leftToRight)
             }
-            .environment(\.layoutDirection, .leftToRight)
             .layoutPriority(1)
         }
     }

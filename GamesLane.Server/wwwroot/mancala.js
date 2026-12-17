@@ -177,7 +177,8 @@ function fitBoardOrientation() {
     const availableWidth = main.clientWidth - pixels(mainStyle.paddingLeft) - pixels(mainStyle.paddingRight);
     const actions = main.querySelector(".game-actions");
     const options = main.querySelector(".game-options");
-    const reservedHeight = [actions, options].reduce((total, element) => {
+    const names = main.querySelector(".mancala-tv-names");
+    const reservedHeight = [actions, options, ...(names ? [names] : [])].reduce((total, element) => {
         const style = getComputedStyle(element);
         return total + (style.display === "none" ? 0 : element.getBoundingClientRect().height + pixels(style.marginTop) + pixels(style.marginBottom));
     }, 0);
@@ -270,12 +271,20 @@ function renderMancala(game, state, view) {
         $("status").textContent = `⏳ ${t("Waiting for {name}", { name })}`;
     }
 
-    showScores(state, view, [], [0, 1].map(seat => ({
-        seat,
-        before: el("span", "score-mark", playerLabels[seat]),
-        score: game.bowls[seat === 0 ? 6 : 13],
-        acting: !game.isDraw && game.winner === null && game.currentTurn === seat,
-    })));
+    if (tvDisplay) {
+        // Each name on its player's store's side.
+        document.querySelector(".mancala-tv-names").replaceChildren(...[1, 0].map((seat) => {
+            const info = state.seats[seat];
+            return el("span", "mancala-tv-name", ...(info ? [iconElement(info.icon)] : []), el("bdi", null, info?.name ?? playerLabels[seat]));
+        }));
+    } else {
+        showScores(state, view, [], [0, 1].map(seat => ({
+            seat,
+            before: el("span", "score-mark", playerLabels[seat]),
+            score: game.bowls[seat === 0 ? 6 : 13],
+            acting: !game.isDraw && game.winner === null && game.currentTurn === seat,
+        })));
+    }
 }
 
 for (let seat = 0; seat < 2; seat++) {
@@ -297,6 +306,8 @@ for (let seat = 0; seat < 2; seat++) {
     }
     row.append(...(seat === 0 ? pitCells[seat] : [...pitCells[seat]].reverse()));
 }
+
+if (tvDisplay) document.querySelector(".mancala-board-area").after(el("div", "mancala-tv-names"));
 
 addFitter(fitBoardOrientation);
 

@@ -14,8 +14,6 @@ enum Theme {
     static let red = Color(hex: 0xA8321F)
     static let green = Color(hex: 0x2F7D45)
     static let statusInk = Color(hex: 0x4A4540)
-    /// A score chip's background in the status bar (`--score-chip`).
-    static let scoreChip = Color.white.opacity(0.55)
 }
 
 extension Color {
@@ -100,12 +98,12 @@ struct GameHeader: View {
                     .clipShape(RoundedRectangle(cornerRadius: 28))
                     .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(.white.opacity(0.15), lineWidth: 2))
             }
-            Text(texts.t(Games.names[state.gameType] ?? state.gameType))
-                .font(.system(size: 128, weight: .heavy))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            SessionCodeView(state: state, server: server)
+            // The largest size at which the name and the code fit, down to half; then the name is cut short.
+            ViewThatFits(in: .horizontal) {
+                ForEach(Array(stride(from: CGFloat(128), through: 64, by: -4)), id: \.self) { size in
+                    title(size)
+                }
+            }
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 24)
@@ -113,11 +111,20 @@ struct GameHeader: View {
         .frame(maxWidth: .infinity)
         .background(LinearGradient(colors: [Color(hex: 0x0D0C0B), Color(hex: 0x3A1A10)], startPoint: .topLeading, endPoint: .bottomTrailing))
     }
+
+    private func title(_ size: CGFloat) -> some View {
+        HStack(spacing: 19) {
+            Text(texts.t(Games.names[state.gameType] ?? state.gameType))
+                .font(.system(size: size, weight: .heavy))
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            SessionCodeView(state: state, server: server, textSize: size)
+        }
+    }
 }
 
 /// The page's status bar under the top bar (`.status-bar` in styles.css): `status` in the middle (and `extra`, when
-/// there is one, at the end), and under them, when there is one, the score row (`.score-row`) after a faint line, on a
-/// grey band across the screen.
+/// there is one, at the end), on a grey band across the screen.
 enum StatusText {
     /// A status as the page's status bar shows it: without the 👉 and ⏳ that the bar's color stands for.
     static func clean(_ status: String) -> String {
@@ -126,32 +133,25 @@ enum StatusText {
     }
 }
 
-struct StatusBar<Extra: View, Scores: View>: View {
+struct StatusBar<Extra: View>: View {
     let status: Text
     @ViewBuilder let extra: Extra
-    @ViewBuilder let scores: Scores
 
     var body: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 16) {
-                if !(extra is EmptyView) {
-                    Spacer(minLength: 0)
-                }
-                status
-                    .font(.system(size: 32, weight: .bold))
-                    .foregroundStyle(Theme.statusInk)
-                    .multilineTextAlignment(.center)
-                if !(extra is EmptyView) {
-                    Spacer(minLength: 0)
-                    extra
-                }
+        HStack(spacing: 16) {
+            if !(extra is EmptyView) {
+                Spacer(minLength: 0)
             }
-            .frame(minHeight: 45)
-            if !(scores is EmptyView) {
-                Rectangle().fill(.black.opacity(0.08)).frame(height: 2)
-                HStack(spacing: 16) { scores }
+            status
+                .font(.system(size: 32, weight: .bold))
+                .foregroundStyle(Theme.statusInk)
+                .multilineTextAlignment(.center)
+            if !(extra is EmptyView) {
+                Spacer(minLength: 0)
+                extra
             }
         }
+        .frame(minHeight: 45)
         .padding(.horizontal, 24)
         .padding(.top, 8)
         .padding(.bottom, 6)

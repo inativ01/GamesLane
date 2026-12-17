@@ -262,7 +262,8 @@ function setColumns(widths) {
 function fitPlay() {
     if ($("game-screen").hidden) return;
     const play = $("yz-play");
-    const fits = () => play.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4;
+    // On a TV the dice and the scorecard are in a panel of their own, and must fit in it.
+    const fits = () => tvDisplay ? play.scrollHeight <= play.clientHeight + 1 : play.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4;
     let low = 9;
     let high = 18;
     play.style.fontSize = `${high}px`;
@@ -293,6 +294,12 @@ function fitPlay() {
     const width = (widths) => widths.reduce((sum, w) => sum + w, 0) * (landscape ? 2 : 1) + (landscape ? 0.6 * em : 0);
     let widths = columns(false);
     if (width(widths) > room) widths = columns(true);
+    // Beside a TV's players' column, the scorecard also shrinks until it fits the width.
+    const scale = tvDisplay ? Math.min(1, room / width(widths)) : 1;
+    if (scale < 1) {
+        play.style.fontSize = `${em * scale}px`;
+        widths = widths.map((w) => w * scale);
+    }
     setColumns(widths);
     play.querySelectorAll("th[scope='row']").forEach((th) => {
         th.classList.remove("no-note");
@@ -311,15 +318,19 @@ function noticeScore(game, view) {
     $("yz-sheet").querySelector(`td[data-seat="${last.seat}"][data-box="${last.category}"]`)?.classList.add("scored");
 }
 
+if (tvDisplay) setUpTvPanels(document.querySelector("#game-screen > .rp-table"), $("yz-play"));
+
 const fiveDice = startSessionPage("FiveDice", (game, state, view) => {
     noticeRoll(game);
     const rolling = Date.now() < rollingUntil;
     const canAct = !game.isOver && view.isMe(game.turn);
     current = { game, canAct };
 
-    placeScores($("yz-dice-row"));
-    showScores(state, view, [],
-        game.players.map((player) => ({ seat: player.seat, score: player.total, acting: !game.isOver && player.seat === game.turn })));
+    if (!tvDisplay) {
+        placeScores($("yz-dice-row"));
+        showScores(state, view, [],
+            game.players.map((player) => ({ seat: player.seat, score: player.total, acting: !game.isOver && player.seat === game.turn })));
+    }
     const { status, message } = fiveDiceTexts(game, state, view);
     $("status").textContent = status;
     // Confetti for the winner, and for a player alone at the end of their game.
@@ -348,6 +359,6 @@ $("yz-toggle-table").addEventListener("click", () => {
     fiveDice.refresh();
 });
 addEventListener("resize", () => requestAnimationFrame(() => {
-    placeScores($("yz-dice-row"));
+    if (!tvDisplay) placeScores($("yz-dice-row"));
     fitPlay();
 }));

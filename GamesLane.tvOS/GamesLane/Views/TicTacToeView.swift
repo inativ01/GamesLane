@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Tic-tac-toe as observers see it on the page (tictactoe.js) on a landscape screen: the board, and in a column at the
-/// screen's end the players' scores (the mark to play outlined) and the round and the draws. A new mark pops in.
+/// screen's start the players' scores (the mark to play outlined) and the round and the draws. A new mark pops in.
 struct TicTacToeView: View {
     let game: TicTacToeState
     let state: SessionState
@@ -10,18 +10,16 @@ struct TicTacToeView: View {
 
     var body: some View {
         let ticTacToe = TicTacToeTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(ticTacToe.status))) {
-            BesideScores {
-                board
-            } chips: {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(ticTacToe.status)), contentFillsAvailableHeight: true) {
+            TVPanels(head: ticTacToe.facts) {
                 ForEach(0..<2, id: \.self) { seat in
                     ScoreChip(state: state, seat: seat, fallback: TicTacToeState.marks[seat], texts: texts, server: server,
-                              score: seat < game.scores.count ? game.scores[seat] : 0, acting: ticTacToe.acting == seat, fillsWidth: true) {
+                              score: seat < game.scores.count ? game.scores[seat] : 0, acting: ticTacToe.acting == seat) {
                         Text(TicTacToeState.marks[seat])
                     }
                 }
-            } facts: {
-                Text(ticTacToe.facts)
+            } board: {
+                ScaledToFit { board }
             }
         }
     }

@@ -198,17 +198,10 @@ function canDraw(game, seat) {
 // more, they are split evenly between the right and the left.
 const SIDE_PLAYERS = 5;
 // Where a card flies to or from: the players' table, or on a TV, which has none, the players beside the piles.
-const PLAYERS_LIST = tvDisplay ? "final-card-piles" : "final-card-players";
+const PLAYERS_LIST = tvDisplay ? "tv-players" : "final-card-players";
+if (tvDisplay) setUpTvPillPanel($("tv-corner"), document.querySelector("#game-screen > .rp-top"));
 
 function pileSides(game, state, view) {
-    if (tvDisplay) {
-        return tvPlayerSides(game.players.map((p) => tvPlayerPill(state, view, p.seat, {
-            tags: p.protected ? [el("span", null, "🛡")] : [],
-            cards: p.finished !== null ? `🏁 ${p.finished}` : cardCountText(p.cardCount),
-            points: game.end === "Score" ? t("{n} points", { n: p.score }) : null,
-            turn: game.phase === "Playing" && game.turn === p.seat,
-        })));
-    }
     const items = game.players.filter((p) => !view.isMe(p.seat)).map((p) => {
         const item = el("li", null, seatLabel(state, p.seat, view));
         item.dir = "auto";
@@ -263,9 +256,20 @@ function renderPiles(game, state, view) {
     const open = pile(top, t("Open pile"), cardName(game.topCard));
     open.disabled = true;
     const from = played.at > -Infinity ? seatSpot(view, played.seat, "final-card-hands", PLAYERS_LIST) : null;
-    const [left, right] = pileSides(game, state, view);
-    $("final-card-piles").replaceChildren(left, el("div", "final-card-pile-cards", closed, open), right);
-    fitPileSides();
+    const cards = el("div", "final-card-pile-cards", closed, open);
+    if (tvDisplay) {
+        $("tv-players").replaceChildren(...game.players.map((p) => tvPlayerPill(state, view, p.seat, {
+            tags: p.protected ? [el("span", null, "🛡")] : [],
+            cards: p.finished !== null ? `🏁 ${p.finished}` : cardCountText(p.cardCount),
+            points: game.end === "Score" ? t("{n} points", { n: p.score }) : null,
+            turn: game.phase === "Playing" && game.turn === p.seat,
+        })));
+        $("final-card-piles").replaceChildren(cards);
+    } else {
+        const [left, right] = pileSides(game, state, view);
+        $("final-card-piles").replaceChildren(left, cards, right);
+        fitPileSides();
+    }
     const age = animationAge(played.at, 450);
     if (age !== null) flyFrom(top, from, age);
 }

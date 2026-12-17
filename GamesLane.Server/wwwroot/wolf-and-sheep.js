@@ -118,6 +118,8 @@ for (let index = 0; index < SIZE * SIZE; index++) {
     $("board").appendChild(square);
 }
 
+if (tvDisplay) setUpTvScorePanels($("board"));
+
 const wolfAndSheep = startSessionPage("WolfAndSheep", (game, state, view) => {
     if (lastGameNumber !== state.gameNumber) {
         selected = -1;

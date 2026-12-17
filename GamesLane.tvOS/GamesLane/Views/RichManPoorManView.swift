@@ -13,14 +13,13 @@ struct RichManPoorManView: View {
 
     var body: some View {
         let rich = RichManPoorManTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(rich.status))) {
-            VStack(spacing: 22) {
-                pile(rich)
-                PlayersTable(head: texts.t("Game {n}", ["n": game.gameNumber]), count: game.players.count) {
-                    ForEach(game.players, id: \.seat) { player in
-                        row(rich, player)
-                    }
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(rich.status)), contentFillsAvailableHeight: true) {
+            TVPanels(head: texts.t("Game {n}", ["n": game.gameNumber])) {
+                ForEach(game.players, id: \.seat) { player in
+                    row(rich, player)
                 }
+            } board: {
+                pile(rich)
             }
             .animation(.easeInOut(duration: 0.3), value: game)
         }
@@ -68,14 +67,12 @@ struct RichManPoorManView: View {
                 Text(note).font(.system(size: 28)).foregroundStyle(Color.feltInk)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 280)
-        .felt()
     }
 
     private func row(_ rich: RichManPoorManTexts, _ player: RichManPoorManState.Player) -> some View {
         let glow = glowing.contains(player.seat)
         return PlayerRow(turn: (game.phase == "Playing" && game.turn == player.seat) || glow, faded: !player.isActive,
-                         background: glow ? Color(hex: 0xFFE2A1) : Color.white.opacity(0.92)) {
+                         background: glow ? Color(hex: 0xFFE2A1) : Color.white.opacity(0.92), stacked: true) {
             Text("#\(player.place)").font(.system(size: 28, weight: .heavy)).frame(minWidth: 56, alignment: .leading)
             SeatLabel(seat: state.seat(player.seat), fallback: rich.name(player.seat), texts: texts, server: server, size: 36)
             if player.place == 1 {

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Spit as observers see it on the page (spit.js): on the felt, the second player at the top, the centre piles and how
-/// the last deal ended in the middle, and the first player at the bottom. Each player's side has their name, cards and
-/// call, their stock piles (the cards under each top card peeking out above it) and their spit cards. A card just played
-/// lands on its pile.
+/// Spit as observers see it on the page (spit.js): the players' panel, with each player's name, cards and call, beside the
+/// felt with the second player's cards at the top, the centre piles and how the last deal ended in the middle, and the
+/// first player's cards at the bottom: their stock piles (the cards under each top card peeking out above it) and their
+/// spit cards. A card just played lands on its pile.
 struct SpitView: View {
     /// The card sizes to try, the largest first: the first whose table fits the screen's height is shown.
     static let sizes: [CGFloat] = Array(stride(from: 80, through: 24, by: -2))
@@ -16,12 +16,30 @@ struct SpitView: View {
     var body: some View {
         let spit = SpitTexts(game: game, state: state, texts: texts)
         GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(spit.status)), contentFillsAvailableHeight: true) {
-            ViewThatFits {
-                ForEach(Self.sizes, id: \.self) { size in
-                    SpitBoard(game: game, state: state, texts: texts, server: server, spit: spit, cardSize: size)
+            TVPanels {
+                // The top player's bubble first, as their piles are.
+                ForEach([game.far, game.near].compactMap { $0 }, id: \.seat) { bubble(spit, $0) }
+            } board: {
+                ViewThatFits {
+                    ForEach(Self.sizes, id: \.self) { size in
+                        SpitBoard(game: game, texts: texts, spit: spit, cardSize: size)
+                    }
                 }
             }
             .animation(.easeOut(duration: 0.3), value: game)
+        }
+    }
+
+    private func bubble(_ spit: SpitTexts, _ player: SpitState.Player) -> some View {
+        PlayerRow(stacked: true) {
+            SeatLabel(seat: state.seat(player.seat), fallback: spit.name(player.seat), texts: texts, server: server, size: 36)
+            if spit.showsCall(player) {
+                Tag(text: spit.callWord, kind: .finished)
+            }
+        } middle: {
+            Text(texts.cards("{n} cards", player.cards, ["n": player.cards])).foregroundStyle(Theme.muted)
+        } end: {
+            EmptyView()
         }
     }
 }
@@ -29,16 +47,14 @@ struct SpitView: View {
 /// The table at the card size `cardSize`: every part is sized from it.
 private struct SpitBoard: View {
     let game: SpitState
-    let state: SessionState
     let texts: Texts
-    let server: URL
     let spit: SpitTexts
     let cardSize: CGFloat
 
     var body: some View {
         VStack(spacing: 22) {
             if let far = game.far {
-                side(spit, far)
+                side(far)
             }
             centre(spit)
             if !spit.message.isEmpty {
@@ -46,46 +62,21 @@ private struct SpitBoard: View {
                     .multilineTextAlignment(.center)
             }
             if let near = game.near {
-                side(spit, near)
+                side(near)
             }
         }
-        .frame(maxWidth: .infinity)
-        .felt()
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    // A player's side: their name and cards (and call) beside their piles, as the page does on a landscape screen.
-    private func side(_ spit: SpitTexts, _ player: SpitState.Player) -> some View {
-        let head = VStack(alignment: .leading, spacing: 8) {
-            SeatLabel(seat: state.seat(player.seat), fallback: spit.name(player.seat), texts: texts, server: server, size: 36).bold()
-            HStack(spacing: 12) {
-                Text(texts.cards("{n} cards", player.cards, ["n": player.cards])).opacity(0.85)
-                if spit.showsCall(player) {
-                    Tag(text: spit.callWord, kind: .finished)
-                }
-            }
-        }
-        .font(.system(size: 28, weight: .semibold))
-        .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
-        .frame(width: 400, alignment: texts.isRightToLeft ? .trailing : .leading)
-        let row = HStack(alignment: .bottom, spacing: 36) {
+    // A player's cards: their stock piles and spit cards.
+    private func side(_ player: SpitState.Player) -> some View {
+        HStack(alignment: .bottom, spacing: 36) {
             HStack(alignment: .bottom, spacing: 14) {
                 ForEach(Array(player.stock.enumerated()), id: \.offset) { _, pile in
                     stock(pile)
                 }
             }
             reserve(player.spitCards)
-        }
-        return HStack(alignment: .center, spacing: 24) {
-            if texts.isRightToLeft {
-                Color.clear.frame(width: 400, height: 1)
-                row.frame(maxWidth: .infinity)
-                head
-            } else {
-                head
-                row.frame(maxWidth: .infinity)
-                Color.clear.frame(width: 400, height: 1)
-            }
         }
     }
 

@@ -22,17 +22,17 @@ const SPIT_MAX_FIT = 3;
 const SPIT_BUTTON_ROOM = 72;
 
 // Sizes the table (--spit-fit scales its cards, gaps and counts) to the largest at which it fits the width inside its
-// padding and the height down to the screen's bottom (and the Spit! button).
+// padding and the height down to the screen's bottom (and the Spit! button), or on a TV to its panel's height.
 function fitSpitTable() {
     const table = $("spit-table");
     table.style.removeProperty("--spit-fit");
     if ($("game-screen").hidden) return;
-    const bottom = screenBottom() - (tvDisplay ? 0 : SPIT_BUTTON_ROOM);
     const fits = () => {
         const style = getComputedStyle(table);
         const widest = Math.max(...Array.from(table.children, (child) => child.scrollWidth));
         return widest <= table.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1
-            && table.getBoundingClientRect().bottom + scrollY <= bottom;
+            && (tvDisplay ? table.scrollHeight <= table.clientHeight + 1
+                : table.getBoundingClientRect().bottom + scrollY <= screenBottom() - SPIT_BUTTON_ROOM);
     };
     const setFit = (fit) => table.style.setProperty("--spit-fit", String(fit));
     let low = SPIT_MIN_FIT;
@@ -50,6 +50,12 @@ function fitSpitTable() {
 }
 
 addFitter(fitSpitTable);
+
+// On a TV the players are in a panel of their own, and the table is fitted again when its panel changes size.
+if (tvDisplay) setUpTvPillPanel(null, $("spit-table"));
+if (tvDisplay) {
+    new ResizeObserver(() => requestAnimationFrame(fitSpitTable)).observe($("spit-table"));
+}
 
 const playerName = (state, seat) => state.seats[seat]?.name ?? t("Seat {n}", { n: seat + 1 });
 const playerOf = (game, seat) => game.players.find((p) => p.seat === seat);
@@ -271,7 +277,8 @@ function stockElement(game, seat, pile, index, mine) {
 }
 
 // A player's side of the table: their name, cards and call, their stock piles and their spit cards. On a portrait screen
-// the user's side has the name under the cards; on a landscape screen it is beside them.
+// the user's side has the name under the cards; on a landscape screen it is beside them. On a TV the side has only the
+// cards: the name is in the players' panel.
 function sideElement(game, state, view, seat, near) {
     const player = playerOf(game, seat);
     const mine = view.isMe(seat);
@@ -280,7 +287,7 @@ function sideElement(game, state, view, seat, near) {
     const head = el("div", "spit-head", seatLabel(state, seat, view), sub);
     const row = el("div", "spit-row", el("div", "spit-stocks", ...player.stock.map((pile, i) => stockElement(game, seat, pile, i, mine))),
         reserve(player.spitCards, t("Spit cards")));
-    const side = el("div", `spit-player${mine ? " mine" : ""}`, ...(near ? [row, head] : [head, row]));
+    const side = el("div", `spit-player${mine ? " mine" : ""}`, ...(tvDisplay ? [row] : near ? [row, head] : [head, row]));
     side.dataset.seat = String(seat);
     return side;
 }
@@ -412,6 +419,17 @@ const spit = startSessionPage("Spit", (game, state, view) => {
     if (game.phase === "Over" && view.isMe(game.winner)) celebrate(state, "win");
 
     $("status").textContent = statusText(game, state, view, celebrating);
+    if (tvDisplay) {
+        // The top player's bubble first, as their piles are.
+        $("tv-players").replaceChildren(...[far, near].map((seat) => {
+            const player = playerOf(game, seat);
+            const called = player.called && (game.phase === "Ready" || game.phase === "Playing");
+            return tvPlayerPill(state, view, seat, {
+                tags: called ? [el("span", "rp-tag finished", t("Spit!"))] : [],
+                cards: t(player.cards === 1 ? "1 card" : "{n} cards", { n: player.cards }),
+            });
+        }));
+    }
     $("spit-far").replaceChildren(sideElement(game, state, view, far, false));
     const choosing = game.phase === "Choosing" && view.isMe(game.chooser) && !celebrating;
     $("spit-centre").replaceChildren(centreElement(game, choosing));

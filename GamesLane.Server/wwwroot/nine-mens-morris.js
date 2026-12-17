@@ -100,6 +100,8 @@ POINTS.forEach(([x, y], point) => {
     $("points").appendChild(button);
 });
 
+if (tvDisplay) setUpTvScorePanels($("board"));
+
 const morris = startSessionPage("NineMensMorris", (game, state, view) => {
     activeGame = game;
     activeState = state;

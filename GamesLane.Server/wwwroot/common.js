@@ -1884,8 +1884,60 @@ function seatSpot(view, seat, handsId, listId) {
 // "7 cards", or "1 card".
 const cardCountText = (n) => n === 1 ? t("1 card") : t("{n} cards", { n });
 
-// On a TV, the players are not in a table: each is a block of two lines beside the piles, with the player and their tags
-// on the first line and the cards (at the line's start) and the points (at its end) on the second (see tvPlayerSides).
+// A TV's game screen is two panels of green felt, both as tall as the screen under the status bar: the players, a
+// bubble each, in `players` at its start, and the game in `board` beside it. The bubbles take the largest font, up to
+// TV_BUBBLE_MAX, at which they all fit their panel and no name is cut short.
+const TV_BUBBLE_MAX = 20;
+const TV_BUBBLE_MIN = 9;
+// Below this size a long name is cut short rather than shrinking the bubbles further.
+const TV_BUBBLE_NAMES_MIN = 14;
+
+function setUpTvPanels(players, board) {
+    $("game-screen").classList.add("tv-panels");
+    players.classList.add("tv-players");
+    board.classList.add("tv-board");
+    const fit = () => {
+        if (!players.clientHeight) return;
+        const names = () => [...players.querySelectorAll(".seat-label, .seat-label-name")];
+        for (let size = TV_BUBBLE_MAX; size >= TV_BUBBLE_MIN; size -= 0.5) {
+            players.style.setProperty("--tv-bubble", `${size}px`);
+            const tall = players.scrollHeight > players.clientHeight + 1;
+            const cut = size > TV_BUBBLE_NAMES_MIN && names().some((name) => name.scrollWidth > name.clientWidth + 1);
+            if (!tall && !cut) break;
+        }
+    };
+    new MutationObserver(fit).observe(players, { childList: true, characterData: true, subtree: true });
+    new ResizeObserver(fit).observe(players);
+    // What the game's panel cannot hold, such as a round's results, shrinks until it can.
+    let waiting = false;
+    const fitBoard = () => {
+        waiting = false;
+        const zoom = (value) => [...board.children].forEach((child) => child.style.zoom = value === 1 ? "" : String(value));
+        let value = 1;
+        zoom(value);
+        while (value > 0.5 && board.scrollHeight > board.clientHeight + 1) zoom(value -= 0.05);
+    };
+    // After the page has drawn and fitted its own parts.
+    const refit = () => {
+        if (waiting) return;
+        waiting = true;
+        requestAnimationFrame(fitBoard);
+    };
+    new MutationObserver(refit).observe(board, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    new ResizeObserver(refit).observe(board);
+}
+
+// The panels of a game with score chips: the match facts, as the title, over the chips, and the game's `elements`.
+function setUpTvScorePanels(...elements) {
+    const facts = $("score-facts");
+    const players = el("div", null, ...(facts ? [facts] : []), $("scores"));
+    const board = el("div", null, ...elements);
+    $("game-screen").prepend(players, board);
+    setUpTvPanels(players, board);
+}
+
+// A player's bubble in the TV's players' panel of Final Card, Yaniv and Speed: the player and their tags, then the
+// cards and the points.
 function tvPlayerPill(state, view, player, { tags = [], cards, points = null, turn = false, faded = false }) {
     const stats = el("div", "tv-player-stats", el("span", null, cards));
     if (points !== null) stats.append(el("strong", null, points));
@@ -1895,14 +1947,13 @@ function tvPlayerPill(state, view, player, { tags = [], cards, points = null, tu
     return item;
 }
 
-// The players' blocks in the two columns beside the piles: all in the first, at the start of the screen (its end in a
-// right-to-left language), or, when there are too many, the second half in the other, next to the piles.
-const TV_SIDE_PLAYERS = 5;
-
-function tvPlayerSides(pills) {
-    const start = pills.length > TV_SIDE_PLAYERS ? pills.slice(0, Math.ceil(pills.length / 2)) : pills;
-    const side = (list) => el("div", "tv-side", el("ol", null, ...list));
-    return [side(start), side(pills.slice(start.length))];
+// The players' panel of Final Card, Yaniv and Spit, which have no table of the players on a TV: `title`, if the game has
+// one, over the list the page fills with bubbles.
+function setUpTvPillPanel(title, board) {
+    title?.classList.add("tv-title");
+    const players = el("div", null, ...(title ? [title] : []), Object.assign(el("ol", "tv-player-list"), { id: "tv-players" }));
+    $("game-screen").prepend(players);
+    setUpTvPanels(players, board);
 }
 
 // Each suit has its own color (see .card.hearts … in styles.css).
@@ -2191,6 +2242,8 @@ function fitScores() {
     const row = $("scores");
     if (!row) return;
     row.classList.remove("compact");
+    // A TV's chips keep their names: its panel shrinks them instead.
+    if (tvDisplay) return;
     const chips = [...row.children];
     const cut = [...row.querySelectorAll(".seat-label-name")].some((name) => name.scrollWidth > name.clientWidth);
     const lineEnd = chips[0] ? chips[0].offsetTop + chips[0].offsetHeight : 0;
@@ -2253,6 +2306,8 @@ addEventListener("resize", () => requestAnimationFrame(fitGameScreen));
 // The score row: in the status bar, or on a landscape screen, first in the game screen's element place (Tic-tac-toe,
 // Backgammon and FiveDice), which gives the board or the dice their full size and the scores the room left.
 function placeScores(place) {
+    // A TV's scores stay in their panel (see setUpTvPanels).
+    if (tvDisplay) return fitScores();
     const scores = $("scores");
     if (landscapeScreen.matches) {
         if (scores.parentElement !== place) place.prepend(scores);
@@ -2760,7 +2815,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         observerCount.textContent = t("Observers: {count}", { count: state.observerCount });
     }
 
-    // Keep the game name in full when possible: leave out the role first, then the key on a non-TV page.
+    // Keep the game name in full when possible: leave out the role first, then the key on a non-TV page. On a TV,
+    // shrink the name and the code together, down to half their size.
     function fitSessionInfo() {
         const info = $("session-info");
         const name = info.closest(".session-bar").querySelector(".session-name");
@@ -2769,8 +2825,24 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         key.style.display = "";
         if (name.scrollWidth > name.clientWidth) info.style.display = "none";
         if (!tvDisplay && name.scrollWidth > name.clientWidth) key.style.display = "none";
+        if (tvDisplay) fitTvTitle(name, [name, key, $("session-code")]);
     }
     addEventListener("resize", fitSessionInfo);
+    // On a TV the room for the name also changes when the bar appears after the lobby and when the QR code loads.
+    if (tvDisplay) {
+        const resized = new ResizeObserver(fitSessionInfo);
+        resized.observe(document.querySelector(".session-bar"));
+        resized.observe($("session-code").closest(".code"));
+    }
+
+    function fitTvTitle(name, texts) {
+        const resize = (size) => texts.forEach((text) => text.style.fontSize = size);
+        resize("");
+        const full = parseFloat(getComputedStyle(name).fontSize);
+        for (let size = full - 1; size >= full / 2 && name.scrollWidth > name.clientWidth; size--) {
+            resize(`${size}px`);
+        }
+    }
 
     // A seat tile: a big icon, the name, and a note such as "Seat 2 · You" (or the seat's name, such as "North"). The
     // user's own seat is a button to leave it; an empty seat is a button to sit there (the server gives the next available

@@ -19,8 +19,8 @@ struct RummyView: View {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 20) {
                 ScreenTop(state: state, texts: texts, server: server, status: Text(StatusText.clean(rummy.status)))
-                HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView, EmptyView>.columnSpacing) {
-                    players(rummy).frame(width: GameScreen<EmptyView, EmptyView, EmptyView>.sideWidth)
+                HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
+                    players(rummy)
                     GeometryReader { geometry in
                         let width = geometry.size.width - 2 * 19
                         let room = CGSize(width: width, height: max(geometry.size.height - fixedHeight, 0))
@@ -54,6 +54,7 @@ struct RummyView: View {
                     }
                 }
                 .padding(.horizontal, 30)
+                .padding(.bottom, 24)
             }
             .foregroundStyle(Theme.ink)
             .ignoresSafeArea()
@@ -80,28 +81,17 @@ struct RummyView: View {
         .foregroundStyle(.white)
     }
 
-    // A player in the column: the player, then their cards at the line's start and their points at its end.
+    // A player in their panel: the player, then their cards at the line's start and their points at its end.
     private func players(_ rummy: RummyTexts) -> some View {
-        PlayersTable(head: rummy.round, count: game.players.count, columns: 1) {
+        PlayersPanel(head: rummy.round) {
             ForEach(game.players, id: \.seat) { player in
-                let turn = game.phase == "Playing" && game.turn == player.seat
-                VStack(spacing: 4) {
-                    HStack(spacing: 12) {
-                        SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 36)
-                    }
-                    HStack {
-                        Text(texts.cards("{n} cards", player.cardCount, ["n": player.cardCount])).foregroundStyle(Theme.muted)
-                        Spacer(minLength: 0)
-                        Text(texts.t("{n} points", ["n": player.score])).bold()
-                    }
+                PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat, stacked: true) {
+                    SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 36)
+                } middle: {
+                    Text(texts.cards("{n} cards", player.cardCount, ["n": player.cardCount])).foregroundStyle(Theme.muted)
+                } end: {
+                    Text(texts.t("{n} points", ["n": player.score])).bold()
                 }
-                .font(.system(size: 29))
-                .lineLimit(1)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(turn ? Theme.gold : .clear, lineWidth: 6))
-                .foregroundStyle(Theme.ink)
             }
         }
     }
@@ -124,26 +114,38 @@ struct RummyView: View {
         }
     }
 
-    // After a round, a line per player (`trickResult` in tricks.js): the player, their cards left and their penalty,
-    // the round's winner, and the points.
+    // After a round, two lines per player: the player, the round's winner and the points; then the cards they were left
+    // with and their penalty.
     private func results(_ rummy: RummyTexts, _ result: RummyState.Result) -> some View {
         VStack(spacing: 10) {
             ForEach(result.players, id: \.seat) { player in
-                TrickResultRow(points: rummy.points(player)) {
-                    SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 34)
-                    CardRow(cards: player.cards.map(RummyState.face), size: 18, spacing: 4)
-                    Tag(text: texts.t("Left: {n}", ["n": player.penalty]))
-                } tags: {
-                    if result.winnerSeat == player.seat {
-                        Tag(text: texts.t("Rummy!"), kind: .finished)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 12) {
+                        SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 34)
+                        if result.winnerSeat == player.seat {
+                            Tag(text: texts.t("Rummy!"), kind: .finished)
+                        }
+                        if result.blocked && player.points > 0 {
+                            Tag(text: texts.t("Lowest cards"), kind: .finished)
+                        }
+                        if game.winners.contains(player.seat) {
+                            Tag(text: "🏆 \(texts.t("Winner"))", kind: .finished)
+                        }
+                        Spacer(minLength: 12)
+                        Text(rummy.points(player)).bold()
                     }
-                    if result.blocked && player.points > 0 {
-                        Tag(text: texts.t("Lowest cards"), kind: .finished)
-                    }
-                    if game.winners.contains(player.seat) {
-                        Tag(text: "🏆 \(texts.t("Winner"))", kind: .finished)
+                    HStack(spacing: 12) {
+                        CardRow(cards: player.cards.map(RummyState.face), size: 18, spacing: 4)
+                        Tag(text: texts.t("Left: {n}", ["n": player.penalty]))
+                        Spacer(minLength: 0)
                     }
                 }
+                .font(.system(size: 26, weight: .semibold))
+                .lineLimit(1)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 12))
+                .foregroundStyle(Theme.ink)
             }
         }
     }

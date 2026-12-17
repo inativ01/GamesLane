@@ -361,6 +361,8 @@ function noticeSuccess(game, state, view) {
     }
 }
 
+if (tvDisplay) setUpTvPanels(document.querySelector("#game-screen > .rp-table"), document.querySelector("#game-screen > .rp-top"));
+
 const dominoes = startSessionPage("Dominoes", (game, state, view) => {
     currentGame = game;
     currentState = state;

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// FiveDice as observers see it on the page on a TV (fiveDice.js): the five dice (kept ones lifted and outlined in gold) with
-/// the players' totals in a column at the screen's end, the last turn, the scorecard of every player (the upper section beside the lower one;
-/// the player to play highlighted, their open boxes showing what the dice would score), then the players' table. Dice
-/// just rolled tumble, and a box just scored flashes.
+/// FiveDice as observers see it on the page on a TV (fiveDice.js): in a column at the screen's start the players'
+/// table; beside it the five dice (kept ones lifted and outlined in gold), the last turn and the scorecard of every
+/// player (the upper section beside the lower one; the player to play highlighted, their open boxes showing what the
+/// dice would score). Dice just rolled tumble, and a box just scored flashes.
 struct FiveDiceView: View {
     let game: FiveDiceState
     let state: SessionState
@@ -15,36 +15,29 @@ struct FiveDiceView: View {
 
     var body: some View {
         let fiveDice = FiveDiceTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(fiveDice.status))) {
-            VStack(spacing: 20) {
-                BesideScores {
-                    FiveDiceDice(game: game, texts: texts, rolled: rolled)
-                } chips: {
-                    ForEach(game.players, id: \.seat) { player in
-                        ScoreChip(state: state, seat: player.seat, fallback: fiveDice.name(player.seat), texts: texts, server: server,
-                                  score: player.total, acting: !game.isOver && player.seat == game.turn, fillsWidth: true) {
-                            EmptyView()
-                        }
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(fiveDice.status)), contentFillsAvailableHeight: true) {
+            TVPanels(head: fiveDice.round) {
+                ForEach(game.players, id: \.seat) { player in
+                    PlayerRow(turn: !game.isOver && player.seat == game.turn, background: Color(hex: 0xFFE9BF), stacked: true) {
+                        SeatLabel(seat: state.seat(player.seat), fallback: fiveDice.name(player.seat), texts: texts, server: server, size: 36)
+                    } middle: {
+                        EmptyView()
+                    } end: {
+                        Text(texts.t("{n} points", ["n": player.total])).bold()
                     }
-                } facts: {
-                    EmptyView()
                 }
-                if !fiveDice.message.isEmpty {
-                    Text(fiveDice.message).font(.system(size: 30, weight: .semibold))
-                }
-                HStack(alignment: .top, spacing: 16) {
-                    FiveDiceCard(fiveDice: fiveDice, server: server, boxes: 0..<FiveDiceTexts.upper, scored: scored, preview: !rolling)
-                    FiveDiceCard(fiveDice: fiveDice, server: server, boxes: FiveDiceTexts.upper..<FiveDiceTexts.boxes.count, scored: scored, preview: !rolling)
-                }
-                PlayersTable(head: fiveDice.round, count: game.players.count) {
-                    ForEach(game.players, id: \.seat) { player in
-                        PlayerRow(turn: !game.isOver && player.seat == game.turn, background: Color(hex: 0xFFE9BF)) {
-                            SeatLabel(seat: state.seat(player.seat), fallback: fiveDice.name(player.seat), texts: texts, server: server, size: 36)
-                        } middle: {
-                            EmptyView()
-                        } end: {
-                            Text(texts.t("{n} points", ["n": player.total])).bold()
+            } board: {
+                ScaledToFit {
+                    VStack(spacing: 20) {
+                        FiveDiceDice(game: game, texts: texts, rolled: rolled)
+                        if !fiveDice.message.isEmpty {
+                            Text(fiveDice.message).font(.system(size: 30, weight: .semibold))
                         }
+                        HStack(alignment: .top, spacing: 16) {
+                            FiveDiceCard(fiveDice: fiveDice, server: server, boxes: 0..<FiveDiceTexts.upper, scored: scored, preview: !rolling)
+                            FiveDiceCard(fiveDice: fiveDice, server: server, boxes: FiveDiceTexts.upper..<FiveDiceTexts.boxes.count, scored: scored, preview: !rolling)
+                        }
+                        .foregroundStyle(Theme.ink)
                     }
                 }
             }
@@ -96,7 +89,6 @@ struct FiveDiceDice: View {
                             .offset(y: tumbling ? -3 - 7 * swing : held ? -12 : 0)
                         Text(texts.t("Kept"))
                             .font(.system(size: 22, weight: .bold))
-                            .foregroundStyle(Theme.primaryDark)
                             .opacity(held ? 1 : 0)
                     }
                 }
@@ -117,7 +109,8 @@ struct FiveDiceCard: View {
     let preview: Bool
 
     private static let firstColumn: CGFloat = 330
-    private static let width: CGFloat = 922
+    // Half the room beside the players' column.
+    private static let width: CGFloat = 680
 
     var body: some View {
         let game = fiveDice.game
@@ -170,9 +163,9 @@ struct FiveDiceCard: View {
 
     private func head(_ name: String, _ note: String?, sum: Bool = false) -> some View {
         HStack(spacing: 10) {
-            Text(name).fontWeight(sum ? .bold : .semibold)
+            Text(name).fontWeight(sum ? .bold : .semibold).layoutPriority(1)
             if let note {
-                Text(note).font(.system(size: 20)).foregroundStyle(Theme.muted)
+                Text(note).font(.system(size: 20)).foregroundStyle(Theme.muted).minimumScaleFactor(0.6)
             }
         }
         .padding(.horizontal, 14)

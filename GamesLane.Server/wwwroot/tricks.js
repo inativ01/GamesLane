@@ -107,12 +107,25 @@ function trickTable(game, state, view, { turn = null, facts = () => [], arrived 
 // is left out.
 const TRICK_CARD_HEIGHT = 3.9;
 
+// On a TV, the height the trick's table can take: its panel's, less what else is in the panel.
+function tvTrickRoom(table) {
+    const panel = table.closest(".rp-top");
+    const size = (element, ...properties) => {
+        const style = getComputedStyle(element);
+        return properties.reduce((sum, property) => sum + (parseFloat(style[property]) || 0), 0);
+    };
+    // The table's own element in the panel counts only for what it adds around the table.
+    const others = [...panel.children].filter((child) => child.offsetHeight > 0).reduce((sum, child) =>
+        sum + child.offsetHeight - (child.contains(table) ? table.offsetHeight : 0) + size(child, "marginTop", "marginBottom"), 0);
+    return panel.clientHeight - size(panel, "paddingTop", "paddingBottom") - others;
+}
+
 function fitTrickTable() {
     const table = document.querySelector("#game-screen .trick-table");
     if (!table || $("game-screen").hidden) return;
     table.classList.remove("names-above", "roomy", "icons-only");
     const below = document.querySelector("#game-screen .rp-hand") ?? table.closest(".rp-top");
-    const room = table.offsetHeight + screenBottom() - 4 - (below.getBoundingClientRect().bottom + scrollY);
+    const room = tvDisplay ? tvTrickRoom(table) : table.offsetHeight + screenBottom() - 4 - (below.getBoundingClientRect().bottom + scrollY);
     const size = Math.max(16, Math.min(40, room / TRICK_CARD_HEIGHT, table.clientWidth / 8 / 2.6));
     const height = Math.max(TRICK_CARD_HEIGHT * size, Math.min(room, table.clientWidth));
     table.style.setProperty("--trick-card", `${size}px`);
@@ -128,6 +141,12 @@ function fitTrickTable() {
 }
 
 addFitter(fitTrickTable);
+
+// On a TV the table has what the rest of its panel leaves, so it is fitted again when the rest changes size.
+if (tvDisplay) {
+    const observer = new ResizeObserver(() => requestAnimationFrame(fitTrickTable));
+    for (const part of document.querySelectorAll("#game-screen > .rp-top, #game-screen > .rp-top > :not([id$='-table'])")) observer.observe(part);
+}
 
 // One of the user's hands, in a box as in Rich Man, Poor Man that glows while `myTurn`: its `cards` (by default the
 // hand's, sorted by the server; while `active`, those `canPick(card)` allows are buttons calling `onPick(card)`, and the
