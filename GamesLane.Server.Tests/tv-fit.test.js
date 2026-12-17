@@ -157,6 +157,10 @@ test("on a TV the title of the players' panel keeps the Apple TV's size, whateve
     assert.match(read("styles.css"), /\.tv-players :is\(\.rp-table-head, \.score-facts, \.tv-title\)\s*\{[^}]*font-size: 17px;/);
 });
 
+test("on a TV the Mancala stores' counts are larger and bolder than the pits'", () => {
+    assert.match(read("styles.css"), /html\.tv-display \.mancala-store-cell \.mancala-count\s*\{\s*font-size: 1\.75rem;\s*font-weight: 900;/);
+});
+
 test("what a TV's game panel cannot hold shrinks until it can", () => {
     assert.equal(panels(400, 8, 400).zoom, 1);
     const { zoom } = panels(400, 8, 500);

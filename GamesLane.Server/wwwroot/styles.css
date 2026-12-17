@@ -8276,6 +8276,11 @@ html.tv-display .mancala-store-name {
     visibility: hidden;
 }
 
+html.tv-display .mancala-store-cell .mancala-count {
+    font-size: 1.75rem;
+    font-weight: 900;
+}
+
 .mancala-tv-names {
     display: flex;
     justify-content: space-between;

@@ -109,8 +109,10 @@ struct MancalaView: View {
         }
     }
 
-    private func countLabel(_ bowl: Int) -> some View {
-        Text(String(count(bowl))).font(.system(size: 32, weight: .bold).monospacedDigit()).fixedSize().frame(height: 48)
+    /// A bowl's count; a store's is its player's score.
+    private func countLabel(_ bowl: Int, store: Bool = false) -> some View {
+        Text(String(count(bowl))).font(.system(size: store ? 56 : 32, weight: store ? .heavy : .bold).monospacedDigit())
+            .fixedSize().frame(height: 48)
     }
 
     private func pit(_ bowl: Int) -> some View {
@@ -136,7 +138,7 @@ struct MancalaView: View {
                         MancalaBowl.shape(store: true).stroke(Theme.gold, lineWidth: 6).padding(-3)
                     }
                 }
-            countLabel(bowl)
+            countLabel(bowl, store: true)
         }
         .frame(height: 2 * (48 + 6 + 200) + 16)
     }
