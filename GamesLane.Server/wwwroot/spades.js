@@ -141,7 +141,7 @@ function handPanel(game, state, view, hand) {
 }
 
 // The compass point of each seat on a TV, which sees the table from seat 0 at the bottom (see tableSeats in tricks.js).
-const TV_COMPASS = { 0: "South", 1: "West", 2: "North", 3: "East" };
+const TV_COMPASS = { 0: "South:", 1: "West:", 2: "North:", 3: "East:" };
 
 // A team in the teams' table: its players, its bid (the sum of its non-Nil bids, … until both have bid), the tricks
 // it has taken in this hand, its score and its bags; the team to bid or play is outlined.

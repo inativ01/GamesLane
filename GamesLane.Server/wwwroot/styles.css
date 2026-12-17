@@ -6509,7 +6509,6 @@ html.tv-display main.spades .rp-players li.spades-team {
 html.tv-display main.spades .spades-team-line {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 0.35rem;
     min-width: 0;
 }
@@ -6523,11 +6522,12 @@ html.tv-display main.spades .spades-team-line > .rp-place {
     min-width: 0;
 }
 
-html.tv-display main.spades .spades-team-line > .rp-count {
+/* The bid and the tricks start their lines; the points and the bags end them. */
+html.tv-display main.spades .spades-team-line > :is(.rp-count, .trick-player-score) {
     margin-inline-start: 0;
 }
 
-html.tv-display main.spades .spades-team-line > .rp-count:last-child {
+html.tv-display main.spades .spades-team-line > :is(.rp-count, .trick-player-score):last-child {
     margin-inline-start: auto;
 }
 

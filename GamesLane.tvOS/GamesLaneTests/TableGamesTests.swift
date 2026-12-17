@@ -116,8 +116,8 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(playing.teamBid(playing.game.teams[1]), "4")
         XCTAssertEqual(playing.teamTricks(playing.game.teams[1]), 2)
         XCTAssertEqual(playing.tvSeats(playing.game.teams[0]), [2, 0])
-        XCTAssertEqual(playing.tvSeats(playing.game.teams[0]).map(playing.compass), ["North", "South"])
-        XCTAssertEqual(playing.tvSeats(playing.game.teams[1]).map(playing.compass), ["West", "East"])
+        XCTAssertEqual(playing.tvSeats(playing.game.teams[0]).map(playing.compass), ["North:", "South:"])
+        XCTAssertEqual(playing.tvSeats(playing.game.teams[1]).map(playing.compass), ["West:", "East:"])
         XCTAssertEqual(playing.game.acting, 0)
         let result: [String: Any] = [
             "teams": [["team": 0, "bid": 5, "tricks": 6, "made": true, "points": 51, "newBags": 1, "bagPenalty": false, "score": 171, "bags": 4]],

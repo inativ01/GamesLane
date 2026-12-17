@@ -30,7 +30,7 @@ const textOf = (node) => (typeof node === "string" ? node : node.content.map(tex
 const names = ["Ann", "Ben", "Cid", "Dot"];
 const state = { seats: names.map((name) => ({ name })) };
 const seatLabel = (s, seat) => el("span", "seat-label", names[seat]);
-const TV_COMPASS = { 0: "South", 1: "West", 2: "North", 3: "East" };
+const TV_COMPASS = { 0: "South:", 1: "West:", 2: "North:", 3: "East:" };
 
 function teamLines(game, team, bid) {
     const tvTeamItem = loadFunction("tvTeamItem", {
@@ -45,14 +45,14 @@ const players = (overrides) => [0, 1, 2, 3].map((seat) => ({ seat, bid: 3, trick
 test("spades on a TV: the top or left player first, each with its compass point; then the bid and points; then the tricks and bags", () => {
     const game = { phase: "Playing", turn: 1, players: players({ 1: { tricks: 4 } }) };
     const north = teamLines(game, { team: 0, seats: [0, 2], score: 60, bags: 1 }, "6");
-    assert.equal(north.lines[0], "North Cid");
-    assert.equal(north.lines[1], "South Ann");
+    assert.equal(north.lines[0], "North: Cid");
+    assert.equal(north.lines[1], "South: Ann");
     assert.equal(north.lines[2], "Bid: 6 Points: 60");
     assert.equal(north.lines[3], "Tricks: 4 Bags: 1");
     assert.equal(north.item.classes.has("turn"), false);
     const west = teamLines(game, { team: 1, seats: [3, 1], score: 120, bags: 2 }, "8");
-    assert.equal(west.lines[0], "West Ben");
-    assert.equal(west.lines[1], "East Dot");
+    assert.equal(west.lines[0], "West: Ben");
+    assert.equal(west.lines[1], "East: Dot");
     assert.equal(west.lines[2], "Bid: 8 Points: 120");
     assert.equal(west.lines[3], "Tricks: 6 Bags: 2");
     assert.equal(west.item.classes.has("turn"), true);

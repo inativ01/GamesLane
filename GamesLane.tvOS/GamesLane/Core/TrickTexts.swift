@@ -112,7 +112,7 @@ struct SpadesTexts {
 
     /// A seat's compass point on a TV, which sees the table from seat 0 at the bottom (`tableSeats` in tricks.js).
     func compass(_ seat: Int) -> String {
-        texts.t(["South", "West", "North", "East"][seat % 4])
+        texts.t(["South:", "West:", "North:", "East:"][seat % 4])
     }
 
     /// A team's bid in the teams' table: the sum of its bids, or … until both have bid.
