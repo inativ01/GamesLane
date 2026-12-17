@@ -6499,6 +6499,38 @@ html.tv-display main:is(.spades, .rummy) .rp-players li > :first-child {
     flex: 1 1 100%;
 }
 
+/* Spades: a team is four lines on a TV, each player's line (the compass point, icon and name), then the bid and the
+   points, then the tricks and the bags. */
+html.tv-display main.spades .rp-players li.spades-team {
+    display: grid;
+    gap: 0.25rem;
+}
+
+html.tv-display main.spades .spades-team-line {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+html.tv-display main.spades .spades-team-line > .seat-label {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+html.tv-display main.spades .spades-team-line > .rp-place {
+    min-width: 0;
+}
+
+/* The bid and the tricks start their lines; the points and the bags end them. */
+html.tv-display main.spades .spades-team-line > :is(.rp-count, .trick-player-score) {
+    margin-inline-start: 0;
+}
+
+html.tv-display main.spades .spades-team-line > :is(.rp-count, .trick-player-score):last-child {
+    margin-inline-start: auto;
+}
+
 /* The table's height (--trick-height) and its cards' size (--trick-card) are set by fitTrickTable in tricks.js. The
    cards are equally spaced across it, in the order left, top, bottom, right: the left and right players' cards in the
    middle of its height, with their names above them (names-above) or beside them; the top player's card at its top,

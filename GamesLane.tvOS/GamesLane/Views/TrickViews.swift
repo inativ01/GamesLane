@@ -77,16 +77,35 @@ struct SpadesView: View {
             HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView, EmptyView>.columnSpacing) {
                 PlayersTable(head: spades.head, count: game.teams.count) {
                     ForEach(game.teams, id: \.team) { team in
-                        PlayerRow(turn: team.seats.contains(where: game.actingSeats.contains), stacked: true) {
-                            Text(spades.teamNames(team.team))
-                        } end: {
-                            Tag(text: texts.t("Bid: {bid}", ["bid": spades.teamBid(team)]), kind: .call)
-                            if game.phase != "Bidding" {
-                                Text(texts.t("Tricks: {n}", ["n": spades.teamTricks(team)])).foregroundStyle(Theme.muted)
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(spades.tvSeats(team), id: \.self) { seat in
+                                HStack(spacing: 14) {
+                                    Text(spades.compass(seat)).font(.system(size: 30, weight: .heavy))
+                                    SeatLabel(seat: state.seat(seat), fallback: spades.name(seat), texts: texts, server: server, size: 34)
+                                }
                             }
-                            Text(texts.t("Bags: {n}", ["n": team.bags])).foregroundStyle(Theme.muted)
-                            Text(texts.t("{n} points", ["n": team.score])).bold()
+                            HStack(spacing: 14) {
+                                Text(texts.t("Bid: {bid}", ["bid": spades.teamBid(team)])).bold()
+                                Spacer(minLength: 0)
+                                Text(texts.t("Points: {n}", ["n": team.score])).bold()
+                            }
+                            HStack(spacing: 14) {
+                                if game.phase != "Bidding" {
+                                    Text(texts.t("Tricks: {n}", ["n": spades.teamTricks(team)])).foregroundStyle(Theme.muted)
+                                }
+                                Spacer(minLength: 0)
+                                Text(texts.t("Bags: {n}", ["n": team.bags])).foregroundStyle(Theme.muted)
+                            }
                         }
+                        .font(.system(size: 29))
+                        .lineLimit(1)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20)
+                            .strokeBorder(team.seats.contains(where: game.actingSeats.contains) ? Theme.gold : .clear, lineWidth: 6))
+                        .foregroundStyle(Theme.ink)
+                        .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
                     }
                 }
                 .frame(width: GameScreen<EmptyView, EmptyView, EmptyView>.sideWidth)
