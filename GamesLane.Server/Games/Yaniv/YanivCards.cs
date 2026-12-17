@@ -44,13 +44,15 @@ public static class YanivCards
     /// given; or a straight of 3 or more cards of one suit in a row (jokers stand for any missing card), from lowest to
     /// highest. Jokers left over in a straight extend it downwards, or upwards once it reaches the ace. So a joker is on
     /// top only when it must follow the highest card of a straight from the ace (e.g. A-2-joker), or every card is a joker.
+    /// Without <paramref name="jokersInSets"/>, jokers only stand for cards in a straight, and cannot be in a series.
     /// </summary>
-    public static bool TryArrange(IReadOnlyList<Card> cards, out Card[] ordered)
+    public static bool TryArrange(IReadOnlyList<Card> cards, out Card[] ordered, bool jokersInSets = true)
     {
         var others = cards.Where(c => !c.IsJoker).ToList();
         var jokers = cards.Count - others.Count;
         ordered = [.. cards.Where(c => c.IsJoker), .. others];
-        if (cards.Count == 1 || (cards.Count <= 4 && others.Select(c => c.Rank).Distinct().Count() <= 1))
+        if (cards.Count == 1
+            || (cards.Count <= 4 && others.Select(c => c.Rank).Distinct().Count() <= 1 && (jokersInSets || jokers == 0)))
         {
             return true;
         }

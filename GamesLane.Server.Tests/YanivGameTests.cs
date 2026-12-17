@@ -5,8 +5,12 @@ namespace GamesLane.Server.Tests;
 
 public class YanivGameTests
 {
-    // 6 points, so player 0 can call Yaniv at once.
+    // 6 points, so player 0 can call Yaniv at once (with a call limit of 7).
     private const string Low = "A♠ A♥ 2♠ 2♥ JOKER";
+
+    // The rules a player calling Yaniv with Low has: a call limit of 7, last turns, a caller who wins a tie and jokers in
+    // sets (the tests that follow change the rule they are about).
+    private static readonly YanivRules Earlier = new(CallLimit: 7, ExtraTurns: true, CallerWinsTies: true, JokersInSets: true);
 
     // Cards and discards
 
@@ -47,6 +51,20 @@ public class YanivGameTests
         Assert.True(YanivCards.TryArrange(Cards(cards), out var ordered));
         Assert.Equal(Cards(onThePile), ordered);
         Assert.True(ordered[^1].IsJoker);
+    }
+
+    [Theory]
+    [InlineData("7♥ 7♠ JOKER", false)]
+    [InlineData("JOKER JOKER", false)]
+    [InlineData("5♣ JOKER", false)]
+    [InlineData("7♥ 7♠", true)]
+    [InlineData("7♥", true)]
+    [InlineData("JOKER", true)]
+    [InlineData("5♠ 6♠ JOKER", true)]
+    [InlineData("2♣ 4♣ JOKER JOKER", true)]
+    public void Without_jokers_in_sets_a_joker_only_stands_for_a_card_in_a_straight(string cards, bool allowed)
+    {
+        Assert.Equal(allowed, YanivCards.TryArrange(Cards(cards), out _, jokersInSets: false));
     }
 
     [Theory]
@@ -167,7 +185,7 @@ public class YanivGameTests
     [Fact]
     public void After_Yaniv_a_player_can_pass_their_last_turn_and_keep_their_hand()
     {
-        var game = new YanivGame(3, null, Stacked([$"{Low} K♠ K♥ K♦ K♣ Q♠ 3♣ 3♦ 3♥ 3♠ 4♣"]));
+        var game = new YanivGame(3, Earlier, Stacked([$"{Low} K♠ K♥ K♦ K♣ Q♠ 3♣ 3♦ 3♥ 3♠ 4♣"]), first: 0);
         AssertRefused(game.TryPass(0, out var error), error, "You can pass only after Yaniv is called");
         Assert.True(game.TryCallYaniv(0, out error), error);
         AssertRefused(game.TryPass(2, out error), error, "It is not your turn");
@@ -199,13 +217,116 @@ public class YanivGameTests
         Assert.Null(game.Caller);
     }
 
-    // Scores
+    [Fact]
+    public void By_default_a_player_calls_Yaniv_with_5_or_less_and_the_hands_are_shown_at_once()
+    {
+        var defaults = new YanivRules();
+        var game = Game(defaults, $"{Low} K♠ K♥ K♦ K♣ Q♠ 9♣");
+        Assert.False(game.CanCallYaniv(0));
+        AssertRefused(game.TryCallYaniv(0, out var error), error, "You can call Yaniv only with 5 points or less");
+
+        var five = Game(defaults, "A♠ A♥ A♦ 2♣ JOKER K♠ K♥ K♦ K♣ Q♠ 9♣");
+        Assert.True(five.CanCallYaniv(0));
+        Assert.True(five.TryCallYaniv(0, out error), error);
+
+        Assert.Equal((YanivPhase.RoundOver, 0), (five.Phase, five.Caller));
+        Assert.Empty(five.LastTurns);
+        Assert.Equal((0, 0, false), (five.LastResult!.Caller, five.LastResult.Winner, five.LastResult.Assaf));
+        Assert.Equal([0, 50], five.Scores);
+        AssertRefused(five.TryPass(1, out error), error, "This round is over");
+    }
+
+    [Theory]
+    [InlineData(false, true, 1)]
+    [InlineData(true, false, 0)]
+    public void A_caller_with_a_hand_as_low_as_another_is_Assaf_unless_a_tie_goes_to_the_caller(bool callerWins, bool assaf, int winner)
+    {
+        var game = Game(new YanivRules(CallLimit: 7, CallerWinsTies: callerWins), $"{Low} A♣ A♦ 2♦ 2♣ JOKER 9♣");
+
+        Assert.True(game.TryCallYaniv(0, out var error), error);
+
+        Assert.Equal((assaf, winner), (game.LastResult!.Assaf, game.LastResult.Winner));
+        Assert.Equal(assaf ? [6 + YanivRules.AssafPenalty, 0] : [0, 6], game.Scores);
+        Assert.Equal(winner, game.Turn);
+    }
 
     [Fact]
-    public void Landing_exactly_on_half_the_target_or_on_the_target_takes_50_points_off()
+    public void By_default_a_joker_cannot_be_discarded_in_a_set_but_can_be_in_a_straight()
     {
-        var game = Game(new YanivRules(Target: 100), Round("K♠ K♥ K♦ K♣", "Q♠"), Round("K♠ K♥ K♦ K♣", "JOKER"),
-            Round("K♠ K♥ K♦ K♣", "JOKER"), Round("K♠ 5♦ 4♣ A♣", "JOKER"));
+        var hand = "5♣ 5♦ JOKER 6♣ K♠";
+        var game = Game(new YanivRules(), $"{hand} 2♠ 3♠ 4♠ 8♦ 9♦ 10♦");
+        AssertRefused(game.TryDiscard(0, Cards("5♣ JOKER"), false, out var error), error, "A joker only stands for a card in a straight");
+        AssertRefused(game.TryDiscard(0, Cards("5♣ 5♦ JOKER"), false, out error), error, "A joker only stands for a card in a straight");
+        AssertRefused(game.TryDiscard(0, Cards("5♣ 6♦"), false, out error), error, "You do not have those cards");
+        Assert.True(game.TryDiscard(0, Cards("5♣ JOKER 6♣"), false, out error), error);
+
+        var allowed = Game(new YanivRules(JokersInSets: true), $"{hand} 2♠ 3♠ 4♠ 8♦ 9♦ 10♦");
+        Assert.True(allowed.TryDiscard(0, Cards("5♣ 5♦ JOKER"), false, out error), error);
+    }
+
+    [Fact]
+    public void The_first_player_of_round_1_is_chosen_or_random_and_the_next_rounds_follow_the_winner()
+    {
+        Assert.Equal(2, new YanivGame(3, first: 2).Turn);
+        var starters = Enumerable.Range(0, 60).Select(_ => new YanivGame(3).Turn).ToList();
+        Assert.All(starters, turn => Assert.InRange(turn, 0, 2));
+        Assert.True(starters.Distinct().Count() > 1);
+    }
+
+    [Fact]
+    public void Up_to_five_players_play_and_each_gets_5_cards()
+    {
+        var game = new YanivGame(5, first: 0);
+
+        Assert.All(Enumerable.Range(0, 5), player => Assert.Equal(5, game.Hand(player).Count));
+        Assert.Equal(54 - 25 - 1, game.ClosedPileCount);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new YanivGame(6));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new YanivGame(1));
+    }
+
+    // Scores
+
+    [Theory]
+    [InlineData(YanivBonusAt.Hundreds, YanivBonusBy.Half, 200, 100)]
+    [InlineData(YanivBonusAt.Hundreds, YanivBonusBy.Half, 100, 50)]
+    [InlineData(YanivBonusAt.Hundreds, YanivBonusBy.Half, 300, 150)]
+    [InlineData(YanivBonusAt.Hundreds, YanivBonusBy.Half, 150, 0)]
+    [InlineData(YanivBonusAt.Hundreds, YanivBonusBy.Half, 50, 0)]
+    [InlineData(YanivBonusAt.Hundreds, YanivBonusBy.Fifty, 200, 50)]
+    [InlineData(YanivBonusAt.Hundreds, YanivBonusBy.Fifty, 150, 0)]
+    [InlineData(YanivBonusAt.Fifties, YanivBonusBy.Half, 50, 25)]
+    [InlineData(YanivBonusAt.Fifties, YanivBonusBy.Half, 150, 75)]
+    [InlineData(YanivBonusAt.Fifties, YanivBonusBy.Fifty, 150, 50)]
+    [InlineData(YanivBonusAt.Fifties, YanivBonusBy.Fifty, 75, 0)]
+    public void The_bonus_takes_off_half_the_score_or_50_points_at_the_scores_of_its_option(
+        YanivBonusAt at, YanivBonusBy by, int score, int takenOff)
+    {
+        Assert.Equal(takenOff, new YanivRules(BonusAt: at, BonusBy: by).BonusFor(score));
+        Assert.Equal(0, new YanivRules(End: YanivEndMode.OneRound, BonusAt: at, BonusBy: by).BonusFor(score));
+    }
+
+    [Fact]
+    public void By_default_landing_exactly_on_a_multiple_of_100_halves_the_score()
+    {
+        var game = Game(Earlier with { BonusAt = YanivBonusAt.Hundreds, BonusBy = YanivBonusBy.Half },
+            Round("K♠ K♥ K♦ K♣", "Q♠"), Round("K♠ K♥ K♦ K♣", "Q♠"));
+
+        PlayRound(game);
+        Assert.Equal([0, 50], game.Scores);
+        Assert.False(game.LastResult!.Players[1].Bonus);
+        PlayRound(game);
+
+        Assert.Equal([0, 50], game.Scores);
+        var player = game.LastResult!.Players[1];
+        Assert.Equal((true, 50, 50), (player.Bonus, player.BonusPoints, player.Score));
+        Assert.Equal((0, 0), (game.LastResult.Players[0].BonusPoints, game.LastResult.Players[0].Score));
+    }
+
+    [Fact]
+    public void With_the_bonus_of_a_multiple_of_50_and_50_points_off_landing_exactly_on_it_takes_50_points_off()
+    {
+        var game = Game(Earlier with { Target = 100, BonusAt = YanivBonusAt.Fifties, BonusBy = YanivBonusBy.Fifty },
+            Round("K♠ K♥ K♦ K♣", "Q♠"), Round("K♠ K♥ K♦ K♣", "JOKER"), Round("K♠ K♥ K♦ K♣", "JOKER"), Round("K♠ 5♦ 4♣ A♣", "JOKER"));
 
         PlayRound(game);
         Assert.Equal([0, 0], game.Scores);
@@ -223,12 +344,12 @@ public class YanivGameTests
     [Fact]
     public void A_player_above_the_target_is_out_and_the_last_player_left_wins()
     {
-        var game = Game(new YanivRules(Target: 100, Bonus: false), Round("K♠ K♥ K♦ K♣", "Q♠"), Round("K♠ K♥ K♦ K♣", "Q♠"),
+        var game = Game(Earlier with { Target = 100 }, Round("K♠ K♥ K♦ K♣", "Q♠"), Round("K♠ K♥ K♦ 5♣", "Q♠"),
             Round("K♠ K♥ 5♦ 4♣", "A♦"));
 
         PlayRound(game);
         PlayRound(game);
-        Assert.Equal([0, 100], game.Scores);
+        Assert.Equal([0, 95], game.Scores);
         Assert.False(game.IsOut(1));
         PlayRound(game);
 
@@ -241,7 +362,7 @@ public class YanivGameTests
     [Fact]
     public void A_game_of_one_round_ends_with_its_winner()
     {
-        var game = Game(new YanivRules(YanivEndMode.OneRound), Round("K♠ K♥ K♦ K♣", "Q♠"));
+        var game = Game(Earlier with { End = YanivEndMode.OneRound }, Round("K♠ K♥ K♦ K♣", "Q♠"));
 
         PlayRound(game);
 
@@ -266,7 +387,7 @@ public class YanivGameTests
 
     // A game whose deals put the given cards (short text, separated by spaces) on top of the deck, one deal per round:
     // the first player's 5 cards, the next player's, and so on, then the card turned up, then the closed pile.
-    private static YanivGame Game(YanivRules? rules, params string[] deals) => new(2, rules, Stacked(deals));
+    private static YanivGame Game(YanivRules? rules, params string[] deals) => new(2, rules ?? Earlier, Stacked(deals), first: 0);
 
     private static Action<Card[]> Stacked(string[] deals)
     {

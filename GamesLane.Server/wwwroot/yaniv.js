@@ -1,7 +1,7 @@
 "use strict";
 
 // Yaniv: on their turn, players discard one card, a series or a straight, then take a card from the closed pile or the
-// open pile's top card, to lower their hand score; with 7 or less they can call Yaniv instead. Each player's own cards
+// open pile's top card, to lower their hand score; with a low enough hand score they can call Yaniv instead. Each player's own cards
 // come in view.private. The page shows the piles on top, then the user's own hands, then the players' table (players
 // can hide it).
 
@@ -18,13 +18,13 @@ const cardText = (card) => (isJoker(card) ? t("Joker") : card);
 const cardsText = (cards) => cards.map(cardText).join(" ");
 
 // The cards in the order they go on the open pile, or null if they cannot be discarded together: one card; 2 to 4 of
-// the same value (jokers stand for any card), jokers first; or 3 or more in a row of one suit, from lowest to highest,
+// the same value (jokers stand for any card there only with jokersInSets), jokers first; or 3 or more in a row of one suit, from lowest to highest,
 // spare jokers going below it, or above it once it starts at the ace (as the server).
-function arrange(cards) {
+function arrange(cards, jokersInSets) {
     const others = cards.filter((c) => !isJoker(c));
     const jokers = cards.length - others.length;
     if (cards.length === 0) return null;
-    if (cards.length === 1 || (cards.length <= 4 && new Set(others.map(rankOf)).size <= 1)) {
+    if (cards.length === 1 || (cards.length <= 4 && new Set(others.map(rankOf)).size <= 1 && (jokersInSets || jokers === 0))) {
         return [...Array(jokers).fill(JOKER), ...others];
     }
     if (cards.length < 3 || others.length === 0 || new Set(others.map(suitOf)).size !== 1) return null;
@@ -130,7 +130,7 @@ function messageText(game, state, view) {
 function renderPiles(game, state, view) {
     const hand = handToPlay(game, view);
     const picks = hand ? chosenCards(hand) : [];
-    const ordered = arrange(picks);
+    const ordered = arrange(picks, game.jokersInSets);
     const pile = (face, label, takeOpen, enabled, title) => {
         const button = el("button", "yaniv-pile", face, el("span", "yaniv-pile-label", label));
         button.type = "button";
@@ -212,7 +212,7 @@ function renderResult(game, state, view) {
         const tag = (text, className) => tags.append(el("span", `rp-tag ${className}`, text));
         if (p.seat === result.callerSeat) tag(result.assaf ? t("Assaf!") : t("Yaniv!"), result.assaf ? "assaf" : "yaniv");
         if (p.seat === result.winnerSeat) tag(`🏆 ${t("Winner")}`, "finished");
-        if (p.bonus) tag(t("Bonus −50"), "finished");
+        if (p.bonus) tag(t("Bonus −{n}", { n: p.bonusPoints }), "finished");
         if (p.isOut) tag(t("Out"), "poor");
         const points = el("span", "yaniv-points", t("Hand: {n}", { n: p.handScore }), " · ", `+${p.points}`);
         return el("div", "yaniv-result-hand", el("div", "yaniv-result-head", seatLabel(state, p.seat, view), tags, points),
@@ -221,7 +221,7 @@ function renderResult(game, state, view) {
 }
 
 // One of the user's hands: its cards (as buttons to choose on its turn), its hand score centred under them, and on its
-// turn with 7 or less, the Yaniv! button next to the score.
+// turn with a hand score low enough, the Yaniv! button next to the score.
 function handPanel(game, state, view, hand) {
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
     const picks = chosenCards(hand);

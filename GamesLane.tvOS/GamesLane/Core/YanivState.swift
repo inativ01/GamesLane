@@ -25,6 +25,7 @@ struct YanivState: Decodable, Equatable {
         let handScore: Int
         let points: Int
         let bonus: Bool
+        let bonusPoints: Int
         let isOut: Bool
     }
 
