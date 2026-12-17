@@ -105,7 +105,7 @@ struct YanivView: View {
                             Tag(text: "🏆 \(texts.t("Winner"))", kind: .finished)
                         }
                         if player.bonus {
-                            Tag(text: texts.t("Bonus −50"), kind: .finished)
+                            Tag(text: texts.t("Bonus −{n}", ["n": player.bonusPoints]), kind: .finished)
                         }
                         if player.isOut {
                             Tag(text: texts.t("Out"), kind: .poor)
