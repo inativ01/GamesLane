@@ -187,6 +187,47 @@ public class CanastaModernAmericanTests
         Assert.True(game.TryDraw(0, out error), error);
     }
 
+    [Fact]
+    public void Asking_to_go_out_is_offered_once_the_team_has_opened_and_the_player_can_go_out()
+    {
+        var game = PreparedGame(["K♣", "K♣", "K♦", "K♦", "K♥", "K♥", "K♠", "J♣", "J♣", "J♦", "J♦", "Q♣", "Q♣"],
+            ["J♥", "J♥"], ["J♠", "Q♠"], ["Q♥", "Q♥"], "Q♦", "5♣", "5♦", "5♥", "Q♦", "6♣", "6♦", "6♥");
+        Assert.True(game.TryDraw(0, out var error), error);
+        Assert.False(game.CanAskToGoOut(0));
+        Assert.True(game.TryMeldMultiple(0, Hand("K♣ K♣ K♦ K♦ K♥ K♥ K♠ J♣ J♣ J♦ J♦"), null, out error), error);
+        Assert.True(game.TryDiscard(0, Hand("Q♦")[0], out error), error);
+        PlayOthers(game, Hand("J♥")[0], Hand("J♠")[0], Hand("Q♥")[0]);
+
+        Assert.True(game.TryDraw(0, out error), error);
+        Assert.False(game.CanGoOutThisTurn(0));
+        Assert.False(game.CanAskToGoOut(0));
+        Assert.True(game.TryDiscard(0, Hand("Q♦ Q♦")[1], out error), error);
+        PlayOthers(game, Hand("J♥ J♥")[1], Hand("Q♠")[0], Hand("Q♥ Q♥")[1]);
+
+        Assert.True(game.TryTakeDiscard(0, out error), error);
+        Assert.True(game.TryMeld(0, 12, [Hand("Q♥ Q♥")[1], .. Hand("Q♣ Q♣")], out error), error);
+        Assert.False(game.IsTakingDiscard);
+        Assert.True(game.CanAskToGoOut(0));
+        Assert.True(game.TryAskToGoOut(0, out error), error);
+        Assert.False(game.CanAskToGoOut(0));
+        Assert.True(game.TryAnswerGoOut(2, approve: true, out error), error);
+        Assert.False(game.TryDiscard(0, Hand("J♥")[0], out error));
+        Assert.Equal("Your partner said yes, so go out this turn", error);
+        Assert.True(game.TryMeld(0, 11, Hand("J♥ J♠ J♥"), out error), error);
+        Assert.True(game.TryMeld(0, 12, Hand("Q♦ Q♥ Q♦"), out error), error);
+        Assert.True(game.TryDiscard(0, Hand("Q♠")[0], out error), error);
+        Assert.Equal(CanastaPhase.RoundOver, game.Phase);
+    }
+
+    private static void PlayOthers(CanastaGame game, params CanastaCard[] discards)
+    {
+        foreach (var (player, card) in new[] { 1, 2, 3 }.Zip(discards))
+        {
+            Assert.True(game.TryDraw(player, out var error), error);
+            Assert.True(game.TryDiscard(player, card, out error), error);
+        }
+    }
+
     private static CanastaCard[] Hand(string values) =>
         values.Split(' ').Select((value, index) => CanastaCard.Parse($"{value}#{1 + Count(values, value, index)}")).ToArray();
 

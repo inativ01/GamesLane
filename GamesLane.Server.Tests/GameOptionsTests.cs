@@ -37,10 +37,11 @@ public class GameOptionsTests
 
         Assert.Equal("Classic", defaults[CanastaOptions.Variant]);
         Assert.Equal("4", defaults[CanastaOptions.Players]);
-        Assert.Equal("5000", defaults[CanastaOptions.Target]);
+        Assert.Equal(2, CanastaOptions.All.Count);
         Assert.Equal(["Classic", "ModernAmerican"], CanastaOptions.All[0].Choices.Select(choice => choice.Value));
         Assert.Equal(["4", "2"], CanastaOptions.All[1].Choices.Select(choice => choice.Value));
-        Assert.Equal(["3000", "5000", "7000"], CanastaOptions.All[2].Choices.Select(choice => choice.Value));
+        Assert.Equal(new CanastaRules(5000), CanastaOptions.RulesFrom(defaults));
+        Assert.Equal(new CanastaRules(5000), CanastaOptions.RulesFrom(new Dictionary<string, string> { ["target"] = "3000" }));
     }
 
     [Fact]
@@ -48,7 +49,7 @@ public class GameOptionsTests
     {
         var options = new Dictionary<string, string>
         {
-            [CanastaOptions.Variant] = "ModernAmerican", [CanastaOptions.Players] = "2", [CanastaOptions.Target] = "3000",
+            [CanastaOptions.Variant] = "ModernAmerican", [CanastaOptions.Players] = "2",
         };
 
         Assert.Equal(4, CanastaOptions.PlayerCount(options));

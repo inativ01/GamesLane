@@ -53,7 +53,6 @@ public class CanastaSessionTests
         var options = new Dictionary<string, string>
         {
             [CanastaOptions.Players] = "2",
-            [CanastaOptions.Target] = "3000",
         };
         Assert.True(session.TrySetOptions(Alice, options, out error), error);
         Assert.True(session.TryNewGame(Alice, 0, out error), error);
@@ -61,7 +60,7 @@ public class CanastaSessionTests
         var state = session.GetPublicState();
         Assert.Equal((2, 2), (state.MinSeats, state.MaxSeats));
         var game = Assert.IsType<CanastaState>(state.Game);
-        Assert.Equal((2, 3000), (game.Players, game.Target));
+        Assert.Equal((2, 5000), (game.Players, game.Target));
         Assert.Equal(15, game.PlayersState[0].CardCount);
 
         var aliceHand = Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
@@ -113,8 +112,7 @@ public class CanastaSessionTests
         session.TryTakeSeat(Dave, DaveProfile, "conn-d", 3, out _);
         Assert.True(session.TryNewGame(Alice, 0, out var error), error);
         Assert.True(session.TryDraw(Alice, 0, out error), error);
-        Assert.True(session.TryMeld(Alice, 0, Card.Ace,
-            ["A♣#1", "A♦#1", "A♥#1", "A♠#1", "A♣#2", "A♦#2", "A♥#2"], out error), error);
+        Assert.True(Assert.IsType<CanastaPrivateState>(session.GetPrivateState(Alice)).Hands.Single().CanAskToGoOut);
         Assert.True(session.TryAskToGoOut(Alice, 0, out error), error);
 
         Assert.Equal(Carol, session.GetAwaitedPlayers().Single().UserKey);
@@ -130,6 +128,8 @@ public class CanastaSessionTests
 
         Assert.Equal(Carol, restored.GetAwaitedPlayers().Single().UserKey);
         Assert.True(restored.TryAnswerGoOut(Carol, 2, approve: true, out error), error);
+        Assert.True(restored.TryMeld(Alice, 0, Card.Ace,
+            ["A♣#1", "A♦#1", "A♥#1", "A♠#1", "A♣#2", "A♦#2", "A♥#2"], out error), error);
         Assert.True(restored.TryMeld(Alice, 0, 13, ["K♣#1", "K♦#1", "K♥#1", "K♠#1"], out error), error);
         Assert.True(restored.TryDiscard(Alice, 0, "Q♣#1", out error), error);
         Assert.Equal(CanastaPhase.RoundOver, Assert.IsType<CanastaState>(restored.GetPublicState().Game).Phase);

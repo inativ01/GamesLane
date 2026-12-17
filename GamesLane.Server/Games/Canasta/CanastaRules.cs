@@ -25,7 +25,6 @@ public record CanastaRules(int Target = 5000, CanastaVariant Variant = CanastaVa
 public static class CanastaOptions
 {
     public const string Players = "players";
-    public const string Target = "target";
     public const string Variant = "rules";
 
     public static IReadOnlyList<GameOption> All { get; } =
@@ -35,7 +34,7 @@ public static class CanastaOptions
             "Rules",
             [
                 new GameOptionChoice(nameof(CanastaVariant.Classic), "Classic (Traditional) Canasta",
-                    "2 players, or 4 in partnerships, to 3,000, 5,000 or 7,000"),
+                    "2 players, or 4 in partnerships, to 5,000"),
                 new GameOptionChoice(nameof(CanastaVariant.ModernAmerican), "Modern American Canasta",
                     "4 players in partnerships, to 8,500"),
             ],
@@ -49,16 +48,6 @@ public static class CanastaOptions
             ],
             "4",
             ShownWhen: new GameOptionCondition(Variant, nameof(CanastaVariant.Classic))),
-        new GameOption(
-            Target,
-            "Game target",
-            [
-                new GameOptionChoice("3000", "3,000 points"),
-                new GameOptionChoice("5000", "5,000 points"),
-                new GameOptionChoice("7000", "7,000 points"),
-            ],
-            "5000",
-            ShownWhen: new GameOptionCondition(Variant, nameof(CanastaVariant.Classic))),
     ];
 
     public static bool IsModern(IReadOnlyDictionary<string, string> options) =>
@@ -70,5 +59,5 @@ public static class CanastaOptions
     public static CanastaRules RulesFrom(IReadOnlyDictionary<string, string> options) =>
         IsModern(options)
             ? new(CanastaRules.ModernTarget, CanastaVariant.ModernAmerican)
-            : new(int.TryParse(options.GetValueOrDefault(Target), out var target) ? target : 5000);
+            : new();
 }
