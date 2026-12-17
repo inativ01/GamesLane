@@ -204,6 +204,8 @@ function noticeSuccess(game, state, view) {
     }
 }
 
+if (tvDisplay) setUpTvPanels(document.querySelector("#game-screen > .rp-table"), document.querySelector("#game-screen > .rp-top"));
+
 const hearts = startSessionPage("Hearts", (game, state, view) => {
     currentGame = game;
     $("status").textContent = statusText(game, state, view);

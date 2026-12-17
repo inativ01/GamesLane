@@ -486,7 +486,7 @@ function showScoreboard(game, state, view) {
 // to under it.
 function fitBoard() {
     const board = document.querySelector("#bg-board .bg-svg");
-    if (!board || $("game-screen").hidden) return;
+    if (tvDisplay || !board || $("game-screen").hidden) return;
     board.style.maxHeight = "none";
     $("bg-board").style.width = "";
     if (landscapeScreen.matches) {
@@ -496,7 +496,7 @@ function fitBoard() {
         const sideWidth = side.offsetWidth;
         side.style.width = "";
         const height = Math.max(160, screenBottom() - (board.getBoundingClientRect().top + scrollY) - 4);
-        const room = tvDisplay ? $("game-screen").clientWidth * 3 / 4 - 12 : $("game-screen").clientWidth - sideWidth - 8;
+        const room = $("game-screen").clientWidth - sideWidth - 8;
         board.style.maxHeight = `${height}px`;
         $("bg-board").style.width = `${Math.max(160, Math.min(room, height * WIDTH / HEIGHT))}px`;
         fitScores();
@@ -509,6 +509,8 @@ function fitBoard() {
 }
 
 let current = null;
+
+if (tvDisplay) setUpTvScorePanels($("bg-board"), $("bg-message"));
 
 const backgammon = startSessionPage("Backgammon", (game, state, view) => {
     noticeRoll(game);

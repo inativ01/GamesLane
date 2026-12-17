@@ -45,7 +45,7 @@ const cells = Array.from({ length: 9 }, (_, i) => {
 function fitBoard() {
     const board = $("board");
     board.style.width = "";
-    if (!landscapeScreen.matches || $("game-screen").hidden) return;
+    if (tvDisplay || !landscapeScreen.matches || $("game-screen").hidden) return;
     $("scores").classList.add("compact");
     const columnWidth = Math.max(...[$("scores"), $("score-facts"), document.querySelector("#game-screen .game-actions")].map((part) => {
         part.style.width = "max-content";
@@ -54,10 +54,12 @@ function fitBoard() {
         return width;
     }));
     const height = screenBottom() - (board.getBoundingClientRect().top + scrollY) - 8;
-    const room = tvDisplay ? $("game-screen").clientWidth * 3 / 4 - 12 : $("game-screen").clientWidth - columnWidth - 8;
+    const room = $("game-screen").clientWidth - columnWidth - 8;
     board.style.width = `${Math.max(160, Math.min(height, room))}px`;
     fitScores();
 }
+
+if (tvDisplay) setUpTvScorePanels($("board"));
 
 const ticTacToe = startSessionPage("TicTacToe", (game, state, view) => {
     currentRound = game.round;

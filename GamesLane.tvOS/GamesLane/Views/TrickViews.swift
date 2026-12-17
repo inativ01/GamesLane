@@ -12,10 +12,9 @@ struct HeartsView: View {
     var body: some View {
         let hearts = HeartsTexts(game: game, state: state, texts: texts)
         GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(hearts.status)), contentFillsAvailableHeight: true) {
-            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
-                PlayersTable(head: hearts.head, count: game.players.count) {
+            TVPanels(head: hearts.head) {
                     ForEach(game.players, id: \.seat) { player in
-                        PlayerRow(turn: game.acting == player.seat) {
+                        PlayerRow(turn: game.acting == player.seat, stacked: true) {
                             SeatLabel(seat: state.seat(player.seat), fallback: hearts.name(player.seat), texts: texts, server: server, size: 36)
                             if game.phase == "Passing" && player.hasPassed {
                                 Tag(text: texts.t("Passed"), kind: .given)
@@ -28,8 +27,7 @@ struct HeartsView: View {
                             Text(texts.t("{n} points", ["n": player.score])).bold()
                         }
                     }
-                }
-                .frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
+            } board: {
                 VStack(spacing: 16) {
                     TrickTableView(trick: game.shownTrick, turn: game.acting, state: state, texts: texts,
                                    server: server, name: hearts.name) { seat in
@@ -55,8 +53,6 @@ struct HeartsView: View {
                         }
                     }
                 }
-                .felt()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
@@ -74,8 +70,7 @@ struct SpadesView: View {
     var body: some View {
         let spades = SpadesTexts(game: game, state: state, texts: texts)
         GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(spades.status)), contentFillsAvailableHeight: true) {
-            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
-                PlayersTable(head: spades.head, count: game.teams.count) {
+            TVPanels(head: spades.head) {
                     ForEach(game.teams, id: \.team) { team in
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(spades.tvSeats(team), id: \.self) { seat in
@@ -107,8 +102,7 @@ struct SpadesView: View {
                         .foregroundStyle(Theme.ink)
                         .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
                     }
-                }
-                .frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
+            } board: {
                 VStack(spacing: 16) {
                     TrickTableView(trick: game.shownTrick, turn: game.acting, state: state, texts: texts, server: server, name: spades.name) { seat in
                         ForEach(Array(spades.facts(seat).enumerated()), id: \.offset) { _, fact in
@@ -130,8 +124,6 @@ struct SpadesView: View {
                         }
                     }
                 }
-                .felt()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }

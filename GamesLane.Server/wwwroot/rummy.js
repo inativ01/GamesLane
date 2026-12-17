@@ -476,6 +476,8 @@ function fitRummy() {
 addFitter(fitRummyButtons);
 addFitter(fitRummy);
 
+if (tvDisplay) setUpTvPanels(document.querySelector("#game-screen > .rp-table"), document.querySelector("#game-screen > .rp-top"));
+
 const rummy = startSessionPage("Rummy", (game, state, view) => {
     currentGame = game;
     const hand = handToPlay(game, view);

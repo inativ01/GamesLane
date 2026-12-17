@@ -175,20 +175,4 @@ struct FinalCardTexts {
     var message: String {
         game.events.map(eventText).sentences
     }
-
-    /// The players beside the piles (see `PlayersBesidePiles`).
-    var sides: (start: [FinalCardState.Player], end: [FinalCardState.Player]) {
-        TVSides.split(game.players)
-    }
-}
-
-/// How the players are put in the two columns beside the piles on a TV (`tvPlayerSides` in common.js): all in the column
-/// at the start of the screen (its end in Hebrew) or, with more than 5, the second half in the other column.
-enum TVSides {
-    static let firstColumnPlayers = 5
-
-    static func split<T>(_ players: [T]) -> (start: [T], end: [T]) {
-        let start = players.count > firstColumnPlayers ? (players.count + 1) / 2 : players.count
-        return (Array(players.prefix(start)), Array(players.dropFirst(start)))
-    }
 }

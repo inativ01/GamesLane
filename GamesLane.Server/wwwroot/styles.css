@@ -5827,16 +5827,15 @@ main.final-card {
     display: none;
 }
 
-/* A TV: the felt of Final Card, Yaniv, Speed, Rummy and Canasta takes all the height under the status bar; the players are
-   not in a table at the bottom (Rummy's are in a column at the start of the screen, a quarter of it wide, as in Hearts;
-   Canasta's teams each have a column), but beside the piles, as blocks of two lines (see tvPlayerSides in common.js). */
-html.tv-display body:has(:is(main.final-card, main.yaniv, main.speed, main.rummy, main.canasta) #game-screen:not([hidden])) {
+/* A TV: the felt of Speed and Canasta takes all the height under the status bar; Speed's players are under the
+   piles (see tvPlayerPill in common.js), and Canasta's teams each have a column. */
+html.tv-display body:has(:is(main.speed, main.canasta) #game-screen:not([hidden])) {
     display: flex;
     flex-direction: column;
     height: 100vh;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.speed, main.rummy, main.canasta):has(#game-screen:not([hidden])) {
+html.tv-display :is(main.speed, main.canasta):has(#game-screen:not([hidden])) {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
@@ -5847,9 +5846,9 @@ html.tv-display :is(main.final-card, main.yaniv, main.speed, main.rummy, main.ca
     padding-bottom: 0.4rem;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.speed, main.rummy, main.canasta) > #session,
-html.tv-display :is(main.final-card, main.yaniv, main.speed) #game-screen:not([hidden]),
-html.tv-display :is(main.final-card, main.yaniv, main.speed) .rp-top {
+html.tv-display :is(main.speed, main.canasta) > #session,
+html.tv-display main.speed #game-screen:not([hidden]),
+html.tv-display main.speed .rp-top {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
@@ -5857,38 +5856,16 @@ html.tv-display :is(main.final-card, main.yaniv, main.speed) .rp-top {
     margin-block: 0;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.speed, main.rummy, main.canasta) > #session[hidden] {
+html.tv-display :is(main.speed, main.canasta) > #session[hidden] {
     display: none;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.speed) #game-screen > :not(.rp-top) {
+html.tv-display main.speed #game-screen > :not(.rp-top) {
     display: none;
 }
 
-html.tv-display :is(main.final-card, main.yaniv, main.speed) .rp-top {
+html.tv-display main.speed .rp-top {
     position: relative;
-}
-
-html.tv-display .tv-corner {
-    display: block;
-    position: absolute;
-    inset-block-start: 0.6rem;
-    inset-inline-start: 0.9rem;
-    z-index: 1;
-    color: #e9f2ea;
-    font-size: 1.8vw;
-    font-weight: 700;
-}
-
-html.tv-display .final-card-piles,
-html.tv-display .yaniv-piles {
-    display: grid;
-    flex: 1 1 0;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 0;
-    direction: inherit;
 }
 
 html.tv-display .final-card-message,
@@ -5940,26 +5917,6 @@ html.tv-display .speed-pile {
     font-size: 1.5vw;
 }
 
-.tv-side {
-    position: relative;
-    align-self: stretch;
-}
-
-.tv-side ol {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: 19.8vw;
-    justify-content: start;
-    align-content: center;
-    gap: 0.5vw;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow: hidden;
-    font-size: 1.5vw;
-}
-
 .tv-player {
     display: flex;
     flex-direction: column;
@@ -5995,37 +5952,6 @@ html.tv-display .speed-pile {
     justify-content: space-between;
     gap: 1.2em;
     font-weight: 700;
-}
-
-/* Rummy: the players' column and the table, the table all the way to the bottom. */
-html.tv-display main.rummy #game-screen:not([hidden]) {
-    display: grid;
-    flex: 1 1 0;
-    grid-template-columns: 1fr 3fr;
-    grid-template-rows: minmax(0, 1fr);
-    gap: 0.75rem;
-    min-height: 0;
-}
-
-html.tv-display main.rummy #game-screen > .rp-top {
-    grid-column: 2;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 0;
-    margin: 0;
-}
-
-html.tv-display main.rummy #game-screen > .rp-table {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: start;
-    margin: 0;
-}
-
-html.tv-display main.rummy #game-screen > :not(.rp-top):not(.rp-table) {
-    display: none;
 }
 
 /* Canasta: three columns the whole height, the round, the target and the piles (the stock above the discard pile) in
@@ -6443,62 +6369,6 @@ main.spades #game-screen > :not(.rp-top) {
     margin-inline: auto;
 }
 
-/* On a TV, the players' table is a column on the left, a quarter of the screen wide, and the felt takes the other three
-   quarters and the height of the screen under the status bar. */
-html.tv-display main.hearts #game-screen:not([hidden]),
-html.tv-display main.spades #game-screen:not([hidden]) {
-    display: grid;
-    grid-template-columns: 1fr 3fr;
-    align-items: start;
-    gap: 0.75rem;
-}
-
-html.tv-display main.hearts #game-screen > :not(.rp-top),
-html.tv-display main.spades #game-screen > :not(.rp-top) {
-    max-width: none;
-    margin: 0;
-}
-
-html.tv-display main.hearts:has(#game-screen:not([hidden])),
-html.tv-display main.spades:has(#game-screen:not([hidden])) {
-    padding-bottom: 0;
-}
-
-html.tv-display main.hearts #game-screen > .rp-top,
-html.tv-display main.spades #game-screen > .rp-top {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    margin: 0;
-}
-
-html.tv-display main.hearts #game-screen > .rp-table,
-html.tv-display main.spades #game-screen > .rp-table {
-    grid-column: 1;
-    grid-row: 1;
-}
-
-html.tv-display main.hearts #game-screen > :not(.rp-top):not(.rp-table),
-html.tv-display main.spades #game-screen > :not(.rp-top):not(.rp-table) {
-    grid-column: 1;
-}
-
-html.tv-display main:is(.hearts, .spades, .rummy) .rp-players li {
-    flex-wrap: wrap;
-}
-
-/* Rummy: the cards at the start of the second line and the points at its end. */
-html.tv-display main.rummy .rp-end {
-    justify-content: space-between;
-}
-
-html.tv-display main.rummy .rp-count {
-    margin-inline-start: 0;
-}
-
-html.tv-display main:is(.spades, .rummy) .rp-players li > :first-child {
-    flex: 1 1 100%;
-}
-
 /* Spades: a team is four lines on a TV, each player's line (the compass point, icon and name), then the bid and the
    points, then the tricks and the bags. */
 html.tv-display main.spades .rp-players li.spades-team {
@@ -6804,45 +6674,11 @@ main.dominoes .my-hand.my-turn {
     direction: ltr;
 }
 
-.tv-display main.dominoes {
-    max-width: none;
-}
-
-/* On a TV the felt with the board takes all the height under the status bar. */
-html.tv-display body:has(main.dominoes #game-screen:not([hidden])) {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-}
-
-html.tv-display main.dominoes:has(#game-screen:not([hidden])) {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 0;
-    padding-bottom: 0;
-}
-
-html.tv-display main.dominoes > #session,
-html.tv-display main.dominoes #game-screen:not([hidden]),
-html.tv-display main.dominoes .rp-top {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    min-height: 0;
-}
-
-html.tv-display main.dominoes #session[hidden] {
-    display: none;
-}
-
 html.tv-display main.dominoes .dominoes-board {
     display: flex;
     flex: 1 1 0;
     align-items: center;
-    min-height: 0;
+    min-height: 8rem;
 }
 
 html.tv-display main.dominoes .domino-layout {
@@ -8190,98 +8026,249 @@ button.canasta-card:disabled {
     }
 }
 
-/* On a TV, the players' scores or table are in a column at the start of the screen, a quarter of it wide, as in Hearts,
-   and the game takes the other three quarters. */
-html.tv-display main:is(.tictactoe, .backgammon, .wolf-and-sheep, .nine-mens-morris, .five-dice, .dominoes, .rich-poor) {
+/* A TV's two panels of green felt (see setUpTvPanels in common.js): the players in a quarter of the screen's width at
+   its start, a bubble each under the game's title, and the game in the rest, both down to the bottom of the screen. */
+html.tv-display body:has(#game-screen.tv-panels:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+html.tv-display main:has(#game-screen.tv-panels:not([hidden])) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
     max-width: none;
+    min-height: 0;
+    padding-block: 0.4rem;
 }
 
-html.tv-display main:is(.tictactoe, .backgammon, .wolf-and-sheep, .nine-mens-morris, .five-dice, .rich-poor) #game-screen:not([hidden]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    align-items: start;
-    column-gap: 0.75rem;
-}
-
-html.tv-display main:is(.wolf-and-sheep, .nine-mens-morris, .five-dice, .rich-poor) #game-screen > * {
-    grid-column: 2;
-}
-
-html.tv-display main:is(.wolf-and-sheep, .nine-mens-morris) #game-screen > .score-row {
-    grid-column: 1;
-    grid-row: 1;
-}
-
-html.tv-display main:is(.five-dice, .rich-poor) #game-screen > .rp-table {
-    grid-column: 1;
-    grid-row: 1 / span 6;
-    max-width: none;
+html.tv-display main:has(#game-screen.tv-panels:not([hidden])) > #session {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
     margin: 0;
 }
 
-html.tv-display main.tictactoe #game-screen {
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas: "scores board" "facts board" ". board";
-}
-
-html.tv-display main.backgammon #game-screen {
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas: "scores board" "scores message" "scores facts";
-}
-
-html.tv-display main.backgammon .score-row {
-    grid-area: scores;
-}
-
-html.tv-display main:is(.tictactoe, .backgammon) :is(.bg-side, .game-actions, .game-options),
-html.tv-display main:is(.wolf-and-sheep, .nine-mens-morris) :is(.game-actions, .game-options) {
-    display: none;
-}
-
-html.tv-display main.dominoes #game-screen:not([hidden]) {
+html.tv-display #game-screen.tv-panels:not([hidden]) {
     display: grid;
+    flex: 1 1 0;
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
     grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: none;
     gap: 0.75rem;
+    min-height: 0;
 }
 
-html.tv-display main.dominoes #game-screen > .rp-top {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 0;
-}
-
-html.tv-display main.dominoes #game-screen > .rp-table {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: start;
-    margin: 0;
-}
-
-html.tv-display main.dominoes #game-screen > :not(.rp-top):not(.rp-table) {
+html.tv-display #game-screen.tv-panels > :not(.tv-players):not(.tv-board) {
     display: none;
 }
 
-html.tv-display main:is(.five-dice, .dominoes, .rich-poor) .rp-players {
-    grid-template-columns: minmax(0, 1fr);
+html.tv-display #game-screen.tv-panels > :is(.tv-players, .tv-board) {
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0.6rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius);
+    background: radial-gradient(circle at 50% 30%, #2f6b45, #173f27);
+    color: #fff;
 }
 
-html.tv-display main:is(.five-dice, .dominoes, .rich-poor) .rp-players li {
+html.tv-display #game-screen.tv-panels > .tv-players {
+    grid-column: 1;
+    font-size: var(--tv-bubble, 20px);
+}
+
+html.tv-display #game-screen.tv-panels > .tv-board {
+    grid-column: 2;
+    justify-content: safe center;
+}
+
+html.tv-display .tv-players > *,
+html.tv-display .tv-players li {
+    flex: none;
+}
+
+html.tv-display .tv-players :is(.rp-table-head, .score-facts, .tv-title) {
+    display: block;
+    position: static;
+    margin: 0 0 0.5em;
+    color: #fff;
+    font-size: 1em;
+    font-weight: 700;
+    text-align: start;
+}
+
+html.tv-display .tv-players .rp-table-head button,
+html.tv-display .tv-players .game-options {
+    display: none;
+}
+
+html.tv-display .tv-players :is(ol, ul) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    list-style: none;
+    font-size: 1em;
+}
+
+/* A bubble: the name on its first line, the rest on the lines under it. */
+html.tv-display .tv-players li {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15em 0.35em;
+    min-width: 0;
+    padding: 0.4em 0.6em;
+    border-radius: 0.7em;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1f1a15;
+    font-size: 1em;
+    white-space: nowrap;
+}
+
+html.tv-display .tv-players li :is(.seat-label, .seat-label-name, strong, .rp-count, .rp-place, .score-mark, .score-extra) {
+    font-size: 1em;
+}
+
+html.tv-display .tv-players li .rp-tag {
+    font-size: 0.85em;
+}
+
+html.tv-display .tv-players li .seat-label {
+    min-width: 0;
+    max-width: 100%;
+}
+
+html.tv-display .tv-players li :is(.rp-start, .rp-end) {
+    flex: 1 1 100%;
     flex-wrap: wrap;
 }
 
-/* The name has its own line in the narrow column. */
-html.tv-display main:is(.five-dice, .dominoes, .rich-poor) .rp-start {
+html.tv-display .tv-players li .rp-end {
+    justify-content: space-between;
+}
+
+html.tv-display .tv-players li .rp-count {
+    margin-inline-start: 0;
+}
+
+html.tv-display .tv-players :is(li.turn, li.acting) {
+    box-shadow: inset 0 0 0 3px var(--gold);
+}
+
+html.tv-display .tv-players li.faded,
+html.tv-display .tv-players li.left {
+    opacity: 0.65;
+}
+
+html.tv-display .tv-players li.shown {
+    background: #ffe9bf;
+}
+
+/* A score chip's second line: the score and any extra. */
+html.tv-display .tv-players li.score-chip::after {
+    content: "";
+    order: 1;
     flex-basis: 100%;
 }
 
-html.tv-display main.five-dice .yz-player {
-    flex-wrap: wrap;
+html.tv-display .tv-players li.score-chip > :is(.score-value, .score-extra) {
+    order: 2;
 }
 
-html.tv-display main .score-chip {
+html.tv-display .tv-players li.score-chip > .score-extra {
+    margin-inline-start: auto;
+}
+
+html.tv-display main.five-dice .yz-player {
+    display: flex;
     flex-wrap: wrap;
-    border-radius: 14px;
+    gap: 0.15em;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+}
+
+html.tv-display .tv-players .tv-player-name,
+html.tv-display .tv-players .tv-player-stats {
+    flex: 1 1 100%;
+}
+
+/* The boards take the largest size that fits their panel. */
+html.tv-display main:is(.tictactoe, .wolf-and-sheep, .nine-mens-morris, .backgammon) .tv-board {
+    container-type: size;
+    align-items: center;
+}
+
+html.tv-display main.tictactoe .board {
+    width: min(100cqw, 100cqh);
+    margin: 0;
+    align-self: center;
+}
+
+html.tv-display main.wolf-and-sheep .wolf-board {
+    flex: none;
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+    min-height: 0;
+    margin: 0;
+}
+
+html.tv-display main.wolf-and-sheep .wolf-square {
+    font-size: 8cqmin;
+    line-height: 1;
+    overflow: hidden;
+}
+
+/* Nine Men's Morris' wood reaches 11% past its lines on every side. */
+html.tv-display main.nine-mens-morris .morris-board {
+    width: min(81cqw, 81cqh);
+    margin: 0;
+}
+
+html.tv-display main.backgammon .bg-board {
+    width: min(100cqw, calc((100cqh - 2.5rem) * 1.36));
+    margin: 0;
+}
+
+html.tv-display main.backgammon .bg-svg {
+    max-height: none;
+}
+
+html.tv-display main.five-dice .yz-play > .yz-sheet {
+    max-width: none;
+}
+
+html.tv-display main.five-dice .tv-board :is(.yz-message, .yz-die-label) {
+    color: #fff;
+}
+
+html.tv-display main.final-card .final-card-piles,
+html.tv-display main.yaniv .yaniv-piles {
+    display: flex;
+    flex: 1 0 auto;
+    justify-content: center;
+    align-items: center;
 }
 
 /* Mancala on a TV: each player's name under the board, at their store's side; the names above the stores give way. */
@@ -8294,7 +8281,7 @@ html.tv-display .mancala-store-name {
     justify-content: space-between;
     gap: 2rem;
     direction: ltr;
-    font-size: 2.2rem;
+    font-size: 1.45rem;
     font-weight: 600;
 }
 

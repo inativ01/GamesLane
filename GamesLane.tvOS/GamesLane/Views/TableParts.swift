@@ -181,35 +181,6 @@ extension TVPlayerPill where Tags == EmptyView {
     }
 }
 
-/// The piles with the players' blocks in a column on each side (`tvPlayerSides` in common.js): all the players in the
-/// column at the start of the screen (its end in Hebrew) or, when there are too many, the second half in the other
-/// column, next to the piles. Every column's blocks are at its start.
-struct PlayersBesidePiles<Piles: View, Start: View, End: View>: View {
-    let rtl: Bool
-    @ViewBuilder let piles: Piles
-    @ViewBuilder let start: Start
-    @ViewBuilder let end: End
-
-    var body: some View {
-        HStack(spacing: 30) {
-            if rtl {
-                column(end)
-                piles
-                column(start)
-            } else {
-                column(start)
-                piles
-                column(end)
-            }
-        }
-        .environment(\.layoutDirection, .leftToRight)
-    }
-
-    private func column(_ content: some View) -> some View {
-        VStack(spacing: 10) { content }.frame(maxWidth: .infinity, alignment: rtl ? .trailing : .leading)
-    }
-}
-
 /// A line of the players' table (`.rp-players li` in styles.css): `start` (the player and their tags) and `end` (e.g.
 /// cards left and points) at equal widths, with `middle` (e.g. their last call) between them; the player to play is
 /// outlined in gold, and a player out of the game faded.
@@ -259,30 +230,82 @@ extension PlayerRow where Middle == EmptyView {
     }
 }
 
-/// The players' table under a card game (`.rp-table` in styles.css): its head (e.g. the round) and a line per player,
-/// in two columns when there are more than four.
-struct PlayersTable<Rows: View>: View {
-    let head: String
-    let count: Int
-    /// The rows on a line: two for more than four rows, unless the page says otherwise.
-    var columns: Int? = nil
-    @ViewBuilder let rows: Rows
+/// A TV's game screen under the status bar: the players in a panel of green felt at its start, and the game in another
+/// beside it, both down to the bottom of the screen.
+struct TVPanels<Players: View, Board: View>: View {
+    var head: String? = nil
+    @ViewBuilder let players: Players
+    @ViewBuilder let board: Board
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 13) {
-            Text(head).font(.system(size: 29, weight: .bold))
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: columns ?? (count > 4 ? 2 : 1)), spacing: 10) {
-                rows
-            }
+        HStack(spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
+            PlayersPanel(head: head) { players }
+            board.frame(maxWidth: .infinity, maxHeight: .infinity).felt()
         }
-        .felt(horizontal: 19, vertical: 16)
+        .padding(.bottom, 24)
     }
 }
 
-/// A player's chip in the score column (`showScores` in common.js, `.score-chip` in styles.css): what comes before the name
-/// (e.g. a mark, in bold), the icon and name, the score and an extra (e.g. a pip count); the seat to act is outlined.
-/// As wide as the column, its content at the start (`main .score-chip`); what does not fit on its line, such as the
-/// extra, goes under it.
+/// The players' panel (`.tv-players` in styles.css): `head` (e.g. the round) over a bubble per player, the bubbles as
+/// large, up to a limit, as all of them fit the panel with no name cut short.
+struct PlayersPanel<Rows: View>: View {
+    var head: String? = nil
+    @ViewBuilder let rows: Rows
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if let head {
+                Text(head).font(.system(size: 34, weight: .bold))
+            }
+            ScaledToFit(largest: 1.3) {
+                VStack(spacing: 12) { rows }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .felt(horizontal: 19, vertical: 16)
+        .frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
+    }
+}
+
+/// Its content at the largest scale, up to `largest`, at which it fits the room offered.
+struct ScaledToFit<Content: View>: View {
+    var largest: CGFloat = 1
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ViewThatFits {
+            ForEach(Array(stride(from: largest, through: 0.4, by: -0.05)), id: \.self) { scale in
+                ScaledLayout(scale: scale) {
+                    content.scaleEffect(scale, anchor: .topLeading)
+                }
+            }
+        }
+    }
+}
+
+/// Lays its view out in 1 / `scale` of the room, to be drawn at `scale` (`ScaledToFit`).
+private struct ScaledLayout: Layout {
+    let scale: CGFloat
+
+    private func unscaled(_ proposal: ProposedViewSize) -> ProposedViewSize {
+        ProposedViewSize(width: proposal.width.map { $0 / scale }, height: proposal.height.map { $0 / scale })
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews[0].sizeThatFits(unscaled(proposal))
+        return CGSize(width: size.width * scale, height: size.height * scale)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(at: bounds.origin, anchor: .topLeading,
+                          proposal: unscaled(ProposedViewSize(width: bounds.width, height: bounds.height)))
+    }
+}
+
+/// A player's bubble in a game that keeps a score (`showScores` in common.js, `.score-chip` in styles.css): what comes
+/// before the name (e.g. a mark, in bold), the icon and name, and on a second line the score and an extra (e.g. a pip
+/// count); the seat to act is outlined.
 struct ScoreChip<Before: View>: View {
     let state: SessionState
     let seat: Int
@@ -295,58 +318,15 @@ struct ScoreChip<Before: View>: View {
     @ViewBuilder let before: Before
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 11) {
-                player
-                extraText
+        PlayerRow(turn: acting, stacked: true) {
+            before.font(.system(size: 29, weight: .heavy))
+            SeatLabel(seat: state.seat(seat), fallback: fallback, texts: texts, server: server, size: 34)
+        } middle: {
+            Text(String(score)).font(.system(size: 34, weight: .bold).monospacedDigit())
+        } end: {
+            if let extra {
+                Text(extra).font(.system(size: 26)).foregroundStyle(Theme.muted)
             }
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 11) { player }
-                extraText
-            }
-        }
-        .font(.system(size: 29))
-        .lineLimit(1)
-        .foregroundStyle(Theme.ink)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 19)
-        .padding(.vertical, 3)
-        .background(Theme.surfaceSoft, in: Capsule())
-        .overlay(Capsule().strokeBorder(acting ? Theme.primary : .clear, lineWidth: 4))
-    }
-
-    @ViewBuilder private var player: some View {
-        before.font(.system(size: 29, weight: .heavy))
-        SeatLabel(seat: state.seat(seat), fallback: fallback, texts: texts, server: server, size: 34)
-        Text(String(score)).font(.system(size: 34, weight: .bold).monospacedDigit())
-    }
-
-    @ViewBuilder private var extraText: some View {
-        if let extra {
-            Text(extra).font(.system(size: 26)).foregroundStyle(Theme.muted)
-        }
-    }
-}
-
-/// A board centred in the room beside a column at the screen's start with the players' score chips and `facts` under
-/// them.
-struct BesideScores<Main: View, Chips: View, Facts: View>: View {
-    @ViewBuilder let main: Main
-    @ViewBuilder let chips: Chips
-    @ViewBuilder let facts: Facts
-
-    var body: some View {
-        HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
-            VStack(spacing: 8) {
-                chips
-                facts
-                    .font(.system(size: 32, weight: .semibold))
-                    .foregroundStyle(Theme.muted)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 8)
-            }
-            .frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
-            main.frame(maxWidth: .infinity)
         }
     }
 }

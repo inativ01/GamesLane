@@ -11,8 +11,7 @@ struct DominoesView: View {
     var body: some View {
         let dominoes = DominoesTexts(game: game, state: state, texts: texts)
         GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(dominoes.status)), contentFillsAvailableHeight: true) {
-            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
-                PlayersTable(head: dominoes.head, count: game.sideScores.count, columns: 1) {
+            TVPanels(head: dominoes.head) {
                     ForEach(game.sideScores, id: \.side) { side in
                         PlayerRow(turn: game.phase == "Playing" && side.seats.contains(game.turn), stacked: true) {
                             if game.teams {
@@ -25,8 +24,7 @@ struct DominoesView: View {
                             Text(texts.t("{n} points", ["n": side.score])).bold()
                         }
                     }
-                }
-                .frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
+            } board: {
                 VStack(spacing: 18) {
                     if game.style == "AllFives" {
                         Text(texts.t("Open ends: {n}", ["n": game.openEndSum]))
@@ -42,11 +40,7 @@ struct DominoesView: View {
                         }
                     }
                 }
-                .frame(maxWidth: .infinity)
-                .felt()
-                .frame(maxHeight: .infinity)
             }
-            .frame(maxHeight: .infinity, alignment: .top)
             .animation(.easeInOut(duration: 0.3), value: game)
         }
     }

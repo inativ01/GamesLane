@@ -10,18 +10,16 @@ struct TicTacToeView: View {
 
     var body: some View {
         let ticTacToe = TicTacToeTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(ticTacToe.status))) {
-            BesideScores {
-                board
-            } chips: {
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(ticTacToe.status)), contentFillsAvailableHeight: true) {
+            TVPanels(head: ticTacToe.facts) {
                 ForEach(0..<2, id: \.self) { seat in
                     ScoreChip(state: state, seat: seat, fallback: TicTacToeState.marks[seat], texts: texts, server: server,
                               score: seat < game.scores.count ? game.scores[seat] : 0, acting: ticTacToe.acting == seat) {
                         Text(TicTacToeState.marks[seat])
                     }
                 }
-            } facts: {
-                Text(ticTacToe.facts)
+            } board: {
+                ScaledToFit { board }
             }
         }
     }

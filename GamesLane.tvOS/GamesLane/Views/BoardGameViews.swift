@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Wolf and Sheep as observers see it on the page (wolf-and-sheep.js): the players' chips in a column at the screen's
-/// start and the board in a dark wooden frame, the wolf outlined in white.
+/// Wolf and Sheep as observers see it on the page (wolf-and-sheep.js): the players in their panel and the board in a dark wooden frame, the wolf outlined in white.
 struct WolfAndSheepView: View {
     let game: WolfAndSheepState
     let state: SessionState
@@ -12,32 +11,9 @@ struct WolfAndSheepView: View {
         let roles = ["Wolf", "Sheep"]
         let labels = BoardGameTexts(state: state, texts: texts, roles: roles)
         GameScreen(state: state, texts: texts, server: server,
-                   status: Text(StatusText.clean(labels.status(turn: game.turnSeat, winner: game.winnerSeat)))) {
-            BesideScores {
-                Grid(horizontalSpacing: 0, verticalSpacing: 0) {
-                    ForEach(0..<8, id: \.self) { row in
-                        GridRow {
-                            ForEach(0..<8, id: \.self) { column in
-                                let index = row * 8 + column
-                                let piece = game.board.indices.contains(index) ? game.board[index] : "None"
-                                ZStack {
-                                    Rectangle().fill((row + column).isMultiple(of: 2) ? Color(hex: 0xE8D7B8) : Color(hex: 0x815A36))
-                                    if piece == "Wolf" {
-                                        Text("🐺").font(.system(size: 88)).whiteOutline()
-                                    } else if piece == "Sheep" {
-                                        Text("🐑").font(.system(size: 88))
-                                    }
-                                }
-                                .frame(width: 92, height: 92)
-                            }
-                        }
-                    }
-                }
-                .border(Color(hex: 0x6F4A27), width: 6)
-                .shadow(color: Theme.ink.opacity(0.08), radius: 2, y: 2)
-                .padding(.vertical, 24)
-                .environment(\.layoutDirection, .leftToRight)
-            } chips: {
+                   status: Text(StatusText.clean(labels.status(turn: game.turnSeat, winner: game.winnerSeat))),
+                   contentFillsAvailableHeight: true) {
+            TVPanels {
                 ForEach(0..<2, id: \.self) { seat in
                     ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
                               score: game.board.filter { $0 == roles[seat] }.count,
@@ -45,8 +21,31 @@ struct WolfAndSheepView: View {
                         Text(texts.t(roles[seat]))
                     }
                 }
-            } facts: {
-                EmptyView()
+            } board: {
+                ScaledToFit {
+                    Grid(horizontalSpacing: 0, verticalSpacing: 0) {
+                        ForEach(0..<8, id: \.self) { row in
+                            GridRow {
+                                ForEach(0..<8, id: \.self) { column in
+                                    let index = row * 8 + column
+                                    let piece = game.board.indices.contains(index) ? game.board[index] : "None"
+                                    Rectangle().fill((row + column).isMultiple(of: 2) ? Color(hex: 0xE8D7B8) : Color(hex: 0x815A36))
+                                    .frame(width: 92, height: 92)
+                                    .overlay {
+                                        if piece == "Wolf" {
+                                            Text("🐺").font(.system(size: 88)).whiteOutline()
+                                        } else if piece == "Sheep" {
+                                            Text("🐑").font(.system(size: 88))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .border(Color(hex: 0x6F4A27), width: 6)
+                    .shadow(color: Theme.ink.opacity(0.08), radius: 2, y: 2)
+                    .environment(\.layoutDirection, .leftToRight)
+                }
             }
         }
     }
@@ -111,12 +110,12 @@ struct MancalaView: View {
     }
 
     private func countLabel(_ bowl: Int) -> some View {
-        Text(String(count(bowl))).font(.system(size: 32, weight: .bold).monospacedDigit()).frame(height: 48)
+        Text(String(count(bowl))).font(.system(size: 32, weight: .bold).monospacedDigit()).fixedSize().frame(height: 48)
     }
 
     private func pit(_ bowl: Int) -> some View {
         MancalaBowl(count: count(bowl), bowl: bowl, store: false)
-            .frame(width: 230, height: 200)
+            .frame(width: 228, height: 200)
     }
 
     private func name(_ seat: Int, _ labels: BoardGameTexts) -> some View {
@@ -254,8 +253,7 @@ struct BeadView: View {
     }
 }
 
-/// Nine Men's Morris as observers see it on the page (nine-mens-morris.js): the players' chips in a column at the
-/// screen's start and the board on a grained wooden board, the empty points as dots and the pieces as white and black stones.
+/// Nine Men's Morris as observers see it on the page (nine-mens-morris.js): the players in their panel and the board on a grained wooden board, the empty points as dots and the pieces as white and black stones.
 struct NineMensMorrisView: View {
     static let side: CGFloat = 670
 
@@ -273,10 +271,9 @@ struct NineMensMorrisView: View {
     var body: some View {
         let labels = BoardGameTexts(state: state, texts: texts, roles: ["White", "Black"])
         GameScreen(state: state, texts: texts, server: server,
-                   status: Text(StatusText.clean(labels.status(turn: game.currentTurn, winner: game.winner, draw: game.isDraw)))) {
-            BesideScores {
-                board.padding(.vertical, 0.11 * Self.side + 30)
-            } chips: {
+                   status: Text(StatusText.clean(labels.status(turn: game.currentTurn, winner: game.winner, draw: game.isDraw))),
+                   contentFillsAvailableHeight: true) {
+            TVPanels {
                 ForEach(0..<2, id: \.self) { seat in
                     ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
                               score: game.board.filter { $0 == (seat == 0 ? "PlayerOne" : "PlayerTwo") }.count,
@@ -286,8 +283,8 @@ struct NineMensMorrisView: View {
                         Text(texts.t(seat == 0 ? "White" : "Black"))
                     }
                 }
-            } facts: {
-                EmptyView()
+            } board: {
+                ScaledToFit { board.padding(0.11 * Self.side) }
             }
         }
     }

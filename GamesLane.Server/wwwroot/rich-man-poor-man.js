@@ -507,6 +507,8 @@ const tableShown = () => {
 };
 
 // From the top, for everyone: the cards on the table, the user's own hands, then the players' table.
+if (tvDisplay) setUpTvPanels(document.querySelector("#game-screen > .rp-table"), document.querySelector("#game-screen > .rp-top"));
+
 const rich = startSessionPage("RichManPoorMan", (game, state, view) => {
     currentGame = game;
     noticeTurn(game, view);

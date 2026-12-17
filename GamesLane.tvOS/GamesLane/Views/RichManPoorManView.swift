@@ -13,14 +13,12 @@ struct RichManPoorManView: View {
 
     var body: some View {
         let rich = RichManPoorManTexts(game: game, state: state, texts: texts)
-        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(rich.status))) {
-            HStack(alignment: .top, spacing: GameScreen<EmptyView, EmptyView>.columnSpacing) {
-                PlayersTable(head: texts.t("Game {n}", ["n": game.gameNumber]), count: game.players.count, columns: 1) {
-                    ForEach(game.players, id: \.seat) { player in
-                        row(rich, player)
-                    }
+        GameScreen(state: state, texts: texts, server: server, status: Text(StatusText.clean(rich.status)), contentFillsAvailableHeight: true) {
+            TVPanels(head: texts.t("Game {n}", ["n": game.gameNumber])) {
+                ForEach(game.players, id: \.seat) { player in
+                    row(rich, player)
                 }
-                .frame(width: GameScreen<EmptyView, EmptyView>.sideWidth)
+            } board: {
                 pile(rich)
             }
             .animation(.easeInOut(duration: 0.3), value: game)
@@ -69,8 +67,6 @@ struct RichManPoorManView: View {
                 Text(note).font(.system(size: 28)).foregroundStyle(Color.feltInk)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 280)
-        .felt()
     }
 
     private func row(_ rich: RichManPoorManTexts, _ player: RichManPoorManState.Player) -> some View {

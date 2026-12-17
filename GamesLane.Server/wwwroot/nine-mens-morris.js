@@ -80,7 +80,6 @@ function renderMorris(game, state, view) {
         $("status").textContent = `⏳ ${t("Waiting for {name}", { name: names[game.currentTurn] })}`;
     }
 
-    if (tvDisplay) placeScores($("game-screen"));
     showScores(state, view, [], [0, 1].map(seat => ({
         seat,
         before: el("span", "score-mark", t(seat === 0 ? "White" : "Black")),
@@ -100,6 +99,8 @@ POINTS.forEach(([x, y], point) => {
     points.push(button);
     $("points").appendChild(button);
 });
+
+if (tvDisplay) setUpTvScorePanels($("board"));
 
 const morris = startSessionPage("NineMensMorris", (game, state, view) => {
     activeGame = game;

@@ -262,7 +262,8 @@ function setColumns(widths) {
 function fitPlay() {
     if ($("game-screen").hidden) return;
     const play = $("yz-play");
-    const fits = () => play.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4;
+    // On a TV the dice and the scorecard are in a panel of their own, and must fit in it.
+    const fits = () => tvDisplay ? play.scrollHeight <= play.clientHeight + 1 : play.getBoundingClientRect().bottom + scrollY <= screenBottom() - 4;
     let low = 9;
     let high = 18;
     play.style.fontSize = `${high}px`;
@@ -316,6 +317,8 @@ function noticeScore(game, view) {
     playGameSound("chip");
     $("yz-sheet").querySelector(`td[data-seat="${last.seat}"][data-box="${last.category}"]`)?.classList.add("scored");
 }
+
+if (tvDisplay) setUpTvPanels(document.querySelector("#game-screen > .rp-table"), $("yz-play"));
 
 const fiveDice = startSessionPage("FiveDice", (game, state, view) => {
     noticeRoll(game);

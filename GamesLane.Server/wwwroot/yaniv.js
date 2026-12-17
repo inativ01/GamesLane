@@ -149,10 +149,10 @@ function renderPiles(game, state, view) {
     staged.hidden = picks.length === 0;
     staged.classList.toggle("invalid", picks.length > 0 && !ordered);
     staged.title = ordered ? t("To discard") : t("These cards cannot be discarded together");
-    const from = discarded.at > -Infinity ? seatSpot(view, discarded.seat, "yaniv-hands", tvDisplay ? "yaniv-piles" : "yaniv-players") : null;
+    const from = discarded.at > -Infinity ? seatSpot(view, discarded.seat, "yaniv-hands", tvDisplay ? "tv-players" : "yaniv-players") : null;
     if (tvDisplay) {
-        // A TV has no table of the players: they are beside the piles (see tvPlayerSides).
-        const [start, end] = tvPlayerSides(game.players.map((p) => tvPlayerPill(state, view, p.seat, {
+        // A TV has no table of the players: they are in a panel of their own (see setUpTvPillPanel).
+        $("tv-players").replaceChildren(...game.players.map((p) => tvPlayerPill(state, view, p.seat, {
             tags: [...(game.caller === p.seat && game.phase === "Playing" ? [el("span", "rp-tag yaniv", t("Yaniv!"))] : []),
                 ...(p.isOut ? [el("span", "rp-tag poor", t("Out"))] : [])],
             cards: cardCountText(p.cardCount),
@@ -160,14 +160,14 @@ function renderPiles(game, state, view) {
             turn: game.phase === "Playing" && game.turn === p.seat,
             faded: p.isOut,
         })));
-        $("yaniv-piles").replaceChildren(start, el("div", "yaniv-pile-cards", closed, open, staged), end);
+        $("yaniv-piles").replaceChildren(el("div", "yaniv-pile-cards", closed, open, staged));
     } else {
         $("yaniv-piles").replaceChildren(closed, open, staged);
     }
     const age = animationAge(discarded.at, 450);
     if (age !== null && game.openTop) flyFrom(top, from, age);
     if (taken) {
-        flyCard(taken.open ? open : closed, seatSpot(view, taken.seat, "yaniv-hands", tvDisplay ? "yaniv-piles" : "yaniv-players"), taken.card ? cardElement(taken.card) : cardElement());
+        flyCard(taken.open ? open : closed, seatSpot(view, taken.seat, "yaniv-hands", tvDisplay ? "tv-players" : "yaniv-players"), taken.card ? cardElement(taken.card) : cardElement());
         taken = null;
     }
 }
@@ -285,6 +285,8 @@ const tableShown = () => {
     const saved = localStorage.getItem(TABLE_SHOWN_KEY);
     return saved === null ? !narrowScreen.matches : saved === "1";
 };
+
+if (tvDisplay) setUpTvPillPanel($("yaniv-tv-round"), document.querySelector("#game-screen > .rp-top"));
 
 const yaniv = startSessionPage("Yaniv", (game, state, view) => {
     currentGame = game;

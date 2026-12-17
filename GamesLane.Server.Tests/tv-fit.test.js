@@ -92,13 +92,71 @@ test("the TV's lobby has the game's picture and name over the players and the in
     assert.equal(lobby.childNodes.length, 2);
 });
 
-test("on a TV the trick-taking games' players table is a column at the start, a quarter of the width, beside the felt", () => {
-    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
-    for (const game of ["hearts", "spades"]) {
-        assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} #game-screen:not\\(\\[hidden\\]\\)[^{]*\\{\\s*display: grid;\\s*grid-template-columns: 1fr 3fr;`));
-        assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} #game-screen > \\.rp-top[^{]*\\{\\s*grid-column: 2;`));
-        assert.match(styles, new RegExp(`html\\.tv-display main\\.${game} #game-screen > \\.rp-table[^{]*\\{\\s*grid-column: 1;`));
+const wwwroot = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
+const read = (file) => fs.readFileSync(path.join(wwwroot, file), "utf8").replace(/\r\n/g, "\n");
+
+test("on a TV the players and the game are two panels of felt, a quarter and the rest, down to the screen's bottom", () => {
+    const styles = read("styles.css");
+    assert.match(styles, /html\.tv-display main:has\(#game-screen\.tv-panels:not\(\[hidden\]\)\)\s*\{[^}]*flex: 1 1 0;/);
+    assert.match(styles, /html\.tv-display #game-screen\.tv-panels:not\(\[hidden\]\)\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 3fr\);/);
+    assert.match(styles, /html\.tv-display #game-screen\.tv-panels > :is\(\.tv-players, \.tv-board\)\s*\{[^}]*background: radial-gradient/);
+    for (const page of ["hearts", "spades", "rummy", "dominoes", "rich-man-poor-man", "five-dice"]) {
+        assert.match(read(`${page}.js`), /if \(tvDisplay\) setUpTvPanels\(/, page);
     }
+    for (const page of ["tictactoe", "backgammon", "wolf-and-sheep", "nine-mens-morris"]) {
+        assert.match(read(`${page}.js`), /if \(tvDisplay\) setUpTvScorePanels\(/, page);
+    }
+    for (const page of ["final-card", "yaniv"]) {
+        assert.match(read(`${page}.js`), /if \(tvDisplay\) setUpTvPillPanel\(/, page);
+    }
+});
+
+// The panels of a screen whose bubbles need `lines` times the font size and whose game needs `natural` pixels, both in
+// `height` pixels.
+function panels(height, lines, natural) {
+    const properties = {};
+    const players = {
+        clientHeight: height,
+        classList: { add() {} },
+        style: { setProperty: (name, value) => properties[name] = value },
+        querySelectorAll: () => [],
+        get scrollHeight() { return lines * parseFloat(properties["--tv-bubble"]); },
+    };
+    const game = { style: { zoom: "" } };
+    const board = {
+        clientHeight: height,
+        classList: { add() {} },
+        children: [game],
+        get scrollHeight() { return natural * (Number(game.style.zoom) || 1); },
+    };
+    const observers = [];
+    class Observer {
+        constructor(callback) { this.callback = callback; observers.push(this); }
+        observe() {}
+    }
+    const context = {
+        $: () => ({ classList: { add() {} } }),
+        MutationObserver: Observer,
+        ResizeObserver: Observer,
+        requestAnimationFrame: (callback) => callback(),
+        players,
+        board,
+    };
+    const limits = source.match(/const TV_BUBBLE_\w+ = \d+;/g).join("\n");
+    vm.runInNewContext(`${limits}\n${functionSource("setUpTvPanels")}\nsetUpTvPanels(players, board);`, context);
+    observers.forEach((observer) => observer.callback());
+    return { bubble: parseFloat(properties["--tv-bubble"]), zoom: Number(game.style.zoom || 1) };
+}
+
+test("a TV's bubbles are as large as fit their panel, up to a limit", () => {
+    assert.equal(panels(400, 8, 100).bubble, 20);
+    assert.equal(panels(400, 32, 100).bubble, 12.5);
+});
+
+test("what a TV's game panel cannot hold shrinks until it can", () => {
+    assert.equal(panels(400, 8, 400).zoom, 1);
+    const { zoom } = panels(400, 8, 500);
+    assert.ok(zoom <= 0.8 + 1e-9 && zoom > 0.7, String(zoom));
 });
 
 test("on a TV the names above the left and right players' cards are centered over them", () => {
@@ -119,11 +177,10 @@ test("a TV's lobby has no buttons: its seats have no actions and an empty seat h
     assert.match(source, /iconElement\(info \? info\.icon : tvDisplay \? "" : "\+", "seat-avatar"\)/);
 });
 
-test("on a TV the code and its QR code are as large as on the Apple TV, and the Hearts and Spades felt reaches the screen's bottom", () => {
-    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+test("on a TV the code and its QR code are as large as on the Apple TV", () => {
+    const styles = read("styles.css");
     assert.match(styles, /html\.tv-display \.code span,\s*html\.tv-display \.code strong\s*\{\s*font-size: 4rem;/);
     assert.match(styles, /html\.tv-display \.tv-code-qr\s*\{[^}]*width: 6.4rem;[^}]*height: 6.4rem;/);
-    assert.match(styles, /html\.tv-display main\.hearts:has\(#game-screen:not\(\[hidden\]\)\),\s*html\.tv-display main\.spades:has\(#game-screen:not\(\[hidden\]\)\)\s*\{\s*padding-bottom: 0;/);
 });
 
 test("the web TV lays the game's page out 960 pixels wide and scales it to the window", () => {
@@ -138,12 +195,9 @@ test("on a TV an empty seat in the lobby is as white as a taken one", () => {
     assert.match(styles, /html\.tv-display \.tv-lobby-players \.seat\.empty\s*\{\s*background: var\(--surface\);/);
 });
 
-test("on a TV the Dominoes board's felt takes the height above the players' table", () => {
-    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
-    const dominoes = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "dominoes.js"), "utf8");
-    assert.match(styles, /html\.tv-display main\.dominoes > #session,[^{]*html\.tv-display main\.dominoes \.rp-top\s*\{\s*display: flex;\s*flex: 1 1 0;/);
-    assert.match(styles, /html\.tv-display main\.dominoes \.dominoes-board\s*\{\s*display: flex;\s*flex: 1 1 0;/);
-    assert.match(dominoes, /const height = tvDisplay \? Math\.max\(1, \$\("dominoes-board"\)\.clientHeight - 16\)/);
+test("on a TV the Dominoes board takes the height its panel has left", () => {
+    assert.match(read("styles.css"), /html\.tv-display main\.dominoes \.dominoes-board\s*\{\s*display: flex;\s*flex: 1 1 0;/);
+    assert.match(read("dominoes.js"), /const height = tvDisplay \? Math\.max\(1, \$\("dominoes-board"\)\.clientHeight - 16\)/);
 });
 
 test("on a TV a line of text takes the direction of its first letter, as on the Apple TV", () => {
