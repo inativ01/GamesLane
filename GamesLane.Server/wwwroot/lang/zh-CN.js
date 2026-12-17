@@ -638,7 +638,7 @@ TRANSLATIONS["zh-CN"] = {
     // Yaniv
     "Yaniv": "Yaniv",
     "Yaniv - GamesLane": "Yaniv - GamesLane",
-    "2–4 players": "2–4 名玩家",
+    "2–5 players": "2–5 名玩家",
     "Yaniv!": "Yaniv！",
     "Assaf!": "Assaf！",
     "Call Yaniv with": "喊 Yaniv 的点数上限",

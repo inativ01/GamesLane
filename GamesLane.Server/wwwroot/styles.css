@@ -6523,6 +6523,14 @@ html.tv-display main.spades .spades-team-line > .rp-place {
     min-width: 0;
 }
 
+html.tv-display main.spades .spades-team-line > .rp-count {
+    margin-inline-start: 0;
+}
+
+html.tv-display main.spades .spades-team-line > .rp-count:last-child {
+    margin-inline-start: auto;
+}
+
 /* The table's height (--trick-height) and its cards' size (--trick-card) are set by fitTrickTable in tricks.js. The
    cards are equally spaced across it, in the order left, top, bottom, right: the left and right players' cards in the
    middle of its height, with their names above them (names-above) or beside them; the top player's card at its top,

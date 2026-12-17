@@ -638,7 +638,7 @@ TRANSLATIONS.he = {
     // Yaniv
     "Yaniv": "יניב",
     "Yaniv - GamesLane": "יניב - GamesLane",
-    "2–4 players": "2–4 שחקנים",
+    "2–5 players": "2–5 שחקנים",
     "Yaniv!": "יניב!",
     "Assaf!": "אסף!",
     "Call Yaniv with": "קריאת יניב עם",

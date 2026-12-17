@@ -638,7 +638,7 @@ TRANSLATIONS.fr = {
     // Yaniv
     "Yaniv": "Yaniv",
     "Yaniv - GamesLane": "Yaniv - GamesLane",
-    "2–4 players": "2–4 joueurs",
+    "2–5 players": "2–5 joueurs",
     "Yaniv!": "Yaniv !",
     "Assaf!": "Assaf !",
     "Call Yaniv with": "Annoncer Yaniv avec",

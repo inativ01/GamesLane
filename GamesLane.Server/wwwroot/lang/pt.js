@@ -639,7 +639,7 @@ TRANSLATIONS.pt = {
     // Yaniv
     "Yaniv": "Yaniv",
     "Yaniv - GamesLane": "Yaniv - GamesLane",
-    "2–4 players": "2–4 jogadores",
+    "2–5 players": "2–5 jogadores",
     "Yaniv!": "Yaniv!",
     "Assaf!": "Assaf!",
     "Call Yaniv with": "Chamar Yaniv com",
