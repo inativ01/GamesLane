@@ -7248,19 +7248,22 @@ button.spit-pile {
 .spit-stack {
     position: relative;
     display: inline-block;
-    margin-bottom: calc(var(--thick, 0) * 1px * var(--spit-fit, 1));
+    isolation: isolate;
+    margin-right: calc(var(--thick, 0) * 1px * var(--spit-fit, 1));
 }
 
+/* The pile's edge: the card's whole contour, rounded corners included, repeated behind it towards the right. */
 .spit-stack::after {
     content: "";
     position: absolute;
-    top: 100%;
-    left: 2px;
-    right: 2px;
-    height: calc(var(--thick, 0) * 1px * var(--spit-fit, 1));
-    border-radius: 0 0 3px 3px;
-    background: repeating-linear-gradient(to bottom, #f7f4ea 0 1px, #a8a290 1px 2px);
-    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.45);
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: calc(var(--thick, 0) * -1px * var(--spit-fit, 1));
+    border-radius: 0.3em;
+    background: repeating-linear-gradient(to right, #f7f4ea 0 1px, #a8a290 1px 2px);
+    box-shadow: 3px 2px 5px rgba(0, 0, 0, 0.45);
     pointer-events: none;
 }
 
