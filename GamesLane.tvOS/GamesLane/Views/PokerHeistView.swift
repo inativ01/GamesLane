@@ -80,6 +80,7 @@ struct PokerHeistTable: View {
         .foregroundStyle(Color(hex: 0xF3EFE6))
         .background(EllipticalGradient(stops: [.init(color: Color(hex: 0x2F6B45), location: 0), .init(color: Color(hex: 0x1C4A2D), location: 0.75)],
                                        center: UnitPoint(x: 0.5, y: 0.3)), in: RoundedRectangle(cornerRadius: 24))
+        .clipShape(RoundedRectangle(cornerRadius: 24))
         .shadow(color: Theme.ink.opacity(0.08), radius: 2, y: 2)
     }
 
