@@ -122,5 +122,10 @@ final class ProtocolTests: XCTestCase {
         XCTAssertEqual(Double(fanfare.count), (0.36 + 0.6 + 0.02) * SoundSynth.sampleRate, accuracy: 2)
         XCTAssertLessThanOrEqual(fanfare.map(abs).max() ?? 0, 1)
         XCTAssertGreaterThan(GameSounds.samples(.chip).map(abs).max() ?? 0, 0.01)
+        for sound: GameSounds.Sound in [.victory, .defeat] {
+            let samples = GameSounds.samples(sound)
+            XCTAssertGreaterThan(Double(samples.count) / SoundSynth.sampleRate, 2, "\(sound)")
+            XCTAssertLessThanOrEqual(samples.map(abs).max() ?? 0, 1, "\(sound)")
+        }
     }
 }

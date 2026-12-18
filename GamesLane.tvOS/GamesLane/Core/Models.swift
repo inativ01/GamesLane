@@ -31,7 +31,7 @@ struct SeatInfo: Decodable, Equatable {
 }
 
 /// A moment of a game worth a quick banner (`GameMoment` on the server): its key within the game, its English text (with
-/// `{name}` for the names of `seats` and the other placeholders for `values`), and the sound everyone hears ("TaDa" or
+/// `{name}` for the names of `seats` and the other placeholders for `values`), and the sound everyone hears ("Fanfare" or
 /// "OhOh"), if any; the sounds of the players it cheers or disappoints are not for a TV.
 struct GameMoment: Decodable, Equatable {
     let key: String

@@ -46,7 +46,13 @@ function canMoveTo(game, from, to) {
         || ADJACENT[from].includes(to);
 }
 
+// A piece placed, moved or removed knocks, as Backgammon's checkers do (not when a new game is laid out).
+let movedIn = null;
+
 function renderMorris(game, state, view) {
+    const gameKey = `${state.gameNumber}:${game.round}`;
+    if (view.changed("board", [gameKey, game.board]) && movedIn === gameKey) playGameSound("checker");
+    movedIn = gameKey;
     if (lastTurn !== game.currentTurn || game.mustRemove) selected = -1;
     lastTurn = game.currentTurn;
     const me = view.isMe(game.currentTurn) && game.winner === null && !game.isDraw;
@@ -95,6 +101,7 @@ POINTS.forEach(([x, y], point) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "morris-point";
+    button.dataset.noTap = "";
     button.style.left = `${x * 100 / 6}%`;
     button.style.top = `${y * 100 / 6}%`;
     button.addEventListener("click", () => choose(point));

@@ -33,6 +33,7 @@ const cells = Array.from({ length: 9 }, (_, i) => {
     const cell = document.createElement("button");
     cell.type = "button";
     cell.className = "cell";
+    cell.dataset.noTap = "";
     cell.disabled = true;
     cell.setAttribute("aria-label", t("Cell {n}", { n: i + 1 }));
     cell.addEventListener("click", () => call("MakeMove", ticTacToe.sessionId, turnSeat, i).catch(() => {}));

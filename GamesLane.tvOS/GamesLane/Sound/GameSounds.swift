@@ -1,12 +1,11 @@
 import AVFoundation
 
-/// The sounds the TV plays, always on (the TV has no profile): the same notes as `GAME_SOUNDS` and `playFanfare` in
-/// common.js and the games' own sounds (Hearts' and Spades' breaking glass, Hearts' regal doom, Spit's and Speed's
+/// The sounds the TV plays, always on (the TV has no profile): the same notes as `GAME_SOUNDS` in common.js and the games' own sounds (Hearts' and Spades' breaking glass, Hearts' regal doom, Spit's and Speed's
 /// countdown), each built the first time it plays and played on an audio engine, several at a time.
 @MainActor
 final class GameSounds {
     enum Sound: Hashable {
-        case card, chip, shuffle, fanfare, checker, dice, tada, ohoh, yaniv, protect, caught, glass, doom, burst
+        case card, chip, shuffle, fanfare, victory, defeat, checker, seeds, dice, ohoh, yaniv, protect, caught, glass, doom, burst
         /// A second of Spit's and Speed's countdown, from 0 (3 seconds left).
         case beep(Int)
     }
@@ -58,7 +57,7 @@ final class GameSounds {
         }
     }
 
-    /// The sound's samples (see `GAME_SOUNDS` and `playFanfare` in common.js, `playGlassBreak` in tricks.js,
+    /// The sound's samples (see `GAME_SOUNDS` in common.js, `playGlassBreak` in tricks.js,
     /// `playRegalDoom` in hearts.js, and `beep` and `burst` in race.js).
     nonisolated static func samples(_ sound: Sound) -> [Float] {
         var synth = SoundSynth()
@@ -78,14 +77,49 @@ final class GameSounds {
             }
             synth.noise(1.0, 0.14, volume: 0.35, filter: .lowpass, frequency: 700)
         case .fanfare:
-            // A rising C major arpeggio, its last note held.
+            // A round won or a highlight: a rising C major arpeggio, its last note held.
             for (frequency, delay, length) in [(523.0, 0.0, 0.18), (659, 0.12, 0.18), (784, 0.24, 0.18), (1047, 0.36, 0.6)] {
                 synth.tone(delay, frequency, length, volume: 0.3, wave: .triangle)
+            }
+        case .victory:
+            // The game won: a brass call (three quick Gs, then C), a drum roll under a rising run, and a held C major
+            // chord with a last drum hit, about two seconds.
+            func brass(_ frequency: Double, _ delay: Double, _ length: Double, _ volume: Double = 0.06) {
+                synth.tone(delay, frequency, length, volume: volume, wave: .sawtooth)
+                synth.tone(delay, frequency, length, volume: volume * 1.5, wave: .triangle)
+            }
+            for delay in [0.0, 0.14, 0.28] {
+                brass(392, delay, 0.12)
+            }
+            brass(523, 0.42, 0.36)
+            for i in 0..<7 {
+                synth.tone(0.8 + Double(i) * 0.035, 95, 0.12, volume: 0.12, to: 55)
+            }
+            brass(659, 0.8, 0.12)
+            brass(784, 0.92, 0.12)
+            for frequency in [523.0, 659, 784, 1047] {
+                brass(frequency, 1.04, 1.2, 0.045)
+            }
+            synth.tone(1.04, 90, 0.5, volume: 0.4, to: 45)
+        case .defeat:
+            // The game lost: four falling brass notes, "wah, wah, wah, wahhh", the last held and sinking, about two
+            // seconds.
+            for (i, (frequency, delay, length)) in [(392.0, 0.0, 0.34), (370, 0.4, 0.34), (349, 0.8, 0.34), (330, 1.2, 1.0)].enumerated() {
+                let to = i == 3 ? 294 : frequency * 0.98
+                synth.tone(delay, frequency, length, volume: 0.05, wave: .sawtooth, to: to)
+                synth.tone(delay, frequency / 2, length, volume: 0.1, wave: .triangle, to: to / 2)
             }
         case .checker:
             // A checker or a tile set down: a soft, low knock.
             synth.tone(0, 180, 0.07, volume: 0.08)
             synth.noise(0, 0.03, volume: 0.04, filter: .lowpass, frequency: 900)
+        case .seeds:
+            // Mancala's seeds sown: a handful of pebble clicks (the page clicks once for each seed as it drops).
+            for i in 0..<5 {
+                let at = Double(i) * 0.09
+                synth.noise(at, 0.03, volume: 0.18, frequency: 2600 + Double.random(in: 0...1200), q: 6)
+                synth.tone(at, 1300 + Double.random(in: 0...400), 0.04, volume: 0.03, wave: .triangle)
+            }
         case .dice:
             // Dice rattling in a cup, then landing.
             for i in 0..<10 {
@@ -95,12 +129,6 @@ final class GameSounds {
             }
             for delay in [0.62, 0.74] {
                 synth.noise(delay, 0.06, volume: 0.4, frequency: 900, q: 3)
-            }
-        case .tada:
-            // A round won or a highlight: a quick grace note, then a bright chord, "ta-da".
-            synth.tone(0, 784, 0.09, volume: 0.1, wave: .triangle)
-            for frequency in [1047.0, 1319, 1568] {
-                synth.tone(0.1, frequency, 0.6, volume: 0.08, wave: .triangle)
             }
         case .ohoh:
             // A round lost or a setback: two falling notes, "oh-oh", the second lower and longer.

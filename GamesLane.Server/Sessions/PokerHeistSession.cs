@@ -249,7 +249,7 @@ public class PokerHeistSession(string id, Func<IReadOnlyList<Card>>? newDeck = n
     /// <inheritdoc />
     protected override IReadOnlyList<GameMoment> GetMoments() => _game is { Succeeded: { } succeeded } game
         ? [succeeded
-            ? Celebrations.Shared($"heist-{game.Heist}", "🔓 The vault opens", CelebrationSound.TaDa)
+            ? Celebrations.Shared($"heist-{game.Heist}", "🔓 The vault opens", CelebrationSound.Fanfare)
             : Celebrations.Shared($"heist-{game.Heist}", "🚨 The alarm goes off", CelebrationSound.OhOh)]
         : [];
 

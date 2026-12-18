@@ -58,7 +58,13 @@ let lastView;
 // The seat playing `side` in the current game: in a match, the players change sides after each game.
 const seatOfSide = (game, side) => (side === "Wolf" ? game.wolfSeat : 1 - game.wolfSeat);
 
+// A piece moved knocks as it is set down, as Backgammon's checkers do (not when a new game is laid out).
+let movedIn = null;
+
 function renderBoard(game, state, view) {
+    const gameKey = `${state.gameNumber}:${game.round}`;
+    if (view.changed("board", [gameKey, game.board]) && movedIn === gameKey) playGameSound("checker");
+    movedIn = gameKey;
     const side = game.currentTurn;
     activeSeat = seatOfSide(game, side);
     if (selectedTurn !== side) {
@@ -117,6 +123,7 @@ for (let index = 0; index < SIZE * SIZE; index++) {
     square.className = `wolf-square ${(Math.floor(index / SIZE) + index % SIZE) % 2 ? "dark" : "light"}`;
     square.disabled = true;
     square.setAttribute("role", "gridcell");
+    square.dataset.noTap = "";
     square.addEventListener("click", () => move(index));
     squares.push(square);
     $("board").appendChild(square);

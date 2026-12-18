@@ -19,7 +19,7 @@ enum GameEffect: Equatable {
     case sound(GameSounds.Sound, after: Double = 0)
     /// The cards shuffled, with their sound.
     case shuffle
-    /// Confetti with the fanfare.
+    /// Confetti with the victory tune.
     case celebrate
     case banner(Banner, sound: GameSounds.Sound?, after: Double = 0)
     /// Spit's or Speed's countdown starts (with `word` at its end), ends with the cards turned up, or stops.
@@ -41,6 +41,7 @@ struct GameNotices {
     private var momentsPrimed = false
     private var celebratedResult: String?
     private var before: TvGame?
+    private var boardGameKey: String?
     private var chipsKey = ""
     private var countdownKey: String?
     private var countdownDone = false
@@ -57,6 +58,7 @@ struct GameNotices {
     mutating func reset() {
         tracker.reset()
         before = nil
+        boardGameKey = nil
         seenMoments.removeAll()
         momentsPrimed = false
         celebratedResult = nil
@@ -89,9 +91,21 @@ struct GameNotices {
                 countdownDone = true
             }
         }
+        // A board game's piece set down or seeds sown, as on the page (not when a new game is laid out).
+        func moved(_ board: String, round: Int = 1, sound: GameSounds.Sound = .checker) {
+            let gameKey = "\(state.gameNumber):\(round)"
+            if changed("board", "\(gameKey):\(board)") && boardGameKey == gameKey {
+                effects.append(.sound(sound))
+            }
+            boardGameKey = gameKey
+        }
         switch game {
-        case .wolfAndSheep, .mancala, .nineMensMorris:
-            break
+        case .wolfAndSheep(let game):
+            moved("\(game.board)", round: game.round)
+        case .nineMensMorris(let game):
+            moved("\(game.board)", round: game.round)
+        case .mancala(let game):
+            moved("\(game.bowls)", sound: .seeds)
         case .ticTacToe(let game):
             if changed("board", "\(game.round):\(game.board)"), case .ticTacToe(let old) = previous, old.round == game.round,
                zip(old.board, game.board).contains(where: { $0 == "None" && $1 != "None" }) {
@@ -224,7 +238,7 @@ struct GameNotices {
             var values: [String: Any] = moment.values
             values["name"] = state.names(moment.seats, texts)
             let sound: GameSounds.Sound? = switch moment.everyone {
-            case "TaDa": .tada
+            case "Fanfare": .fanfare
             case "OhOh": .ohoh
             default: nil
             }
@@ -232,8 +246,8 @@ struct GameNotices {
         }
     }
 
-    /// The result's celebration, once (not when the TV opens a finished game): the confetti and the fanfare for the
-    /// winners or the crew, the oh-oh for the crew's failure, nothing for a draw.
+    /// The result's celebration, once (not when the TV opens a finished game): the confetti and the victory tune for the
+    /// winners or the crew, the defeat tune for the crew's failure, nothing for a draw.
     private mutating func result(_ state: SessionState) -> [GameEffect] {
         guard let result = state.result else {
             return []
@@ -247,6 +261,6 @@ struct GameNotices {
         if opening || result.isDraw {
             return []
         }
-        return result.crewWon == false ? [.sound(.ohoh)] : [.celebrate]
+        return result.crewWon == false ? [.sound(.defeat)] : [.celebrate]
     }
 }

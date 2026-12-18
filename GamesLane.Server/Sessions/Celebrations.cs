@@ -1,11 +1,11 @@
 namespace GamesLane.Server.Sessions;
 
 /// <summary>
-/// The two short sounds of a celebration: a cheerful ta-da and a sad oh-oh.
+/// The two short sounds of a celebration: a cheerful fanfare and a sad oh-oh.
 /// </summary>
 public enum CelebrationSound
 {
-    TaDa,
+    Fanfare,
     OhOh,
 }
 
@@ -14,7 +14,7 @@ public enum CelebrationSound
 /// won, a player finishing, a highlight. <see cref="Key"/> tells it apart from the game's other moments. <see cref="Text"/>
 /// is English (the key of its translations): <c>{name}</c> stands for the names of <see cref="Seats"/>, and the other
 /// placeholders for <see cref="Values"/>. <see cref="YouText"/>, if given, is shown instead to a user who holds the only
-/// seat in <see cref="Seats"/>. <see cref="Cheered"/> hear the ta-da and <see cref="Disappointed"/> the oh-oh; when
+/// seat in <see cref="Seats"/>. <see cref="Cheered"/> hear the fanfare and <see cref="Disappointed"/> the oh-oh; when
 /// <see cref="Everyone"/> is set, everyone hears that sound instead, watchers and TVs too.
 /// </summary>
 public record GameMoment(
@@ -41,7 +41,7 @@ public record GameResult(IReadOnlyList<ResultPlace> Places, bool? CrewWon = null
 
 /// <summary>
 /// Builds the moments and results of the games, so that every game follows the same rules: the winners of a round hear
-/// the ta-da; when the round had exactly two sides (two players or two teams), the other side hears the oh-oh; a round
+/// the fanfare; when the round had exactly two sides (two players or two teams), the other side hears the oh-oh; a round
 /// without a winner is announced without a sound.
 /// </summary>
 public static class Celebrations

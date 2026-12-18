@@ -1557,29 +1557,7 @@ document.addEventListener("visibilitychange", () => {
     if (!document.hidden) celebrationAudio?.resume().catch(() => {});
 });
 
-function playFanfare() {
-    const audio = celebrationAudio;
-    if (!audio || !userSettings().sound) return;
-    (audio.state === "running" ? Promise.resolve() : audio.resume()).then(() => {
-        const start = audio.currentTime;
-        // A rising C major arpeggio, its last note held.
-        [[523, 0, 0.18], [659, 0.12, 0.18], [784, 0.24, 0.18], [1047, 0.36, 0.6]].forEach(([frequency, delay, length]) => {
-            const tone = audio.createOscillator();
-            const volume = audio.createGain();
-            tone.type = "triangle";
-            tone.frequency.value = frequency;
-            volume.gain.setValueAtTime(0.0001, start + delay);
-            volume.gain.exponentialRampToValueAtTime(0.3, start + delay + 0.02);
-            volume.gain.exponentialRampToValueAtTime(0.0001, start + delay + length);
-            tone.connect(volume).connect(audio.destination);
-            tone.start(start + delay);
-            tone.stop(start + delay + length + 0.02);
-        });
-    }).catch(() => {});
-}
-
-// Plays `sound(audio, start)` (built by the browser) on the same audio as the fanfare, unless sound is off in the
-// user's profile.
+// Plays `sound(audio, start)` (built by the browser) on the shared audio, unless sound is off in the user's profile.
 function playSound(sound) {
     const audio = celebrationAudio;
     if (!audio || !userSettings().sound) return;
@@ -1703,15 +1681,43 @@ const GAME_SOUNDS = {
         [392, 523, 659].forEach((f) => tone(audio, at, f, 0.45, { volume: 0.07, type: "sawtooth" }));
         [523, 659, 784].forEach((f) => tone(audio, at + 0.3, f, 0.7, { volume: 0.07, type: "sawtooth" }));
     },
-    // A round won or a highlight (see showMoments): a quick grace note, then a bright chord, "ta-da".
-    tada: (audio, at) => {
-        tone(audio, at, 784, 0.09, { volume: 0.1, type: "triangle" });
-        [1047, 1319, 1568].forEach((f) => tone(audio, at + 0.1, f, 0.6, { volume: 0.08, type: "triangle" }));
+    // A round won, a highlight (see showMoments) or a medal: a rising C major arpeggio, its last note held.
+    fanfare: (audio, at) => {
+        [[523, 0, 0.18], [659, 0.12, 0.18], [784, 0.24, 0.18], [1047, 0.36, 0.6]]
+            .forEach(([f, delay, length]) => tone(audio, at + delay, f, length, { volume: 0.3, type: "triangle" }));
     },
     // A round lost or a setback: two falling notes, "oh-oh", the second lower and longer.
     ohoh: (audio, at) => {
         tone(audio, at, 494, 0.22, { volume: 0.12, to: 466 });
         tone(audio, at + 0.27, 392, 0.5, { volume: 0.12, to: 330 });
+    },
+    // The game won (see celebrateResult): a brass call (three quick Gs, then C), a drum roll under a rising run, and a
+    // held C major chord with a last drum hit, about two seconds.
+    victory: (audio, at) => {
+        const brass = (f, delay, length, volume = 0.06) => {
+            tone(audio, at + delay, f, length, { volume, type: "sawtooth" });
+            tone(audio, at + delay, f, length, { volume: volume * 1.5, type: "triangle" });
+        };
+        [0, 0.14, 0.28].forEach((delay) => brass(392, delay, 0.12));
+        brass(523, 0.42, 0.36);
+        for (let i = 0; i < 7; i++) tone(audio, at + 0.8 + i * 0.035, 95, 0.12, { volume: 0.12, to: 55 });
+        [[659, 0.8], [784, 0.92]].forEach(([f, delay]) => brass(f, delay, 0.12));
+        [523, 659, 784, 1047].forEach((f) => brass(f, 1.04, 1.2, 0.045));
+        tone(audio, at + 1.04, 90, 0.5, { volume: 0.4, to: 45 });
+    },
+    // The game lost (see celebrateResult): four falling brass notes, "wah, wah, wah, wahhh", the last held and sinking,
+    // about two seconds.
+    defeat: (audio, at) => {
+        [[392, 0, 0.34], [370, 0.4, 0.34], [349, 0.8, 0.34], [330, 1.2, 1.0]].forEach(([f, delay, length], i) => {
+            const to = i === 3 ? 294 : f * 0.98;
+            tone(audio, at + delay, f, length, { volume: 0.05, type: "sawtooth", to });
+            tone(audio, at + delay, f / 2, length, { volume: 0.1, type: "triangle", to: to / 2 });
+        });
+    },
+    // A Mancala seed dropped into a pit: a light pebble click.
+    seed: (audio, at) => {
+        noise(audio, at, 0.03, { volume: 0.18, frequency: 2600 + Math.random() * 1200, q: 6 });
+        tone(audio, at, 1300 + Math.random() * 400, 0.04, { volume: 0.03, type: "triangle" });
     },
     // A player protects their last card: a rising shimmer.
     protect: (audio, at) => [523, 784, 1047, 1568].forEach((f, i) => tone(audio, at + i * 0.07, f, 0.35, { volume: 0.1, type: "triangle" })),
@@ -1771,10 +1777,11 @@ function playGameSound(name) {
     }));
 }
 
-// Every button tapped taps softly, on every page; a card in the user's hand (.rp-card) has its own "tock".
+// Every button tapped taps softly, on every page; a card in the user's hand (.rp-card) has its own "tock", and the
+// squares and points of the board games (data-no-tap) are heard only by the move's own sound.
 document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target.closest("button, a.button, [role='button']") : null;
-    if (target && !target.disabled) playGameSound(target.classList.contains("rp-card") ? "select" : "click");
+    if (target && !target.disabled && !target.hasAttribute("data-no-tap")) playGameSound(target.classList.contains("rp-card") ? "select" : "click");
 }, { capture: true });
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1791,10 +1798,10 @@ function showBanner(title, text, kind, sound) {
 
 // Celebrations (see "Celebrations and results" in the developer guide). While a game is played, the server sends its
 // moments worth a quick banner (state.moments: rounds won, players finishing, highlights); each one shows once, as it
-// comes, one after the other, in a small banner near the top. The players it cheers hear the ta-da and those it
+// comes, one after the other, in a small banner near the top. The players it cheers hear the fanfare and those it
 // disappoints the oh-oh; watchers and TVs hear nothing, unless the moment is for everyone (moment.everyone). The text
 // says "You" to a user holding its only seat.
-const MOMENT_SOUNDS = { TaDa: "tada", OhOh: "ohoh" };
+const MOMENT_SOUNDS = { Fanfare: "fanfare", OhOh: "ohoh" };
 let momentQueue = Promise.resolve();
 
 function seatNames(state, seats) {
@@ -1810,7 +1817,7 @@ function momentText(state, view, moment) {
 function momentSound(view, moment) {
     if (moment.everyone) return MOMENT_SOUNDS[moment.everyone];
     if (tvDisplay) return null;
-    if (moment.cheered.some((seat) => view.isMe(seat))) return "tada";
+    if (moment.cheered.some((seat) => view.isMe(seat))) return "fanfare";
     if (moment.disappointed.some((seat) => view.isMe(seat))) return "ohoh";
     return null;
 }
@@ -1842,7 +1849,7 @@ function resultTitle(state, view, result) {
     }
     const places = result.places;
     if (places.length > 1 && places.every((p) => p.place === 1)) return { title: `🤝 ${t("Game drawn")}`, effect: null };
-    if (places.length === 1 && view.isPlayer) return { title: `🏁 ${t("Game over")}`, effect: "medal" };
+    if (places.length === 1 && view.isPlayer) return { title: `🏁 ${t("Game over")}`, effect: "alone" };
     const mine = places.filter((p) => p.seats.some((seat) => view.isMe(seat))).map((p) => p.place);
     if (mine.length === 0) {
         const first = places.filter((p) => p.place === 1).flatMap((p) => p.seats);
@@ -1867,14 +1874,14 @@ function resultLine(state, view, place) {
     return line;
 }
 
-// How the results screen celebrates, once: confetti and the fanfare for a win (the crew's too, for everyone), the ta-da
-// for a medal or a total alone, and the oh-oh for a loss in a game of two sides (or the crew's failure). Watchers see the
-// winners' confetti in silence; a TV also plays the fanfare.
+// How the results screen celebrates, once: confetti and the victory tune for a win (the crew's too, for everyone), the
+// victory tune alone for a game played alone, the fanfare for a medal, and the defeat tune for a loss in a game of two
+// sides (or the crew's failure). Watchers see the winners' confetti in silence; a TV also plays the victory tune.
 function celebrateResult(effect, dialog) {
     if (effect === "win" || effect === "watch") showConfetti(dialog);
-    if (effect === "win" || (effect === "watch" && tvDisplay)) playFanfare();
-    else if (effect === "medal") playGameSound("tada");
-    else if (effect === "lose") playGameSound("ohoh");
+    if (effect === "win" || effect === "alone" || (effect === "watch" && tvDisplay)) playGameSound("victory");
+    else if (effect === "medal") playGameSound("fanfare");
+    else if (effect === "lose") playGameSound("defeat");
 }
 
 // The deck being shuffled: card backs riffled together in the middle of the screen, three times, with the sound of a

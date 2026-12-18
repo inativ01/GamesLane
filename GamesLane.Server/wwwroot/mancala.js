@@ -128,7 +128,8 @@ function stopAnimation() {
     showAllBowls(shownBowls);
 }
 
-// Takes the seeds from the pit and drops them one by one, then shows the result (captures and the final sweep).
+// Takes the seeds from the pit and drops them one by one, each with a pebble click, then shows the result (captures and
+// the final sweep).
 function startAnimation(move, target) {
     const display = [...shownBowls];
     display[move.start] = 0;
@@ -140,6 +141,7 @@ function startAnimation(move, target) {
             const bowl = move.path[step++];
             display[bowl]++;
             showBowl(bowl, display[bowl], true);
+            playGameSound("seed");
             animation.timer = setTimeout(tick, dropInterval);
             return;
         }
@@ -295,6 +297,7 @@ for (let seat = 0; seat < 2; seat++) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "mancala-pit";
+        button.dataset.noTap = "";
         button.innerHTML = `<div class="mancala-beads" aria-hidden="true"></div>`;
         const count = document.createElement("strong");
         count.className = "mancala-count";

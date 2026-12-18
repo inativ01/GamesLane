@@ -452,6 +452,30 @@ public partial class TranslationsTests
         }
     }
 
+    // Every sound a page plays by name is one of the shared GAME_SOUNDS, and the board games' squares and points make no
+    // button tap, so a move is heard only by its own sound.
+    [Fact]
+    public void Pages_play_only_shared_sounds_and_board_moves_make_no_tap()
+    {
+        var common = File.ReadAllText(Path.Combine(Wwwroot, "common.js"));
+        var sounds = common[common.IndexOf("const GAME_SOUNDS = {", StringComparison.Ordinal)..];
+        sounds = sounds[..sounds.IndexOf("\n};", StringComparison.Ordinal)];
+        var defined = Regex.Matches(sounds, @"^    (\w+): ", RegexOptions.Multiline).Select(match => match.Groups[1].Value).ToHashSet();
+        Assert.Superset(new HashSet<string> { "fanfare", "ohoh", "victory", "defeat", "checker", "seed" }, defined);
+        foreach (var script in Directory.GetFiles(Wwwroot, "*.js"))
+        {
+            foreach (Match played in Regex.Matches(File.ReadAllText(script), @"playGameSound\(""(\w+)""\)"))
+            {
+                Assert.True(defined.Contains(played.Groups[1].Value), $"{Path.GetFileName(script)} plays \"{played.Groups[1].Value}\", which is not in GAME_SOUNDS.");
+            }
+        }
+
+        foreach (var page in new[] { "tictactoe.js", "wolf-and-sheep.js", "mancala.js", "nine-mens-morris.js" })
+        {
+            Assert.Contains(".dataset.noTap = \"\";", File.ReadAllText(Path.Combine(Wwwroot, page)));
+        }
+    }
+
     // Dark mode follows the device. The game pieces, boards and scorecards that keep the light colors are listed with
     // :root in the palette's rule, and each of them is styled elsewhere in styles.css (so a renamed class is noticed).
     [Fact]
