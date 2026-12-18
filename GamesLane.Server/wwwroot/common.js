@@ -2763,12 +2763,17 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     }
 
     // The results screen (see resultTitle): over the game screen once the game has a result, until it is closed, with
-    // Play again and Back to lobby for players once the game is over. It celebrates once per result in this tab.
+    // Play again and Back to lobby for players once the game is over, or Next round in a game that goes on game after
+    // game (Rich Man, Poor Man). It celebrates once per result in this tab, and not for a result already there when the
+    // page opens.
     const results = el("dialog", "dialog results-dialog");
     document.body.append(results);
     let closedResult = null;
+    let resultsOpened = false;
 
     function updateResults(state) {
+        const opening = !resultsOpened;
+        resultsOpened = true;
         const key = state.result ? `${sessionId}:${state.gameNumber}:${JSON.stringify(state.result)}` : null;
         if (!key || key === closedResult) {
             if (results.open) results.close();
@@ -2788,7 +2793,9 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         const actions = [
             ...(view.isPlayer && state.phase === "Over"
                 ? [button("Play again", "", () => act("NewGame", state.gameNumber)), button("Back to the lobby", "secondary", () => act("ReturnToLobby"))]
-                : []),
+                : view.isPlayer && state.phase === "Playing"
+                    ? [button("Next round", "", () => act("NextRound", state.game.gameNumber))]
+                    : []),
             ...(tvDisplay ? [] : [button("Close", "secondary", close)]),
         ];
         results.replaceChildren(
@@ -2799,7 +2806,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         const stored = `result:${key}`;
         if (!sessionStorage.getItem(stored)) {
             sessionStorage.setItem(stored, "1");
-            celebrateResult(effect, results);
+            if (!opening) celebrateResult(effect, results);
         }
     }
     results.addEventListener("cancel", (event) => {
