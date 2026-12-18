@@ -85,6 +85,31 @@ public class FiveDiceSession(string id, Func<int>? rollDie = null) : GameSession
     protected override IEnumerable<int> AwaitedSeats => _game is { IsOver: false } game ? [GameSeats[game.Turn]] : [];
 
     /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments() => _game is not { } game ? []
+        : [.. game.Scorecards.SelectMany((card, player) => FiveDiceMoments(card, GameSeats[player]))];
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult() => _game is { IsOver: true } game
+        ? Celebrations.Ranked(Celebrations.Alone(GameSeats), [.. game.Scorecards.Select(card => card.GrandTotal)])
+        : null;
+
+    /// <summary>
+    /// The highlights of <paramref name="seat"/>'s scorecard: a 5 Dice scored for 50, and each 5 Dice bonus.
+    /// </summary>
+    private static IEnumerable<GameMoment> FiveDiceMoments(FiveDiceScorecard card, int seat)
+    {
+        if (card.Scores[(int)FiveDiceCategory.FiveDice] == FiveDiceScoring.FiveDicePoints)
+        {
+            yield return Celebrations.Cheer($"five-dice-{seat}", seat, "🎲 5 Dice! {name} scores 50", "🎲 5 Dice! You score 50");
+        }
+
+        for (var bonus = 1; bonus <= card.FiveDiceBonuses; bonus++)
+        {
+            yield return Celebrations.Cheer($"bonus-{seat}-{bonus}", seat, "🎲 5 Dice bonus! {name} gains 100", "🎲 5 Dice bonus! You gain 100");
+        }
+    }
+
+    /// <inheritdoc />
     protected override object GetGameState()
     {
         var game = Game;

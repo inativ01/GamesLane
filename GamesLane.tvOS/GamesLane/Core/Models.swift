@@ -30,6 +30,33 @@ struct SeatInfo: Decodable, Equatable {
     let status: String
 }
 
+/// A moment of a game worth a quick banner (`GameMoment` on the server): its key within the game, its English text (with
+/// `{name}` for the names of `seats` and the other placeholders for `values`), and the sound everyone hears ("Fanfare" or
+/// "OhOh"), if any; the sounds of the players it cheers or disappoints are not for a TV.
+struct GameMoment: Decodable, Equatable {
+    let key: String
+    let text: String
+    let seats: [Int]
+    let values: [String: Int]
+    let everyone: String?
+}
+
+/// A finished game's result (`GameResult` on the server): its places, best first (rank, seats and score, if any), or for
+/// a cooperative game, whether the crew won.
+struct GameResult: Decodable, Equatable {
+    struct Place: Decodable, Equatable {
+        let place: Int
+        let seats: [Int]
+        let score: Int?
+    }
+
+    let places: [Place]
+    let crewWon: Bool?
+
+    /// Whether every side shares first place.
+    var isDraw: Bool { places.count > 1 && places.allSatisfy { $0.place == 1 } }
+}
+
 /// The public session state (see "Session state" in the developer guide), without the game's own state, which is read
 /// separately (`TvGame`).
 struct SessionState: Decodable, Equatable {
@@ -44,6 +71,8 @@ struct SessionState: Decodable, Equatable {
     let hostPlayerId: String?
     let notice: String?
     let seatNames: [String]?
+    var moments: [GameMoment]?
+    var result: GameResult?
 
     var inLobby: Bool { phase == "Lobby" }
 
@@ -54,6 +83,11 @@ struct SessionState: Decodable, Equatable {
 
     func seat(_ seat: Int) -> SeatInfo? {
         seat >= 0 && seat < seats.count ? seats[seat] : nil
+    }
+
+    /// The names of `seats`, joined with "and".
+    func names(_ seats: [Int], _ texts: Texts) -> String {
+        seats.map { name($0) ?? texts.t("Empty seat") }.joined(separator: texts.t(" and "))
     }
 }
 

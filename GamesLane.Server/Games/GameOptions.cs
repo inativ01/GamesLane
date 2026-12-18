@@ -89,8 +89,14 @@ public static class GameOptions
         GameType.Dominoes => DominoesOptions.All,
         GameType.Rummy => RummyOptions.All,
         GameType.Canasta => CanastaOptions.All,
+        GameType.TicTacToe => TicTacToeOptions,
+        GameType.WolfAndSheep or GameType.NineMensMorris or GameType.Speed => MatchGameOptions,
         _ => [],
     };
+
+    private static readonly IReadOnlyList<GameOption> TicTacToeOptions = MatchOptions.All(endless: true, MatchOptions.Endless);
+
+    private static readonly IReadOnlyList<GameOption> MatchGameOptions = MatchOptions.All(endless: false, MatchOptions.OneGame);
 
     /// <summary>
     /// Every option of <paramref name="type"/> with its default value.

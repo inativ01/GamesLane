@@ -738,10 +738,6 @@ const pokerHeist = startSessionPage("PokerHeist", (game, state, view) => {
     noticeShuffles(view, state, game.shuffles);
     noticeMoves(game, view);
     $("status").textContent = heistStatus(game, state, view);
-    // A cooperative game: everyone, players and observers, gets confetti whenever the crew opens a vault.
-    if (game.phase === "HeistOver" && game.succeeded) {
-        celebrate(state, `heist-${game.heist}`);
-    }
 
     document.body.classList.toggle("observer", !view.isPlayer);
     // Players get the shared cards above their hand; observers get them in the table.

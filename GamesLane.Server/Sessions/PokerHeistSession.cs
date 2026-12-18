@@ -247,6 +247,17 @@ public class PokerHeistSession(string id, Func<IReadOnlyList<Card>>? newDeck = n
     private bool SameHolder(int a, int b) => HolderOf(GameSeats[a]) is { } holder && holder == HolderOf(GameSeats[b]);
 
     /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments() => _game is { Succeeded: { } succeeded } game
+        ? [succeeded
+            ? Celebrations.Shared($"heist-{game.Heist}", "🔓 The vault opens", CelebrationSound.Fanfare)
+            : Celebrations.Shared($"heist-{game.Heist}", "🚨 The alarm goes off", CelebrationSound.OhOh)]
+        : [];
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult() =>
+        _game is { IsOver: true } game ? new GameResult([], game.Vaults >= PokerHeistGame.HeistsToFinish) : null;
+
+    /// <inheritdoc />
     protected override object GetGameState()
     {
         var game = _game!;

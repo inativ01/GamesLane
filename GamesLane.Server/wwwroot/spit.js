@@ -356,6 +356,9 @@ function messageText(game, state, view) {
     return sentences(parts);
 }
 
+// The first player out, when it is the user, sees their win for as long as its banner shows (see showMoments in common.js)
+// before choosing a pile.
+const DEAL_WIN_MS = 2300;
 let dealCelebration = null;
 
 function noticeDealWin(game, state, view) {
@@ -369,18 +372,14 @@ function noticeDealWin(game, state, view) {
         ? chooser.seat : null;
     const deal = firstOut !== null ? { deal: game.deal, firstOut } : game.lastDeal;
     const changed = view.changed("deal-win", [state.gameNumber, deal?.deal ?? null]);
-    if (changed && deal && deal.firstOut !== null
-        && view.isMe(deal.firstOut) && !(game.phase === "Over" && view.isMe(game.winner))) {
-        celebrate(state, `deal-${deal.deal}`);
-        if (firstOut !== null && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            const pending = { gameNumber: state.gameNumber, deal: game.deal, seat: firstOut, timer: null };
-            pending.timer = setTimeout(() => {
-                if (dealCelebration !== pending) return;
-                dealCelebration = null;
-                view.refresh();
-            }, 5200);
-            dealCelebration = pending;
-        }
+    if (changed && firstOut !== null && view.isMe(firstOut) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const pending = { gameNumber: state.gameNumber, deal: game.deal, seat: firstOut, timer: null };
+        pending.timer = setTimeout(() => {
+            if (dealCelebration !== pending) return;
+            dealCelebration = null;
+            view.refresh();
+        }, DEAL_WIN_MS);
+        dealCelebration = pending;
     }
     return dealCelebration !== null;
 }
@@ -416,7 +415,6 @@ const spit = startSessionPage("Spit", (game, state, view) => {
     noticePlays(game, state, view);
     noticeCountdown(game, state, t("Spit!"));
     const celebrating = noticeDealWin(game, state, view);
-    if (game.phase === "Over" && view.isMe(game.winner)) celebrate(state, "win");
 
     $("status").textContent = statusText(game, state, view, celebrating);
     if (tvDisplay) {

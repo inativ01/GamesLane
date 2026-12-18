@@ -1557,40 +1557,16 @@ document.addEventListener("visibilitychange", () => {
     if (!document.hidden) celebrationAudio?.resume().catch(() => {});
 });
 
-function playFanfare() {
-    const audio = celebrationAudio;
-    if (!audio || !userSettings().sound) return;
-    (audio.state === "running" ? Promise.resolve() : audio.resume()).then(() => {
-        const start = audio.currentTime;
-        // A rising C major arpeggio, its last note held.
-        [[523, 0, 0.18], [659, 0.12, 0.18], [784, 0.24, 0.18], [1047, 0.36, 0.6]].forEach(([frequency, delay, length]) => {
-            const tone = audio.createOscillator();
-            const volume = audio.createGain();
-            tone.type = "triangle";
-            tone.frequency.value = frequency;
-            volume.gain.setValueAtTime(0.0001, start + delay);
-            volume.gain.exponentialRampToValueAtTime(0.3, start + delay + 0.02);
-            volume.gain.exponentialRampToValueAtTime(0.0001, start + delay + length);
-            tone.connect(volume).connect(audio.destination);
-            tone.start(start + delay);
-            tone.stop(start + delay + length + 0.02);
-        });
-    }).catch(() => {});
-}
-
-// Plays `sound(audio, start)` (built by the browser) on the same audio as the fanfare, unless sound is off in the
-// user's profile.
+// Plays `sound(audio, start)` (built by the browser) on the shared audio, unless sound is off in the user's profile.
 function playSound(sound) {
     const audio = celebrationAudio;
     if (!audio || !userSettings().sound) return;
     (audio.state === "running" ? Promise.resolve() : audio.resume()).then(() => sound(audio, audio.currentTime)).catch(() => {});
 }
 
-function celebrate(state, key) {
-    const stored = `confetti:${params.get("session") ?? ""}:${state.gameNumber}:${key}`;
-    if (sessionStorage.getItem(stored)) return;
-    sessionStorage.setItem(stored, "1");
-    playFanfare();
+// Confetti falling over the screen for a moment, unless the user prefers less motion; inside `parent` (e.g. an open
+// dialog, which shows above everything else) if given.
+function showConfetti(parent = document.body) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const layer = el("div", "confetti");
     layer.setAttribute("aria-hidden", "true");
@@ -1604,7 +1580,7 @@ function celebrate(state, key) {
         piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
         layer.append(piece);
     }
-    document.body.append(layer);
+    parent.append(layer);
     setTimeout(() => layer.remove(), 5200);
 }
 
@@ -1700,16 +1676,55 @@ const GAME_SOUNDS = {
         tone(audio, at, 660, 0.14, { volume: 0.12 });
         tone(audio, at + 0.12, 990, 0.2, { volume: 0.12 });
     },
-    // A player emptied their hand: a soft rising chime.
-    finished: (audio, at) => [784, 988, 1175].forEach((f, i) => tone(audio, at + i * 0.09, f, 0.3, { volume: 0.1, type: "triangle" })),
+    // The user's turn has come in a two-player board game, right after the other player's move was heard: the same two
+    // rising notes, lower and softer.
+    softTurn: (audio, at) => {
+        tone(audio, at, 392, 0.14, { volume: 0.05 });
+        tone(audio, at + 0.12, 523, 0.2, { volume: 0.05 });
+    },
     // Yaniv is called: a bright brass chord.
     yaniv: (audio, at) => {
         [392, 523, 659].forEach((f) => tone(audio, at, f, 0.45, { volume: 0.07, type: "sawtooth" }));
         [523, 659, 784].forEach((f) => tone(audio, at + 0.3, f, 0.7, { volume: 0.07, type: "sawtooth" }));
     },
-    // The caller is Assaf: a falling "wah-wah-wah-waah".
-    assaf: (audio, at) => [392, 370, 349, 330].forEach((f, i) =>
-        tone(audio, at + i * 0.3, f, i === 3 ? 0.9 : 0.27, { volume: 0.1, type: "sawtooth", to: i === 3 ? 220 : null })),
+    // A round won, a highlight (see showMoments) or a medal: a rising C major arpeggio, its last note held.
+    fanfare: (audio, at) => {
+        [[523, 0, 0.18], [659, 0.12, 0.18], [784, 0.24, 0.18], [1047, 0.36, 0.6]]
+            .forEach(([f, delay, length]) => tone(audio, at + delay, f, length, { volume: 0.3, type: "triangle" }));
+    },
+    // A round lost or a setback: two falling notes, "oh-oh", the second lower and longer.
+    ohoh: (audio, at) => {
+        tone(audio, at, 494, 0.22, { volume: 0.12, to: 466 });
+        tone(audio, at + 0.27, 392, 0.5, { volume: 0.12, to: 330 });
+    },
+    // The game won (see celebrateResult): a brass call (three quick Gs, then C), a drum roll under a rising run, and a
+    // held C major chord with a last drum hit, about two seconds.
+    victory: (audio, at) => {
+        const brass = (f, delay, length, volume = 0.06) => {
+            tone(audio, at + delay, f, length, { volume, type: "sawtooth" });
+            tone(audio, at + delay, f, length, { volume: volume * 1.5, type: "triangle" });
+        };
+        [0, 0.14, 0.28].forEach((delay) => brass(392, delay, 0.12));
+        brass(523, 0.42, 0.36);
+        for (let i = 0; i < 7; i++) tone(audio, at + 0.8 + i * 0.035, 95, 0.12, { volume: 0.12, to: 55 });
+        [[659, 0.8], [784, 0.92]].forEach(([f, delay]) => brass(f, delay, 0.12));
+        [523, 659, 784, 1047].forEach((f) => brass(f, 1.04, 1.2, 0.045));
+        tone(audio, at + 1.04, 90, 0.5, { volume: 0.4, to: 45 });
+    },
+    // The game lost (see celebrateResult): four falling brass notes, "wah, wah, wah, wahhh", the last held and sinking,
+    // about two seconds.
+    defeat: (audio, at) => {
+        [[392, 0, 0.34], [370, 0.4, 0.34], [349, 0.8, 0.34], [330, 1.2, 1.0]].forEach(([f, delay, length], i) => {
+            const to = i === 3 ? 294 : f * 0.98;
+            tone(audio, at + delay, f, length, { volume: 0.05, type: "sawtooth", to });
+            tone(audio, at + delay, f / 2, length, { volume: 0.1, type: "triangle", to: to / 2 });
+        });
+    },
+    // A Mancala seed dropped into a pit: a light pebble click.
+    seed: (audio, at) => {
+        noise(audio, at, 0.03, { volume: 0.18, frequency: 2600 + Math.random() * 1200, q: 6 });
+        tone(audio, at, 1300 + Math.random() * 400, 0.04, { volume: 0.03, type: "triangle" });
+    },
     // A player protects their last card: a rising shimmer.
     protect: (audio, at) => [523, 784, 1047, 1568].forEach((f, i) => tone(audio, at + i * 0.07, f, 0.35, { volume: 0.1, type: "triangle" })),
     // A player is caught without protection: a two-tone alarm.
@@ -1768,10 +1783,11 @@ function playGameSound(name) {
     }));
 }
 
-// Every button tapped taps softly, on every page; a card in the user's hand (.rp-card) has its own "tock".
+// Every button tapped taps softly, on every page; a card in the user's hand (.rp-card) has its own "tock", and the
+// squares and points of the board games (data-no-tap) are heard only by the move's own sound.
 document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target.closest("button, a.button, [role='button']") : null;
-    if (target && !target.disabled) playGameSound(target.classList.contains("rp-card") ? "select" : "click");
+    if (target && !target.disabled && !target.hasAttribute("data-no-tap")) playGameSound(target.classList.contains("rp-card") ? "select" : "click");
 }, { capture: true });
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1784,6 +1800,94 @@ function showBanner(title, text, kind, sound) {
     banner.setAttribute("role", "status");
     document.body.append(banner);
     setTimeout(() => banner.remove(), kind === "small" ? 2200 : 2800);
+}
+
+// Celebrations (see "Celebrations and results" in the developer guide). While a game is played, the server sends its
+// moments worth a quick banner (state.moments: rounds won, players finishing, highlights); each one shows once, as it
+// comes, one after the other, in a small banner near the top. The players it cheers hear the fanfare and those it
+// disappoints the oh-oh; watchers and TVs hear nothing, unless the moment is for everyone (moment.everyone). The text
+// says "You" to a user holding its only seat.
+const MOMENT_SOUNDS = { Fanfare: "fanfare", OhOh: "ohoh" };
+let momentQueue = Promise.resolve();
+
+function seatNames(state, seats) {
+    return seats.map((seat) => state.seats[seat]?.name ?? t("Empty seat")).join(t(" and "));
+}
+
+function momentText(state, view, moment) {
+    return moment.youText && moment.seats.length === 1 && view.isMe(moment.seats[0]) && view.mySeats.length === 1
+        ? t(moment.youText, moment.values)
+        : t(moment.text, { ...moment.values, name: seatNames(state, moment.seats) });
+}
+
+function momentSound(view, moment) {
+    if (moment.everyone) return MOMENT_SOUNDS[moment.everyone];
+    if (tvDisplay) return null;
+    if (moment.cheered.some((seat) => view.isMe(seat))) return "fanfare";
+    if (moment.disappointed.some((seat) => view.isMe(seat))) return "ohoh";
+    return null;
+}
+
+// A moment's banner starts with 🎉 when it cheers someone and 😟 when it only disappoints, unless its text has its own
+// mark (e.g. "🌙").
+function momentMark(moment) {
+    if (!/^[{\p{L}]/u.test(moment.text)) return "";
+    return moment.cheered.length > 0 ? "🎉 " : moment.disappointed.length > 0 ? "😟 " : "";
+}
+
+function showMoments(state, view, moments) {
+    moments.forEach((moment) => {
+        const text = momentMark(moment) + momentText(state, view, moment);
+        const sound = momentSound(view, moment);
+        momentQueue = momentQueue.then(() => new Promise((resolve) => {
+            showBanner(text, "", "small", sound);
+            setTimeout(resolve, 2300);
+        }));
+    });
+}
+
+// The results screen's title for the user, and how it celebrates (see showResults): the crew's success or failure in a
+// cooperative game, a draw, a total alone, or the user's place (a player's best, if they hold several seats); a watcher
+// sees the winners.
+function resultTitle(state, view, result) {
+    if (result.crewWon !== null && result.crewWon !== undefined) {
+        return result.crewWon ? { title: `🏆 ${t("The crew wins!")}`, effect: "win" } : { title: `🚨 ${t("The alarm went off")}`, effect: "lose" };
+    }
+    const places = result.places;
+    if (places.length > 1 && places.every((p) => p.place === 1)) return { title: `🤝 ${t("Game drawn")}`, effect: null };
+    if (places.length === 1 && view.isPlayer) return { title: `🏁 ${t("Game over")}`, effect: "alone" };
+    const mine = places.filter((p) => p.seats.some((seat) => view.isMe(seat))).map((p) => p.place);
+    if (mine.length === 0) {
+        const first = places.filter((p) => p.place === 1).flatMap((p) => p.seats);
+        const title = first.length === 1 ? t("{name} wins!", { name: seatNames(state, first) }) : t("{names} win the game!", { names: seatNames(state, first) });
+        return { title: `🏆 ${title}`, effect: "watch" };
+    }
+    const place = Math.min(...mine);
+    if (place === 1) return { title: `🏆 ${t("You win!")}`, effect: "win" };
+    if (places.length === 2) return { title: `👏 ${t("Well played")}`, effect: "lose" };
+    if (place <= 3) return { title: `${place === 2 ? "🥈" : "🥉"} ${t("You finished in place {n}!", { n: place })}`, effect: "medal" };
+    return { title: `👏 ${t("Well played")}`, effect: null };
+}
+
+// A place's line on the results screen: its medal (🥇🥈🥉) or number, its players and its score.
+function resultLine(state, view, place) {
+    const medal = ["🥇", "🥈", "🥉"][place.place - 1] ?? `#${place.place}`;
+    const names = el("span", "result-names");
+    place.seats.forEach((seat, i) => names.append(...(i > 0 ? [t(" and ")] : []), seatLabel(state, seat, view)));
+    const line = el("li", "result-line", el("span", "result-medal", medal), names,
+        ...(place.score === null || place.score === undefined ? [] : [el("strong", "result-score", String(place.score))]));
+    line.classList.toggle("mine", place.seats.some((seat) => view.isMe(seat)));
+    return line;
+}
+
+// How the results screen celebrates, once: confetti and the victory tune for a win (the crew's too, for everyone), the
+// victory tune alone for a game played alone, the fanfare for a medal, and the defeat tune for a loss in a game of two
+// sides (or the crew's failure). Watchers see the winners' confetti in silence; a TV also plays the victory tune.
+function celebrateResult(effect, dialog) {
+    if (effect === "win" || effect === "watch") showConfetti(dialog);
+    if (effect === "win" || effect === "alone" || (effect === "watch" && tvDisplay)) playGameSound("victory");
+    else if (effect === "medal") playGameSound("fanfare");
+    else if (effect === "lose") playGameSound("defeat");
 }
 
 // The deck being shuffled: card backs riffled together in the middle of the screen, three times, with the sound of a
@@ -2236,6 +2340,12 @@ function showScores(state, view, facts, players) {
     fitScores();
 }
 
+// The facts of a two-player match played game after game (Match on the server), for showScores: the round (game.round,
+// called by `roundText`) unless the match is one game, and the wins that win it (game.target), if any.
+function matchFacts(game, roundText = "Game {n}") {
+    return [game.target === 1 ? null : t(roundText, { n: game.round }), game.target > 1 ? t("First to {n} wins", { n: game.target }) : null];
+}
+
 // When the players' names do not fit in full (the chips in a line take more than one line, or, in chips stacked as on a
 // landscape screen, a name is cut short), every name is left out: the icons, marks and scores stay.
 function fitScores() {
@@ -2595,7 +2705,8 @@ function optionsList(state) {
  * view.changed(name, value) tells a page whether something it shows with a sound or an animation (e.g. the cards on
  * the pile) changed since the last update: never on the first update when the page opens during a game, but always on
  * the first one after the lobby (the start of a game). When the status bar turns gold for the user, a short chime
- * plays, unless the page sets view.turnSound to false (it plays its own).
+ * plays: softer and lower if the page sets view.turnSound to "soft" (the two-player board games, whose every move has
+ * its own sound), none if it sets it to false (it plays its own).
  */
 function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitle(state, seat)) {
     const sessionId = (params.get("session") ?? "").toUpperCase();
@@ -2639,6 +2750,69 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     const nextSeat = (state) => state.seats.slice(0, state.maxSeats).findIndex((s) => !s);
 
     const holderName = (state, seat) => state.seats[seat]?.name ?? t("Empty seat");
+
+    // The game's moments (see showMoments): those already there when the page opens during a game are not shown.
+    const seenMoments = new Set();
+    let momentsPrimed = false;
+
+    function noticeMoments(state) {
+        const fresh = state.moments.filter((moment) => !seenMoments.has(`${state.gameNumber}:${moment.key}`));
+        fresh.forEach((moment) => seenMoments.add(`${state.gameNumber}:${moment.key}`));
+        if (momentsPrimed) showMoments(state, view, fresh);
+        momentsPrimed = true;
+    }
+
+    // The results screen (see resultTitle): over the game screen once the game has a result, until it is closed, with
+    // Play again and Back to lobby for players once the game is over, or Next round in a game that goes on game after
+    // game (Rich Man, Poor Man). It celebrates once per result in this tab, and not for a result already there when the
+    // page opens.
+    const results = el("dialog", "dialog results-dialog");
+    document.body.append(results);
+    let closedResult = null;
+    let resultsOpened = false;
+
+    function updateResults(state) {
+        const opening = !resultsOpened;
+        resultsOpened = true;
+        const key = state.result ? `${sessionId}:${state.gameNumber}:${JSON.stringify(state.result)}` : null;
+        if (!key || key === closedResult) {
+            if (results.open) results.close();
+            return;
+        }
+        const { title, effect } = resultTitle(state, view, state.result);
+        const button = (text, className, onClick) => {
+            const b = el("button", className, t(text));
+            b.type = "button";
+            b.addEventListener("click", onClick);
+            return b;
+        };
+        const close = () => {
+            closedResult = key;
+            results.close();
+        };
+        const actions = [
+            ...(view.isPlayer && state.phase === "Over"
+                ? [button("Play again", "", () => act("NewGame", state.gameNumber)), button("Back to the lobby", "secondary", () => act("ReturnToLobby"))]
+                : view.isPlayer && state.phase === "Playing"
+                    ? [button("Next round", "", () => act("NextRound", state.game.gameNumber))]
+                    : []),
+            ...(tvDisplay ? [] : [button("Close", "secondary", close)]),
+        ];
+        results.replaceChildren(
+            el("h2", "results-title", title),
+            ...(state.result.places.length > 0 ? [el("ol", "result-lines", ...state.result.places.map((place) => resultLine(state, view, place)))] : []),
+            ...(actions.length > 0 ? [el("div", "actions results-actions", ...actions)] : []));
+        if (!results.open) results.showModal();
+        const stored = `result:${key}`;
+        if (!sessionStorage.getItem(stored)) {
+            sessionStorage.setItem(stored, "1");
+            if (!opening) celebrateResult(effect, results);
+        }
+    }
+    results.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        if (!tvDisplay) results.querySelector(".results-actions button:last-child")?.click();
+    });
 
     // While the game waits for disconnected players (state.waitingSeats), its players see a pop-up "Waiting for …" with
     // Skip player where the game can skip them (state.canSkipWaiting), otherwise End game and Leave game. It closes by
@@ -3145,6 +3319,10 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             seen.clear();
             afterLobby = true;
             wasActing = false;
+            seenMoments.clear();
+            momentsPrimed = true;
+            closedResult = null;
+            updateResults(state);
             return;
         }
 
@@ -3155,6 +3333,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             gameOptions.hidden = gameOptions.childElementCount === 0;
         }
         render(state.game, state, view);
+        noticeMoments(state);
+        updateResults(state);
         afterLobby = false;
         // Games mark their status with 👉 (the user has to act) or ⏳ (waiting for others). The marks only choose the
         // bar's color (gold or grey) and are not shown. A primary button shown in the game's .game-actions also turns the
@@ -3171,7 +3351,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         $("status-bar").classList.toggle("act", mustAct);
         if (myTurn && wasActing === false && view.turnSound) {
             vibrateForTurn();
-            playGameSound("turn");
+            playGameSound(view.turnSound === "soft" ? "softTurn" : "turn");
         }
         wasActing = myTurn;
         fitGameScreen();

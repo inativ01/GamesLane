@@ -80,6 +80,31 @@ public class HeartsSession(string id, Action<Card[]>? shuffle = null) : TrickTak
         new(HeartsOptions.RulesFrom(options), Shuffle);
 
     /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments()
+    {
+        if (CurrentGame is not { Phase: HeartsPhase.HandOver, LastResult: { } result } game)
+        {
+            return [];
+        }
+
+        var key = $"hand-{game.HandNumber}";
+        if (result.Moon is { } moon)
+        {
+            return [Celebrations.Cheer(key, SeatOf(moon), "🌙 {name} shoots the moon!", "🌙 You shoot the moon!")];
+        }
+
+        var fewest = result.Players.Min(p => p.Points);
+        var sides = Celebrations.Alone([.. result.Players.Select(p => SeatOf(p.Player))]);
+        return [Celebrations.Won(key, sides, [.. result.Players.Select((p, i) => (p, i)).Where(x => x.p.Points == fewest).Select(x => x.i)],
+            "{name} took the fewest points", "You took the fewest points")];
+    }
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult() => CurrentGame is { IsOver: true } game
+        ? Celebrations.Ranked(Celebrations.Alone(GameSeats), game.Scores, lowestWins: true)
+        : null;
+
+    /// <inheritdoc />
     protected override object GetGameState()
     {
         var game = Game;

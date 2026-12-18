@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Speed as observers see it on the page on a TV (speed.js): on the felt, the two centre piles, each with its side pile
-/// beside it, and under them the two players side by side (in seat order, from the right in Hebrew), each with their
-/// call and the cards in their hand and in their draw pile. The hands are hidden, so no cards of theirs show. A card just
+/// beside it, and under them the match's facts and the two players side by side (in seat order, from the right in
+/// Hebrew), each with their call, their wins in a match, and the cards in their hand and in their draw pile. The hands are hidden, so no cards of theirs show. A card just
 /// played lands on its pile.
 struct SpeedView: View {
     /// The card sizes to try, the largest first: the first whose felt fits the screen's height is shown.
@@ -28,10 +28,15 @@ struct SpeedView: View {
     private func table(_ speed: SpeedTexts, cardSize: CGFloat) -> some View {
         VStack(spacing: 44) {
             piles(cardSize: cardSize)
-            HStack(spacing: 40) {
-                ForEach(game.players, id: \.seat) { pill(speed, $0) }
+            VStack(spacing: 16) {
+                if let facts = speed.facts {
+                    Text(facts).font(.system(size: 30, weight: .bold)).foregroundStyle(Color.feltInk)
+                }
+                HStack(spacing: 40) {
+                    ForEach(game.players, id: \.seat) { pill(speed, $0) }
+                }
+                .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
             }
-            .environment(\.layoutDirection, texts.isRightToLeft ? .rightToLeft : .leftToRight)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .felt()
@@ -86,6 +91,9 @@ struct SpeedView: View {
                      turn: game.phase == "Over" && game.winner == player.seat, width: 520) {
             if speed.showsCall(player) {
                 Tag(text: speed.callWord, kind: .finished)
+            }
+            if let wins = speed.winsText(player) {
+                Tag(text: wins)
             }
         }
     }

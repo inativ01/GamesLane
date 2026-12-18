@@ -3,7 +3,7 @@ import XCTest
 
 final class GameNoticesTests: XCTestCase {
     private func ticTacToe(_ board: [String], winner: String = "None", round: Int = 1) throws -> (TvGame, SessionState) {
-        let value: [String: Any] = ["round": round, "board": board, "currentTurn": "O", "winner": winner, "isDraw": false, "scores": [0, 0], "draws": 0]
+        let value: [String: Any] = ["round": round, "board": board, "currentTurn": "O", "winner": winner, "isDraw": false, "scores": [0, 0], "draws": 0, "target": 0]
         return (try TestSession.game("TicTacToe", value), try TestSession.state("TicTacToe", value))
     }
 
@@ -15,15 +15,95 @@ final class GameNoticesTests: XCTestCase {
         XCTAssertEqual(notices.notice(game, state, .english), [])
     }
 
-    func testANewMarkKnocksAndAWinIsCelebratedOnce() throws {
+    func testBoardGameMovesKnockAndMancalaSeedsPatterButNotWhenANewGameIsLaidOut() throws {
+        func wolf(_ board: [String], round: Int = 1) throws -> (TvGame, SessionState) {
+            let value: [String: Any] = ["board": board, "currentTurn": "Wolf", "winner": NSNull(), "wolfSeat": 0, "round": round, "wins": [0, 0], "target": 3]
+            return (try TestSession.game("WolfAndSheep", value), try TestSession.state("WolfAndSheep", value))
+        }
+        var notices = GameNotices()
+        let (start, state) = try wolf(["Sheep", "None"])
+        XCTAssertEqual(notices.notice(start, state, .english), [])
+        let (moved, _) = try wolf(["None", "Sheep"])
+        XCTAssertEqual(notices.notice(moved, state, .english), [.sound(.checker)])
+        let (nextGame, nextState) = try wolf(["Sheep", "None"], round: 2)
+        XCTAssertEqual(notices.notice(nextGame, nextState, .english), [])
+
+        func mancala(_ bowls: [Int]) throws -> (TvGame, SessionState) {
+            let value: [String: Any] = ["bowls": bowls, "currentTurn": 0, "winner": NSNull(), "isDraw": false]
+            return (try TestSession.game("Mancala", value), try TestSession.state("Mancala", value))
+        }
+        var sowing = GameNotices()
+        let (pits, pitsState) = try mancala([4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0])
+        _ = sowing.notice(pits, pitsState, .english)
+        let (sown, _) = try mancala([0, 5, 5, 5, 5, 4, 0, 4, 4, 4, 4, 4, 4, 0])
+        XCTAssertEqual(sowing.notice(sown, pitsState, .english), [.sound(.seeds)])
+    }
+
+    func testANewMarkKnocks() throws {
         var notices = GameNotices()
         let (start, state) = try ticTacToe(empty)
         _ = notices.notice(start, state, .english)
         let (marked, _) = try ticTacToe(["X"] + Array(repeating: "None", count: 8))
         XCTAssertEqual(notices.notice(marked, state, .english), [.sound(.checker)])
-        let (won, _) = try ticTacToe(["X", "X", "X"] + Array(repeating: "None", count: 6), winner: "X")
-        XCTAssertEqual(notices.notice(won, state, .english), [.sound(.checker), .celebrate])
-        XCTAssertEqual(notices.notice(won, state, .english), [])
+        XCTAssertEqual(notices.notice(marked, state, .english), [])
+    }
+
+    private func moment(_ key: String, _ text: String, seats: [Int] = [], values: [String: Int] = [:], everyone: Any = NSNull()) -> [String: Any] {
+        ["key": key, "text": text, "youText": NSNull(), "seats": seats, "values": values, "cheered": seats, "disappointed": [], "everyone": everyone]
+    }
+
+    func testMomentsShowTheirBannersOnceOneAfterTheOtherWithTheSoundEveryoneHears() throws {
+        var notices = GameNotices()
+        let (game, start) = try ticTacToe(empty)
+        _ = notices.notice(game, start, .english)
+        let moments = [moment("round-1", "{name} wins the round", seats: [0]), moment("heist-1", "🔓 The vault opens", everyone: "Fanfare"),
+                       moment("down", "{name} goes down to {n} cards", seats: [1], values: ["n": 5])]
+        let state = try TestSession.state("TicTacToe", [:], session: ["moments": moments])
+        XCTAssertEqual(notices.notice(game, state, .english), [
+            .banner(Banner(title: "Ada wins the round", kind: .small), sound: nil, after: 0),
+            .banner(Banner(title: "🔓 The vault opens", kind: .small), sound: .fanfare, after: GameNotices.momentSpacing),
+            .banner(Banner(title: "Ben goes down to 5 cards", kind: .small), sound: nil, after: 2 * GameNotices.momentSpacing),
+        ])
+        XCTAssertEqual(notices.notice(game, state, .english), [])
+    }
+
+    func testMomentsAndResultsAlreadyThereWhenTheTvOpensAreNotShown() throws {
+        var notices = GameNotices()
+        let (game, _) = try ticTacToe(empty)
+        let result: [String: Any] = ["places": [["place": 1, "seats": [0], "score": 3], ["place": 2, "seats": [1], "score": 1]], "crewWon": NSNull()]
+        let state = try TestSession.state("TicTacToe", [:], session: ["moments": [moment("round-1", "{name} wins the round", seats: [0])], "result": result])
+        XCTAssertEqual(notices.notice(game, state, .english), [])
+        XCTAssertEqual(notices.notice(game, state, .english), [])
+    }
+
+    func testAResultCelebratesOnceTheCrewsFailureSoundsSadAndADrawIsQuiet() throws {
+        let (game, start) = try ticTacToe(empty)
+        func celebration(_ result: [String: Any]) throws -> [[GameEffect]] {
+            var notices = GameNotices()
+            _ = notices.notice(game, start, .english)
+            let state = try TestSession.state("TicTacToe", [:], session: ["result": result])
+            return [notices.notice(game, state, .english), notices.notice(game, state, .english)]
+        }
+        let won: [String: Any] = ["places": [["place": 1, "seats": [1], "score": 3], ["place": 2, "seats": [0], "score": 1]], "crewWon": NSNull()]
+        XCTAssertEqual(try celebration(won), [[.celebrate], []])
+        XCTAssertEqual(try celebration(["places": [], "crewWon": true]), [[.celebrate], []])
+        XCTAssertEqual(try celebration(["places": [], "crewWon": false]), [[.sound(.defeat)], []])
+        let drawn: [String: Any] = ["places": [["place": 1, "seats": [0], "score": 0], ["place": 1, "seats": [1], "score": 0]], "crewWon": NSNull()]
+        XCTAssertEqual(try celebration(drawn), [[], []])
+    }
+
+    func testTheResultsScreenTitlesTheWinnersTheCrewOrADraw() throws {
+        let state = try TestSession.state("Hearts", [:], names: ["Ada", "Ben", "Cy"])
+        func title(_ places: [GameResult.Place], crewWon: Bool? = nil) -> String {
+            ResultsView.title(GameResult(places: places, crewWon: crewWon), state, .english)
+        }
+        XCTAssertEqual(title([.init(place: 1, seats: [2], score: 20), .init(place: 2, seats: [0], score: 50)]), "🏆 Cy wins!")
+        XCTAssertEqual(title([.init(place: 1, seats: [0, 2], score: 300), .init(place: 2, seats: [1], score: 100)]), "🏆 Ada and Cy win the game!")
+        XCTAssertEqual(title([.init(place: 1, seats: [0], score: nil), .init(place: 1, seats: [1], score: nil)]), "🤝 Game drawn")
+        XCTAssertEqual(title([], crewWon: true), "🏆 The crew wins!")
+        XCTAssertEqual(title([], crewWon: false), "🚨 The alarm went off")
+        XCTAssertEqual(ResultsView.medal(2), "🥈")
+        XCTAssertEqual(ResultsView.medal(4), "#4")
     }
 
     func testTheFirstUpdateAfterTheLobbyCounts() throws {
@@ -37,7 +117,7 @@ final class GameNoticesTests: XCTestCase {
         XCTAssertEqual(notices.notice(game, try TestSession.state("RichManPoorMan", value), .english), [.shuffle])
     }
 
-    func testYanivCallsAndAssafGetTheirBanners() throws {
+    func testYanivCallsGetTheirBanner() throws {
         var notices = GameNotices()
         var value: [String: Any] = [
             "end": "OneRound", "target": 0, "bonus": false, "roundNumber": 1, "phase": "Playing", "turn": 1, "caller": NSNull(), "lastTurns": [],
@@ -49,11 +129,6 @@ final class GameNoticesTests: XCTestCase {
         let state = try TestSession.state("Yaniv", value)
         XCTAssertEqual(notices.notice(try TestSession.game("Yaniv", value), state, .english),
                        [.banner(Banner(title: "Yaniv!", text: "Ada called Yaniv!", kind: .gold), sound: .yaniv)])
-        value["phase"] = "RoundOver"
-        value["lastResult"] = ["callerSeat": 0, "winnerSeat": 1, "assaf": true, "players": []]
-        let effects = notices.notice(try TestSession.game("Yaniv", value), state, .english)
-        XCTAssertEqual(effects.first, .banner(Banner(title: "Assaf!", text: "Ben has the lowest hand and wins round 1", kind: .assaf), sound: .assaf, after: 1.2))
-        XCTAssertTrue(effects.contains(.celebrate))
     }
 
     func testHeartsBreakingGlassThenTheQueensDoom() throws {
@@ -91,7 +166,7 @@ final class GameNoticesTests: XCTestCase {
         var notices = GameNotices()
         var value: [String: Any] = [
             "phase": "Ready", "piles": [], "sidePiles": [6, 6], "players": [], "stuck": false, "countdowns": 0,
-            "flipAt": NSNull(), "lastPlay": NSNull(), "actions": 0, "winner": NSNull(), "shuffles": 1,
+            "flipAt": NSNull(), "lastPlay": NSNull(), "actions": 0, "winner": NSNull(), "shuffles": 1, "round": 1, "wins": [0, 0], "target": 1,
         ]
         let state = try TestSession.state("Speed", value)
         _ = notices.notice(try TestSession.game("Speed", value), state, .english)
@@ -123,7 +198,7 @@ final class GameNoticesTests: XCTestCase {
     }
 
     func testTheGamesOwnSoundsAreBuilt() {
-        for sound: GameSounds.Sound in [.checker, .dice, .finished, .yaniv, .assaf, .protect, .caught, .glass, .doom, .beep(4), .burst] {
+        for sound: GameSounds.Sound in [.checker, .seeds, .dice, .fanfare, .victory, .defeat, .ohoh, .yaniv, .protect, .caught, .glass, .doom, .beep(4), .burst] {
             let samples = GameSounds.samples(sound)
             XCTAssertGreaterThan(samples.map(abs).max() ?? 0, 0.001, "\(sound)")
         }

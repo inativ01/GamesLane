@@ -46,7 +46,13 @@ function canMoveTo(game, from, to) {
         || ADJACENT[from].includes(to);
 }
 
+// A piece placed, moved or removed knocks, as Backgammon's checkers do (not when a new game is laid out).
+let movedIn = null;
+
 function renderMorris(game, state, view) {
+    const gameKey = `${state.gameNumber}:${game.round}`;
+    if (view.changed("board", [gameKey, game.board]) && movedIn === gameKey) playGameSound("checker");
+    movedIn = gameKey;
     if (lastTurn !== game.currentTurn || game.mustRemove) selected = -1;
     lastTurn = game.currentTurn;
     const me = view.isMe(game.currentTurn) && game.winner === null && !game.isDraw;
@@ -80,11 +86,13 @@ function renderMorris(game, state, view) {
         $("status").textContent = `⏳ ${t("Waiting for {name}", { name: names[game.currentTurn] })}`;
     }
 
-    showScores(state, view, [], [0, 1].map(seat => ({
+    $("next-round").hidden = !(view.isPlayer && (game.isDraw || game.winner !== null) && state.phase !== "Over");
+    showScores(state, view, [...matchFacts(game), game.draws > 0 ? t("Draws: {n}", { n: game.draws }) : null], [0, 1].map(seat => ({
         seat,
         before: el("span", "score-mark", t(seat === 0 ? "White" : "Black")),
-        score: game.board.filter(piece => piece === pieceFor(seat)).length,
-        extra: game.phase === "Placing" ? t("{n} to place", { n: game.piecesToPlace[seat] }) : "",
+        score: game.wins[seat],
+        extra: game.phase === "Placing" ? t("{n} to place", { n: game.piecesToPlace[seat] })
+            : t("{n} on the board", { n: game.board.filter(piece => piece === pieceFor(seat)).length }),
         acting: game.winner === null && !game.isDraw && game.currentTurn === seat,
     })));
 }
@@ -93,6 +101,7 @@ POINTS.forEach(([x, y], point) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "morris-point";
+    button.dataset.noTap = "";
     button.style.left = `${x * 100 / 6}%`;
     button.style.top = `${y * 100 / 6}%`;
     button.addEventListener("click", () => choose(point));
@@ -108,3 +117,8 @@ const morris = startSessionPage("NineMensMorris", (game, state, view) => {
     activeView = view;
     renderMorris(game, state, view);
 }, seat => t(seat === 0 ? "White" : "Black"));
+morris.turnSound = "soft";
+
+$("next-round").addEventListener("click", () => {
+    call("NextRound", morris.sessionId, activeGame.round).catch(() => {});
+});

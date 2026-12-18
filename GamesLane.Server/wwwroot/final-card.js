@@ -449,16 +449,6 @@ function handPanel(game, state, view, hand) {
     return panel;
 }
 
-// Confetti for the user's success: winning a hand or the game, or emptying their hand in a pyramid.
-function noticeSuccess(game, state, view) {
-    const winner = game.phase === "GameOver" ? game.winner : game.phase === "HandOver" ? game.lastResult?.seat : null;
-    if (winner != null && view.isMe(winner)) {
-        celebrate(state, `${game.phase}-${game.handNumber}`);
-    }
-    game.players.filter((p) => p.finished !== null && view.isMe(p.seat))
-        .forEach((p) => celebrate(state, `finished-${game.handNumber}-${p.seat}`));
-}
-
 const page = startSessionPage("FinalCard", (game, state, view) => {
     currentGame = game;
     if (game.phase !== "Playing") {
@@ -466,7 +456,6 @@ const page = startSessionPage("FinalCard", (game, state, view) => {
     }
     showRichText($("status"), statusText(game, state, view));
     renderPlay(game);
-    noticeSuccess(game, state, view);
     noticeShuffles(view, state, game.shuffles);
     noticeEvents(game, state, view);
     const message = sentences(game.events.map((e) => eventText(game, state, view, e)));

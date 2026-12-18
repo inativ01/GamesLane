@@ -404,15 +404,6 @@ function renderScores(game, state, view) {
     }));
 }
 
-// Confetti for the user's success: winning a round (going out) or the game.
-function noticeSuccess(game, state, view) {
-    if (game.phase === "GameOver" && game.winners.some((seat) => view.isMe(seat))) {
-        celebrate(state, "won");
-    } else if (game.phase === "RoundOver" && game.lastResult?.winnerSeat != null && view.isMe(game.lastResult.winnerSeat)) {
-        celebrate(state, `round-${game.roundNumber}`);
-    }
-}
-
 // On every screen, the table and the user's first hand with its buttons (for observers, the table and the players'
 // lines under it) fit: all the cards shrink together (--rummy-fit on the game screen, down to half their size) until no
 // set, pile or hand is wider than its place and the bottom of the hand (or of the players' lines) is above the bottom
@@ -484,7 +475,6 @@ const rummy = startSessionPage("Rummy", (game, state, view) => {
     const reachable = hand && (hand.cards.includes(picked.card) || game.table.some((s) => s.cards.includes(picked.card)));
     if (!reachable) picked = { seat: null, card: null };
     $("status").textContent = statusText(game, state, view);
-    noticeSuccess(game, state, view);
     noticeAction(game, state, view);
     renderInfo(game, Boolean(hand));
     renderPiles(game, view);

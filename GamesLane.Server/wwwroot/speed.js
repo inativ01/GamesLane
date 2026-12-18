@@ -209,7 +209,7 @@ function renderPiles(game, state, view) {
         return;
     }
     const players = el("ol", "speed-tv-players", ...game.players.map((p) => tvPlayerPill(state, view, p.seat, {
-        tags: calledTag(game, p),
+        tags: [...calledTag(game, p), ...winsTag(game, p)],
         cards: t("Hand: {n}", { n: p.hand }),
         points: drawPileText(p.draw),
         turn: game.phase === "Over" && game.winner === p.seat,
@@ -221,9 +221,14 @@ function renderPiles(game, state, view) {
 const calledTag = (game, player) => (player.called && (game.phase === "Ready" || game.phase === "Playing")
     ? [el("span", "rp-tag finished", t("Flip!"))] : []);
 
-// A player in the table: their name, Flip! once called, and the cards in their hand and in their draw pile.
+// A player's wins in a match (not in a single game).
+const winsTag = (game, player) => (game.target === 1 ? []
+    : [el("span", "rp-tag", t("Wins: {n}", { n: game.wins[game.players.indexOf(player)] }))]);
+
+// A player in the table: their name, Flip! once called, their wins in a match, and the cards in their hand and in their
+// draw pile.
 function playerItem(game, state, view, player) {
-    const start = el("span", "rp-start", seatLabel(state, player.seat, view), ...calledTag(game, player));
+    const start = el("span", "rp-start", seatLabel(state, player.seat, view), ...calledTag(game, player), ...winsTag(game, player));
     const end = el("span", "rp-end", el("span", "rp-count", t("Hand: {n}", { n: player.hand })),
         el("span", "rp-count", drawPileText(player.draw)));
     const item = el("li", null, start, end);
@@ -276,7 +281,6 @@ const speed = startSessionPage("Speed", (game, state, view) => {
     noticeShuffles(view, state, game.shuffles);
     noticePlays(game, state, view);
     noticeCountdown(game, state, t("Flip!"));
-    if (game.phase === "Over" && view.isMe(game.winner)) celebrate(state, "win");
 
     $("status").textContent = statusText(game, state, view);
     renderPiles(game, state, view);
@@ -286,6 +290,8 @@ const speed = startSessionPage("Speed", (game, state, view) => {
     $("speed-toggle-table").textContent = t(shown ? "Hide table" : "Show table");
     $("speed-table-body").hidden = !shown;
     $("speed-players").replaceChildren(...game.players.map((p) => playerItem(game, state, view, p)));
+    $("speed-round").textContent = game.target === 1 ? t("Players") : matchFacts(game).filter(Boolean).join(" · ");
+    $("next-round").hidden = !(view.isPlayer && game.phase === "Over" && state.phase !== "Over");
     const age = animationAge(played.at, 450);
     const landed = game.lastPlay && document.querySelector(`[data-drop="pile:${game.lastPlay.pile}"] .card`);
     if (age !== null && landed && played.from) flyFrom(landed, played.from, age);
@@ -295,6 +301,10 @@ const speed = startSessionPage("Speed", (game, state, view) => {
     button.hidden = !view.isPlayer || !(game.phase === "Ready" || game.phase === "Playing");
     button.disabled = calling.length === 0;
     button.classList.toggle("urgent", calling.length > 0);
+});
+
+$("next-round").addEventListener("click", () => {
+    if (currentGame) call("NextRound", speed.sessionId, currentGame.round).catch(() => {});
 });
 
 $("speed-call").addEventListener("click", () => {

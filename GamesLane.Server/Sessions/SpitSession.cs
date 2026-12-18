@@ -161,6 +161,29 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
             game.Shuffles);
     }
 
+    /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments()
+    {
+        // A player out first chooses a pile before the deal ends: the moment comes as they do.
+        if (_game is { Phase: SpitPhase.Choosing, Chooser: { } chooser } choosing
+            && Enumerable.Range(0, SpitRules.StockPiles).All(i => choosing.Stock(chooser, i).Count == 0))
+        {
+            return [OutFirst(choosing.Deal, chooser)];
+        }
+
+        return _game?.LastDeal is not { } deal ? []
+            : deal.FirstOut is { } first ? [OutFirst(deal.Deal, first)]
+            : [Celebrations.Quiet($"deal-{deal.Deal}", "Nobody is out")];
+    }
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult() => _game?.Winner is { } winner
+        ? Celebrations.Decided(Celebrations.Alone(GameSeats), [winner])
+        : null;
+
+    private GameMoment OutFirst(int deal, int player) =>
+        Celebrations.WonBy($"deal-{deal}", [.. GameSeats], SeatOf(player), "{name} is out first", "You are out first");
+
     private static IEnumerable<int> Players => Enumerable.Range(0, SpitRules.Players);
 
     private int PlayerOf(int seat) => GameSeats.ToList().IndexOf(seat);

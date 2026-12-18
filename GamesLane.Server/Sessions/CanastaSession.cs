@@ -118,6 +118,35 @@ public class CanastaSession(string id, Action<CanastaCard[]>? shuffle = null) : 
         _game is { Phase: CanastaPhase.Playing, GoOutRequest: { } request } game ? [SeatOf(request.Partner)]
             : _game is { Phase: CanastaPhase.Playing } active ? [SeatOf(active.Turn)] : [];
 
+    protected override IReadOnlyList<GameMoment> GetMoments()
+    {
+        if (_game is not { Phase: CanastaPhase.RoundOver, LastResult: { } result } game)
+        {
+            return [];
+        }
+
+        var key = $"round-{result.Round}";
+        var sides = Sides(game);
+        var values = new Dictionary<string, int> { ["points"] = result.Points.Max() };
+        GameMoment hand = result.Points[0] == result.Points[1] ? Celebrations.Quiet(key, "The hand is a tie")
+            : sides[0].Count == 1
+                ? Celebrations.Won(key, sides, [result.Points[0] > result.Points[1] ? 0 : 1], "{name} wins the hand (+{points})",
+                    "You win the hand (+{points})", values)
+                : Celebrations.Won(key, sides, [result.Points[0] > result.Points[1] ? 0 : 1], "{name} win the hand (+{points})", values: values);
+        return result is { Concealed: true, OutPlayer: { } outPlayer }
+            ? [hand, Celebrations.Quiet($"{key}-concealed", "{name} went out concealed", [SeatOf(outPlayer)])]
+            : [hand];
+    }
+
+    protected override GameResult? GetResult() => _game is { IsOver: true } game ? Celebrations.Ranked(Sides(game), game.Scores) : null;
+
+    /// <summary>
+    /// The seats of each team (one player each in a two-player game), by team.
+    /// </summary>
+    private IReadOnlyList<IReadOnlyList<int>> Sides(CanastaGame game) =>
+        [.. Enumerable.Range(0, 2).Select(team => (IReadOnlyList<int>)[.. Enumerable.Range(0, game.Players)
+            .Where(p => game.TeamOf(p) == team).Select(SeatOf)])];
+
     protected override object GetGameState()
     {
         var game = Game;

@@ -1,6 +1,7 @@
 "use strict";
 
-// Seat 0 plays X, seat 1 plays O. The match goes on round after round, keeping score; the starting player alternates.
+// Seat 0 plays X, seat 1 plays O. The match goes on round after round, keeping score, for one round, until a player has
+// won the rounds chosen, or endlessly; the starting player alternates.
 const MARKS = ["X", "O"];
 const seatOf = (mark) => MARKS.indexOf(mark);
 const isRoundOver = (game) => game.isDraw || game.winner !== "None";
@@ -32,6 +33,7 @@ const cells = Array.from({ length: 9 }, (_, i) => {
     const cell = document.createElement("button");
     cell.type = "button";
     cell.className = "cell";
+    cell.dataset.noTap = "";
     cell.disabled = true;
     cell.setAttribute("aria-label", t("Cell {n}", { n: i + 1 }));
     cell.addEventListener("click", () => call("MakeMove", ticTacToe.sessionId, turnSeat, i).catch(() => {}));
@@ -82,16 +84,15 @@ const ticTacToe = startSessionPage("TicTacToe", (game, state, view) => {
     });
 
     $("status").textContent = ticTacToeStatus(game, state, view);
-    if (isRoundOver(game) && !game.isDraw && view.isMe(seatOf(game.winner))) {
-        celebrate(state, `round-${game.round}`);
-    }
-    $("next-round").hidden = !(view.isPlayer && isRoundOver(game));
+    $("next-round").hidden = !(view.isPlayer && isRoundOver(game) && state.phase !== "Over");
     placeScores($("game-screen"));
-    showScores(state, view, [t("Round {n}", { n: game.round }), t("Draws: {n}", { n: game.draws })], MARKS.map((mark, seat) => ({
+    const [round, target] = matchFacts(game, "Round {n}");
+    showScores(state, view, [round, t("Draws: {n}", { n: game.draws }), target], MARKS.map((mark, seat) => ({
         seat, before: el("span", "score-mark", mark), score: game.scores[seat], acting: !isRoundOver(game) && seat === turnSeat,
     })));
     fitBoard();
 }, (seat) => MARKS[seat]);
+ticTacToe.turnSound = "soft";
 
 $("next-round").addEventListener("click", () => {
     call("NextRound", ticTacToe.sessionId, currentRound).catch(() => {});

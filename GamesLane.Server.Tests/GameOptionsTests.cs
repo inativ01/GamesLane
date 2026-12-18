@@ -27,7 +27,7 @@ public class GameOptionsTests
         Assert.Equal("", defaults[PokerHeistOptions.Specialists]);
         Assert.Equal("No", defaults[PokerHeistOptions.ShowHandRanking]);
         Assert.DoesNotContain("showCardTexts", defaults.Keys);
-        Assert.Empty(GameOptions.For(GameType.TicTacToe));
+        Assert.Empty(GameOptions.For(GameType.Mancala));
         Assert.Empty(GameOptions.Defaults(GameType.FiveDice));
     }
 
@@ -242,7 +242,7 @@ public class GameOptionsTests
     [Fact]
     public void Games_without_options_accept_only_no_options()
     {
-        var session = new TicTacToeSession("ABC123");
+        var session = new MancalaSession("ABC123");
         session.TryTakeSeat(Alice, new PlayerProfile("Alice", "🦊"), "conn-a", 0, out _);
 
         Assert.True(session.TrySetOptions(Alice, null, out _));

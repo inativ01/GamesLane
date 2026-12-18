@@ -125,7 +125,7 @@ public class SpeedGameTests
         session.TryTakeSeat("user:alice", new PlayerProfile("Alice", "🦊"), "conn-a", 0, out _);
         session.TryTakeSeat("user:bob", new PlayerProfile("Bob", "🐼"), "conn-b", 1, out _);
         Assert.True(session.TryNewGame("user:alice", 0, out var error), error);
-        Assert.Empty(GameOptions.For(GameType.Speed));
+        Assert.Equal(MatchOptions.OneGame, GameOptions.Defaults(GameType.Speed)[MatchOptions.GameEnd]);
 
         var hand = Assert.IsType<SpeedPrivateState>(session.GetPrivateState("user:bob")).Hands.Single();
         Assert.Equal((1, 5), (hand.Seat, hand.Cards.Count));

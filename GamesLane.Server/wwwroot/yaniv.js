@@ -174,7 +174,7 @@ function renderPiles(game, state, view) {
 
 // What the last turn and the round did, for everyone, once (not when the page opens): the cards discarded fly from
 // their player to the open pile, and the card taken from its pile to the player, with the card's sound. When Yaniv is
-// called, everyone gets its banner at once; when the round then shows the caller was Assaf, the red Assaf banner.
+// called, everyone gets its banner at once (the round's result, such as an Assaf, comes with the shared round banners).
 let discarded = { seat: null, at: -Infinity };
 let taken = null;
 
@@ -188,12 +188,6 @@ function noticeTurn(game, state, view) {
     const callerKey = [state.gameNumber, game.roundNumber, game.caller];
     if (view.changed("caller", callerKey) && game.caller !== null) {
         showBanner(t("Yaniv!"), about(state, view, game.caller, "You called Yaniv!", "{name} called Yaniv!"), "yaniv", "yaniv");
-    }
-    const assaf = game.phase !== "Playing" && game.lastResult?.assaf;
-    if (view.changed("assaf", [state.gameNumber, game.roundNumber, assaf]) && assaf) {
-        const result = game.lastResult;
-        setTimeout(() => showBanner(t("Assaf!"), about(state, view, result.winnerSeat, "You have the lowest hand and win round {n}",
-            "{name} has the lowest hand and wins round {n}", { n: game.roundNumber }), "assaf", "assaf"), 1200);
     }
 }
 
@@ -271,14 +265,6 @@ function playerItem(game, state, view, player) {
     return item;
 }
 
-// Confetti for the user's success: winning a round or the game.
-function noticeSuccess(game, state, view) {
-    const winner = game.phase === "GameOver" ? game.winner : game.phase === "RoundOver" ? game.lastResult?.winnerSeat : null;
-    if (winner != null && view.isMe(winner)) {
-        celebrate(state, `${game.phase}-${game.roundNumber}`);
-    }
-}
-
 // The players' table: until a player shows or hides it (remembered on this device), hidden on phones and shown on
 // computers. Observers always see it.
 const tableShown = () => {
@@ -291,7 +277,6 @@ if (tvDisplay) setUpTvPillPanel($("yaniv-tv-round"), document.querySelector("#ga
 const yaniv = startSessionPage("Yaniv", (game, state, view) => {
     currentGame = game;
     $("status").textContent = statusText(game, state, view);
-    noticeSuccess(game, state, view);
     noticeShuffles(view, state, game.shuffles);
     noticeTurn(game, state, view);
     const message = messageText(game, state, view);

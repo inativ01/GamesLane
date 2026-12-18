@@ -39,6 +39,9 @@ public abstract class TrickTakingSession<TGame>(string id, Action<Card[]>? shuff
     /// <summary>The game being played; throws before the first game.</summary>
     protected TGame Game => _game ?? throw new InvalidOperationException("No game has started.");
 
+    /// <summary>The game being played, or null before the first game.</summary>
+    protected TGame? CurrentGame => _game;
+
     /// <summary>The shuffle to give the game (null for a random one).</summary>
     protected Action<Card[]>? Shuffle => shuffle;
 

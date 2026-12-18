@@ -205,7 +205,7 @@ final class TvModel {
             sounds.play(.shuffle)
         case .celebrate:
             celebration += 1
-            sounds.play(.fanfare)
+            sounds.play(.victory)
         case .banner(let banner, let sound, let delay):
             Task {
                 try? await Task.sleep(for: .seconds(delay))

@@ -88,6 +88,9 @@ public record SeatInfo(string PlayerId, string Name, string Icon, SeatStatus Sta
 /// <see cref="GameSession.HasSeatOffer"/>). <see cref="SeatNames"/> are the English names of the seats of a game whose
 /// seats have their own roles with the chosen options (e.g. "X" and "O"), one per seat up to <see cref="MaxSeats"/>;
 /// empty for a game whose seats are only numbered.
+/// <see cref="Moments"/> are, while a game is being played, the moments of it worth a quick banner (rounds won, players
+/// finishing, highlights) that its state still shows; <see cref="Result"/> is the game's result once it is over (see
+/// <see cref="Celebrations"/>).
 /// </summary>
 public record SessionState(
     string SessionId,
@@ -108,7 +111,9 @@ public record SessionState(
     string? Notice,
     int ObserverCount,
     IReadOnlyList<string> SeatOffers,
-    IReadOnlyList<string> SeatNames);
+    IReadOnlyList<string> SeatNames,
+    IReadOnlyList<GameMoment> Moments,
+    GameResult? Result);
 
 /// <summary>
 /// A game in progress where the user holds a seat but is not connected (Reconnecting or Away), so the other players are
@@ -494,6 +499,20 @@ public abstract class GameSession : IGameSession
     /// game has none. Sent only to that user's connections. Called while holding <see cref="Sync"/>.
     /// </summary>
     protected virtual object? GetPrivateGameState(IReadOnlyList<int> seats) => null;
+
+    /// <summary>
+    /// The moments of the game being played worth a quick banner, as long as its state shows them (e.g. a round's result
+    /// until the next round starts), each with a key of its own within the game (see <see cref="Celebrations"/>). Sent
+    /// only while the game has no result: the last round's result is the game's. Called while holding <see cref="Sync"/>.
+    /// </summary>
+    protected virtual IReadOnlyList<GameMoment> GetMoments() => [];
+
+    /// <summary>
+    /// The result of the game once it is over (see <see cref="Celebrations"/>), otherwise null. A game that goes on game
+    /// after game in the same session (Rich Man, Poor Man) gives each game's result between games. Called while holding
+    /// <see cref="Sync"/>.
+    /// </summary>
+    protected virtual GameResult? GetResult() => null;
 
     /// <summary>
     /// Seats playing the current game, in seat order. A game numbers its players in this order.
@@ -1109,6 +1128,7 @@ public abstract class GameSession : IGameSession
         lock (Sync)
         {
             var waiting = WaitingSeats();
+            var result = Phase == SessionPhase.Lobby ? null : GetResult();
             return new SessionState(
                 Id,
                 Type,
@@ -1130,7 +1150,9 @@ public abstract class GameSession : IGameSession
                 _notice,
                 _connections.Values.Count(userKey => !HoldsSeat(userKey)),
                 [.. _connections.Values.Distinct().Where(IsOfferedASeat).Select(PlayerIdFor)],
-                SeatNames);
+                SeatNames,
+                result is null && Phase == SessionPhase.Playing ? GetMoments() : [],
+                result);
         }
     }
 

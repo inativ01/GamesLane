@@ -1,8 +1,8 @@
 import Foundation
 
 /// Tic-tac-toe's public state (`TicTacToeState` in Sessions/TicTacToeSession.cs): the round's board ("X", "O" or "None"
-/// in each cell), the mark to play, the round's winner ("None" until there is one), and each seat's wins and the draws so
-/// far. Seat 0 plays X, seat 1 plays O.
+/// in each cell), the mark to play, the round's winner ("None" until there is one), each seat's wins and the draws so
+/// far, and the wins that win the match (`Match` on the server). Seat 0 plays X, seat 1 plays O.
 struct TicTacToeState: Decodable, Equatable {
     static let marks = ["X", "O"]
 
@@ -13,6 +13,7 @@ struct TicTacToeState: Decodable, Equatable {
     let isDraw: Bool
     let scores: [Int]
     let draws: Int
+    let target: Int
 
     var isRoundOver: Bool { isDraw || winner != "None" }
 
@@ -42,9 +43,11 @@ struct TicTacToeTexts {
         return "🏆 " + texts.t("{name} wins round {n}", ["name": markName(game.winner), "n": game.round])
     }
 
-    /// The match facts under the scores: the round and the draws.
+    /// The match facts over the scores: the round, the draws and the wins that win the match.
     var facts: String {
-        [texts.t("Round {n}", ["n": game.round]), texts.t("Draws: {n}", ["n": game.draws])].joined(separator: " · ")
+        var lines = MatchFacts.lines(round: game.round, target: game.target, texts: texts, roundText: "Round {n}")
+        lines.insert(texts.t("Draws: {n}", ["n": game.draws]), at: game.target == 1 ? 0 : 1)
+        return lines.joined(separator: " · ")
     }
 
     /// The seat to play, outlined in the score row, or nil once the round is over.

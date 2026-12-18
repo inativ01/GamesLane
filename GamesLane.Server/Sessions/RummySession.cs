@@ -239,6 +239,33 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
     }
 
     /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments()
+    {
+        if (_game is not { Phase: RummyPhase.RoundOver, LastResult: { } result })
+        {
+            return [];
+        }
+
+        var key = $"round-{result.Round}";
+        var seats = GameSeats.ToArray();
+        if (result.Winner is { } winner)
+        {
+            return [Celebrations.WonBy(key, seats, seats[winner], "Rummy! {name} gains {points}", "Rummy! You gain {points}",
+                new Dictionary<string, int> { ["points"] = result.Points[winner] })];
+        }
+
+        var lowest = Enumerable.Range(0, seats.Length).Where(p => result.Penalties[p] == result.Penalties.Min()).ToArray();
+        return lowest is [var best]
+            ? [Celebrations.WonBy(key, seats, seats[best], "Nobody went out: {name} gains {points}", "Nobody went out: you gain {points}",
+                new Dictionary<string, int> { ["points"] = result.Points[best] })]
+            : [Celebrations.Quiet(key, "Nobody went out")];
+    }
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult() =>
+        _game is { IsOver: true } game ? Celebrations.Ranked(Celebrations.Alone(GameSeats), game.Scores) : null;
+
+    /// <inheritdoc />
     protected override object GetGameState()
     {
         var game = Game;

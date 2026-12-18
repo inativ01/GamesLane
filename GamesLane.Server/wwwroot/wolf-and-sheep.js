@@ -6,7 +6,7 @@ let selected = -1;
 let selectedTurn = null;
 let activeTargets = new Set();
 let activeSeat = -1;
-let lastGameNumber = 0;
+let lastGameNumber = null;
 
 const at = (row, column) => row * SIZE + column;
 const inside = (row, column) => row >= 0 && row < SIZE && column >= 0 && column < SIZE;
@@ -41,10 +41,10 @@ function move(index) {
         return;
     }
     if (selected === index) {
-        if (activeSeat === 0) return;
+        if (lastGame.currentTurn === "Wolf") return;
         selected = -1;
         activeTargets.clear();
-    } else if (squares[index].dataset.piece === (activeSeat === 0 ? "Wolf" : "Sheep")) {
+    } else if (squares[index].dataset.piece === lastGame.currentTurn) {
         selected = index;
         activeTargets = targetsFor(lastGame, index);
     }
@@ -55,9 +55,18 @@ let lastGame;
 let lastState;
 let lastView;
 
+// The seat playing `side` in the current game: in a match, the players change sides after each game.
+const seatOfSide = (game, side) => (side === "Wolf" ? game.wolfSeat : 1 - game.wolfSeat);
+
+// A piece moved knocks as it is set down, as Backgammon's checkers do (not when a new game is laid out).
+let movedIn = null;
+
 function renderBoard(game, state, view) {
+    const gameKey = `${state.gameNumber}:${game.round}`;
+    if (view.changed("board", [gameKey, game.board]) && movedIn === gameKey) playGameSound("checker");
+    movedIn = gameKey;
     const side = game.currentTurn;
-    activeSeat = side === "Wolf" ? 0 : 1;
+    activeSeat = seatOfSide(game, side);
     if (selectedTurn !== side) {
         selected = -1;
         activeTargets.clear();
@@ -73,7 +82,7 @@ function renderBoard(game, state, view) {
         const column = index % SIZE;
         const square = squares[index];
         const playable = (row + column) % 2 === 1;
-        const wolfSource = activeSeat === 0 && index === selected && piece === "Wolf";
+        const wolfSource = side === "Wolf" && index === selected && piece === "Wolf";
         square.className = `wolf-square ${playable ? "dark" : "light"}`;
         square.classList.toggle("selected", index === selected && !wolfSource);
         square.classList.toggle("target", activeTargets.has(index));
@@ -85,12 +94,12 @@ function renderBoard(game, state, view) {
             : t("Empty square {n}", { n: index + 1 }));
         square.disabled = !playable || !canMove
             || wolfSource
-            || (selected >= 0 && !activeTargets.has(index) && index !== selected && piece !== (activeSeat === 0 ? "Wolf" : "Sheep"))
-            || (selected < 0 && piece !== (activeSeat === 0 ? "Wolf" : "Sheep"));
+            || (selected >= 0 && !activeTargets.has(index) && index !== selected && piece !== side)
+            || (selected < 0 && piece !== side);
     });
 
     if (game.winner) {
-        const winnerSeat = game.winner === "Wolf" ? 0 : 1;
+        const winnerSeat = seatOfSide(game, game.winner);
         const winner = state.seats[winnerSeat]?.name ?? t(game.winner);
         $("status").textContent = view.isMe(winnerSeat) ? `🏆 ${t("You win!")}` : `🏆 ${t("{name} wins!", { name: winner })}`;
     } else if (view.isMe(activeSeat)) {
@@ -99,10 +108,11 @@ function renderBoard(game, state, view) {
         $("status").textContent = `⏳ ${t("Waiting for {name}", { name: state.seats[activeSeat]?.name ?? t(side) })}`;
     }
 
-    showScores(state, view, [], ["Wolf", "Sheep"].map((piece, seat) => ({
+    $("next-round").hidden = !(view.isPlayer && game.winner && state.phase !== "Over");
+    showScores(state, view, matchFacts(game), [0, 1].map((seat) => ({
         seat,
-        before: el("span", "score-mark", t(piece)),
-        score: game.board.filter(current => current === piece).length,
+        before: el("span", "score-mark", t(seat === game.wolfSeat ? "Wolf" : "Sheep")),
+        score: game.wins[seat],
         acting: !game.winner && seat === activeSeat,
     })));
 }
@@ -113,6 +123,7 @@ for (let index = 0; index < SIZE * SIZE; index++) {
     square.className = `wolf-square ${(Math.floor(index / SIZE) + index % SIZE) % 2 ? "dark" : "light"}`;
     square.disabled = true;
     square.setAttribute("role", "gridcell");
+    square.dataset.noTap = "";
     square.addEventListener("click", () => move(index));
     squares.push(square);
     $("board").appendChild(square);
@@ -121,14 +132,19 @@ for (let index = 0; index < SIZE * SIZE; index++) {
 if (tvDisplay) setUpTvScorePanels($("board"));
 
 const wolfAndSheep = startSessionPage("WolfAndSheep", (game, state, view) => {
-    if (lastGameNumber !== state.gameNumber) {
+    if (lastGameNumber !== `${state.gameNumber}:${game.round}`) {
         selected = -1;
         activeTargets.clear();
         selectedTurn = null;
-        lastGameNumber = state.gameNumber;
+        lastGameNumber = `${state.gameNumber}:${game.round}`;
     }
     lastGame = game;
     lastState = state;
     lastView = view;
     renderBoard(game, state, view);
-}, seat => t(seat === 0 ? "Wolf" : "Sheep"));
+}, (seat, state) => t(seat === (state?.game?.wolfSeat ?? 0) ? "Wolf" : "Sheep"));
+wolfAndSheep.turnSound = "soft";
+
+$("next-round").addEventListener("click", () => {
+    call("NextRound", wolfAndSheep.sessionId, lastGame.round).catch(() => {});
+});
