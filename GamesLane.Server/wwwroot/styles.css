@@ -4531,7 +4531,7 @@ a.button.is-busy {
     }
 }
 
-/* Confetti for a success (see celebrate in common.js): pieces fall from above the screen, drifting and spinning. */
+/* Confetti for a win (see showConfetti in common.js): pieces fall from above the screen, drifting and spinning. */
 .confetti {
     position: fixed;
     inset: 0;
@@ -4560,6 +4560,65 @@ a.button.is-busy {
     to {
         transform: translate(var(--drift), 110vh) rotate(var(--spin));
     }
+}
+
+/* The results screen at the end of a game (see updateResults in common.js): the user's place, then every place with its
+   medal or number, its players and its score, the user's own highlighted; Play again and Back to the lobby, and Close. */
+.results-dialog {
+    width: min(92vw, 420px);
+    text-align: center;
+}
+
+.results-title {
+    font-size: 1.5rem;
+}
+
+.result-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+    text-align: start;
+}
+
+.result-line {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius);
+    background: var(--surface-soft);
+}
+
+.result-line.mine {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.result-medal {
+    min-width: 1.8rem;
+    font-size: 1.3rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.result-names {
+    flex: 1;
+    min-width: 0;
+}
+
+.result-score {
+    font-size: 1.15rem;
+    direction: ltr;
+}
+
+.results-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
 }
 
 /* A big banner across the middle of the screen for a moment (see showBanner in common.js): it pops in, holds and fades
@@ -4594,11 +4653,6 @@ a.button.is-busy {
 .game-banner-text {
     font-size: 1.1rem;
     font-weight: 700;
-}
-
-.game-banner.assaf {
-    background: linear-gradient(180deg, #f3a19a, #c0281b);
-    color: #fff;
 }
 
 .game-banner.protect {

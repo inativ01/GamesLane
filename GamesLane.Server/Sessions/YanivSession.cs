@@ -152,6 +152,41 @@ public class YanivSession(string id, Action<Card[]>? shuffle = null, int? first 
     protected override void OnSeatsChanged() => SkipAwayPlayers();
 
     /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments()
+    {
+        if (_game is not { Phase: YanivPhase.RoundOver, LastResult: { } result } game)
+        {
+            return [];
+        }
+
+        var seats = GameSeats;
+        var key = $"round-{game.RoundNumber}";
+        var round = result.Assaf
+            ? Celebrations.Cheer(key, seats[result.Winner], "Assaf! {name} wins the round", "Assaf! You win the round")
+                with { Disappointed = [seats[result.Caller]] }
+            : Celebrations.WonBy(key, [.. result.Players.Select(p => seats[p.Player])], seats[result.Winner],
+                "Yaniv! {name} wins the round", "Yaniv! You win the round");
+        return [round, .. result.Players.Where(p => p.IsOut)
+            .Select(p => Celebrations.Setback($"out-{seats[p.Player]}", seats[p.Player], "{name} is out", "You are out"))];
+    }
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult()
+    {
+        if (_game is not { IsOver: true, LastResult: { } result } game)
+        {
+            return null;
+        }
+
+        // In one round, the others are ranked by the points they gained in it; otherwise by their points.
+        var sides = Celebrations.Alone(GameSeats);
+        var scores = game.Rules.End == YanivEndMode.OneRound
+            ? [.. Enumerable.Range(0, game.Players).Select(p => result.Players.FirstOrDefault(r => r.Player == p)?.Points ?? 0)]
+            : game.Scores;
+        return Celebrations.WinnerFirst(sides, game.Winner ?? result.Winner, scores, lowestWins: true);
+    }
+
+    /// <inheritdoc />
     protected override object GetGameState()
     {
         var game = Game;

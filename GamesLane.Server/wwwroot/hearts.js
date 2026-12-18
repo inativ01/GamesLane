@@ -195,21 +195,11 @@ function playerItem(game, state, view, player) {
 // The seat outlined at the table: the one to play, or the one choosing how shooting the moon scores.
 const acting = (game) => (game.phase === "Playing" ? game.turn : game.phase === "MoonChoice" ? game.moonShooter : null);
 
-// Confetti for the user's success: winning the game, or shooting the moon.
-function noticeSuccess(game, state, view) {
-    if (game.phase === "GameOver" && game.winners.some((seat) => view.isMe(seat))) {
-        celebrate(state, "won");
-    } else if (game.phase === "HandOver" && game.lastResult?.moonSeat != null && view.isMe(game.lastResult.moonSeat)) {
-        celebrate(state, `moon-${game.handNumber}`);
-    }
-}
-
 if (tvDisplay) setUpTvPanels(document.querySelector("#game-screen > .rp-table"), document.querySelector("#game-screen > .rp-top"));
 
 const hearts = startSessionPage("Hearts", (game, state, view) => {
     currentGame = game;
     $("status").textContent = statusText(game, state, view);
-    noticeSuccess(game, state, view);
     noticeShuffles(view, state, game.shuffles);
     playSounds(game, state);
     $("hearts-table").replaceChildren(trickTable(game, state, view, {

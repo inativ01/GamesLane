@@ -68,42 +68,7 @@ test("the Spit table fitter sizes the table to the width inside its padding and 
     assert.equal(fit, 3, "the table does not grow past the maximum");
 });
 
-test("deal celebrations occur once for a new non-final win, not for blocked or final deals", () => {
-    const state = { gameNumber: 7 };
-    const celebrated = [];
-    const seen = new Map();
-    const view = {
-        changed(name, value) {
-            const now = JSON.stringify(value);
-            const before = seen.has(name) ? seen.get(name) : now;
-            seen.set(name, now);
-            return before !== now;
-        },
-        isMe(seat) { return seat === 1; },
-    };
-    const noticeDealWin = loadFunction("noticeDealWin", {
-        dealCelebration: null,
-        celebrate: (currentState, key) => celebrated.push([currentState, key]),
-    });
-    const game = { phase: "Ready", winner: null, lastDeal: null };
-
-    noticeDealWin(game, state, view);
-    game.lastDeal = { deal: 2, firstOut: 1 };
-    noticeDealWin(game, state, view);
-    noticeDealWin(game, state, view);
-    assert.deepEqual(celebrated.map(([, key]) => key), ["deal-2"]);
-
-    game.lastDeal = { deal: 3, firstOut: null };
-    noticeDealWin(game, state, view);
-    game.phase = "Over";
-    game.winner = 1;
-    game.lastDeal = { deal: 4, firstOut: 1 };
-    noticeDealWin(game, state, view);
-    assert.deepEqual(celebrated.map(([, key]) => key), ["deal-2"]);
-});
-
 function dealWinHarness({ reducedMotion = false, mySeat = 1 } = {}) {
-    const celebrated = [];
     const timers = [];
     const seen = new Map();
     let refreshes = 0;
@@ -119,8 +84,8 @@ function dealWinHarness({ reducedMotion = false, mySeat = 1 } = {}) {
     };
     const notice = loadFunction("noticeDealWin", {
         dealCelebration: null,
+        DEAL_WIN_MS: 2300,
         playerOf: (game, seat) => game.players.find((player) => player.seat === seat),
-        celebrate: (_state, key) => celebrated.push(key),
         matchMedia: () => ({ matches: reducedMotion }),
         setTimeout: (callback, delay) => {
             const timer = { callback, delay, cancelled: false };
@@ -129,7 +94,7 @@ function dealWinHarness({ reducedMotion = false, mySeat = 1 } = {}) {
         },
         clearTimeout: (timer) => { timer.cancelled = true; },
     });
-    return { notice, view, celebrated, timers, get refreshes() { return refreshes; } };
+    return { notice, view, timers, get refreshes() { return refreshes; } };
 }
 
 function choosingGame(stockCards = 0) {
@@ -143,7 +108,7 @@ function choosingGame(stockCards = 0) {
     };
 }
 
-test("the first player out celebrates before choosing, once, and can choose after the confetti", () => {
+test("the first player out sees their win before choosing, once, and can choose after its banner", () => {
     const h = dealWinHarness();
     const state = { gameNumber: 7 };
     const game = choosingGame();
@@ -151,8 +116,7 @@ test("the first player out celebrates before choosing, once, and can choose afte
     assert.equal(h.notice(game, state, h.view), false);
     game.phase = "Choosing";
     assert.equal(h.notice(game, state, h.view), true);
-    assert.deepEqual(h.celebrated, ["deal-1"]);
-    assert.equal(h.timers[0].delay, 5200);
+    assert.equal(h.timers[0].delay, 2300);
     assert.equal(h.notice(game, state, h.view), true);
     assert.equal(h.timers.length, 1);
     h.timers[0].callback();
@@ -161,7 +125,7 @@ test("the first player out celebrates before choosing, once, and can choose afte
     game.phase = "Ready";
     game.lastDeal = { deal: 1, firstOut: 1 };
     assert.equal(h.notice(game, state, h.view), false);
-    assert.deepEqual(h.celebrated, ["deal-1"]);
+    assert.equal(h.timers.length, 1);
 });
 
 test("pile choice is not delayed for blocked deals, observers, reduced motion or a page opened during selection", () => {
@@ -181,12 +145,11 @@ test("pile choice is not delayed for blocked deals, observers, reduced motion or
         }
         assert.equal(h.notice(game, state, h.view), false);
         assert.equal(h.timers.length, 0);
-        assert.deepEqual(h.celebrated, options.reducedMotion ? ["deal-1"] : []);
         if (opensDuringChoice) {
             game.phase = "Ready";
             game.lastDeal = { deal: 1, firstOut: 1 };
             assert.equal(h.notice(game, state, h.view), false);
-            assert.deepEqual(h.celebrated, []);
+            assert.equal(h.timers.length, 0);
         }
     }
 });
@@ -205,7 +168,6 @@ test("a pending choice delay is cancelled when the game or chooser changes", () 
     assert.equal(h.timers[0].cancelled, true);
     h.timers[0].callback();
     assert.equal(h.refreshes, 0);
-    assert.deepEqual(h.celebrated, ["deal-1"]);
 });
 
 test("the chooser's status announces the win before asking for a pile", () => {

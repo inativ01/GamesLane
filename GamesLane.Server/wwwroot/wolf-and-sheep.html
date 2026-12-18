@@ -53,9 +53,12 @@
         <div id="game-screen" hidden>
             <div id="board" class="wolf-board" role="grid" aria-label="Wolf and Sheep board" data-i18n-attr="aria-label"></div>
             <div class="game-actions">
+                <button id="next-round" type="button" hidden data-i18n>Next round</button>
                 <button id="play-again" type="button" hidden data-i18n>Play again</button>
                 <button id="to-lobby" type="button" class="secondary" hidden data-i18n>Back to the lobby</button>
             </div>
+            <!-- The game and the match's target (filled by showScores in common.js). -->
+            <p id="score-facts" class="score-facts" hidden></p>
             <div id="game-options" class="game-options" hidden></div>
         </div>
     </section>

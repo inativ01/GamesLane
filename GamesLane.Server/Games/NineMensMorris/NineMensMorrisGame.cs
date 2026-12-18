@@ -13,7 +13,10 @@ public enum MorrisPiece
     PlayerTwo,
 }
 
-public sealed class NineMensMorrisGame : INineMensMorrisGame
+/// <summary>
+/// Nine Men's Morris for players 0 (white) and 1 (black); <paramref name="firstTurn"/> moves first.
+/// </summary>
+public sealed class NineMensMorrisGame(int firstTurn = 0) : INineMensMorrisGame
 {
     private static readonly int[][] Mills =
     [
@@ -36,7 +39,9 @@ public sealed class NineMensMorrisGame : INineMensMorrisGame
     private int _quietMoves;
     private bool _mustRemove;
 
-    public int CurrentTurn { get; private set; }
+    public int CurrentTurn { get; private set; } = firstTurn is 0 or 1
+        ? firstTurn
+        : throw new ArgumentOutOfRangeException(nameof(firstTurn), "The first turn must be player 0 or 1.");
     public MorrisPhase Phase { get; private set; } = MorrisPhase.Placing;
     public IReadOnlyList<int> PiecesToPlace => _piecesToPlace;
     public IReadOnlyList<MorrisPiece> Board => _board;

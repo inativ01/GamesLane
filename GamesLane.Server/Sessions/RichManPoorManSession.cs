@@ -357,6 +357,16 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
     }
 
     /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments() => _game is not { } game ? []
+        : [.. game.Ranking.Select((seat, i) => (seat, place: i + 1)).Where(p => game.Hand(p.seat).Count == 0)
+            .Select(p => Celebrations.Cheer($"{game.GameNumber}-finished-{p.seat}", p.seat, "{name} finished in place {n}!",
+                "You finished in place {n}!", new Dictionary<string, int> { ["n"] = p.place }))];
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult() =>
+        _game is { Phase: RichManPoorManPhase.GameOver } game ? Celebrations.InOrder(game.Ranking) : null;
+
+    /// <inheritdoc />
     protected override object GetGameState()
     {
         var game = Game;

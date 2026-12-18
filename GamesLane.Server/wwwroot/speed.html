@@ -60,6 +60,7 @@
             <!-- Flip!, and the buttons after the game, under the piles. -->
             <div class="game-actions">
                 <button id="speed-call" type="button" class="spit-call" hidden data-i18n>Flip!</button>
+                <button id="next-round" type="button" hidden data-i18n>Next round</button>
                 <button id="play-again" type="button" hidden data-i18n>Play again</button>
                 <button id="to-lobby" type="button" class="secondary" hidden data-i18n>Back to the lobby</button>
             </div>
@@ -67,14 +68,16 @@
             <!-- This user's own hidden hand, one panel per seat they hold. -->
             <div id="speed-hands"></div>
 
-            <!-- The players: their cards in hand and in their draw piles. Players can hide it; observers always see it. -->
+            <!-- The players: their wins in a match, and their cards in hand and in their draw piles; the game's options.
+                 Players can hide it; observers always see it. -->
             <section class="rp-table" aria-label="Table" data-i18n-attr="aria-label">
                 <div class="rp-table-head">
-                    <span class="rp-game" data-i18n>Players</span>
+                    <span id="speed-round" class="rp-game"></span>
                     <button id="speed-toggle-table" type="button" class="secondary small" hidden>Show table</button>
                 </div>
                 <div id="speed-table-body">
                     <ol id="speed-players" class="rp-players"></ol>
+                    <div id="game-options" class="game-options" hidden></div>
                 </div>
             </section>
         </div>

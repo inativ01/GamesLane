@@ -1,11 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
+using GamesLane.Server.Games;
 using GamesLane.Server.Games.TicTacToe;
 
 namespace GamesLane.Server.Sessions;
 
 /// <summary>
 /// Public tic-tac-toe state: the current round's board, and the wins of each seat (in seat order) and draws so far.
-/// Seat 0 plays X, seat 1 plays O.
+/// Seat 0 plays X, seat 1 plays O. <see cref="Target"/> is the wins that win the match (see <see cref="Match"/>).
 /// </summary>
 public record TicTacToeState(
     int Round,
@@ -14,18 +15,18 @@ public record TicTacToeState(
     Mark Winner,
     bool IsDraw,
     IReadOnlyList<int> Scores,
-    int Draws);
+    int Draws,
+    int Target);
 
 /// <summary>
-/// A tic-tac-toe match for two seats that continues round after round, keeping score. It never ends by itself.
+/// A tic-tac-toe match for two seats that continues round after round, keeping score: one round, until a player has
+/// won the number of rounds chosen, or endless (see <see cref="MatchOptions"/>).
 /// Seat 0 plays X, seat 1 plays O. X starts the odd rounds and O the even ones.
 /// </summary>
 public class TicTacToeSession(string id) : GameSession(id), ITicTacToeSession
 {
     private TicTacToeGame _game = new();
-    private int _round = 1;
-    private int[] _scores = new int[2];
-    private int _draws;
+    private Match _match = new(Match.EndlessTarget);
 
     /// <inheritdoc />
     public override GameType Type => GameType.TicTacToe;
@@ -40,7 +41,7 @@ public class TicTacToeSession(string id) : GameSession(id), ITicTacToeSession
     protected override IReadOnlyList<string> SeatNamesFor(IReadOnlyDictionary<string, string> options) => ["X", "O"];
 
     /// <inheritdoc />
-    protected override bool IsGameOver => false;
+    protected override bool IsGameOver => _match.IsOver;
 
     /// <inheritdoc />
     public bool TryMove(string userKey, int seat, int cell, [NotNullWhen(false)] out string? error)
@@ -53,13 +54,9 @@ public class TicTacToeSession(string id) : GameSession(id), ITicTacToeSession
             }
 
             var moved = _game.TryMove(MarkFor(seat), cell, out var moveError);
-            if (moved && _game.Winner != Mark.None)
+            if (moved && _game.IsOver)
             {
-                _scores[_game.Winner == Mark.X ? 0 : 1]++;
-            }
-            else if (moved && _game.IsDraw)
-            {
-                _draws++;
+                _match.Record(_game.Winner == Mark.None ? null : SeatOf(_game.Winner));
             }
 
             error = moveError ?? (moved ? null : "That move is not allowed");
@@ -77,19 +74,17 @@ public class TicTacToeSession(string id) : GameSession(id), ITicTacToeSession
                 return false;
             }
 
-            if (round != _round)
+            if (round != _match.GameNumber)
             {
                 return true;
             }
 
-            if (!_game.IsOver)
+            if (!_match.TryNext(out error))
             {
-                error = "This round is not finished yet";
                 return false;
             }
 
-            _round++;
-            _game = new TicTacToeGame(FirstTurnOf(_round));
+            _game = new TicTacToeGame(FirstTurnOf(_match.GameNumber));
             return true;
         }
     }
@@ -97,10 +92,8 @@ public class TicTacToeSession(string id) : GameSession(id), ITicTacToeSession
     /// <inheritdoc />
     protected override void StartNewGame(IReadOnlyList<int> seats)
     {
-        _round = 1;
-        _scores = new int[2];
-        _draws = 0;
-        _game = new TicTacToeGame(FirstTurnOf(_round));
+        _match = MatchOptions.MatchFrom(Options);
+        _game = new TicTacToeGame(FirstTurnOf(_match.GameNumber));
     }
 
     /// <inheritdoc />
@@ -108,12 +101,27 @@ public class TicTacToeSession(string id) : GameSession(id), ITicTacToeSession
 
     /// <inheritdoc />
     protected override object GetGameState() => new TicTacToeState(
-        _round, _game.Board.ToArray(), _game.CurrentTurn, _game.Winner, _game.IsDraw, _scores.ToArray(), _draws);
+        _match.GameNumber, _game.Board.ToArray(), _game.CurrentTurn, _game.Winner, _game.IsDraw, _match.Wins.ToArray(), _match.Draws,
+        _match.Target);
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments() => !_game.IsOver ? []
+        : _game.Winner == Mark.None ? [Celebrations.Quiet($"round-{_match.GameNumber}", "Round {n} is a draw", values: new Dictionary<string, int> { ["n"] = _match.GameNumber })]
+        : [Celebrations.WonBy($"round-{_match.GameNumber}", [0, 1], SeatOf(_game.Winner), "{name} wins the round", "You win the round")];
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult() => !_match.IsOver ? null
+        : Celebrations.Decided(Celebrations.Alone([0, 1]), _match.Winner is { } winner ? [winner] : [], _match.Wins);
 
     /// <summary>
     /// The mark played by <paramref name="seat"/>: X for seat 0, O for seat 1.
     /// </summary>
     private static Mark MarkFor(int seat) => seat == 0 ? Mark.X : Mark.O;
+
+    /// <summary>
+    /// The seat that plays <paramref name="mark"/>.
+    /// </summary>
+    private static int SeatOf(Mark mark) => mark == Mark.X ? 0 : 1;
 
     /// <summary>
     /// The mark that moves first in <paramref name="round"/>: X in odd rounds, O in even rounds.

@@ -202,19 +202,11 @@ function playSounds(game, state) {
     heard = now;
 }
 
-// Confetti for the user's success: their team winning the game.
-function noticeSuccess(game, state, view) {
-    if (game.phase === "GameOver" && myTeam(game, view) === game.winner) {
-        celebrate(state, "won");
-    }
-}
-
 if (tvDisplay) setUpTvPanels(document.querySelector("#game-screen > .rp-table"), document.querySelector("#game-screen > .rp-top"));
 
 const spades = startSessionPage("Spades", (game, state, view) => {
     currentGame = game;
     $("status").textContent = statusText(game, state, view);
-    noticeSuccess(game, state, view);
     noticeShuffles(view, state, game.shuffles);
     playSounds(game, state);
     $("spades-table").replaceChildren(trickTable(game, state, view, {

@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace GamesLane.Server.Sessions;
 
-public interface IWolfAndSheepSession : IGameSession
+public interface IWolfAndSheepSession : IRoundBasedSession
 {
     bool TryMove(
         string userKey,

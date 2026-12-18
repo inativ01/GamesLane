@@ -150,6 +150,51 @@ public class FinalCardSession(string id, Action<FinalCardCard[]>? shuffle = null
             : [];
 
     /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments()
+    {
+        if (_game is not { } game)
+        {
+            return [];
+        }
+
+        var seats = GameSeats;
+        if (game.Rules.End != FinalCardEndMode.Pyramid)
+        {
+            return game is { Phase: FinalCardPhase.HandOver, LastResult: { } result }
+                ? [Celebrations.WonBy($"hand-{game.HandNumber}", seats, seats[result.Winner], "{name} wins the hand (+{points})",
+                    "You win the hand (+{points})", new Dictionary<string, int> { ["points"] = result.Points })]
+                : [];
+        }
+
+        // A pyramid: each player dealt fewer cards since the start, and each player who finished, in place order.
+        var down = Enumerable.Range(0, game.Players).Where(p => game.HandSize(p) < game.Rules.CardsDealt && !game.Ranking.Contains(p))
+            .Select(p => game.HandSize(p) == 1
+                ? Celebrations.Cheer($"down-{seats[p]}-1", seats[p], "{name} goes down to 1 card", "You go down to 1 card")
+                : Celebrations.Cheer($"down-{seats[p]}-{game.HandSize(p)}", seats[p], "{name} goes down to {n} cards", "You go down to {n} cards",
+                    new Dictionary<string, int> { ["n"] = game.HandSize(p) }));
+        var finished = game.Ranking.Select((p, i) => Celebrations.Cheer($"finished-{seats[p]}", seats[p], "{name} finished in place {n}!",
+            "You finished in place {n}!", new Dictionary<string, int> { ["n"] = i + 1 }));
+        return [.. down, .. finished];
+    }
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult()
+    {
+        if (_game is not { IsOver: true } game)
+        {
+            return null;
+        }
+
+        var seats = GameSeats;
+        return game.Rules.End switch
+        {
+            FinalCardEndMode.Pyramid => Celebrations.InOrder([.. game.Ranking.Select(p => seats[p])]),
+            FinalCardEndMode.Score => Celebrations.Ranked(Celebrations.Alone(seats), game.Scores),
+            _ => Celebrations.Decided(Celebrations.Alone(seats), game.LastResult is { } last ? [last.Winner] : []),
+        };
+    }
+
+    /// <inheritdoc />
     protected override object GetGameState()
     {
         var game = Game;

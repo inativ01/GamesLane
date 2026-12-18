@@ -175,6 +175,28 @@ public class BackgammonSession(string id, Func<int>? rollDie = null) : GameSessi
             game.Result is { } result ? new BackgammonResultState(result.Winner, result.Points, result.Kind) : null);
     }
 
+    /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments()
+    {
+        if (_game is not { Phase: BackgammonPhase.GameOver, Result: { } result } game)
+        {
+            return [];
+        }
+
+        var (text, you) = result.Kind switch
+        {
+            BackgammonResultKind.Gammon => ("{name} wins a gammon (+{points})", "You win a gammon (+{points})"),
+            BackgammonResultKind.Backgammon => ("{name} wins a backgammon (+{points})", "You win a backgammon (+{points})"),
+            BackgammonResultKind.Dropped => ("{name} wins: the double is dropped (+{points})", "You win: the double is dropped (+{points})"),
+            _ => ("{name} wins the game (+{points})", "You win the game (+{points})"),
+        };
+        return [Celebrations.WonBy($"game-{game.GameNumber}", [0, 1], result.Winner, text, you,
+            new Dictionary<string, int> { ["points"] = result.Points })];
+    }
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult() => _game is { IsMatchOver: true } game ? Celebrations.Ranked(Celebrations.Alone([0, 1]), game.Scores) : null;
+
     private static BackgammonMoveState[] Moves(IEnumerable<BackgammonStep> steps) =>
         [.. steps.Select(s => new BackgammonMoveState(s.From, s.To))];
 

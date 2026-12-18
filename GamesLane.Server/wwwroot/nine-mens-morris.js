@@ -80,11 +80,13 @@ function renderMorris(game, state, view) {
         $("status").textContent = `⏳ ${t("Waiting for {name}", { name: names[game.currentTurn] })}`;
     }
 
-    showScores(state, view, [], [0, 1].map(seat => ({
+    $("next-round").hidden = !(view.isPlayer && (game.isDraw || game.winner !== null) && state.phase !== "Over");
+    showScores(state, view, [...matchFacts(game), game.draws > 0 ? t("Draws: {n}", { n: game.draws }) : null], [0, 1].map(seat => ({
         seat,
         before: el("span", "score-mark", t(seat === 0 ? "White" : "Black")),
-        score: game.board.filter(piece => piece === pieceFor(seat)).length,
-        extra: game.phase === "Placing" ? t("{n} to place", { n: game.piecesToPlace[seat] }) : "",
+        score: game.wins[seat],
+        extra: game.phase === "Placing" ? t("{n} to place", { n: game.piecesToPlace[seat] })
+            : t("{n} on the board", { n: game.board.filter(piece => piece === pieceFor(seat)).length }),
         acting: game.winner === null && !game.isDraw && game.currentTurn === seat,
     })));
 }
@@ -108,3 +110,7 @@ const morris = startSessionPage("NineMensMorris", (game, state, view) => {
     activeView = view;
     renderMorris(game, state, view);
 }, seat => t(seat === 0 ? "White" : "Black"));
+
+$("next-round").addEventListener("click", () => {
+    call("NextRound", morris.sessionId, activeGame.round).catch(() => {});
+});

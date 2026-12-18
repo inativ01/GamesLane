@@ -6,7 +6,7 @@ namespace GamesLane.Server.Sessions;
 /// A Speed game for 2 seats, who play at the same time. Cards are short text such as "10♥" or "A♠"; centre piles are 0
 /// (left) and 1 (right).
 /// </summary>
-public interface ISpeedSession : IGameSession
+public interface ISpeedSession : IRoundBasedSession
 {
     /// <summary>
     /// During a countdown, when the cards turn up (see <see cref="IGameSession.UpdateTimers"/>); otherwise null.

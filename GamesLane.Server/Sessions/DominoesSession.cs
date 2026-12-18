@@ -165,6 +165,40 @@ public class DominoesSession(string id, Action<Tile[]>? shuffle = null) : GameSe
     }
 
     /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments()
+    {
+        if (_game is not { Phase: DominoesPhase.RoundOver, LastResult: { } result } game)
+        {
+            return [];
+        }
+
+        var key = $"round-{result.Round}";
+        var sides = Sides(game);
+        var scorer = Enumerable.Range(0, sides.Count).Where(side => result.Points[side] > 0).ToArray();
+        var values = new Dictionary<string, int> { ["points"] = scorer.Length == 1 ? result.Points[scorer[0]] : 0 };
+        if (result.Domino is { } domino)
+        {
+            return [Celebrations.Won(key, sides, [game.SideOf(domino)], "Domino! {name} scores {points}", "Domino! You score {points}",
+                values, [SeatOf(domino)])];
+        }
+
+        return scorer.Length == 1
+            ? [Celebrations.Won(key, sides, scorer, "Blocked: {name} scores {points}", "Blocked: you score {points}", values)]
+            : [Celebrations.Quiet(key, "Blocked: nobody scores")];
+    }
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult() =>
+        _game is { IsOver: true } game ? Celebrations.Ranked(Sides(game), game.Scores) : null;
+
+    /// <summary>
+    /// The seats of each side (a player, or a team), by side.
+    /// </summary>
+    private IReadOnlyList<IReadOnlyList<int>> Sides(DominoesGame game) =>
+        [.. Enumerable.Range(0, game.Sides).Select(side => (IReadOnlyList<int>)[.. Enumerable.Range(0, GameSeats.Count)
+            .Where(p => game.SideOf(p) == side).Select(SeatOf)])];
+
+    /// <inheritdoc />
     protected override object GetGameState()
     {
         var game = Game;

@@ -97,6 +97,40 @@ public class SpadesSession(string id, Action<Card[]>? shuffle = null) : TrickTak
         new(SpadesOptions.RulesFrom(options), Shuffle);
 
     /// <inheritdoc />
+    protected override IReadOnlyList<GameMoment> GetMoments()
+    {
+        if (CurrentGame is not { Phase: SpadesPhase.HandOver, LastResult: { } result } game)
+        {
+            return [];
+        }
+
+        var key = $"hand-{game.HandNumber}";
+        var sides = TeamSides;
+        var points = result.Teams.Select(t => t.Points).ToArray();
+        GameMoment hand = points[0] == points[1]
+            ? Celebrations.Quiet(key, "The hand is a tie")
+            : Celebrations.Won(key, sides, [points[0] > points[1] ? 0 : 1], "{name} win the hand");
+        var nils = result.Nils.Select(n => n.Made
+            ? Celebrations.Cheer($"{key}-nil-{SeatOf(n.Player)}", SeatOf(n.Player), "{name} made nil", "You made nil")
+            : Celebrations.Quiet($"{key}-nil-{SeatOf(n.Player)}", "{name} failed nil", [SeatOf(n.Player)]));
+        var bags = result.Teams.Where(t => t.BagPenalty)
+            .Select(t => Celebrations.Quiet($"{key}-bags-{t.Team}", "{name} lose points for bags", sides[t.Team]));
+        return [hand, .. nils, .. bags];
+    }
+
+    /// <inheritdoc />
+    protected override GameResult? GetResult() => CurrentGame is { IsOver: true } game
+        ? Celebrations.Decided(TeamSides, game.Winner is { } winner ? [winner] : [], game.Scores)
+        : null;
+
+    /// <summary>
+    /// The seats of each team, by team.
+    /// </summary>
+    private IReadOnlyList<IReadOnlyList<int>> TeamSides =>
+        [.. Enumerable.Range(0, 2).Select(team => (IReadOnlyList<int>)[.. Enumerable.Range(0, GameSeats.Count)
+            .Where(p => SpadesRules.TeamOf(p) == team).Select(SeatOf)])];
+
+    /// <inheritdoc />
     protected override object GetGameState()
     {
         var game = Game;

@@ -333,10 +333,6 @@ const fiveDice = startSessionPage("FiveDice", (game, state, view) => {
     }
     const { status, message } = fiveDiceTexts(game, state, view);
     $("status").textContent = status;
-    // Confetti for the winner, and for a player alone at the end of their game.
-    if (game.isOver && game.winners.some((seat) => view.isMe(seat))) {
-        celebrate(state, "over");
-    }
     $("yz-message").textContent = message;
     $("yz-message").hidden = !message;
     renderDice(game, canAct, rolling, view.isPlayer);

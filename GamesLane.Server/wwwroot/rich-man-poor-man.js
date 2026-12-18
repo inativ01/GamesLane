@@ -457,27 +457,20 @@ function noticeTurn(game, view) {
 }
 
 // Confetti for each of the user's hands that has just been emptied (not for the last player, who keeps their cards).
-// For everyone, players and observers, a player who empties their hand gets a small banner with their place, a soft
-// chime (not for the user's own hand, which gets the fanfare) and their line in the table glows for a moment.
+// A player who empties their hand has their line in the table glow for a moment (their place shows in a banner, see
+// showMoments in common.js).
 const FINISH_GLOW_MS = 2500;
 const finishedAt = new Map();
 // The seats that had emptied their hands at the last update, and in which game.
 let emptiedBefore = { game: null, seats: [] };
 
 function noticeFinished(game, state, view) {
-    myHands(view).filter((hand) => hand.cards.length === 0 && placeOf(game, hand.seat)?.finished)
-        .forEach((hand) => celebrate(state, `${game.gameNumber}-${hand.seat}`));
     const emptied = game.players.filter((p) => p.finished !== null && p.cardCount === 0).map((p) => p.seat);
     const changed = view.changed("finished", [game.gameNumber, emptied]);
     const before = emptiedBefore;
     emptiedBefore = { game: game.gameNumber, seats: emptied };
     if (!changed || before.game !== game.gameNumber) return;
-    emptied.filter((seat) => !before.seats.includes(seat)).forEach((seat) => {
-        finishedAt.set(seat, performance.now());
-        const n = placeOf(game, seat).finished;
-        showBanner(`🏁 ${about(state, view, seat, "You finished in place {n}!", "{name} finished in place {n}!", { n })}`, "", "small",
-            view.isMe(seat) ? null : "finished");
-    });
+    emptied.filter((seat) => !before.seats.includes(seat)).forEach((seat) => finishedAt.set(seat, performance.now()));
 }
 
 // A throw: the card's sound, and the cards fly from their player to the table.

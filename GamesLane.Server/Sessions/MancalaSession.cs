@@ -38,4 +38,7 @@ public class MancalaSession(string id) : GameSession(id), IMancalaSession
 
     protected override object GetGameState() =>
         new MancalaState(_game.Bowls.ToArray(), _game.CurrentTurn, _game.Winner, _game.IsDraw);
+
+    protected override GameResult? GetResult() => !_game.IsOver ? null
+        : Celebrations.Decided(Celebrations.Alone([0, 1]), _game.Winner is { } winner ? [winner] : [], [_game.Bowls[6], _game.Bowls[13]]);
 }

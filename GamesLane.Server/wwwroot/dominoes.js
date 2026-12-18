@@ -351,15 +351,6 @@ function renderTable(game, state, view) {
     }));
 }
 
-// Confetti for the user's success: winning a round (playing out) or the game.
-function noticeSuccess(game, state, view) {
-    const mine = (sides) => sides.some((side) => sideSeats(game, side).some((seat) => view.isMe(seat)));
-    if (game.phase === "GameOver" && mine(game.winners)) {
-        celebrate(state, "won");
-    } else if (game.phase === "RoundOver" && game.lastResult?.dominoSeat != null && view.isMe(game.lastResult.dominoSeat)) {
-        celebrate(state, `round-${game.roundNumber}`);
-    }
-}
 
 if (tvDisplay) setUpTvPanels(document.querySelector("#game-screen > .rp-table"), document.querySelector("#game-screen > .rp-top"));
 
@@ -371,7 +362,6 @@ const dominoes = startSessionPage("Dominoes", (game, state, view) => {
     const hand = handToPlay(game, view);
     if (!hand || chosenTargets(hand).length === 0) chosen = { seat: null, tile: null };
     $("status").textContent = statusText(game, state, view);
-    noticeSuccess(game, state, view);
     noticeAction(game, state, view);
     renderEndSum(game);
     renderBoard(game, state, view, currentLayout);

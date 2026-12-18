@@ -626,9 +626,6 @@ const canasta = startSessionPage("Canasta", (game, state, view) => {
             showBanner(t("Turn card!"), t("8 cards are left in the stock"), "small", "card");
         }
     }
-    if (game.phase === "GameOver" && view.mySeats.some((seat) => game.winners.includes(seat))) {
-        celebrate(state, "canasta-won");
-    }
 });
 
 wireTrickTable(TABLE_SHOWN_KEY, TABLE_IDS.toggle, () => canasta.refresh());
