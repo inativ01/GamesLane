@@ -92,6 +92,7 @@ const ticTacToe = startSessionPage("TicTacToe", (game, state, view) => {
     })));
     fitBoard();
 }, (seat) => MARKS[seat]);
+ticTacToe.turnSound = "soft";
 
 $("next-round").addEventListener("click", () => {
     call("NextRound", ticTacToe.sessionId, currentRound).catch(() => {});

@@ -143,6 +143,7 @@ const wolfAndSheep = startSessionPage("WolfAndSheep", (game, state, view) => {
     lastView = view;
     renderBoard(game, state, view);
 }, (seat, state) => t(seat === (state?.game?.wolfSeat ?? 0) ? "Wolf" : "Sheep"));
+wolfAndSheep.turnSound = "soft";
 
 $("next-round").addEventListener("click", () => {
     call("NextRound", wolfAndSheep.sessionId, lastGame.round).catch(() => {});

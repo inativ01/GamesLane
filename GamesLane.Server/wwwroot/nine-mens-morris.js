@@ -117,6 +117,7 @@ const morris = startSessionPage("NineMensMorris", (game, state, view) => {
     activeView = view;
     renderMorris(game, state, view);
 }, seat => t(seat === 0 ? "White" : "Black"));
+morris.turnSound = "soft";
 
 $("next-round").addEventListener("click", () => {
     call("NextRound", morris.sessionId, activeGame.round).catch(() => {});

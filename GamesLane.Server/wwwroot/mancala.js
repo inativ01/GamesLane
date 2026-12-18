@@ -317,3 +317,4 @@ addFitter(fitBoardOrientation);
 const mancala = startSessionPage("Mancala", (game, state, view) => {
     renderMancala(game, state, view);
 }, seat => playerLabel(seat));
+mancala.turnSound = "soft";

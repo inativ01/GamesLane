@@ -1676,6 +1676,12 @@ const GAME_SOUNDS = {
         tone(audio, at, 660, 0.14, { volume: 0.12 });
         tone(audio, at + 0.12, 990, 0.2, { volume: 0.12 });
     },
+    // The user's turn has come in a two-player board game, right after the other player's move was heard: the same two
+    // rising notes, lower and softer.
+    softTurn: (audio, at) => {
+        tone(audio, at, 392, 0.14, { volume: 0.05 });
+        tone(audio, at + 0.12, 523, 0.2, { volume: 0.05 });
+    },
     // Yaniv is called: a bright brass chord.
     yaniv: (audio, at) => {
         [392, 523, 659].forEach((f) => tone(audio, at, f, 0.45, { volume: 0.07, type: "sawtooth" }));
@@ -2699,7 +2705,8 @@ function optionsList(state) {
  * view.changed(name, value) tells a page whether something it shows with a sound or an animation (e.g. the cards on
  * the pile) changed since the last update: never on the first update when the page opens during a game, but always on
  * the first one after the lobby (the start of a game). When the status bar turns gold for the user, a short chime
- * plays, unless the page sets view.turnSound to false (it plays its own).
+ * plays: softer and lower if the page sets view.turnSound to "soft" (the two-player board games, whose every move has
+ * its own sound), none if it sets it to false (it plays its own).
  */
 function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitle(state, seat)) {
     const sessionId = (params.get("session") ?? "").toUpperCase();
@@ -3337,7 +3344,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         $("status-bar").classList.toggle("act", mustAct);
         if (myTurn && wasActing === false && view.turnSound) {
             vibrateForTurn();
-            playGameSound("turn");
+            playGameSound(view.turnSound === "soft" ? "softTurn" : "turn");
         }
         wasActing = myTurn;
         fitGameScreen();

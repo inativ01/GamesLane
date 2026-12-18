@@ -453,7 +453,7 @@ public partial class TranslationsTests
     }
 
     // Every sound a page plays by name is one of the shared GAME_SOUNDS, and the board games' squares and points make no
-    // button tap, so a move is heard only by its own sound.
+    // button tap, so a move is heard only by its own sound; their turn chime is the soft one.
     [Fact]
     public void Pages_play_only_shared_sounds_and_board_moves_make_no_tap()
     {
@@ -461,7 +461,7 @@ public partial class TranslationsTests
         var sounds = common[common.IndexOf("const GAME_SOUNDS = {", StringComparison.Ordinal)..];
         sounds = sounds[..sounds.IndexOf("\n};", StringComparison.Ordinal)];
         var defined = Regex.Matches(sounds, @"^    (\w+): ", RegexOptions.Multiline).Select(match => match.Groups[1].Value).ToHashSet();
-        Assert.Superset(new HashSet<string> { "fanfare", "ohoh", "victory", "defeat", "checker", "seed" }, defined);
+        Assert.Superset(new HashSet<string> { "fanfare", "ohoh", "victory", "defeat", "checker", "seed", "turn", "softTurn" }, defined);
         foreach (var script in Directory.GetFiles(Wwwroot, "*.js"))
         {
             foreach (Match played in Regex.Matches(File.ReadAllText(script), @"playGameSound\(""(\w+)""\)"))
@@ -472,7 +472,9 @@ public partial class TranslationsTests
 
         foreach (var page in new[] { "tictactoe.js", "wolf-and-sheep.js", "mancala.js", "nine-mens-morris.js" })
         {
-            Assert.Contains(".dataset.noTap = \"\";", File.ReadAllText(Path.Combine(Wwwroot, page)));
+            var script = File.ReadAllText(Path.Combine(Wwwroot, page));
+            Assert.Contains(".dataset.noTap = \"\";", script);
+            Assert.Contains(".turnSound = \"soft\";", script);
         }
     }
 
