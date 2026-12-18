@@ -26,7 +26,10 @@ public record SpeedPlayState(int Seat, string Card, int Pile);
 /// <see cref="SidePiles"/> are the cards left in the side pile next to each centre pile. <see cref="Stuck"/> tells that
 /// neither player can play. <see cref="Countdowns"/> counts the countdowns, <see cref="Actions"/> the cards played and
 /// <see cref="Shuffles"/> the shuffles, so a page can tell a new one. <see cref="Round"/>, <see cref="Wins"/> (in player
-/// order) and <see cref="Target"/> are the match's (see <see cref="Match"/>).
+/// order) and <see cref="Target"/> are the match's (see <see cref="Match"/>): with <see cref="ByPoints"/>, the players'
+/// points and the points that win, otherwise their wins and the wins that win. <see cref="Gained"/> is the points the
+/// winner of the game scores (the cards the other player has left). <see cref="DrawByHand"/> tells that players draw their
+/// cards by hand, and <see cref="DealSize"/> is the cards each player is dealt.
 /// </summary>
 public record SpeedState(
     SpeedPhase Phase,
@@ -42,12 +45,16 @@ public record SpeedState(
     int Shuffles,
     int Round,
     IReadOnlyList<int> Wins,
-    int Target);
+    int Target,
+    bool ByPoints,
+    int Gained,
+    bool DrawByHand,
+    int DealSize);
 
 /// <summary>
-/// A seat's private information: its hand, and whether it can play.
+/// A seat's private information: its hand, and whether it can play a card or draw one.
 /// </summary>
-public record SpeedHand(int Seat, IReadOnlyList<string> Cards, bool CanPlay);
+public record SpeedHand(int Seat, IReadOnlyList<string> Cards, bool CanPlay, bool CanDraw);
 
 /// <summary>
 /// The private information of a user's seats in the game.
@@ -55,7 +62,7 @@ public record SpeedHand(int Seat, IReadOnlyList<string> Cards, bool CanPlay);
 public record SpeedPrivateState(IReadOnlyList<SpeedHand> Hands);
 
 /// <summary>
-/// A Speed game for 2 seats: one game, or a match to a number of wins (see <see cref="MatchOptions"/>), each game dealt
+/// A Speed game for 2 seats: one game, or a match to a number of points or wins (see <see cref="MatchOptions"/>), each game dealt
 /// anew. The players are the game's seats in seat order. To start, and when neither can play, the
 /// game waits for the seats that have not called Flip. Absent players cannot be skipped. The countdown ends in
 /// <see cref="GameSession.UpdateTimers"/>.
@@ -64,6 +71,8 @@ public class SpeedSession(string id, Action<Card[]>? shuffle = null) : GameSessi
 {
     private SpeedGame? _game;
     private Match _match = new(Match.OneGameTarget);
+    private bool _byPoints;
+    private SpeedSettings _settings = new();
 
     /// <inheritdoc />
     public override GameType Type => GameType.Speed;
@@ -102,6 +111,10 @@ public class SpeedSession(string id, Action<Card[]>? shuffle = null) : GameSessi
             : (false, "Unknown card"), out error);
 
     /// <inheritdoc />
+    public bool TryDraw(string userKey, int seat, [NotNullWhen(false)] out string? error) =>
+        WithPlayer(userKey, seat, (game, player) => (game.TryDraw(player, out var e), e), out error);
+
+    /// <inheritdoc />
     public bool TryNextRound(string userKey, int round, [NotNullWhen(false)] out string? error)
     {
         lock (Sync)
@@ -121,7 +134,7 @@ public class SpeedSession(string id, Action<Card[]>? shuffle = null) : GameSessi
                 return false;
             }
 
-            _game = new SpeedGame(shuffle);
+            _game = new SpeedGame(shuffle, _settings);
             return true;
         }
     }
@@ -130,7 +143,9 @@ public class SpeedSession(string id, Action<Card[]>? shuffle = null) : GameSessi
     protected override void StartNewGame(IReadOnlyList<int> seats)
     {
         _match = MatchOptions.MatchFrom(Options);
-        _game = new SpeedGame(shuffle);
+        _byPoints = MatchOptions.IsPoints(Options);
+        _settings = SpeedOptions.SettingsFrom(Options);
+        _game = new SpeedGame(shuffle, _settings);
     }
 
     /// <inheritdoc />
@@ -164,7 +179,11 @@ public class SpeedSession(string id, Action<Card[]>? shuffle = null) : GameSessi
             game.Shuffles,
             _match.GameNumber,
             _match.Wins.ToArray(),
-            _match.Target);
+            _match.Target,
+            _byPoints,
+            game.Points,
+            game.DrawByHand,
+            _settings.PlayerCards);
     }
 
     /// <inheritdoc />
@@ -180,7 +199,7 @@ public class SpeedSession(string id, Action<Card[]>? shuffle = null) : GameSessi
     {
         var game = Game;
         return new SpeedPrivateState([.. seats.Select(PlayerOf).Select(player =>
-            new SpeedHand(SeatOf(player), [.. game.Hand(player).Select(c => c.ToString())], game.CanPlay(player)))]);
+            new SpeedHand(SeatOf(player), [.. game.Hand(player).Select(c => c.ToString())], game.CanPlay(player), game.CanDraw(player)))]);
     }
 
     private static IEnumerable<int> Players => Enumerable.Range(0, SpeedRules.Players);
@@ -225,7 +244,7 @@ public class SpeedSession(string id, Action<Card[]>? shuffle = null) : GameSessi
 
             if (Game.Winner is { } winner)
             {
-                _match.Record(winner);
+                _match.Record(winner, _byPoints ? Game.Points : 1);
             }
 
             return true;

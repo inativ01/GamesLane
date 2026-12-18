@@ -15,7 +15,9 @@ public partial class SpitGame : ISpitGame
 {
     private const int Players = SpitRules.Players;
 
+    private readonly SpitSettings _settings;
     private Action<Card[]> _shuffle;
+    private readonly int[] _claims = [-1, -1];
     private readonly List<Card>[] _centre = [[], []];
     private readonly bool[] _called = new bool[Players];
     private readonly List<Card>[][] _stock;
@@ -26,8 +28,9 @@ public partial class SpitGame : ISpitGame
     /// <summary>
     /// Deals the first deal.
     /// </summary>
-    public SpitGame(Action<Card[]>? shuffle = null)
+    public SpitGame(Action<Card[]>? shuffle = null, SpitSettings? settings = null)
     {
+        _settings = settings ?? new SpitSettings();
         _shuffle = shuffle ?? Random.Shared.Shuffle;
         _stock = [.. Enumerable.Range(0, Players).Select(_ => Enumerable.Range(0, SpitRules.StockPiles).Select(_ => new List<Card>()).ToArray())];
         _faceUp = [.. Enumerable.Range(0, Players).Select(_ => new int[SpitRules.StockPiles])];
@@ -70,6 +73,24 @@ public partial class SpitGame : ISpitGame
 
     /// <inheritdoc />
     public int? Chooser { get; private set; }
+
+    /// <inheritdoc />
+    public bool Slap => _settings.Slap;
+
+    /// <inheritdoc />
+    public bool SameRankMoves => _settings.SameRankMoves;
+
+    /// <inheritdoc />
+    public int? FirstOut => _firstOut;
+
+    /// <inheritdoc />
+    public DateTimeOffset? ClaimEndsAt { get; private set; }
+
+    /// <inheritdoc />
+    public int? ClaimedBy(int pile) => Array.IndexOf(_claims, pile) is var player and >= 0 ? player : null;
+
+    /// <inheritdoc />
+    public bool HasTaken(int player) => _claims[player] >= 0;
 
     /// <inheritdoc />
     public int? OnePile { get; private set; }

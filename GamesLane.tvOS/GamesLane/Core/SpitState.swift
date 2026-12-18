@@ -2,7 +2,8 @@ import Foundation
 
 /// Spit's public state (`SpitState` in Sessions/SpitSession.cs). Seats are session seats; each player's five stock piles
 /// are on the table. `phase` is "Ready", "Countdown", "Playing", "Choosing" or "Over"; `countdowns` counts the countdowns
-/// started.
+/// started. When `slap`, at the end of a deal both players tap a centre pile (`claims` are the seats that have tapped
+/// each pile, nil for none, and nobody chooses); otherwise the `chooser` takes one.
 struct SpitState: Decodable, Equatable {
     struct StockPile: Decodable, Equatable {
         let faceUp: [String]
@@ -30,6 +31,7 @@ struct SpitState: Decodable, Equatable {
 
     struct DealPlayer: Decodable, Equatable {
         let seat: Int
+        let taken: Int
         let cards: Int
     }
 
@@ -52,10 +54,30 @@ struct SpitState: Decodable, Equatable {
     let lastDeal: Deal?
     let winner: Int?
     let shuffles: Int
+    let slap: Bool
+    let firstOut: Int?
+    let claims: [Int?]
 
     /// The player at the bottom (for observers, the first) and the one at the top.
     var near: Player? { players.first }
     var far: Player? { players.dropFirst().first }
+}
+
+/// The centre piles of a deal that has just ended, which slide to the players who took them (`flyPiles` in spit.js):
+/// the piles as they were, the seats that had tapped each, and the seat that took each (nil for none).
+struct SpitLeaving: Equatable {
+    let piles: [SpitState.Pile]
+    let claims: [Int?]
+    let owners: [Int?]
+
+    init?(from old: SpitState, to new: SpitState) {
+        guard new.deal != old.deal, let deal = new.lastDeal else {
+            return nil
+        }
+        piles = old.piles
+        claims = old.claims
+        owners = old.piles.indices.map { i in deal.players.first { $0.taken == i }?.seat }
+    }
 }
 
 /// What the Spit screen says, as an observer sees it on the page (`spit.js` is the reference).
@@ -75,7 +97,8 @@ struct SpitTexts {
         let waiting = game.players.filter { !$0.called }.map { name($0.seat) }.joined(separator: ", ")
         switch game.phase {
         case "Over": return "🏆 " + texts.t("{name} wins!", ["name": name(game.winner)])
-        case "Choosing": return "⏳ " + texts.t("{name} chooses a centre pile", ["name": name(game.chooser)])
+        case "Choosing":
+            return "⏳ " + (game.slap ? texts.t("Taking the piles…") : texts.t("{name} chooses a centre pile", ["name": name(game.chooser)]))
         case "Countdown": return "⏳ " + texts.t("Get ready…")
         case "Ready": return "⏳ " + texts.t("Waiting for {name}", ["name": waiting])
         default: return game.stuck ? texts.t("Nobody can play") : "⚡ " + texts.t("Both players play at once")
@@ -102,6 +125,10 @@ struct SpitTexts {
     func showsCall(_ player: SpitState.Player) -> Bool {
         player.called && (game.phase == "Ready" || game.phase == "Playing")
     }
+
+    /// Whether the piles show their counts: not in a slap, where a pile shows only its thickness, one point for each card,
+    /// as the page does.
+    var showsCounts: Bool { !game.slap }
 
     /// Whether a centre pile shows: all of them, except in a deal with one pile the other empty one.
     func showsPile(_ index: Int) -> Bool {

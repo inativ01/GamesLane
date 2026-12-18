@@ -6,7 +6,7 @@ namespace GamesLane.Server.Games.Speed;
 /// Speed rules for one game of 2 players, numbered 0 and 1, who play at the same time, without turns: each holds a hidden
 /// hand of five and plays a card one rank above or below the top card of either centre pile (the ace on the king or the
 /// two). When they are stuck, both call Flip, and after <see cref="SpeedRules.Countdown"/> each side pile turns up a card
-/// on its centre pile. The first to play all 20 cards wins.
+/// on its centre pile. The first to play all their cards wins the game, and scores the cards the other player has left.
 /// </summary>
 public interface ISpeedGame
 {
@@ -34,8 +34,14 @@ public interface ISpeedGame
     /// <summary>Whether the game has ended.</summary>
     bool IsOver { get; }
 
-    /// <summary>Whether neither player can play a card.</summary>
+    /// <summary>Whether neither player can play a card (or draw one, when players draw by hand).</summary>
     bool IsStuck { get; }
+
+    /// <summary>Whether players draw from their draw pile by hand, rather than the hand filling up after every card played.</summary>
+    bool DrawByHand { get; }
+
+    /// <summary>Once the game is over, the points the winner scores: the cards the other player has left.</summary>
+    int Points { get; }
 
     /// <summary>Centre pile <paramref name="pile"/> (0 or 1), from the bottom up.</summary>
     IReadOnlyList<Card> Centre(int pile);
@@ -45,6 +51,9 @@ public interface ISpeedGame
 
     /// <summary>Whether <paramref name="player"/> can play a card now.</summary>
     bool CanPlay(int player);
+
+    /// <summary>Whether <paramref name="player"/> can draw a card now: they draw by hand, have fewer than 5 cards in hand and some in the draw pile.</summary>
+    bool CanDraw(int player);
 
     /// <summary>The cards <paramref name="player"/> holds: their hand and draw pile.</summary>
     int CardCount(int player);
@@ -69,4 +78,7 @@ public interface ISpeedGame
 
     /// <summary><paramref name="player"/> plays <paramref name="card"/> from their hand on centre pile <paramref name="pile"/>.</summary>
     bool TryPlay(int player, Card card, int pile, out string? error);
+
+    /// <summary><paramref name="player"/> draws the top card of their draw pile into their hand (when they draw by hand, with fewer than 5 cards in it).</summary>
+    bool TryDraw(int player, out string? error);
 }

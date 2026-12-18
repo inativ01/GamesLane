@@ -7239,8 +7239,62 @@ button.spit-pile {
 }
 
 button.spit-pile {
+    position: relative;
     padding: 0.25rem;
     border-radius: 0.5rem;
+}
+
+/* A centre pile in a slap shows no count: its thickness is a pixel for each card (spit.js sets --thick, their number). */
+.spit-stack {
+    position: relative;
+    display: inline-block;
+    margin-bottom: calc(var(--thick, 0) * 1px * var(--spit-fit, 1));
+}
+
+.spit-stack::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 2px;
+    right: 2px;
+    height: calc(var(--thick, 0) * 1px * var(--spit-fit, 1));
+    border-radius: 0 0 3px 3px;
+    background: repeating-linear-gradient(to bottom, #f7f4ea 0 1px, #a8a290 1px 2px);
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+}
+
+/* The large icon of the player who took a centre pile in a slap, on top of it. */
+.spit-claim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(2.8rem * var(--spit-fit, 1));
+    line-height: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+    animation: spit-claim 0.25s ease-out both;
+}
+
+.spit-claim .spit-claim-icon {
+    width: 1em;
+    height: 1em;
+    font-size: inherit;
+    object-fit: contain;
+}
+
+@keyframes spit-claim {
+    0% { opacity: 0; transform: scale(2) rotate(-12deg); }
+    100% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spit-claim {
+        animation: none;
+    }
 }
 
 button.spit-card:not(:disabled):hover,
@@ -7413,9 +7467,25 @@ button.speed-pile:disabled {
     box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4);
 }
 
+.speed-hand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
 .speed-hand .rp-cards {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
     justify-content: center;
 }
+
+/* The user's draw pile beside their hand, to tap for a card. */
+.speed-draw {
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+
 
 .speed-hand .rp-slot {
     flex: 0 1 calc(2.8 * var(--rp-card));

@@ -110,7 +110,7 @@ Play with other people on GamesLane.
 - In the lobby, the **Game options:** button shows the chosen options. Tap it to change them: anyone in a private game, only the creator in a public game.
 - Each option is a question with its chosen answer: tap the answer to choose another. Under it, a short line explains the answer. An option shows only when it matters for the answers chosen (e.g. Spades' card exchange only with Blind Nil). Options where several choices can be on at once, such as Poker Heist's cards, show how many are on: tap them to open the list.
 - The options apply to the next game. During a game, they are listed at the bottom of the screen.
-- **Game end** (Tic-tac-toe, Wolf and Sheep, Nine Men's Morris and Speed): **One game**, a match to **3**, **5** or **10** wins, or (Tic-tac-toe only) **Endless**. In a match, **Next round** starts the next game, and the score shows each player's wins.
+- **Game end** (Tic-tac-toe, Wolf and Sheep, Nine Men's Morris and Speed): **One game**, a match to **3**, **5** or **10** wins, or (Tic-tac-toe only) **Endless**; Speed also offers a match to **15**, **25** or **50** points. In a match, **Next round** starts the next game, and the score shows each player's wins (in Speed, wins or points).
 - With an account, you can save the options as your preferences for that game, and load them back. Games you create start with them.
 
 ## Playing each game
@@ -234,15 +234,17 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - There are no turns: both players play at the same time. Every card is in view: the other player is at the top, the centre piles in the middle, and your cards at the bottom.
 - Tap **Spit!** to start a deal, and whenever nobody can play: only then can it be tapped, and it flashes. Once you both have tapped it, a big countdown from 3 runs, with a beep each second, and new cards turn up.
 - Tap a card to pick it up, then tap where it goes; or drag the card there. While you drag it, its place shows what is under it. Nothing shows which cards can be played or where: a card put where it cannot go slides back to its place, with a short buzz. If you both go for the same pile at once, the first card to reach the server counts; the other card slides back with the buzz, and **Too slow!** shows by the pile.
-- The cards under a pile's top card are face down. Once the top card is played or moved, tap the face-down card left on top to turn it up; only then can you use it. To move a card in your row, tap it, then an empty place or a card of the same rank (or drag it there). At the end of a deal, the player who chooses taps the centre pile to take.
+- The cards under a pile's top card are face down. Once the top card is played or moved, tap the face-down card left on top to turn it up; only then can you use it. To move a card in your row, tap it, then an empty place (or, when the game allows it, a card of the same rank), or drag it there.
+- At the end of a deal, tap the centre pile you want: your icon lands on it, and the other pile goes to the other player two seconds later. If you both go for the same pile, the first tap counts and the other shows **Too slow!** The piles do not show how many cards they hold. If the game lets the first player out choose, that player taps the centre pile to take, and the piles show their counts.
 
 ### Speed
 
 - There are no turns: both players play at the same time. On top are the two centre piles, each with its side pile beside it; under them, your hand of five, which only you see; at the bottom, the table with the cards each player has in their hand and in their draw pile, which you can hide or show.
-- Tap **Flip!** to start, and whenever nobody can play: only then can it be tapped, and it flashes. Once you both have tapped it, a big countdown from 3 runs, with a beep each second, and each side pile turns up a card. Until then, your cards show that they cannot be played yet.
+- Tap **Flip!** to start, and whenever nobody can play or draw: only then can it be tapped, and it flashes. Once you both have tapped it, a big countdown from 3 runs, with a beep each second, and each side pile turns up a card. Until then, your cards show that they cannot be played yet.
 - Tap a card in your hand, then a centre pile; or drag the card onto the pile. Nothing shows which cards can be played or where: a card put where it cannot go goes back to your hand, with a short buzz. If you both go for the same pile at once, the first card to reach the server counts; the other card slides back with the buzz, and **Too slow!** shows by the pile.
+- When you draw by hand, your draw pile is beside your hand: tap it to draw a card. Tapping it with a full hand or an empty pile only shows a short note.
 - A TV shows the centre piles and how many cards each player has in their hand and in their draw pile, never the hands themselves.
-- In a match (see **Game end**), each game is dealt anew, and the table shows each player's wins.
+- In a match (see **Game end**), each game is dealt anew, and the table shows each player's wins or points.
 
 ## Installing the app
 
@@ -514,9 +516,10 @@ The rules follow [Pagat's descriptions](https://pagat.com/rummy/canasta.html), w
 
 - **Playing a card:** on either centre pile, one rank above or below its top card, whatever the suit; an ace goes on a king or a two (and a king or a two on an ace).
 - **Spit!:** to start a deal, and whenever neither player can play, both call it; after a countdown of 3 seconds, a card turns up on each centre pile.
-- **The deal:** each player gets 26 cards: five stock piles of 1 to 5 cards, the top card of each face up, and the other 11 as spit cards, which turn up on the centre piles (each player on their own pile). When a stock pile's top card is played or moved, the card under it stays face down until its player turns it up, and only then can be played or moved. A face-up top card can also move to an empty place or onto a face-up card of the same rank, to uncover a face-down card.
-  - **End of a deal:** the first player to play all their stock cards takes one of the two centre piles, and the other player the other. If nobody can play and no spit cards are left, the player with fewer stock cards chooses (with as many each, each takes the pile they spat on). Each player adds their remaining stock and spit cards to the pile they took, shuffles, and deals again.
+- **The deal:** each player gets 26 cards: five stock piles of 1 to 5 cards, the top card of each face up, and the other 11 as spit cards, which turn up on the centre piles (each player on their own pile). When a stock pile's top card is played or moved, the card under it stays face down until its player turns it up, and only then can be played or moved. A face-up top card can also move to an empty place, to uncover a face-down card.
+  - **End of a deal:** when a player plays all their stock cards, or nobody can play and no spit cards are left, both players tap a centre pile (usually the smaller one). The first to tap a pile takes it, and the other player takes the other pile; a pile tapped an instant too late shows **Too slow!**, and the other pile still goes to that player two seconds after the first tap. Each player adds their remaining stock and spit cards to the pile they took, shuffles, and deals again.
   - **One centre pile:** a player with 15 cards or fewer cannot make a full row and has no spit cards, so only the other player spits, on one pile. The first to play all their stock cards then takes nothing, and the other player takes the pile with their own cards. The player with no cards left wins.
+- **Options:** **At the end of a deal** is either that slap (the default) or **The first player out chooses**: the first player to play all their stock cards takes one of the two centre piles, and the other player the other; if nobody can play and no spit cards are left, the player with fewer stock cards chooses (with as many each, each takes the pile they spat on). **Moving a card onto the same rank** is **Not allowed** (the default) or **Allowed**: a face-up top card can then also move onto a face-up card of the same rank.
 - **A missing player** cannot be skipped: the other waits for them or ends the game.
 
 ### Speed rules
@@ -524,7 +527,8 @@ The rules follow [Pagat's descriptions](https://pagat.com/rummy/canasta.html), w
 2 players with one 52-card deck, without turns: both play at once, as fast as they can.
 
 - **Playing a card:** from your hand, on either centre pile, one rank above or below its top card, whatever the suit; an ace goes on a king or a two (and a king or a two on an ace).
-- **The deal:** each player gets 20 cards, a hidden hand of 5 and a draw pile of 15; the other 12 make two side piles of 6. After each card played, the hand fills up to 5 from the draw pile.
-- **Flip!:** to start, and whenever neither player can play, both call it; after a countdown of 3 seconds, each side pile turns up a card on its centre pile. When they run out, the centre cards under the top ones are shuffled into new side piles.
-- **Winning:** the first to play all 20 cards wins. **Game end:** one game (the default), or the first to 3, 5 or 10 wins.
+- **The deal:** each player gets 15 cards, a hidden hand of 5 and a draw pile of 10; the other 22 make two side piles of 11. With the **Deal** option, each player gets 20 cards (a draw pile of 15) and the side piles have 6.
+- **Drawing:** when your hand has fewer than 5 cards, tap your draw pile to draw a card. With the **Drawing** option set to **Cards are drawn for you**, the hand fills up to 5 from the draw pile after each card played.
+- **Flip!:** to start, and whenever neither player can play or draw, both call it; after a countdown of 3 seconds, each side pile turns up a card on its centre pile. When they run out, the centre cards under the top ones are shuffled into new side piles.
+- **Winning:** the first to play all their cards wins the game, and scores the cards the other player has left in their hand and draw pile. **Game end:** one game (the default), the first to 15, 25 or 50 points, or the first to 3, 5 or 10 wins.
 - **A missing player** cannot be skipped: the other waits for them or ends the game.

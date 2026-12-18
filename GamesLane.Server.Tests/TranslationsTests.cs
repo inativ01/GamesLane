@@ -81,6 +81,34 @@ public partial class TranslationsTests
     }
 
     [Fact]
+    public void Spit_and_Speed_options_messages_and_scores_are_translated()
+    {
+        var options = new[] { GameType.Speed, GameType.Spit }.SelectMany(Games.GameOptions.For)
+            .SelectMany(option => new[] { option.Label }.Concat(option.Choices.SelectMany(c => new[] { c.Label, c.Hint })))
+            .Where(text => text is not null && !text.StartsWith("First to ", StringComparison.Ordinal))
+            .Select(text => text!);
+        string[] texts =
+        [
+            .. options,
+            "First to {n} points", "Game after game, until a player has scored that many points",
+            "A card can still be drawn", "Cards are drawn for you", "Your hand is full", "Your draw pile is empty",
+            "That pile is taken", "You have taken a pile", "Move a card to an empty place",
+            "Tap your draw pile to draw a card", "Tap a centre pile", "Taking the piles…", "The first to tap a pile takes it",
+            "You win and score 1 point", "{name} wins and scores 1 point", "You win and score {n} points",
+            "{name} wins and scores {n} points", "Points: {n}",
+        ];
+        foreach (var code in Translated)
+        {
+            var translations = Translations(code);
+            foreach (var text in texts.Distinct())
+            {
+                Assert.True(translations.ContainsKey(text), $"{code}: \"{text}\" is not translated.");
+                Assert.False(translations[text].TrimEnd().EndsWith('.'), $"{code}: \"{text}\" ends with a full stop.");
+            }
+        }
+    }
+
+    [Fact]
     public void Every_round_banner_and_match_text_is_translated()
     {
         var texts = Directory.GetFiles(Path.Combine(Wwwroot, "..", "Sessions"), "*.cs")

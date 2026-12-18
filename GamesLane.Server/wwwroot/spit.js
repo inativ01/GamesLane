@@ -93,13 +93,13 @@ const pilesFor = (game, card) => (game.phase === "Playing" ? [0, 1].filter((i) =
 const isSame = (a, b) => Boolean(a && b) && a.seat === b.seat && a.from === b.from && a.card === b.card;
 
 // Whether the card `source` ({ seat, card, from }) can move to stock pile `index` of `seat`: one of its own other stock
-// piles, empty or with a face-up card of the same rank on top (as the server checks).
+// piles, empty or (when the game allows it) with a face-up card of the same rank on top (as the server checks).
 function canMove(game, source, seat, index) {
     const pile = playerOf(game, seat)?.stock[index];
     const top = pile?.faceUp.at(-1) ?? null;
     const empty = pile ? pile.faceUp.length + pile.faceDown === 0 : false;
     return game.phase === "Playing" && seat === source.seat
-        && index !== source.from && (empty || sameRank(top, source.card));
+        && index !== source.from && (empty || (game.sameRankMoves && sameRank(top, source.card)));
 }
 
 // Puts the card `source` at `place` (data-drop: "pile:<i>", "stock:<seat>:<i>", or "none" for any other place on the
@@ -292,20 +292,53 @@ function sideElement(game, state, view, seat, near) {
     return side;
 }
 
+// The seat the user taps a centre pile for in a slap: one of their seats that has not taken a pile yet.
+function slapSeat(game, view) {
+    return view.mySeats.find((seat) => playerOf(game, seat) && !game.claims.includes(seat)) ?? null;
+}
+
+// Taps a centre pile in a slap: the first to tap a pile takes it. A pile the other player took an instant before is
+// refused: it shows "Too slow!" by the pile, with the "wrong" buzz.
+function slapPile(seat, pile, button) {
+    const rect = button.getBoundingClientRect();
+    ready.then(() => connection.invoke("TakeSpitPile", spit.sessionId, seat, pile)).catch((err) => {
+        if (errorText(err) !== t("That pile is taken")) return;
+        playGameSound("wrong");
+        tooSlow(rect);
+    });
+}
+
+// A centre pile's card with its thickness, one pixel for each card, so a slap shows how big the pile is only as a real
+// pile does (there is no count).
+function thickPile(face, count) {
+    const stack = el("span", "spit-stack", face);
+    stack.style.setProperty("--thick", String(Math.min(count, 52)));
+    return stack;
+}
+
 // The centre piles. While a card is chosen, the piles can be tapped (nothing shows which one it fits); at the end of a
-// deal, for the player who chooses, the piles to take are outlined.
-function centreElement(game, choosing) {
+// deal, for the player who chooses, or in a slap for a player who has not taken a pile, the piles to take are outlined.
+// A pile taken in a slap has the large icon of the player who took it on top and cannot be tapped.
+function centreElement(game, state, view, choosing) {
+    const slapper = game.phase === "Choosing" && game.slap ? slapSeat(game, view) : null;
     const piles = game.piles.map((pile, i) => {
         const face = pile.top ? cardElement(pile.top) : el("span", "card spit-no-card");
-        const button = el("button", "spit-pile", face, el("span", "spit-count", t(pile.count === 1 ? "1 card" : "{n} cards", { n: pile.count })));
+        const taker = game.claims[i];
+        const parts = game.slap ? [thickPile(face, pile.count)]
+            : [face, el("span", "spit-count", t(pile.count === 1 ? "1 card" : "{n} cards", { n: pile.count }))];
+        if (taker !== null) parts.unshift(el("span", "spit-claim", iconElement(state.seats[taker]?.icon, "icon spit-claim-icon")));
+        const button = el("button", "spit-pile", ...parts);
+        const open = choosing || (slapper !== null && taker === null);
         button.type = "button";
         button.dataset.drop = `pile:${i}`;
         button.hidden = game.onePile !== null && game.onePile !== i && pile.count === 0;
-        button.classList.toggle("target", choosing);
-        button.disabled = game.phase === "Choosing" ? !choosing : !selected;
+        button.classList.toggle("target", open);
+        button.disabled = game.phase === "Choosing" ? !open : !selected;
         button.addEventListener("click", (event) => {
             event.stopPropagation();
-            if (choosing) {
+            if (slapper !== null && open) {
+                slapPile(slapper, i, button);
+            } else if (choosing) {
                 call("TakeSpitPile", spit.sessionId, game.chooser, i).catch(() => {});
             } else {
                 tapPlace(game, `pile:${i}`);
@@ -316,12 +349,47 @@ function centreElement(game, choosing) {
     return el("div", "spit-piles", ...piles);
 }
 
+// The centre piles as they are on the screen now: copies and their places, to slide to the players who took them once
+// the next deal is laid out (see flyPiles).
+const captureCentre = () => [...document.querySelectorAll("#spit-centre .spit-pile")]
+    .map((pile) => ({ copy: pile.cloneNode(true), rect: pile.getBoundingClientRect() }));
+
+// The piles of the deal that has just ended slide from where they were to the stock of the player who took each (on a
+// TV too).
+function flyPiles(game, before) {
+    if (reducedMotion() || !game.lastDeal) return;
+    before.forEach(({ copy, rect }, i) => {
+        const owner = game.lastDeal.players.find((p) => p.taken === i)?.seat;
+        const target = document.querySelector(`.spit-player[data-seat="${owner}"] .spit-stocks`)?.getBoundingClientRect();
+        if (!rect.width || !target?.width) return;
+        copy.removeAttribute("data-drop");
+        copy.hidden = false;
+        copy.disabled = true;
+        copy.classList.remove("target");
+        Object.assign(copy.style, {
+            position: "fixed", left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`,
+            margin: "0", zIndex: "900", pointerEvents: "none",
+        });
+        $("spit-table").append(copy);
+        const dx = target.left + target.width / 2 - (rect.left + rect.width / 2);
+        const dy = target.top + target.height / 2 - (rect.top + rect.height / 2);
+        const slide = copy.animate([
+            { transform: "none", opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.45)`, opacity: 0.25 },
+        ], { duration: 800, easing: "cubic-bezier(0.5, 0, 0.8, 0.4)", fill: "forwards" });
+        slide.onfinish = slide.oncancel = () => copy.remove();
+    });
+}
+
 // The status line: 👉 when the viewer must act (the status bar then turns gold), ⏳ while they wait and 🏆 for the winner.
 function statusText(game, state, view, celebrating = false) {
     const waiting = game.players.filter((p) => !p.called).map((p) => p.seat);
     const mine = (seat) => view.isMe(seat);
     if (game.phase === "Over") {
         return `🏆 ${about(state, view, game.winner, "You win!", "{name} wins!")}`;
+    }
+    if (game.phase === "Choosing" && game.slap) {
+        return slapSeat(game, view) !== null ? `👉 ${t("Tap a centre pile")}` : `⏳ ${t("Taking the piles…")}`;
     }
     if (game.phase === "Choosing") {
         if (celebrating) return `🏆 ${about(state, view, game.chooser, "You played all your stock cards first", "{name} played all their stock cards first")}`;
@@ -362,6 +430,7 @@ const DEAL_WIN_MS = 2300;
 let dealCelebration = null;
 
 function noticeDealWin(game, state, view) {
+    if (game.slap) return false;
     if (dealCelebration && (game.phase !== "Choosing" || state.gameNumber !== dealCelebration.gameNumber
         || game.deal !== dealCelebration.deal || game.chooser !== dealCelebration.seat || !view.isMe(game.chooser))) {
         clearTimeout(dealCelebration.timer);
@@ -411,6 +480,7 @@ const spit = startSessionPage("Spit", (game, state, view) => {
     const cards = game.players.flatMap((p) => p.stock.map((pile, i) => `${p.seat}:${pile.faceUp.at(-1)}:${i}`));
     if (selected && !cards.includes(`${selected.seat}:${selected.card}:${selected.from}`)) selected = null;
 
+    const before = captureCentre();
     noticeShuffles(view, state, game.shuffles);
     noticePlays(game, state, view);
     noticeCountdown(game, state, t("Spit!"));
@@ -429,13 +499,16 @@ const spit = startSessionPage("Spit", (game, state, view) => {
         }));
     }
     $("spit-far").replaceChildren(sideElement(game, state, view, far, false));
-    const choosing = game.phase === "Choosing" && view.isMe(game.chooser) && !celebrating;
-    $("spit-centre").replaceChildren(centreElement(game, choosing));
+    const choosing = game.phase === "Choosing" && !game.slap && view.isMe(game.chooser) && !celebrating;
+    const slapping = game.phase === "Choosing" && game.slap && slapSeat(game, view) !== null;
+    $("spit-centre").replaceChildren(centreElement(game, state, view, choosing));
     $("spit-near").replaceChildren(sideElement(game, state, view, near, true));
-    const message = choosing ? t("Choose one of the centre piles") : messageText(game, state, view);
+    if (view.changed("taken", [state.gameNumber, game.deal])) flyPiles(game, before);
+    const message = slapping ? t("The first to tap a pile takes it")
+        : choosing ? t("Choose one of the centre piles") : messageText(game, state, view);
     $("spit-message").textContent = message;
     $("spit-message").hidden = !message;
-    $("spit-message").classList.toggle("choosing", choosing);
+    $("spit-message").classList.toggle("choosing", choosing || slapping);
     const age = animationAge(played.at, 450);
     const landed = game.lastPlay && document.querySelector(`[data-drop="pile:${game.lastPlay.pile}"] .card`);
     if (age !== null && landed && played.from) flyFrom(landed, played.from, age);

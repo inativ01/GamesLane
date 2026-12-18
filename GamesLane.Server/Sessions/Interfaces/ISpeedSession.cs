@@ -23,4 +23,10 @@ public interface ISpeedSession : IRoundBasedSession
     /// <paramref name="seat"/> plays <paramref name="card"/> from its hand on centre pile <paramref name="pile"/>.
     /// </summary>
     bool TryPlay(string userKey, int seat, string? card, int pile, [NotNullWhen(false)] out string? error);
+
+    /// <summary>
+    /// <paramref name="seat"/> draws a card from its draw pile into its hand (when players draw by hand, and its hand has
+    /// fewer than 5 cards).
+    /// </summary>
+    bool TryDraw(string userKey, int seat, [NotNullWhen(false)] out string? error);
 }

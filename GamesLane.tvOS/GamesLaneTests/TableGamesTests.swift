@@ -229,7 +229,7 @@ final class TableGamesTests: XCTestCase {
             "onePile": NSNull(), "players": [player(0, true), player(1, false)], "stuck": false, "countdowns": 1,
             "flipAt": NSNull(), "lastPlay": NSNull(), "actions": 0, "chooser": NSNull(),
             "lastDeal": ["deal": 1, "firstOut": 0, "blocked": false, "players": [["seat": 0, "taken": 20, "cards": 30], ["seat": 1, "taken": 6, "cards": 22]]],
-            "winner": NSNull(), "shuffles": 2,
+            "winner": NSNull(), "shuffles": 2, "slap": false, "firstOut": 0, "claims": [NSNull(), NSNull()],
         ]
         value.merge(changes) { $1 }
         guard case .spit(let game) = try TestSession.game("Spit", value) else {
@@ -255,12 +255,33 @@ final class TableGamesTests: XCTestCase {
         XCTAssertTrue(onePile.message.hasSuffix("This deal has one centre pile"))
     }
 
+    func testSpitSlapSaysTheCardsAreBeingTakenAndShowsNoCounts() throws {
+        let chooser = try spit(["phase": "Choosing", "chooser": 1])
+        XCTAssertEqual(chooser.status, "⏳ Ben chooses a centre pile")
+        XCTAssertTrue(chooser.showsCounts)
+        let slap = try spit(["phase": "Choosing", "slap": true, "chooser": NSNull(), "claims": [NSNull(), 1]])
+        XCTAssertEqual(slap.status, "⏳ Taking the piles…")
+        XCTAssertFalse(slap.showsCounts)
+        XCTAssertEqual(slap.game.claims, [nil, 1])
+    }
+
+    func testSpitPilesSlideToThePlayersWhoTookThemOnceTheNextDealStarts() throws {
+        let dealOne = try spit(["deal": 1, "piles": [["top": "5♣", "count": 7], ["top": "9♦", "count": 12]], "claims": [1, NSNull()]]).game
+        let dealTwo = try spit(["deal": 2, "lastDeal": ["deal": 1, "firstOut": 0, "blocked": false,
+            "players": [["seat": 0, "taken": 1, "cards": 30], ["seat": 1, "taken": 0, "cards": 22]]]]).game
+        let leaving = try XCTUnwrap(SpitLeaving(from: dealOne, to: dealTwo))
+        XCTAssertEqual(leaving.piles.map(\.top), ["5♣", "9♦"])
+        XCTAssertEqual(leaving.claims, [1, nil])
+        XCTAssertEqual(leaving.owners, [1, 0])
+        XCTAssertNil(SpitLeaving(from: dealOne, to: dealOne))
+    }
+
     private func speed(_ changes: [String: Any] = [:]) throws -> SpeedTexts {
         var value: [String: Any] = [
             "phase": "Ready", "piles": [["top": NSNull(), "count": 0], ["top": NSNull(), "count": 0]], "sidePiles": [6, 6],
             "players": [["seat": 0, "called": true, "hand": 5, "draw": 15], ["seat": 1, "called": false, "hand": 5, "draw": 1]],
             "stuck": false, "countdowns": 0, "flipAt": NSNull(), "lastPlay": NSNull(), "actions": 0, "winner": NSNull(), "shuffles": 1,
-            "round": 1, "wins": [0, 0], "target": 1,
+            "round": 1, "wins": [0, 0], "target": 1, "byPoints": false, "gained": 0,
         ]
         value.merge(changes) { $1 }
         guard case .speed(let game) = try TestSession.game("Speed", value) else {
@@ -282,10 +303,15 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(try speed(["phase": "Playing", "stuck": true]).status, "Nobody can play")
         XCTAssertFalse(try speed(["phase": "Countdown"]).showsCall(ready.game.players[0]))
         XCTAssertEqual(try speed(["phase": "Over", "winner": 1]).status, "🏆 Ben wins!")
+        XCTAssertEqual(try speed(["phase": "Over", "winner": 1, "byPoints": true, "gained": 14]).status, "🏆 Ben wins and scores 14 points")
+        XCTAssertEqual(try speed(["phase": "Over", "winner": 0, "byPoints": true, "gained": 1]).status, "🏆 Ada wins and scores 1 point")
         XCTAssertNil(ready.winsText(ready.game.players[0]))
         XCTAssertNil(ready.facts)
         let match = try speed(["round": 2, "wins": [1, 0], "target": 3])
         XCTAssertEqual(match.winsText(match.game.players[0]), "Wins: 1")
         XCTAssertEqual(match.facts, "Game 2 · First to 3 wins")
+        let points = try speed(["round": 2, "wins": [20, 5], "target": 50, "byPoints": true])
+        XCTAssertEqual(points.winsText(points.game.players[0]), "Points: 20")
+        XCTAssertEqual(points.facts, "Game 2 · First to 50 points")
     }
 }

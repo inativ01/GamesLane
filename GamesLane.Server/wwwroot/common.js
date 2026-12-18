@@ -2343,7 +2343,8 @@ function showScores(state, view, facts, players) {
 // The facts of a two-player match played game after game (Match on the server), for showScores: the round (game.round,
 // called by `roundText`) unless the match is one game, and the wins that win it (game.target), if any.
 function matchFacts(game, roundText = "Game {n}") {
-    return [game.target === 1 ? null : t(roundText, { n: game.round }), game.target > 1 ? t("First to {n} wins", { n: game.target }) : null];
+    return [game.target === 1 ? null : t(roundText, { n: game.round }),
+        game.target > 1 ? t(game.byPoints ? "First to {n} points" : "First to {n} wins", { n: game.target }) : null];
 }
 
 // When the players' names do not fit in full (the chips in a line take more than one line, or, in chips stacked as on a

@@ -594,7 +594,7 @@ public interface IGameHub
 
     /// <summary>
     /// Speed: <paramref name="seat"/>, which the caller must hold, calls Flip: to start, or once neither player can play
-    /// (refused while a card can still be played). Once both seats have called, a card turns up on each centre pile after
+    /// (refused while a card can still be played or drawn). Once both seats have called, a card turns up on each centre pile after
     /// a countdown of 3 seconds.
     /// </summary>
     Task CallSpeed(string sessionId, int seat);
@@ -602,9 +602,15 @@ public interface IGameHub
     /// <summary>
     /// Speed: <paramref name="seat"/>, which the caller must hold, plays <paramref name="card"/> (short text such as "10♥")
     /// from its hand on centre pile <paramref name="pile"/> (0 or 1): one rank above or below its top card, the ace on the
-    /// king or the two. The hand then fills up to 5 from the draw pile.
+    /// king or the two. When cards are drawn for the players, the hand then fills up to 5 from the draw pile.
     /// </summary>
     Task PlaySpeedCard(string sessionId, int seat, string? card, int pile);
+
+    /// <summary>
+    /// Speed, when players draw by hand: <paramref name="seat"/>, which the caller must hold, draws the top card of its
+    /// draw pile into its hand, which must have fewer than 5 cards.
+    /// </summary>
+    Task DrawSpeedCard(string sessionId, int seat);
 
     /// <summary>
     /// Poker Heist: reveals the next hand, if <paramref name="revealed"/> hands have been revealed so far.

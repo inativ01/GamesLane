@@ -17,6 +17,37 @@ public class MatchTests
     // Match
 
     [Fact]
+    public void A_match_to_points_adds_the_points_each_game_scores_and_is_won_at_the_target()
+    {
+        var options = new Dictionary<string, string> { [MatchOptions.GameEnd] = "Points25" };
+        Assert.True(MatchOptions.IsPoints(options));
+        var match = MatchOptions.MatchFrom(options);
+        Assert.Equal(25, match.Target);
+
+        match.Record(0, 12);
+        Assert.False(match.IsOver);
+        Assert.True(match.TryNext(out var error), error);
+        match.Record(1, 20);
+        Assert.False(match.IsOver);
+        Assert.True(match.TryNext(out error), error);
+        match.Record(0, 13);
+        Assert.True(match.IsOver);
+        Assert.Equal(0, match.Winner);
+        Assert.Equal([25, 20], match.Wins);
+    }
+
+    [Fact]
+    public void A_match_to_points_ends_when_one_player_reaches_the_target_even_if_the_other_has_more()
+    {
+        var match = MatchOptions.MatchFrom(new Dictionary<string, string> { [MatchOptions.GameEnd] = "Points15" });
+        match.Record(1, 20);
+        Assert.True(match.IsOver);
+        Assert.Equal(1, match.Winner);
+        Assert.False(MatchOptions.IsPoints(new Dictionary<string, string> { [MatchOptions.GameEnd] = "3" }));
+        Assert.False(MatchOptions.IsPoints(new Dictionary<string, string>()));
+    }
+
+    [Fact]
     public void A_match_is_won_by_the_first_player_to_reach_the_target_and_draws_do_not_count()
     {
         var match = new Match(3);
@@ -82,12 +113,21 @@ public class MatchTests
         var ticTacToe = Assert.Single(GameOptions.For(GameType.TicTacToe));
         Assert.Equal(["One", "3", "5", "10", "Endless"], ticTacToe.Choices.Select(c => c.Value));
         Assert.Equal(MatchOptions.Endless, ticTacToe.Default);
-        foreach (var type in new[] { GameType.WolfAndSheep, GameType.NineMensMorris, GameType.Speed })
+        foreach (var type in new[] { GameType.WolfAndSheep, GameType.NineMensMorris })
         {
             var gameEnd = Assert.Single(GameOptions.For(type));
             Assert.Equal(["One", "3", "5", "10"], gameEnd.Choices.Select(c => c.Value));
             Assert.Equal(MatchOptions.OneGame, gameEnd.Default);
         }
+    }
+
+    [Fact]
+    public void Only_speed_offers_a_match_to_points_and_defaults_to_one_game()
+    {
+        var gameEnd = GameOptions.For(GameType.Speed).First();
+        Assert.Equal(["One", "Points15", "Points25", "Points50", "3", "5", "10"], gameEnd.Choices.Select(c => c.Value));
+        Assert.Equal(MatchOptions.OneGame, gameEnd.Default);
+        Assert.DoesNotContain(GameOptions.For(GameType.TicTacToe).SelectMany(o => o.Choices), c => c.Value.StartsWith("Points"));
     }
 
     // Tic-tac-toe

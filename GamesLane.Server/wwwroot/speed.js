@@ -1,7 +1,7 @@
 "use strict";
 
 // Speed: two players play at once, without turns (see race.js), each from a hidden hand of five (in view.private) that
-// fills up from their draw pile. To start, and when neither can play, both tap Flip!, and each side pile turns up a card
+// fills up from their draw pile: by the player tapping the draw pile, or after every card played. To start, and when neither can play, both tap Flip!, and each side pile turns up a card
 // on its centre pile. The page shows the centre piles with their side piles on top, then the user's own hand, then the
 // players' table with the cards each has in hand and in their draw pile. A card is played by tapping it (it is chosen)
 // and then a pile, or by dragging it onto a pile. Nothing shows which cards can be played or where.
@@ -29,6 +29,7 @@ const playerOf = (game, seat) => game.players.find((p) => p.seat === seat);
 const isSame = (a, b) => Boolean(a && b) && a.seat === b.seat && a.card === b.card;
 // Where a card flies from or to for a seat: the user's hands, or the seat's line in the table (on a TV, under the piles).
 const PLAYERS_LIST = tvDisplay ? "speed-piles" : "speed-players";
+const HAND_SIZE = 5;
 
 // A text about a seat: its "you" form for the viewer (unless they hold both seats), otherwise with its name.
 function about(state, view, seat, you, other, values = {}) {
@@ -148,8 +149,35 @@ function returnHome(ghost) {
     slide.onfinish = slide.oncancel = settle;
 }
 
+// Draws a card from the user's draw pile (when players draw by hand): a hand that is full, or a draw pile with nothing
+// left, only shows a short note over the pile, and the server is not asked.
+function drawCard(game, hand, button) {
+    const player = playerOf(game, hand.seat);
+    if (game.phase !== "Playing") return;
+    if (hand.cards.length >= HAND_SIZE || player.draw === 0) {
+        quickNote(t(player.draw === 0 && hand.cards.length < HAND_SIZE ? "Your draw pile is empty" : "Your hand is full"),
+            button.getBoundingClientRect());
+        return;
+    }
+    ready.then(() => connection.invoke("DrawSpeedCard", speed.sessionId, hand.seat)).catch(() => {});
+}
+
+// The user's draw pile, face down with its count, to tap for a card.
+function drawPile(game, hand) {
+    const count = playerOf(game, hand.seat).draw;
+    const title = drawPileText(count);
+    const face = count > 0 ? cardElement() : el("span", "card speed-no-card");
+    if (game.phase !== "Playing") face.classList.add("unplayable");
+    const button = el("button", "speed-pile speed-draw", face, el("span", "speed-pile-label", String(count)));
+    button.type = "button";
+    button.title = title;
+    button.setAttribute("aria-label", title);
+    button.addEventListener("click", () => drawCard(game, hand, button));
+    return button;
+}
+
 // One of the user's hands: its cards, as buttons to tap or drag while the cards can be played, otherwise with the shared
-// look of cards that cannot be played yet.
+// look of cards that cannot be played yet. When players draw by hand, their draw pile is beside the cards.
 function handPanel(game, hand) {
     const playing = game.phase === "Playing";
     const slots = hand.cards.map((card) => {
@@ -173,7 +201,8 @@ function handPanel(game, hand) {
         draggable(button, hand.seat, card);
         return el("span", "rp-slot", button);
     });
-    const panel = el("div", "my-hand rp-hand speed-hand", el("div", "card-row rp-cards", ...slots));
+    const panel = el("div", "my-hand rp-hand speed-hand", ...(game.drawByHand ? [drawPile(game, hand)] : []),
+        el("div", "card-row rp-cards", ...slots));
     panel.dataset.hand = String(hand.seat);
     return panel;
 }
@@ -221,9 +250,9 @@ function renderPiles(game, state, view) {
 const calledTag = (game, player) => (player.called && (game.phase === "Ready" || game.phase === "Playing")
     ? [el("span", "rp-tag finished", t("Flip!"))] : []);
 
-// A player's wins in a match (not in a single game).
+// A player's wins, or points, in a match (not in a single game).
 const winsTag = (game, player) => (game.target === 1 ? []
-    : [el("span", "rp-tag", t("Wins: {n}", { n: game.wins[game.players.indexOf(player)] }))]);
+    : [el("span", "rp-tag", t(game.byPoints ? "Points: {n}" : "Wins: {n}", { n: game.wins[game.players.indexOf(player)] }))]);
 
 // A player in the table: their name, Flip! once called, their wins in a match, and the cards in their hand and in their
 // draw pile.
@@ -242,14 +271,25 @@ function statusText(game, state, view) {
     const waiting = game.players.filter((p) => !p.called).map((p) => p.seat);
     const waitingText = () => `⏳ ${t("Waiting for {name}", { name: waiting.map((seat) => playerName(state, seat)).join(", ") })}`;
     const toCall = waiting.some((seat) => view.isMe(seat));
-    if (game.phase === "Over") return `🏆 ${about(state, view, game.winner, "You win!", "{name} wins!")}`;
+    if (game.phase === "Over") {
+        return `🏆 ${game.byPoints ? about(state, view, game.winner, ...scoreTexts(game.gained), { n: game.gained })
+            : about(state, view, game.winner, "You win!", "{name} wins!")}`;
+    }
     if (game.phase === "Countdown") return `⏳ ${t("Get ready…")}`;
     if (game.phase === "Ready") return toCall ? `👉 ${t("Tap Flip! when you are ready")}` : waitingText();
     if (game.stuck) {
         if (toCall) return `👉 ${t("Nobody can play. Tap Flip!")}`;
         return view.isPlayer ? waitingText() : t("Nobody can play");
     }
+    const mine = (view.private?.hands ?? []).filter((h) => view.isMe(h.seat));
+    if (view.isPlayer && mine.length > 0 && mine.every((h) => !h.canPlay && h.canDraw)) return `👉 ${t("Tap your draw pile to draw a card")}`;
     return view.isPlayer ? `👉 ${t("Play a card one rank above or below a centre card, as fast as you can")}` : `⚡ ${t("Both players play at once")}`;
+}
+
+// The texts of the winner of a game that scores points, for the points scored.
+function scoreTexts(points) {
+    return points === 1 ? ["You win and score 1 point", "{name} wins and scores 1 point"]
+        : ["You win and score {n} points", "{name} wins and scores {n} points"];
 }
 
 // What changed for everyone, once (not when the page opens): a card played makes the card's sound and lands on its pile
