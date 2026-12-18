@@ -9,6 +9,9 @@ struct RootView: View {
         let texts = model.texts
         ZStack {
             screen(texts)
+            if model.screen == .game, let state = model.state, let result = state.result {
+                ResultsView(result: result, state: state, texts: texts, server: model.server)
+            }
             ShuffleView(trigger: model.shuffle)
             if let countdown = model.countdown {
                 CountdownView(countdown: countdown)

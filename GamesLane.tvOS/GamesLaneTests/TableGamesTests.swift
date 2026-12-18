@@ -260,6 +260,7 @@ final class TableGamesTests: XCTestCase {
             "phase": "Ready", "piles": [["top": NSNull(), "count": 0], ["top": NSNull(), "count": 0]], "sidePiles": [6, 6],
             "players": [["seat": 0, "called": true, "hand": 5, "draw": 15], ["seat": 1, "called": false, "hand": 5, "draw": 1]],
             "stuck": false, "countdowns": 0, "flipAt": NSNull(), "lastPlay": NSNull(), "actions": 0, "winner": NSNull(), "shuffles": 1,
+            "round": 1, "wins": [0, 0], "target": 1,
         ]
         value.merge(changes) { $1 }
         guard case .speed(let game) = try TestSession.game("Speed", value) else {
@@ -281,5 +282,10 @@ final class TableGamesTests: XCTestCase {
         XCTAssertEqual(try speed(["phase": "Playing", "stuck": true]).status, "Nobody can play")
         XCTAssertFalse(try speed(["phase": "Countdown"]).showsCall(ready.game.players[0]))
         XCTAssertEqual(try speed(["phase": "Over", "winner": 1]).status, "🏆 Ben wins!")
+        XCTAssertNil(ready.winsText(ready.game.players[0]))
+        XCTAssertNil(ready.facts)
+        let match = try speed(["round": 2, "wins": [1, 0], "target": 3])
+        XCTAssertEqual(match.winsText(match.game.players[0]), "Wins: 1")
+        XCTAssertEqual(match.facts, "Game 2 · First to 3 wins")
     }
 }

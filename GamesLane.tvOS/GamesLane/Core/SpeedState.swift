@@ -2,7 +2,7 @@ import Foundation
 
 /// Speed's public state (`SpeedState` in Sessions/SpeedSession.cs). Seats are session seats; each player's hand is
 /// hidden, so only its size shows. `phase` is "Ready", "Countdown", "Playing" or "Over"; `countdowns` counts the
-/// countdowns started.
+/// countdowns started. `round`, `wins` (in player order) and `target` are the match's (`Match` on the server).
 struct SpeedState: Decodable, Equatable {
     struct Player: Decodable, Equatable {
         let seat: Int
@@ -25,6 +25,9 @@ struct SpeedState: Decodable, Equatable {
     let actions: Int
     let winner: Int?
     let shuffles: Int
+    let round: Int
+    let wins: [Int]
+    let target: Int
 }
 
 /// What the Speed screen says, as an observer sees it on the page (`speed.js` is the reference).
@@ -58,6 +61,19 @@ struct SpeedTexts {
     /// The cards in a player's hand, and in their draw pile.
     func handText(_ player: SpeedState.Player) -> String {
         texts.t("Hand: {n}", ["n": player.hand])
+    }
+
+    /// A player's wins in a match, or nil in a single game.
+    func winsText(_ player: SpeedState.Player) -> String? {
+        guard game.target != 1, let index = game.players.firstIndex(of: player), game.wins.indices.contains(index) else {
+            return nil
+        }
+        return texts.t("Wins: {n}", ["n": game.wins[index]])
+    }
+
+    /// The match's facts over the players, or nil in a single game.
+    var facts: String? {
+        game.target == 1 ? nil : MatchFacts.lines(round: game.round, target: game.target, texts: texts).joined(separator: " · ")
     }
 
     func drawText(_ player: SpeedState.Player) -> String {

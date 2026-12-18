@@ -3,16 +3,16 @@ import XCTest
 
 /// A session state as the server sends it, with the game's own state in it, for the TV's games.
 enum TestSession {
-    static func value(_ gameType: String, _ game: [String: Any], names: [String] = ["Ada", "Ben"]) -> [String: Any] {
+    static func value(_ gameType: String, _ game: [String: Any], names: [String] = ["Ada", "Ben"], session: [String: Any] = [:]) -> [String: Any] {
         [
             "sessionId": "ABC234", "gameType": gameType, "phase": "Playing", "minSeats": 2, "maxSeats": 4,
             "seats": names.enumerated().map { ["playerId": "p\($0.offset)", "name": $0.element, "icon": "🦊", "status": "Present"] as [String: Any] },
             "gameNumber": 1, "isPublic": false, "hostPlayerId": NSNull(), "notice": NSNull(), "observerCount": 1, "game": game,
-        ]
+        ].merging(session) { $1 }
     }
 
-    static func state(_ gameType: String, _ game: [String: Any], names: [String] = ["Ada", "Ben"]) throws -> SessionState {
-        try SignalRProtocol.decode(SessionState.self, from: value(gameType, game, names: names))
+    static func state(_ gameType: String, _ game: [String: Any], names: [String] = ["Ada", "Ben"], session: [String: Any] = [:]) throws -> SessionState {
+        try SignalRProtocol.decode(SessionState.self, from: value(gameType, game, names: names, session: session))
     }
 
     static func game(_ gameType: String, _ game: [String: Any], names: [String] = ["Ada", "Ben"]) throws -> TvGame {
@@ -23,18 +23,28 @@ enum TestSession {
 
 final class BoardGamesTests: XCTestCase {
     func testNewBoardGameStatesAndObserverStatuses() throws {
-        let wolf: [String: Any] = ["board": ["Wolf", "Sheep"], "currentTurn": "Sheep", "winner": NSNull()]
+        let match: [String: Any] = ["wolfSeat": 0, "round": 1, "wins": [0, 0], "target": 1]
+        let wolf = match.merging(["board": ["Wolf", "Sheep"], "currentTurn": "Sheep", "winner": NSNull()]) { $1 }
         guard case .wolfAndSheep(let wolfGame) = try TestSession.game("WolfAndSheep", wolf) else {
             return XCTFail("Expected Wolf and Sheep")
         }
         let wolfLabels = BoardGameTexts(state: try TestSession.state("WolfAndSheep", wolf), texts: .english, roles: ["Wolf", "Sheep"])
         XCTAssertEqual(wolfGame.turnSeat, 1)
         XCTAssertEqual(wolfLabels.status(turn: wolfGame.turnSeat, winner: wolfGame.winnerSeat), "⏳ Waiting for Ben")
-        let wonWolf: [String: Any] = ["board": [], "currentTurn": "Wolf", "winner": "Wolf"]
+        let wonWolf = match.merging(["board": [], "currentTurn": "Wolf", "winner": "Wolf"]) { $1 }
         guard case .wolfAndSheep(let winner) = try TestSession.game("WolfAndSheep", wonWolf) else {
             return XCTFail("Expected Wolf and Sheep")
         }
         XCTAssertEqual(wolfLabels.status(turn: winner.turnSeat, winner: winner.winnerSeat), "🏆 Ada wins!")
+        // In the second game of a match, the players have changed sides.
+        let swapped = wonWolf.merging(["wolfSeat": 1, "round": 2, "wins": [1, 0], "target": 3]) { $1 }
+        guard case .wolfAndSheep(let second) = try TestSession.game("WolfAndSheep", swapped) else {
+            return XCTFail("Expected Wolf and Sheep")
+        }
+        XCTAssertEqual(second.winnerSeat, 1)
+        XCTAssertEqual(second.seat("Sheep"), 0)
+        XCTAssertEqual(MatchFacts.lines(round: second.round, target: second.target, texts: .english), ["Game 2", "First to 3 wins"])
+        XCTAssertEqual(MatchFacts.lines(round: 1, target: 1, texts: .english), [])
 
         let mancala: [String: Any] = ["bowls": Array(repeating: 4, count: 14), "currentTurn": 0, "winner": NSNull(), "isDraw": true]
         guard case .mancala(let mancalaGame) = try TestSession.game("Mancala", mancala) else {
@@ -45,7 +55,7 @@ final class BoardGamesTests: XCTestCase {
 
         let morris: [String: Any] = ["board": Array(repeating: "None", count: 24), "phase": "Placing",
                                      "piecesToPlace": [9, 8], "currentTurn": 1, "winner": 0, "isDraw": false,
-                                     "mustRemove": false, "quietMoves": 0]
+                                     "mustRemove": false, "quietMoves": 0, "round": 1, "wins": [0, 0], "draws": 0, "target": 1]
         guard case .nineMensMorris(let morrisGame) = try TestSession.game("NineMensMorris", morris) else {
             return XCTFail("Expected Nine Men's Morris")
         }
@@ -56,7 +66,7 @@ final class BoardGamesTests: XCTestCase {
     private func ticTacToe(_ changes: [String: Any] = [:]) throws -> TicTacToeTexts {
         var value: [String: Any] = [
             "round": 2, "board": ["X", "None", "O", "None", "X", "None", "None", "None", "None"], "currentTurn": "O",
-            "winner": "None", "isDraw": false, "scores": [1, 0], "draws": 3,
+            "winner": "None", "isDraw": false, "scores": [1, 0], "draws": 3, "target": 0,
         ]
         value.merge(changes) { $1 }
         guard case .ticTacToe(let game) = try TestSession.game("TicTacToe", value) else {
@@ -68,6 +78,8 @@ final class BoardGamesTests: XCTestCase {
     func testTicTacToeStatusFactsAndTheMarkToPlay() throws {
         XCTAssertEqual(try ticTacToe().status, "⏳ Waiting for Ben (O)")
         XCTAssertEqual(try ticTacToe().facts, "Round 2 · Draws: 3")
+        XCTAssertEqual(try ticTacToe(["target": 5]).facts, "Round 2 · Draws: 3 · First to 5 wins")
+        XCTAssertEqual(try ticTacToe(["round": 1, "target": 1]).facts, "Draws: 3")
         XCTAssertEqual(try ticTacToe().acting, 1)
         XCTAssertEqual(try ticTacToe(["winner": "X"]).status, "🏆 Ada (X) wins round 2")
         XCTAssertNil(try ticTacToe(["winner": "X"]).acting)

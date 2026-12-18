@@ -134,9 +134,4 @@ struct RichManPoorManTexts {
             ? "✓ " + texts.t(n == 1 ? "Gave 1 card to {place}" : "Gave {n} cards to {place}", values)
             : texts.t(n == 1 ? "Gives 1 card to {place}" : "Gives {n} cards to {place}", values)
     }
-
-    /// The banner for a player who has just emptied their hand.
-    func finishedBanner(_ seat: Int) -> String {
-        "🏁 " + texts.t("{name} finished in place {n}!", ["name": name(seat), "n": game.player(seat)?.finished ?? 0])
-    }
 }

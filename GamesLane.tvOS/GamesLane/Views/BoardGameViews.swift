@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Wolf and Sheep as observers see it on the page (wolf-and-sheep.js): the players in their panel and the board in a dark wooden frame, the wolf outlined in white.
+/// Wolf and Sheep as observers see it on the page (wolf-and-sheep.js): the players in their panel with their sides and
+/// wins (under the game and the match's target), and the board in a dark wooden frame, the wolf outlined in white.
 struct WolfAndSheepView: View {
     let game: WolfAndSheepState
     let state: SessionState
@@ -8,15 +9,16 @@ struct WolfAndSheepView: View {
     let server: URL
 
     var body: some View {
-        let roles = ["Wolf", "Sheep"]
+        let roles = game.wolfSeat == 0 ? ["Wolf", "Sheep"] : ["Sheep", "Wolf"]
         let labels = BoardGameTexts(state: state, texts: texts, roles: roles)
+        let facts = MatchFacts.lines(round: game.round, target: game.target, texts: texts)
         GameScreen(state: state, texts: texts, server: server,
                    status: Text(StatusText.clean(labels.status(turn: game.turnSeat, winner: game.winnerSeat))),
                    contentFillsAvailableHeight: true) {
-            TVPanels {
+            TVPanels(head: facts.isEmpty ? nil : facts.joined(separator: " · ")) {
                 ForEach(0..<2, id: \.self) { seat in
                     ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
-                              score: game.board.filter { $0 == roles[seat] }.count,
+                              score: game.wins.indices.contains(seat) ? game.wins[seat] : 0,
                               acting: game.winner == nil && game.turnSeat == seat) {
                         Text(texts.t(roles[seat]))
                     }
@@ -272,15 +274,18 @@ struct NineMensMorrisView: View {
 
     var body: some View {
         let labels = BoardGameTexts(state: state, texts: texts, roles: ["White", "Black"])
+        let facts = MatchFacts.lines(round: game.round, target: game.target, texts: texts)
+            + (game.draws > 0 ? [texts.t("Draws: {n}", ["n": game.draws])] : [])
         GameScreen(state: state, texts: texts, server: server,
                    status: Text(StatusText.clean(labels.status(turn: game.currentTurn, winner: game.winner, draw: game.isDraw))),
                    contentFillsAvailableHeight: true) {
-            TVPanels {
+            TVPanels(head: facts.isEmpty ? nil : facts.joined(separator: " · ")) {
                 ForEach(0..<2, id: \.self) { seat in
                     ScoreChip(state: state, seat: seat, fallback: labels.name(seat), texts: texts, server: server,
-                              score: game.board.filter { $0 == (seat == 0 ? "PlayerOne" : "PlayerTwo") }.count,
+                              score: game.wins.indices.contains(seat) ? game.wins[seat] : 0,
                               extra: game.phase == "Placing" && game.piecesToPlace.indices.contains(seat)
-                                ? texts.t("{n} to place", ["n": game.piecesToPlace[seat]]) : nil,
+                                ? texts.t("{n} to place", ["n": game.piecesToPlace[seat]])
+                                : texts.t("{n} on the board", ["n": game.board.filter { $0 == (seat == 0 ? "PlayerOne" : "PlayerTwo") }.count]),
                               acting: game.winner == nil && !game.isDraw && game.currentTurn == seat) {
                         Text(texts.t(seat == 0 ? "White" : "Black"))
                     }

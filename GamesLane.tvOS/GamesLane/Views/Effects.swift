@@ -139,7 +139,6 @@ struct BannerView: View {
         }
         switch kind {
         case .gold: return gradient(0xFFE08A, 0xE6A93C)
-        case .assaf: return gradient(0xF3A19A, 0xC0281B)
         case .protect: return gradient(0xA8E0B8, 0x2F7D45)
         case .caught: return gradient(0xF6B26B, 0xC2561A)
         case .small: return AnyShapeStyle(Color.white.opacity(0.95))

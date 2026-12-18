@@ -6,7 +6,7 @@ import AVFoundation
 @MainActor
 final class GameSounds {
     enum Sound: Hashable {
-        case card, chip, shuffle, fanfare, checker, dice, finished, yaniv, assaf, protect, caught, glass, doom, burst
+        case card, chip, shuffle, fanfare, checker, dice, tada, ohoh, yaniv, protect, caught, glass, doom, burst
         /// A second of Spit's and Speed's countdown, from 0 (3 seconds left).
         case beep(Int)
     }
@@ -96,11 +96,16 @@ final class GameSounds {
             for delay in [0.62, 0.74] {
                 synth.noise(delay, 0.06, volume: 0.4, frequency: 900, q: 3)
             }
-        case .finished:
-            // A player emptied their hand: a soft rising chime.
-            for (i, frequency) in [784.0, 988, 1175].enumerated() {
-                synth.tone(Double(i) * 0.09, frequency, 0.3, volume: 0.1, wave: .triangle)
+        case .tada:
+            // A round won or a highlight: a quick grace note, then a bright chord, "ta-da".
+            synth.tone(0, 784, 0.09, volume: 0.1, wave: .triangle)
+            for frequency in [1047.0, 1319, 1568] {
+                synth.tone(0.1, frequency, 0.6, volume: 0.08, wave: .triangle)
             }
+        case .ohoh:
+            // A round lost or a setback: two falling notes, "oh-oh", the second lower and longer.
+            synth.tone(0, 494, 0.22, volume: 0.12, to: 466)
+            synth.tone(0.27, 392, 0.5, volume: 0.12, to: 330)
         case .yaniv:
             // Yaniv is called: a bright brass chord.
             for frequency in [392.0, 523, 659] {
@@ -108,11 +113,6 @@ final class GameSounds {
             }
             for frequency in [523.0, 659, 784] {
                 synth.tone(0.3, frequency, 0.7, volume: 0.07, wave: .sawtooth)
-            }
-        case .assaf:
-            // The caller is Assaf: a falling "wah-wah-wah-waah".
-            for (i, frequency) in [392.0, 370, 349, 330].enumerated() {
-                synth.tone(Double(i) * 0.3, frequency, i == 3 ? 0.9 : 0.27, volume: 0.1, wave: .sawtooth, to: i == 3 ? 220 : nil)
             }
         case .protect:
             // A player protects their last card: a rising shimmer.
