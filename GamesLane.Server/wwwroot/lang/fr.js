@@ -599,7 +599,7 @@ TRANSLATIONS.fr = {
     "8 cards each, with Plus, Star, Transparent Star, Crown, +3 and +3 Breaker":
         "8 cartes chacun, avec Plus, Étoile, Étoile transparente, Couronne, +3 et Casse +3",
     "Game end": "Fin de la partie",
-    "One game": "Une seule donne",
+    "One game": "Une seule partie",
     "The first player to play all their cards wins": "Le premier à poser toutes ses cartes gagne",
     "Score target": "Score à atteindre",
     "The winner of each hand scores the cards left in the other hands. The first to reach the target wins":

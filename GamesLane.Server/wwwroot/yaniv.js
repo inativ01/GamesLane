@@ -174,7 +174,7 @@ function renderPiles(game, state, view) {
 
 // What the last turn and the round did, for everyone, once (not when the page opens): the cards discarded fly from
 // their player to the open pile, and the card taken from its pile to the player, with the card's sound. When Yaniv is
-// called, everyone gets its banner at once; when the round then shows the caller was Assaf, the red Assaf banner.
+// called, everyone gets its banner at once (the round's result, such as an Assaf, comes with the shared round banners).
 let discarded = { seat: null, at: -Infinity };
 let taken = null;
 

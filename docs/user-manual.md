@@ -95,7 +95,8 @@ Play with other people on GamesLane.
 - <a id="chat"></a>**Chat:** 💬 opens the chat, for everyone in the game. Public games have no chat. New messages show on 💬 and in a short pop-up. In the chat, untick **Chat** to hide it, or **Sound** to turn off all sounds.
 - **Watching:** anyone without a seat watches. Watchers never see the players' hidden cards.
 - **The table:** in most card and tile games, **Hide table** hides the players' table (for example when a shared screen shows it), and **Show table** shows it again.
-- **After a game:** **Play again**, or **Back to the lobby**.
+- **Celebrations:** a short banner marks each round won (and other highlights, such as an Assaf in Yaniv or the vault opening in Poker Heist), with a ta-da for the winners. In a game of two players or two teams, the losing side hears a sad oh-oh. Watchers and TVs see the banners without sounds; in Poker Heist, everyone hears whether the crew succeeded.
+- **After a game:** the results screen shows every player's place, with confetti and a fanfare for the winner, a medal for second and third place, and the final scores. Then **Play again**, or **Back to the lobby**.
 - **Leaving:** the GamesLane name in the top bar takes you back to the main screen and gives up your seats. During a game, you may be asked to confirm or save before leaving. From the lobby or after a game, you leave directly; to save it, use the menu first.
 
 ### If you lose the connection
@@ -109,6 +110,7 @@ Play with other people on GamesLane.
 - In the lobby, the **Game options:** button shows the chosen options. Tap it to change them: anyone in a private game, only the creator in a public game.
 - Each option is a question with its chosen answer: tap the answer to choose another. Under it, a short line explains the answer. An option shows only when it matters for the answers chosen (e.g. Spades' card exchange only with Blind Nil). Options where several choices can be on at once, such as Poker Heist's cards, show how many are on: tap them to open the list.
 - The options apply to the next game. During a game, they are listed at the bottom of the screen.
+- **Game end** (Tic-tac-toe, Wolf and Sheep, Nine Men's Morris and Speed): **One game**, a match to **3**, **5** or **10** wins, or (Tic-tac-toe only) **Endless**. In a match, **Next round** starts the next game, and the score shows each player's wins.
 - With an account, you can save the options as your preferences for that game, and load them back. Games you create start with them.
 
 ## Playing each game
@@ -118,12 +120,13 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 ### Tic-tac-toe
 
 - On your turn, tap an empty square.
-- After each round, the next one starts; the score shows the wins and draws. The game goes on until the players leave.
+- After each round, **Next round** starts the next one; the score shows the wins and draws. The game goes on until the players leave, or, with another **Game end** option, until the chosen number of wins.
 
 ### Wolf and Sheep
 
 - The sheep player moves one of the four sheep diagonally forward; the wolf player moves the wolf diagonally forward or backward. The wolf is selected automatically: tap an empty diagonal square to move it. To move a sheep, tap it, then an empty diagonal square.
 - The wolf wins by reaching the sheep's starting edge. The sheep win by blocking the wolf so it cannot move. The wolf also wins if the sheep have no legal move.
+- In a match (see **Game end**), the players change sides after each game.
 
 ### Mancala
 
@@ -135,6 +138,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - Take turns placing your nine pieces. After all pieces are placed, move one along a line to an adjacent point; with three pieces, you may move to any empty point.
 - Form a line of three to remove an opponent's piece. Tap an empty point to place, or select a piece and tap its destination; after a mill, tap the piece to remove.
 - Leave the opponent with two pieces or no legal move to win. Three repetitions of a position, or 50 consecutive moves without a capture after placement, is a draw.
+- In a match (see **Game end**), the players take turns to move first; drawn games do not count.
 
 ### Backgammon
 
@@ -238,6 +242,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 - Tap **Flip!** to start, and whenever nobody can play: only then can it be tapped, and it flashes. Once you both have tapped it, a big countdown from 3 runs, with a beep each second, and each side pile turns up a card. Until then, your cards show that they cannot be played yet.
 - Tap a card in your hand, then a centre pile; or drag the card onto the pile. Nothing shows which cards can be played or where: a card put where it cannot go goes back to your hand, with a short buzz. If you both go for the same pile at once, the first card to reach the server counts; the other card slides back with the buzz, and **Too slow!** shows by the pile.
 - A TV shows the centre piles and how many cards each player has in their hand and in their draw pile, never the hands themselves.
+- In a match (see **Game end**), each game is dealt anew, and the table shows each player's wins.
 
 ## Installing the app
 
@@ -279,11 +284,11 @@ The rules of each game, with its options, for reference.
 
 ### Tic-tac-toe rules
 
-2 players, X and O, take turns marking a square; three in a row wins the round. X starts the odd rounds, O the even ones.
+2 players, X and O, take turns marking a square; three in a row wins the round. X starts the odd rounds, O the even ones. **Game end:** endless (the default), one round, or the first to 3, 5 or 10 wins; draws do not count.
 
 ### Wolf and Sheep rules
 
-2 players: one controls a wolf, the other four sheep, which move first. On an 8×8 board, pieces move one diagonal square to an empty dark square. The sheep move only forward; the wolf can move either way. No pieces are captured. The wolf wins by reaching the opposite edge; the sheep win by blocking every wolf move.
+2 players: one controls a wolf, the other four sheep, which move first. On an 8×8 board, pieces move one diagonal square to an empty dark square. The sheep move only forward; the wolf can move either way. No pieces are captured. The wolf wins by reaching the opposite edge; the sheep win by blocking every wolf move. **Game end:** one game (the default), or the first to 3, 5 or 10 wins, with the players changing sides after each game.
 
 ### Mancala rules
 
@@ -291,7 +296,7 @@ This is the two-player Kalah variant, with 6 pits and 4 seeds per pit. On a turn
 
 ### Nine Men's Morris rules
 
-Each player has 9 pieces and takes turns. First place pieces on empty points; once all 18 have been placed, move one piece along a line to an adjacent empty point. With 3 pieces left, a player may fly to any empty point. A line of 3 is a mill: remove an opposing piece outside a mill if possible; if every opposing piece is in a mill, remove any one. A player with only 2 pieces or no legal move loses. The game is drawn when the same board position with the same player to move occurs three times, or after 50 consecutive moves without a capture once movement begins.
+Each player has 9 pieces and takes turns. First place pieces on empty points; once all 18 have been placed, move one piece along a line to an adjacent empty point. With 3 pieces left, a player may fly to any empty point. A line of 3 is a mill: remove an opposing piece outside a mill if possible; if every opposing piece is in a mill, remove any one. A player with only 2 pieces or no legal move loses. The game is drawn when the same board position with the same player to move occurs three times, or after 50 consecutive moves without a capture once movement begins. **Game end:** one game (the default), or the first to 3, 5 or 10 wins, with the players taking turns to move first; draws do not count.
 
 ### Backgammon rules
 
@@ -521,5 +526,5 @@ The rules follow [Pagat's descriptions](https://pagat.com/rummy/canasta.html), w
 - **Playing a card:** from your hand, on either centre pile, one rank above or below its top card, whatever the suit; an ace goes on a king or a two (and a king or a two on an ace).
 - **The deal:** each player gets 20 cards, a hidden hand of 5 and a draw pile of 15; the other 12 make two side piles of 6. After each card played, the hand fills up to 5 from the draw pile.
 - **Flip!:** to start, and whenever neither player can play, both call it; after a countdown of 3 seconds, each side pile turns up a card on its centre pile. When they run out, the centre cards under the top ones are shuffled into new side piles.
-- **Winning:** the first to play all 20 cards wins.
+- **Winning:** the first to play all 20 cards wins. **Game end:** one game (the default), or the first to 3, 5 or 10 wins.
 - **A missing player** cannot be skipped: the other waits for them or ends the game.

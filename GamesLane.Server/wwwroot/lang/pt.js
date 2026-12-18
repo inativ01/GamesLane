@@ -600,7 +600,7 @@ TRANSLATIONS.pt = {
     "8 cards each, with Plus, Star, Transparent Star, Crown, +3 and +3 Breaker":
         "8 cartas para cada um, com Mais, Estrela, Estrela transparente, Coroa, +3 e Quebra +3",
     "Game end": "Fim do jogo",
-    "One game": "Uma mão só",
+    "One game": "Uma partida só",
     "The first player to play all their cards wins": "Vence quem descartar todas as cartas primeiro",
     "Score target": "Meta de pontos",
     "The winner of each hand scores the cards left in the other hands. The first to reach the target wins":

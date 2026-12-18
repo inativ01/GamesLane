@@ -81,6 +81,65 @@ public partial class TranslationsTests
     }
 
     [Fact]
+    public void Every_round_banner_and_match_text_is_translated()
+    {
+        var texts = Directory.GetFiles(Path.Combine(Wwwroot, "..", "Sessions"), "*.cs")
+            .SelectMany(file => CelebrationCalls(File.ReadAllText(file)))
+            .SelectMany(call => PlainText().Matches(InterpolatedText().Replace(call, "")).Select(text => text.Groups[1].Value))
+            .Where(text => text.Contains(' '))
+            .Concat(["Game end", "One game", "First to {n} wins", "Endless", "One game, then play again",
+                "Game after game, until a player has won that many", "Game after game, until the players leave",
+                "This round is not finished yet", "The game is over", "The crew wins!", "The alarm went off", "Well played"])
+            .Distinct()
+            .ToArray();
+        Assert.True(texts.Length > 40, $"Only {texts.Length} texts were found.");
+        foreach (var code in Translated)
+        {
+            var translations = Translations(code);
+            foreach (var text in texts)
+            {
+                Assert.True(translations.ContainsKey(text), $"{code}: \"{text}\" is not translated.");
+            }
+        }
+    }
+
+    // The calls to the Celebrations helpers that make round banners, each up to its closing parenthesis.
+    private static IEnumerable<string> CelebrationCalls(string source)
+    {
+        foreach (Match start in CelebrationCall().Matches(source))
+        {
+            var depth = 0;
+            var inText = false;
+            for (var i = start.Index + start.Length - 1; i < source.Length; i++)
+            {
+                var c = source[i];
+                if (c == '"' && source[i - 1] != '\\')
+                {
+                    inText = !inText;
+                }
+                else if (!inText && c == '(')
+                {
+                    depth++;
+                }
+                else if (!inText && c == ')' && --depth == 0)
+                {
+                    yield return source[start.Index..(i + 1)];
+                    break;
+                }
+            }
+        }
+    }
+
+    [GeneratedRegex(@"Celebrations\.(?:Won|WonBy|Cheer|Setback|Quiet|Shared)\(")]
+    private static partial Regex CelebrationCall();
+
+    [GeneratedRegex(@"""((?:[^""\\]|\\.)*)""")]
+    private static partial Regex PlainText();
+
+    [GeneratedRegex(@"\$""(?:[^""\\]|\\.)*""")]
+    private static partial Regex InterpolatedText();
+
+    [Fact]
     public void Translations_use_only_the_varying_parts_of_their_text()
     {
         foreach (var code in Translated)
