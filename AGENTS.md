@@ -30,19 +30,11 @@ How to work on GamesLane. The [README](README.md) describes the project, and the
 
 ## TVs
 
-- "TV" means both TV apps: the Apple TV app (`GamesLane.tvOS`) and the web TV app (`tv.html`, the game pages with `?display=tv`), unless a request names one.
-- Every Apple TV game screen uses the shared top line (`GameHeader`), so all games, including new ones, show the same things there (such as a private game's code and QR code).
-- A TV is an observer: it never shows a player's private cards.
+"TV" means both TV apps: the Apple TV app (`GamesLane.tvOS`) and the web TV app (`tv.html`, the game pages with `?display=tv`), unless a request names one.
 
-## Games and sessions
+## Games
 
-- **Before adding or changing a game, read the [game guidebook](docs/game-guidebook.md)** and follow every rule in the game's scope; for a new game, go through its checklist. The rules below are the most important of them.
-- Public games cannot be joined or watched by code: never show a public game's code or invite QR code.
-- A new game keeps the look and feel of the existing games. Before writing its page, read a similar game's page (such as Final Card, Rummy or Hearts) and reuse its structure and shared styles rather than designing new ones:
-  - on top, the green-felt table with what every player needs (piles as tappable cards with their counts underneath);
-  - the buttons between rounds, then the user's own hand, with the shared look for cards that cannot be played yet;
-  - at the bottom, the collapsible green-felt table with the round, the other players' information and the game options;
-  - the shared floating error message.
+Before adding or changing a game, read the [game guidebook](docs/game-guidebook.md) closely and follow every rule in the game's scope, on the pages and both TVs; for a new game, go through its checklist.
 
 ## Code
 

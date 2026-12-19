@@ -23,7 +23,7 @@ The rules every GamesLane game follows: how it behaves and how it looks, on the 
 - **Each rule** has an ID (such as `PAGE-3`), a scope in brackets (which [kinds of games](#kinds-of-games) it applies to), the rule, and what builds it (the shared function, style or class to use). A rule with known exceptions links to them in the [appendix](#appendix-where-the-games-differ).
 - **A new game** follows every rule in its scope, using the shared parts named, not copies of them. Where a rule cannot fit the game, agree an exception with the owner first and add it to the appendix.
 - **Keeping it current:** when a new shared behavior is agreed, add its rule here in the same change. When a difference in the appendix is fixed, remove it; when one is accepted, mark it as an exception and keep the reason. Give new rules the next free number in their chapter and never reuse a number.
-- [AGENTS.md](../AGENTS.md) repeats the most important of these rules for AI agents; keep the two in step.
+- [AGENTS.md](../AGENTS.md) points here and holds only the rules for the whole project, such as its texts and languages and what "TV" means; this guide builds on them without repeating them.
 
 ## Kinds of games
 
@@ -102,9 +102,9 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 
 ## Texts and languages
 
-- **TEXT-1** [All] Every text users see goes through `t()` on the pages and `Texts` in the Apple TV app, and is translated in every file in `wwwroot/lang/` (`TranslationsTests`). Server messages are English keys translated with `translateServerText`.
-- **TEXT-2** [All] Messages do not end with a full stop, in any language. Several messages in a row are joined with `sentences()`.
-- **TEXT-3** [All] Hebrew is right to left; cards, hands, codes, scores and numbers stay left to right (`direction: ltr` on `.rp-cards`, `.rp-tag.call` and similar).
+- **TEXT-1** [All] The project's [texts and languages](../AGENTS.md#texts-and-languages) rules apply to every game: translations, no full stops, Hebrew right to left. A game's server messages are English keys translated with `translateServerText`, on the pages and the Apple TV alike.
+- **TEXT-2** [All] Several messages in a row are joined with `sentences()`.
+- **TEXT-3** [Card and tile games] In Hebrew, the hand, the calls and the scores stay left to right (`direction: ltr` on `.rp-cards`, `.rp-tag.call` and similar).
 - **TEXT-4** [All] A text about a player says "You" to the user holding that seat alone, and the player's name otherwise (`aboutSeat` in `tricks.js`, a moment's `youText`).
 - **TEXT-5** [All] When the user holds several seats, a status or hand that is about one of them starts with that seat's name ("Ada: Play a card").
 - **TEXT-6** [All] A count is written with its noun and the right form for one ("1 card", "{n} cards"; `cardCountText`).
@@ -139,7 +139,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 
 ## TVs
 
-"TV" means both TV apps: the Apple TV app (`GamesLane.tvOS`) and the web TV app (`tv.html`, the game pages with `?display=tv`). See the developer guide's [Apple TV app](developer-guide.md#apple-tv-app) and [Web TV app](developer-guide.md#web-tv-app-google-tv-lg-samsung).
+"TV" means both TV apps, as in [AGENTS.md](../AGENTS.md#tvs). See the developer guide's [Apple TV app](developer-guide.md#apple-tv-app) and [Web TV app](developer-guide.md#web-tv-app-google-tv-lg-samsung).
 
 - **TV-1** [All] A TV is an observer: it shows only public information, never a player's hand or hidden cards, has no controls and no chat, and keeps the screen on.
 - **TV-2** [All] Both TV apps show every game the same way: the Apple TV screen follows the game's page on a TV (`?display=tv`), part for part, with the same texts (from the same translations), sounds, banners, countdowns and results. A change to a game's TV look is made in both apps in the same pull request. See [D-13](#d-13), [D-14](#d-14) and [D-16](#d-16).
@@ -260,3 +260,23 @@ The rest:
 <a id="d-19"></a>**D-19. Canasta's partnerships have no named seats** (LOBBY-5). With 4 players, partners sit across (seats 1 and 3 against 2 and 4), but the seats are not named, so players cannot choose their partner in the lobby, unlike Spades and Dominoes with teams (North and South against East and West). **Fix:** `CompassSeats` for Canasta with 4 players.
 
 <a id="d-20"></a>**D-20. Rummy's game end is one option** (OPT-8). Its "Game end" offers One round, 50, 100 or 200 points, where Final Card and Yaniv ask "Game end" (One round or Score target) and then "Score target". **Decide:** split it as the others do, or keep one question where the targets are few.
+
+### Recommendation
+
+Work through the appendix in this order, one small pull request each:
+
+1. **Fix what users see differently**, starting with the TVs and the lobby: D-13 (Canasta's banner on the Apple TV), D-9 (the shuffle in Canasta and Rummy), D-19 (Canasta's compass seats), D-11 for Mancala (the `gameEnd` option and its moments) and D-4 (the players' table's default in 5 Dice and Poker Heist).
+2. **One pile helper** (D-7): the count alone under the pile, as most games show it, with "12 cards" in its `title` and `aria-label`, so the felt stays small on a phone and a screen reader still says what it is.
+3. **The decisions**, with these answers:
+   - D-2: put 5 Dice's dice row on the felt; the scorecards keep their light paper look (PAGE-11).
+   - D-8: `trickResult` for every round-based card and tile game, Final Card, Yaniv and Rich Man, Poor Man included.
+   - D-10: in Rich Man, Poor Man, grey the cards that cannot be part of any play now (too low, or too few of that number).
+   - D-11: give Spit the `gameEnd` option too (one game by default), as Speed has.
+   - D-12: **Skip player** for Final Card and Rummy; the games that need every player keep waiting or ending.
+   - D-14: add `die` to the Apple TV's sounds, since both TVs should sound the same (TV-2).
+   - D-15: the soft chime for Backgammon, like the other board games.
+   - D-17: the main screen's order everywhere: fix Canasta's place in `UsualOrder`, and order the help and the manual the same way.
+   - D-18: add hints where the label alone is unclear, such as Yaniv's; leave the score targets and match lengths as they are.
+   - D-20: split Rummy's game end into "Game end" and "Score target", like Final Card and Yaniv.
+4. **Code-only cleanups** (D-5, D-6, and Rummy's Apple TV column in D-16): when the game is next changed, not as work of their own, since users see no difference.
+5. **Keep the exceptions** (D-1, D-3, the TV layouts in D-16, and Dominoes in D-9), and rework Poker Heist onto the shared parts when its page is next reworked.
