@@ -101,8 +101,8 @@ public static class RummyCards
     /// <summary>
     /// Whether <paramref name="cards"/> make a valid set; if so, <paramref name="arranged"/> holds them in order (a run
     /// from its lowest card, each joker in the place it fills; a group by suit, jokers last) and <paramref name="value"/>
-    /// what the cards they stand for count for (an ace is high after a king only when <paramref name="aceHigh"/>). When the cards can be arranged more than one way (e.g. one card and two
-    /// jokers), the one worth most is chosen.
+    /// what the cards they stand for count for (an ace is high after a king only when <paramref name="aceHigh"/>). When
+    /// the cards can be arranged more than one way (e.g. one card and two jokers), the one worth most is chosen.
     /// </summary>
     public static bool TryArrange(IReadOnlyList<RummyCard> cards, RummyValues values, bool aceHigh, out RummyCard[] arranged, out int value)
     {
@@ -119,7 +119,10 @@ public static class RummyCards
         return found;
     }
 
-    /// <summary>Whether <paramref name="cards"/> can be arranged as a run (with a low or, if <paramref name="aceHigh"/>, high ace, and jokers).</summary>
+    /// <summary>
+    /// Whether <paramref name="cards"/> can be arranged as a run (with a low or, if <paramref name="aceHigh"/>, high ace,
+    /// and jokers).
+    /// </summary>
     public static bool IsRun(IReadOnlyList<RummyCard> cards, bool aceHigh) =>
         TryRun(cards, RummyValues.Tile, false).Item1 || (aceHigh && TryRun(cards, RummyValues.Tile, true).Item1);
 

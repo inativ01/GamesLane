@@ -11,8 +11,12 @@ public class SpitGameTests
 
     private static Card C(string text) => Card.Parse(text);
 
+    // The rules of the first version of the game: the first player out chooses a pile, and a stock card can move onto
+    // the same rank.
+    private static readonly SpitSettings Chosen = new(Slap: false, SameRankMoves: true);
+
     // Unshuffled: clubs 2 to A, diamonds, hearts, spades.
-    private static SpitGame Unshuffled() => new(_ => { });
+    private static SpitGame Unshuffled(SpitSettings? settings = null) => new(_ => { }, settings ?? Chosen);
 
     private static void Start(SpitGame game)
     {
@@ -140,26 +144,55 @@ public class SpitGameTests
     }
 
     [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    public void A_game_is_played_to_its_end_and_no_card_is_lost(int seed)
+    [InlineData(1, false, true)]
+    [InlineData(2, false, true)]
+    [InlineData(3, false, false)]
+    [InlineData(4, true, false)]
+    [InlineData(5, true, true)]
+    [InlineData(6, true, true)]
+    public void A_game_is_played_to_its_end_and_no_card_is_lost(int seed, bool slap, bool sameRank)
     {
         var random = new Random(seed);
-        var game = new SpitGame(random.Shuffle);
+        var game = new SpitGame(random.Shuffle, new SpitSettings(slap, sameRank));
         var time = Now;
         for (var step = 0; !game.IsOver && step < 100_000; step++)
         {
             Assert.Equal(52, CardsInPlay(game));
+            if (game.Phase == SpitPhase.Choosing && game.Slap)
+            {
+                var (first, second) = step % 2 == 0 ? (0, 1) : (1, 0);
+                var smaller = game.Centre(0).Count <= game.Centre(1).Count ? 0 : 1;
+                var held = Enumerable.Range(0, 2).Select(p => game.CardCount(p) + game.Centre(p == first ? smaller : 1 - smaller).Count).ToArray();
+                Assert.Null(game.Chooser);
+                Assert.True(game.TryTakePile(first, smaller, time, out var error), error);
+                Assert.Equal(first, game.ClaimedBy(smaller));
+                Assert.False(game.TryTakePile(second, smaller, time, out error));
+                Assert.Equal("That pile is taken", error);
+                Assert.False(game.TryTakePile(first, 1 - smaller, time, out error));
+                Assert.Equal("You have taken a pile", error);
+                if (step % 3 != 0)
+                {
+                    Assert.True(game.TryTakePile(second, 1 - smaller, time.AddSeconds(1), out error), error);
+                }
+
+                Assert.Equal(time + SpitRules.ClaimWindow, game.ClaimEndsAt);
+                Assert.False(game.Update(time + SpitRules.ClaimWindow - TimeSpan.FromMilliseconds(1)));
+                Assert.True(game.Update(time + SpitRules.ClaimWindow));
+                Assert.Equal((smaller, 1 - smaller), (game.LastDeal!.Taken[first], game.LastDeal.Taken[second]));
+                Assert.Equal(held, game.LastDeal.Cards);
+                Assert.Null(game.ClaimEndsAt);
+                continue;
+            }
+
             if (game.Phase == SpitPhase.Choosing)
             {
                 var chooser = game.Chooser!.Value;
                 var smaller = game.Centre(0).Count <= game.Centre(1).Count ? 0 : 1;
                 var (pile, spit) = (game.Centre(smaller).Count, game.SpitCount(chooser));
                 var stock = Enumerable.Range(0, 5).Sum(i => game.Stock(chooser, i).Count);
-                Assert.False(game.TryTakePile(1 - chooser, smaller, out var error));
+                Assert.False(game.TryTakePile(1 - chooser, smaller, time, out var error));
                 Assert.Equal("The other player chooses a pile", error);
-                Assert.True(game.TryTakePile(chooser, smaller, out error), error);
+                Assert.True(game.TryTakePile(chooser, smaller, time, out error), error);
                 Assert.Equal(smaller, game.LastDeal!.Taken[chooser]);
                 Assert.Equal(pile + spit + stock, game.LastDeal.Cards[chooser]);
                 continue;
@@ -240,8 +273,13 @@ public class SpitGameTests
         var session = new SpitSession("ABC123", _ => { });
         session.TryTakeSeat("user:alice", new PlayerProfile("Alice", "🦊"), "conn-a", 0, out _);
         session.TryTakeSeat("user:bob", new PlayerProfile("Bob", "🐼"), "conn-b", 1, out _);
-        Assert.True(session.TryNewGame("user:alice", 0, out var error), error);
-        Assert.Empty(GameOptions.For(GameType.Spit));
+        Assert.True(session.TrySetOptions("user:alice", new Dictionary<string, string>
+        {
+            [SpitOptions.Ending] = "FirstOut",
+            [SpitOptions.SameRank] = "Allowed",
+        }, out var error), error);
+        Assert.True(session.TryNewGame("user:alice", 0, out error), error);
+        Assert.Equal(["Slap", "No"], GameOptions.Defaults(GameType.Spit).Values);
         Assert.Null(session.GetPrivateState("user:bob"));
 
         Assert.False(session.TryCall("user:bob", 0, Now, out error));
@@ -260,5 +298,115 @@ public class SpitGameTests
         Assert.True(session.TryPlay("user:alice", 0, "2♣", 1, out error), error);
         Assert.False(session.TryPlay("user:alice", 0, "JOKER", 1, out error));
         Assert.Equal("Unknown card", error);
+    }
+
+    [Fact]
+    public void Spit_options_default_to_a_slap_and_no_moves_onto_the_same_rank()
+    {
+        var defaults = GameOptions.Defaults(GameType.Spit);
+        Assert.Equal(new SpitSettings(Slap: true, SameRankMoves: false), SpitOptions.SettingsFrom(defaults));
+        Assert.Equal(new SpitSettings(Slap: false, SameRankMoves: true), SpitOptions.SettingsFrom(new Dictionary<string, string>
+        {
+            [SpitOptions.Ending] = "FirstOut",
+            [SpitOptions.SameRank] = "Allowed",
+        }));
+    }
+
+    [Fact]
+    public void A_stock_card_moves_onto_the_same_rank_only_when_the_option_allows_it()
+    {
+        var game = Unshuffled(new SpitSettings(Slap: true, SameRankMoves: false));
+        Start(game);
+        game.TryPlay(0, C("2♣"), 1, out _);
+
+        Assert.False(game.TryMove(0, 3, 1, out var error));
+        Assert.Equal("Move a card to an empty place", error);
+        Assert.False(game.TryMove(0, 1, 3, out error));
+        Assert.Equal("Move a card to an empty place", error);
+        Assert.True(game.TryMove(0, 3, 0, out error), error);
+        Assert.Equal(["A♣"], game.Stock(0, 0).Select(c => c.ToString()));
+    }
+
+    // A deal that ends with player 0 out of stock cards, with no spit cards left: its centre piles are 0 and 1.
+    private static SpitGame OneOutFirst(SpitSettings settings)
+    {
+        var game = new SpitGame(_ => { }, settings);
+        var time = Now;
+        Start(game);
+        var random = new Random(11);
+        for (var step = 0; step < 100_000 && game.Phase != SpitPhase.Choosing; step++)
+        {
+            if (game.Phase == SpitPhase.Playing && Enumerable.Range(0, 2).FirstOrDefault(p => TryAnything(game, p), -1) >= 0)
+            {
+                continue;
+            }
+
+            game.TryCall(0, time, out _);
+            game.TryCall(1, time, out _);
+            time += SpitRules.Countdown;
+            game.Update(time);
+        }
+
+        Assert.Equal(SpitPhase.Choosing, game.Phase);
+        return game;
+    }
+
+    [Fact]
+    public void In_a_slap_the_first_player_to_tap_a_pile_takes_it_and_the_pile_nobody_tapped_goes_to_the_other_player()
+    {
+        var game = OneOutFirst(new SpitSettings(Slap: true, SameRankMoves: true));
+        Assert.Null(game.Chooser);
+        Assert.Null(game.ClaimEndsAt);
+        Assert.False(game.TryTakePile(0, 2, Now, out var error));
+        Assert.Equal("Choose one of the centre piles", error);
+
+        Assert.True(game.TryTakePile(1, 0, Now, out error), error);
+        Assert.Equal((1, null), (game.ClaimedBy(0), game.ClaimedBy(1)));
+        Assert.False(game.TryTakePile(0, 0, Now.AddMilliseconds(5), out error));
+        Assert.Equal("That pile is taken", error);
+        Assert.False(game.Update(Now.AddSeconds(1)));
+        var deal = game.Deal;
+
+        Assert.True(game.Update(Now.AddSeconds(2)));
+        Assert.Equal((deal + 1, 0, 1), (game.Deal, game.LastDeal!.Taken[1], game.LastDeal.Taken[0]));
+        Assert.Equal(SpitPhase.Ready, game.Phase);
+        Assert.False(game.TryTakePile(0, 1, Now, out error));
+        Assert.Equal("There is no pile to choose", error);
+    }
+
+    [Fact]
+    public void In_a_slap_the_players_tapping_different_piles_each_take_theirs()
+    {
+        var game = OneOutFirst(new SpitSettings(Slap: true, SameRankMoves: true));
+        Assert.True(game.TryTakePile(0, 1, Now, out var error), error);
+        Assert.True(game.TryTakePile(1, 0, Now.AddMilliseconds(300), out error), error);
+        Assert.Equal((0, 1), (game.ClaimedBy(1) ?? -1, game.ClaimedBy(0) ?? -1));
+        Assert.Equal(Now.AddSeconds(2), game.ClaimEndsAt);
+        Assert.True(game.Update(Now.AddSeconds(2)));
+        Assert.Equal([1, 0], game.LastDeal!.Taken);
+    }
+
+    [Fact]
+    public void When_the_first_player_out_chooses_only_that_player_takes_a_pile_at_once()
+    {
+        var game = OneOutFirst(new SpitSettings(Slap: false, SameRankMoves: true));
+        var chooser = game.Chooser!.Value;
+        Assert.False(game.TryTakePile(1 - chooser, 0, Now, out var error));
+        Assert.Equal("The other player chooses a pile", error);
+        Assert.True(game.TryTakePile(chooser, 0, Now, out error), error);
+        Assert.Equal((0, 1), (game.LastDeal!.Taken[chooser], game.LastDeal.Taken[1 - chooser]));
+        Assert.Null(game.ClaimEndsAt);
+    }
+
+    [Fact]
+    public void A_slap_session_waits_for_the_seats_that_have_not_tapped_a_pile_and_ends_the_window_on_time()
+    {
+        var session = new SpitSession("ABC123", _ => { });
+        session.TryTakeSeat("user:alice", new PlayerProfile("Alice", "🦊"), "conn-a", 0, out _);
+        session.TryTakeSeat("user:bob", new PlayerProfile("Bob", "🐼"), "conn-b", 1, out _);
+        Assert.True(session.TryNewGame("user:alice", 0, out var error), error);
+        var state = Assert.IsType<SpitState>(session.GetPublicState().Game);
+        Assert.Equal((true, false), (state.Slap, state.SameRankMoves));
+        Assert.Equal([null, null], state.Claims);
     }
 }

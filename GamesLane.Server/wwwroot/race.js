@@ -9,15 +9,18 @@ const rankOf = (card) => RANKS[card.slice(0, -1)] ?? Number(card.slice(0, -1));
 // Whether `card` can go on `top` (short texts such as "10♥").
 const fits = (card, top) => Boolean(top) && [1, 12].includes(Math.abs(rankOf(card) - rankOf(top)));
 
-// "Too slow!" over a centre pile for a moment: the other player's card got there first.
-function tooSlow(rect) {
-    const note = el("div", "spit-too-slow", t("Too slow!"));
+// A short note over a place for a moment (it does not block anything).
+function quickNote(text, rect) {
+    const note = el("div", "spit-too-slow", text);
     note.setAttribute("role", "status");
     note.style.left = `${rect.left + rect.width / 2}px`;
     note.style.top = `${rect.top + rect.height / 2}px`;
     document.body.append(note);
     setTimeout(() => note.remove(), 1200);
 }
+
+// "Too slow!" over a centre pile for a moment: the other player's card got there first.
+const tooSlow = (rect) => quickNote(t("Too slow!"), rect);
 
 // The countdown, once both players have called: a big 3, 2, 1 in the middle of the screen, a rising beep each
 // second, then the call (Spit! or Flip!) with a burst as the cards turn up. It ends early if the cards turn up first.

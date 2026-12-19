@@ -9,7 +9,8 @@ namespace GamesLane.Server.Sessions;
 public interface ISpitSession : IGameSession
 {
     /// <summary>
-    /// During a countdown, when the cards turn up (see <see cref="IGameSession.UpdateTimers"/>); otherwise null.
+    /// During a countdown, when the cards turn up, or after the first tap on a centre pile, when the piles go to their
+    /// players (see <see cref="IGameSession.UpdateTimers"/>); otherwise null.
     /// </summary>
     DateTimeOffset? CountdownEndsAt { get; }
 
@@ -37,7 +38,9 @@ public interface ISpitSession : IGameSession
     bool TryTurnUp(string userKey, int seat, int pile, [NotNullWhen(false)] out string? error);
 
     /// <summary>
-    /// At the end of a deal: <paramref name="seat"/>, the one that chooses, takes centre pile <paramref name="pile"/>.
+    /// At the end of a deal: <paramref name="seat"/>, the one that chooses, takes centre pile <paramref name="pile"/>; or,
+    /// when both players tap a pile, <paramref name="seat"/> taps it at <paramref name="now"/> (refused when the other
+    /// seat has). The countdown of <see cref="CountdownEndsAt"/> then runs until the piles go to their players.
     /// </summary>
-    bool TryTakePile(string userKey, int seat, int pile, [NotNullWhen(false)] out string? error);
+    bool TryTakePile(string userKey, int seat, int pile, DateTimeOffset now, [NotNullWhen(false)] out string? error);
 }

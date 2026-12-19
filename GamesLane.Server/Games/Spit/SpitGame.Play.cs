@@ -33,6 +33,14 @@ public partial class SpitGame
     /// <inheritdoc />
     public bool Update(DateTimeOffset now)
     {
+        if (Phase == SpitPhase.Choosing && now >= ClaimEndsAt)
+        {
+            var taken = new[] { _claims[0], _claims[1] };
+            var left = Enumerable.Range(0, Players).FirstOrDefault(pile => !taken.Contains(pile), -1);
+            Collect([.. taken.Select(pile => pile >= 0 ? pile : left)]);
+            return true;
+        }
+
         if (Phase != SpitPhase.Countdown || now < FlipAt)
         {
             return false;
@@ -98,8 +106,8 @@ public partial class SpitGame
             : from is < 0 or >= SpitRules.StockPiles || to is < 0 or >= SpitRules.StockPiles || from == to || piles[from].Count == 0
                 ? "Choose two of your stock piles"
             : up[from] == 0 ? "Turn the card face up first"
-            : piles[to].Count > 0 && (up[to] == 0 || piles[to][^1].Rank != piles[from][^1].Rank)
-                ? "Move a card to an empty place or onto a card of the same rank"
+            : piles[to].Count > 0 && !(_settings.SameRankMoves && up[to] > 0 && piles[to][^1].Rank == piles[from][^1].Rank)
+                ? (_settings.SameRankMoves ? "Move a card to an empty place or onto a card of the same rank" : "Move a card to an empty place")
             : null;
         if (error is not null)
         {
@@ -142,15 +150,25 @@ public partial class SpitGame
     };
 
     /// <inheritdoc />
-    public bool TryTakePile(int player, int pile, out string? error)
+    public bool TryTakePile(int player, int pile, DateTimeOffset now, out string? error)
     {
         error = Phase != SpitPhase.Choosing ? "There is no pile to choose"
-            : player != Chooser ? "The other player chooses a pile"
+            : !_settings.Slap && player != Chooser ? "The other player chooses a pile"
             : pile is < 0 or >= Players ? "Choose one of the centre piles"
+            : _claims[player] >= 0 ? "You have taken a pile"
+            : _claims.Contains(pile) ? "That pile is taken"
             : null;
         if (error is not null)
         {
             return false;
+        }
+
+        if (_settings.Slap)
+        {
+            _claims[player] = pile;
+            ClaimEndsAt ??= now + SpitRules.ClaimWindow;
+            Actions++;
+            return true;
         }
 
         var taken = new int[Players];

@@ -8,6 +8,8 @@ using GamesLane.Server.Games.Hearts;
 using GamesLane.Server.Games.Spades;
 using GamesLane.Server.Games.Rummy;
 using GamesLane.Server.Games.Canasta;
+using GamesLane.Server.Games.Speed;
+using GamesLane.Server.Games.Spit;
 using GamesLane.Server.Games.Yaniv;
 using GamesLane.Server.Sessions;
 
@@ -103,7 +105,9 @@ public static class GameOptions
         GameType.Rummy => RummyOptions.All,
         GameType.Canasta => CanastaOptions.All,
         GameType.TicTacToe => TicTacToeOptions,
-        GameType.WolfAndSheep or GameType.NineMensMorris or GameType.Speed => MatchGameOptions,
+        GameType.Speed => SpeedOptions.All,
+        GameType.Spit => SpitOptions.All,
+        GameType.WolfAndSheep or GameType.NineMensMorris => MatchGameOptions,
         _ => [],
     };
 

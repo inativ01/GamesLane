@@ -2343,7 +2343,8 @@ function showScores(state, view, facts, players) {
 // The facts of a two-player match played game after game (Match on the server), for showScores: the round (game.round,
 // called by `roundText`) unless the match is one game, and the wins that win it (game.target), if any.
 function matchFacts(game, roundText = "Game {n}") {
-    return [game.target === 1 ? null : t(roundText, { n: game.round }), game.target > 1 ? t("First to {n} wins", { n: game.target }) : null];
+    return [game.target === 1 ? null : t(roundText, { n: game.round }),
+        game.target > 1 ? t(game.byPoints ? "First to {n} points" : "First to {n} wins", { n: game.target }) : null];
 }
 
 // When the players' names do not fit in full (the chips in a line take more than one line, or, in chips stacked as on a
@@ -3178,9 +3179,12 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         const inputs = (option) => [...item(option).querySelectorAll("input")];
         // An option's default, which may depend on the value of another option (e.g. each style's own timer).
         const defaultOf = (option, values) => option.defaultBy?.values[values[option.defaultBy.key]] ?? option.default;
-        const chosen = () => Object.fromEntries(state.optionList.map((option) => [option.key, option.kind === "Set"
-            ? inputs(option).filter((i) => !i.checked).map((i) => i.value).join(",")
-            : item(option).querySelector("select").value || option.default]));
+        const chosen = () => state.optionList.reduce((values, option) => ({
+            ...values,
+            [option.key]: option.kind === "Set"
+                ? inputs(option).filter((i) => !i.checked).map((i) => i.value).join(",")
+                : item(option).querySelector("select").value || defaultOf(option, values),
+        }), {});
         // Shows only the options that apply to the current choices, each chosen answer's hint and each set's count.
         const update = () => {
             const values = chosen();

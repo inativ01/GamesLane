@@ -466,6 +466,24 @@ public class RummyGameTests
         Assert.True(freeSplit.TryEndTurn(1, out error), error);
     }
 
+    [Fact]
+    public void The_timer_keeps_only_a_play_that_follows_the_joker_and_new_set_rules()
+    {
+        var joker = TableWithJoker(new RummyRules(Opening: 0), "7H 7S 7C JOKER", "5C 6C");
+        Play(joker, 1, "JOKER 5C 6C");
+        joker.TimeOut();
+        Assert.Equal(new RummyAction(1, RummyActionKind.TimedOut, Drawn: 1), joker.LastAction);
+        Assert.Contains(C("JOKER"), joker.Table[0]);
+        Assert.Equal(15, joker.Hand(1).Count);
+
+        var classic = Game(Classic, "3C 4C 5C 7D 8D 9D 2S", "2D");
+        Assert.True(classic.TryDraw(0, false, out var error), error);
+        Play(classic, 0, "3C 4C 5C", "7D 8D 9D");
+        classic.TimeOut();
+        AssertTable(classic, "3C 4C 5C");
+        Assert.Equal((RummyActionKind.TimedOut, 3), (classic.LastAction!.Kind, classic.LastAction.Cards));
+    }
+
     private const string JokerSetError = "A set with a joker keeps its cards: add to it, or swap the joker for the card it stands for";
 
     // Player 0 has laid the set with the joker on the table, and player 1 is to play with the given cards.

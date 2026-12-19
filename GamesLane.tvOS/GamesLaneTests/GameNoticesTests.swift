@@ -151,6 +151,7 @@ final class GameNoticesTests: XCTestCase {
         var value: [String: Any] = [
             "phase": "Ready", "deal": 1, "piles": [], "onePile": NSNull(), "players": [], "stuck": false,
             "countdowns": 0, "lastPlay": NSNull(), "actions": 0, "chooser": NSNull(), "lastDeal": NSNull(), "winner": NSNull(), "shuffles": 1,
+            "slap": true, "firstOut": NSNull(), "claims": [NSNull(), NSNull()],
         ]
         let state = try TestSession.state("Spit", value)
         _ = notices.notice(try TestSession.game("Spit", value), state, .english)
@@ -167,6 +168,7 @@ final class GameNoticesTests: XCTestCase {
         var value: [String: Any] = [
             "phase": "Ready", "piles": [], "sidePiles": [6, 6], "players": [], "stuck": false, "countdowns": 0,
             "flipAt": NSNull(), "lastPlay": NSNull(), "actions": 0, "winner": NSNull(), "shuffles": 1, "round": 1, "wins": [0, 0], "target": 1,
+            "byPoints": false, "gained": 0,
         ]
         let state = try TestSession.state("Speed", value)
         _ = notices.notice(try TestSession.game("Speed", value), state, .english)

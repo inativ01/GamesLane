@@ -9,9 +9,9 @@ public record RummyDraft(List<List<RummyCard>> Table, List<RummyCard> Hand);
 /// Rummy rules for one game (see <see cref="IRummyGame"/>). <c>shuffle</c> shuffles the cards before each deal, which
 /// gives player 0 the first cards, player 1 the next, and so on; in Classic, the next card starts the discard pile; the
 /// rest is the deck, drawn from the start (for tests). When the deck runs out in Classic, the discard pile but its top
-/// card becomes a new deck, turned over or shuffled (see <see cref="RummyRules.ShuffleDiscards"/>). Player 0 starts the first round, the next player each round after. The table keeps
-/// its sets in the order they were made; a valid set is kept in order (see <see cref="RummyCards.TryArrange"/>), a new
-/// card goes at the end of an unfinished one.
+/// card becomes a new deck, turned over or shuffled (see <see cref="RummyRules.ShuffleDiscards"/>). Player 0 starts the
+/// first round, the next player each round after. The table keeps its sets in the order they were made; a valid set is
+/// kept in order (see <see cref="RummyCards.TryArrange"/>), a new card goes at the end of an unfinished one.
 /// </summary>
 public partial class RummyGame : IRummyGame
 {

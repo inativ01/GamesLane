@@ -5,14 +5,16 @@ namespace GamesLane.Server.Games.Speed;
 
 /// <summary>
 /// Speed rules for one game. <c>shuffle</c> shuffles the 52 cards before the deal, and the new side piles (for tests).
-/// Each player gets 20 cards (player 0 the first 20), of which the first 5 are the hand and the rest the draw pile, drawn
-/// from its end; the last 12 cards make the two side piles of 6, turned up from their ends onto the centre piles. The
-/// hand is filled up to 5 from the draw pile after every card played.
+/// Each player gets <see cref="SpeedSettings.PlayerCards"/> cards (player 0 the first ones), of which the first 5 are the
+/// hand and the rest the draw pile, drawn from its end; the cards left make the two side piles, turned up from their ends
+/// onto the centre piles. A player draws a card by hand, or the hand is filled up to 5 from the draw pile after every card
+/// played (see <see cref="SpeedSettings.DrawByHand"/>).
 /// </summary>
 public class SpeedGame : ISpeedGame
 {
     private const int Players = SpeedRules.Players;
 
+    private readonly SpeedSettings _settings;
     private Action<Card[]> _shuffle;
     private readonly List<Card>[] _centre = [[], []];
     private readonly bool[] _called = new bool[Players];
@@ -23,8 +25,9 @@ public class SpeedGame : ISpeedGame
     /// <summary>
     /// Deals the cards.
     /// </summary>
-    public SpeedGame(Action<Card[]>? shuffle = null)
+    public SpeedGame(Action<Card[]>? shuffle = null, SpeedSettings? settings = null)
     {
+        _settings = settings ?? new SpeedSettings();
         _shuffle = shuffle ?? Random.Shared.Shuffle;
         var deck = new[] { Suit.Clubs, Suit.Diamonds, Suit.Hearts, Suit.Spades }
             .SelectMany(suit => Enumerable.Range(Card.Two, Card.Ace - Card.Two + 1).Select(rank => new Card(rank, suit)))
@@ -33,13 +36,13 @@ public class SpeedGame : ISpeedGame
         Shuffles++;
         for (var p = 0; p < Players; p++)
         {
-            var cards = deck.AsSpan(p * SpeedRules.PlayerCards, SpeedRules.PlayerCards);
+            var cards = deck.AsSpan(p * _settings.PlayerCards, _settings.PlayerCards);
             _hands[p].AddRange(cards[..SpeedRules.HandSize]);
             _draw[p].AddRange(cards[SpeedRules.HandSize..]);
         }
 
-        _side[0].AddRange(deck[(Players * SpeedRules.PlayerCards)..^SpeedRules.SidePile]);
-        _side[1].AddRange(deck[^SpeedRules.SidePile..]);
+        _side[0].AddRange(deck[(Players * _settings.PlayerCards)..^_settings.SidePile]);
+        _side[1].AddRange(deck[^_settings.SidePile..]);
     }
 
     /// <summary>
@@ -72,7 +75,13 @@ public class SpeedGame : ISpeedGame
     public bool IsOver => Phase == SpeedPhase.Over;
 
     /// <inheritdoc />
-    public bool IsStuck => Phase == SpeedPhase.Playing && !CanPlay(0) && !CanPlay(1);
+    public bool DrawByHand => _settings.DrawByHand;
+
+    /// <inheritdoc />
+    public int Points => Winner is { } winner ? CardCount(1 - winner) : 0;
+
+    /// <inheritdoc />
+    public bool IsStuck => Phase == SpeedPhase.Playing && !CanPlay(0) && !CanPlay(1) && !CanDraw(0) && !CanDraw(1);
 
     /// <inheritdoc />
     public IReadOnlyList<Card> Centre(int pile) => _centre[pile];
@@ -98,6 +107,10 @@ public class SpeedGame : ISpeedGame
         && _hands[player].Any(card => _centre.Any(c => c.Count > 0 && SpitCards.Fits(card, c[^1])));
 
     /// <inheritdoc />
+    public bool CanDraw(int player) =>
+        Phase == SpeedPhase.Playing && _settings.DrawByHand && _hands[player].Count < SpeedRules.HandSize && _draw[player].Count > 0;
+
+    /// <inheritdoc />
     public bool TryCall(int player, DateTimeOffset now, out string? error)
     {
         error = Phase switch
@@ -105,7 +118,7 @@ public class SpeedGame : ISpeedGame
             SpeedPhase.Countdown => "The cards are about to turn up",
             SpeedPhase.Over => "The game is over",
             _ when _called[player] => "Waiting for the other player",
-            SpeedPhase.Playing when !IsStuck => "A card can still be played",
+            SpeedPhase.Playing when !IsStuck => CanPlay(0) || CanPlay(1) ? "A card can still be played" : "A card can still be drawn",
             _ => null,
         };
         if (error is not null)
@@ -165,7 +178,7 @@ public class SpeedGame : ISpeedGame
         }
 
         _hands[player].Remove(card);
-        while (_hands[player].Count < SpeedRules.HandSize && _draw[player].Count > 0)
+        while (!_settings.DrawByHand && _hands[player].Count < SpeedRules.HandSize && _draw[player].Count > 0)
         {
             MoveTop(_draw[player], _hands[player]);
         }
@@ -178,6 +191,29 @@ public class SpeedGame : ISpeedGame
             (Phase, Winner) = (SpeedPhase.Over, player);
         }
 
+        return true;
+    }
+
+    /// <inheritdoc />
+    public bool TryDraw(int player, out string? error)
+    {
+        error = Phase switch
+        {
+            SpeedPhase.Ready => "Call Flip to start",
+            SpeedPhase.Countdown => "Wait for the cards to turn up",
+            SpeedPhase.Over => "The game is over",
+            _ when !_settings.DrawByHand => "Cards are drawn for you",
+            _ when _hands[player].Count >= SpeedRules.HandSize => "Your hand is full",
+            _ when _draw[player].Count == 0 => "Your draw pile is empty",
+            _ => null,
+        };
+        if (error is not null)
+        {
+            return false;
+        }
+
+        MoveTop(_draw[player], _hands[player]);
+        Actions++;
         return true;
     }
 

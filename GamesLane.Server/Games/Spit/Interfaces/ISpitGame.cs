@@ -30,8 +30,29 @@ public interface ISpitGame
     /// <summary>The last card played, or null.</summary>
     SpitPlay? LastPlay { get; }
 
-    /// <summary>The player who chooses a centre pile, while <see cref="SpitPhase.Choosing"/>.</summary>
+    /// <summary>The player who chooses a centre pile, while <see cref="SpitPhase.Choosing"/> (not in a <see cref="Slap"/>).</summary>
     int? Chooser { get; }
+
+    /// <summary>
+    /// Whether the end of a deal is a slap: both players tap a centre pile, the first to tap one takes it and the other
+    /// player takes the other. Otherwise the <see cref="Chooser"/> takes one.
+    /// </summary>
+    bool Slap { get; }
+
+    /// <summary>Whether a stock card may move onto a face-up card of the same rank (a move to an empty place is always allowed).</summary>
+    bool SameRankMoves { get; }
+
+    /// <summary>The player who played all their stock cards first, while <see cref="SpitPhase.Choosing"/> (null when the play was blocked).</summary>
+    int? FirstOut { get; }
+
+    /// <summary>In a <see cref="Slap"/>, from the first tap, when the piles go to their players (see <see cref="Update"/>); otherwise null.</summary>
+    DateTimeOffset? ClaimEndsAt { get; }
+
+    /// <summary>In a <see cref="Slap"/>, whether <paramref name="player"/> has tapped a centre pile.</summary>
+    bool HasTaken(int player);
+
+    /// <summary>In a <see cref="Slap"/>, the player who has tapped centre pile <paramref name="pile"/>, or null.</summary>
+    int? ClaimedBy(int pile);
 
     /// <summary>In a deal with one centre pile (a player had no spit cards), that pile; otherwise null.</summary>
     int? OnePile { get; }
@@ -79,7 +100,11 @@ public interface ISpitGame
     /// </summary>
     bool TryCall(int player, DateTimeOffset now, out string? error);
 
-    /// <summary>Turns up the cards once the countdown is over at <paramref name="now"/>. Returns true if it did.</summary>
+    /// <summary>
+    /// Turns up the cards once the countdown is over at <paramref name="now"/>, or in a <see cref="Slap"/> gives the piles to
+    /// their players once <see cref="ClaimEndsAt"/> has passed (the pile nobody tapped goes to the player who tapped none).
+    /// Returns true if it did.
+    /// </summary>
     bool Update(DateTimeOffset now);
 
     /// <summary>
@@ -100,6 +125,9 @@ public interface ISpitGame
     /// </summary>
     bool TryTurnUp(int player, int pile, out string? error);
 
-    /// <summary>The <see cref="Chooser"/> takes centre pile <paramref name="pile"/>; the other player takes the other.</summary>
-    bool TryTakePile(int player, int pile, out string? error);
+    /// <summary>
+    /// The <see cref="Chooser"/> takes centre pile <paramref name="pile"/>, and the other player takes the other. In a
+    /// <see cref="Slap"/>, either player taps a pile at <paramref name="now"/>: refused when the other player has tapped it.
+    /// </summary>
+    bool TryTakePile(int player, int pile, DateTimeOffset now, out string? error);
 }
