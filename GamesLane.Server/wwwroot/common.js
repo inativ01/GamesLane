@@ -2862,9 +2862,11 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         const signUpCard = showSignUpCard ? el("section", "signup-card",
             el("h3", "signup-card-title", t("Make GamesLane yours")),
             el("ul", "signup-card-benefits",
-                el("li", null, t("Play each game your way: your game options are saved")),
-                el("li", null, t("Your favorite games first, and your profile on every device")),
-                el("li", null, t("Save games to finish later, and watch them on a TV"))),
+                el("li", null, t("Keep your game options")),
+                el("li", null, t("Show favorite games first")),
+                el("li", null, t("Save games to finish later")),
+                el("li", null, t("Watch your games on a TV")),
+                el("li", null, t("Use one profile on every device"))),
             el("div", "actions signup-card-actions",
                 button("Create a free account", "small", () => {
                     sessionStorage.setItem(COLLAPSED_RESULT_KEY, key);
