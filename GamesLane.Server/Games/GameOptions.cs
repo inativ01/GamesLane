@@ -43,6 +43,13 @@ public enum GameOptionKind
 public record GameOptionCondition(string Key, params IReadOnlyList<string> Values);
 
 /// <summary>
+/// Makes an option's default depend on another option: the default is <see cref="Values"/> of the value that option
+/// <see cref="Key"/> has (e.g. a style's own timer), or the option's own <see cref="GameOption.Default"/> for any other
+/// value. The other option must come first.
+/// </summary>
+public record GameOptionDefaultBy(string Key, IReadOnlyDictionary<string, string> Values);
+
+/// <summary>
 /// A rule variant players choose before a game starts. A <see cref="GameOptionKind.Choice"/> option is one of
 /// <see cref="Choices"/>; a <see cref="GameOptionKind.Set"/> option lists the choices turned off. <see cref="Default"/>
 /// applies unless chosen.
@@ -53,7 +60,13 @@ public record GameOption(
     IReadOnlyList<GameOptionChoice> Choices,
     string Default,
     GameOptionKind Kind = GameOptionKind.Choice,
-    GameOptionCondition? ShownWhen = null);
+    GameOptionCondition? ShownWhen = null,
+    GameOptionDefaultBy? DefaultBy = null)
+{
+    /// <summary>The value that applies unless chosen, given the other options' <paramref name="values"/>.</summary>
+    public string DefaultFor(IReadOnlyDictionary<string, string> values) =>
+        DefaultBy is { } by && values.TryGetValue(by.Key, out var other) && by.Values.TryGetValue(other, out var value) ? value : Default;
+}
 
 /// <summary>
 /// The options each game offers, and checking chosen values against them. Chosen values are a map from option key to
@@ -112,7 +125,11 @@ public static class GameOptions
     /// otherwise its default. Unknown keys are dropped. Used for saved preferences, which may predate option changes.
     /// </summary>
     public static IReadOnlyDictionary<string, string> Normalize(GameType type, IReadOnlyDictionary<string, string>? values) =>
-        For(type).ToDictionary(option => option.Key, option => NormalizeValue(option, values?.GetValueOrDefault(option.Key)));
+        For(type).Aggregate(new Dictionary<string, string>(), (kept, option) =>
+        {
+            kept[option.Key] = NormalizeValue(option, values?.GetValueOrDefault(option.Key), option.DefaultFor(kept));
+            return kept;
+        });
 
     /// <summary>
     /// Checks values chosen by a player: every key must be an option of <paramref name="type"/> and every value one of
@@ -159,19 +176,20 @@ public static class GameOptions
     }
 
     /// <summary>
-    /// The value to keep: a valid value as is (set values in the order of the choices), otherwise the default. For a set
-    /// option, choices that no longer exist are dropped and the rest are kept.
+    /// The value to keep: a valid value as is (set values in the order of the choices), otherwise the default
+    /// (<paramref name="fallback"/>, which may follow another option). For a set option, choices that no longer exist
+    /// are dropped and the rest are kept.
     /// </summary>
-    private static string NormalizeValue(GameOption option, string? value)
+    private static string NormalizeValue(GameOption option, string? value, string fallback)
     {
         if (value is null)
         {
-            return option.Default;
+            return fallback;
         }
 
         if (option.Kind == GameOptionKind.Choice)
         {
-            return IsValid(option, value) ? value : option.Default;
+            return IsValid(option, value) ? value : fallback;
         }
 
         var off = TurnedOff(value);

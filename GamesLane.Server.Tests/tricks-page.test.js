@@ -87,3 +87,10 @@ test("options: each option is a question with a list of its answers, and a set o
     assert.match(dialog, /el\("details", "option option-set"/);
     assert.doesNotMatch(dialog, /"radio"/);
 });
+
+test("options: an option whose default follows another option takes the new default when that option changes, unless the user changed it", () => {
+    const dialog = read("common.js").split("function openOptionsDialog(")[1].split("function lobbyStatus(")[0];
+    assert.match(dialog, /option\.defaultBy\?\.values\[values\[option\.defaultBy\.key\]\] \?\? option\.default/);
+    assert.match(dialog, /shown\[option\.key\] === defaultOf\(option, shown\)/);
+    assert.match(dialog, /item\(option\)\.querySelector\("select"\)\.value = defaultOf\(option, now\)/);
+});

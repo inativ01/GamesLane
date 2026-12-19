@@ -139,11 +139,11 @@ public static class DominoesOptions
             Spinner,
             "Spinner",
             [
-                new GameOptionChoice("Default", "Style default"),
                 new GameOptionChoice("Yes", "Yes"),
                 new GameOptionChoice("No", "No"),
             ],
-            "Default"),
+            "No",
+            DefaultBy: new GameOptionDefaultBy(Style, new Dictionary<string, string> { [nameof(DominoesStyle.AllFives)] = "Yes" })),
         new GameOption(
             Teams,
             "Teams",

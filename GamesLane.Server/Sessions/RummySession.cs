@@ -283,7 +283,7 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
             SeatOf(game.Turn),
             playing && game.HasDrawn,
             playing ? game.TookDiscard?.ToString() : null,
-            [.. game.Table.Select(set => new RummySetState(Text(set), RummyCards.TryArrange(set, game.Rules.Values, out _, out _)))],
+            [.. game.Table.Select(set => new RummySetState(Text(set), RummyCards.TryArrange(set, game.Rules.Values, game.Rules.AceHigh, out _, out _)))],
             playing && game.HasChanges,
             playing && game.CanUndo,
             Text(game.Played),

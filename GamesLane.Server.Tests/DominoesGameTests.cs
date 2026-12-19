@@ -45,7 +45,8 @@ public class DominoesGameTests
     {
         var defaults = GameOptions.Defaults(GameType.Dominoes);
         Assert.False(DominoesOptions.RulesFrom(defaults).HasSpinner);
-        var options = new Dictionary<string, string>(defaults) { [DominoesOptions.Style] = "AllFives" };
+        var options = new Dictionary<string, string>(GameOptions.Normalize(GameType.Dominoes, new Dictionary<string, string> { [DominoesOptions.Style] = "AllFives" }));
+        Assert.Equal("Yes", options[DominoesOptions.Spinner]);
         Assert.True(DominoesOptions.RulesFrom(options).HasSpinner);
         options[DominoesOptions.Spinner] = "No";
         Assert.False(DominoesOptions.RulesFrom(options).HasSpinner);

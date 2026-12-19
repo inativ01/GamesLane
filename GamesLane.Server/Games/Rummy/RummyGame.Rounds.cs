@@ -63,8 +63,8 @@ public partial class RummyGame
     }
 
     /// <summary>
-    /// Classic: when the deck is empty, the discard pile but its top card is shuffled into a new deck. Returns whether the
-    /// deck has a card to draw.
+    /// Classic: when the deck is empty, the discard pile but its top card becomes a new deck, in the same order (the oldest
+    /// card first) or shuffled. Returns whether the deck has a card to draw.
     /// </summary>
     private bool RefillDeck()
     {
@@ -72,7 +72,11 @@ public partial class RummyGame
         {
             var cards = _discards.Take(_discards.Count - 1).ToArray();
             _discards.RemoveRange(0, cards.Length);
-            _shuffle(cards);
+            if (Rules.ShuffleDiscards)
+            {
+                _shuffle(cards);
+            }
+
             _deck.AddRange(cards);
         }
 
@@ -106,7 +110,7 @@ public partial class RummyGame
         _table.RemoveAll(set => set.Count == 0);
         for (var i = 0; i < _table.Count; i++)
         {
-            if (RummyCards.TryArrange(_table[i], Rules.Values, out var arranged, out _))
+            if (RummyCards.TryArrange(_table[i], Rules.Values, Rules.AceHigh, out var arranged, out _))
             {
                 _table[i] = [.. arranged];
             }
