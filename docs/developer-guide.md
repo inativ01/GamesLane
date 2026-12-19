@@ -1,6 +1,6 @@
 # GamesLane developer guide
 
-How GamesLane is built, and how to work on it. For what users see and the game rules, see the [user manual](user-manual.md).
+How GamesLane is built, and how to work on it. For what users see and the game rules, see the [user manual](user-manual.md); for the behavior and look every game shares, see the [game guidebook](game-guidebook.md).
 
 - [Technology](#technology)
 - [Architecture](#architecture)
@@ -225,6 +225,8 @@ An **absent** seat is Reconnecting, Away or Vacant. In the code:
 - **Saved sessions** (`Sessions/SessionSnapshot.cs`): a session is saved as JSON holding every field of the session and of what it holds (seats, options, the game with its cards, checkers or chips), public or private, except open connections (marked `[NotSaved]`) and the games' dice, shuffles and random draws, which a session gives back to its game after loading (`OnRestored`). Cards are saved as text such as `"10♥"`. `Version` is a fingerprint of all those fields' names and types: after a change to the fields of a game or session, saves made by the old code are no longer loaded (that session's code then says "not found"). A new field therefore needs no other work, but changing fields ends the saved games of that type.
 
 ## Adding a game
+
+Read the [game guidebook](game-guidebook.md) first: the rules every game follows, in behavior and look, on the pages and both TVs, and its checklist for a new game. These steps list the files to add.
 
 1. **Rules:** `Games/<Game>/` with the game class and its interface in `Games/<Game>/Interfaces/`. Add unit tests in `GamesLane.Server.Tests/`. A trick-taking game for 4 players derives from `TrickTakingGame` (`Games/Tricks/`), which plays the tricks; the game adds what comes before them (e.g. passing or bidding, then `StartPlay(leader)`), its trump suit, its own limits on the cards that can be played (`RuleError`), and the scoring once the 13 tricks are played (`OnHandPlayed`).
 2. **Session:** a value in the `GameType` enum (`Sessions/GameSession.cs`); a session class deriving from `GameSession` in `Sessions/`, with its interface (the game's `Try…` actions) in `Sessions/Interfaces/`. A trick-taking game's session derives from `TrickTakingSession<TGame>`, which plays cards (`ITrickTakingSession.TryPlayCard`, the hub's `PlayTrickCard`) and deals the next hand (`NextRound`); its page loads `tricks.js` after `common.js`.
@@ -745,7 +747,7 @@ Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv
 6. **Texts:** the TV's own texts in the user's language (otherwise the TV's), from the translations the page loads, the same as the Apple TV app's.
 7. **Screen:** kept on, through the Android app's `keepAwake` or the browser's Screen Wake Lock.
 
-**A game page on a TV** (`?display=tv`, `tvDisplay` in `common.js`): the page logs in with the TV token, enters the session as an observer and uses the requested language. TV mode removes player controls, chat and help, and uses `setUpTvInvite` for private-game invites; public-game codes remain hidden. In the lobby the page has no session bar (`html.tv-lobby`): `setUpTvLobby` builds the lobby from the game's picture and name, the players' panel and the invite panel, as the Apple TV app's lobby does. Canasta, Mancala, Poker Heist and Speed have layouts of their own; every other game is two panels of felt as tall as the screen (`setUpTvPanels` in `common.js`; `setUpTvScorePanels` for a game with score chips, `setUpTvPillPanel` for Final Card, Spit and Yaniv): the players, a bubble each, beside the game. The bubbles' font size is the largest at which they fit their panel, and what the game's panel cannot hold is zoomed out. A new game's screen uses these panels on both TV apps. A TV cannot scroll, so `fitToTvScreen` zooms the game (`main`) out until all of it fits the screen. Game-specific fitters adapt the layout to the TV. Sound is always on, and audio is set up on remote key presses. TV views do not count visits or request notifications or app screen settings.
+**A game page on a TV** (`?display=tv`, `tvDisplay` in `common.js`): the page logs in with the TV token, enters the session as an observer and uses the requested language. TV mode removes player controls, chat and help, and uses `setUpTvInvite` for private-game invites; public-game codes remain hidden. In the lobby the page has no session bar (`html.tv-lobby`): `setUpTvLobby` builds the lobby from the game's picture and name, the players' panel and the invite panel, as the Apple TV app's lobby does. Canasta, Mancala, Poker Heist and Speed have layouts of their own; every other game is two panels of felt as tall as the screen (`setUpTvPanels` in `common.js`; `setUpTvScorePanels` for a game with score chips, `setUpTvPillPanel` for Final Card, Spit and Yaniv): the players, a bubble each, beside the game. The bubbles' font size is the largest at which they fit their panel, and what the game's panel cannot hold is zoomed out. A TV cannot scroll, so `fitToTvScreen` zooms the game (`main`) out until all of it fits the screen. Game-specific fitters adapt the layout to the TV. Sound is always on, and audio is set up on remote key presses. TV views do not count visits or request notifications or app screen settings.
 
 **Platforms** (each a thin wrapper that opens `/tv.html` on the production site):
 - **Google TV / Android TV:** the Android app (see [Android app](#android-app)), in the same Play listing.
@@ -798,7 +800,7 @@ Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv
 - Ask before adding or upgrading packages.
 - Interfaces go in an `Interfaces/` subfolder of each folder, in the parent folder's namespace.
 - Never put secrets in the repo, chat or commands; they live only in Render's Environment tab (or `dotnet user-secrets` locally).
-- Keep the documentation current: user-visible behaviour and game rules in the [user manual](user-manual.md), design, APIs and setup in this guide, and only the overview in the [README](../README.md). This guide describes the project as it is now, not its history or changes.
+- Keep the documentation current: user-visible behaviour and game rules in the [user manual](user-manual.md), design, APIs and setup in this guide, the rules shared by all games in the [game guidebook](game-guidebook.md), and only the overview in the [README](../README.md). This guide describes the project as it is now, not its history or changes.
 
 ## Known limitations
 - Sessions are kept in memory by one server, and saved in the database; running more than one server instance would need a shared store (no scale-out).
