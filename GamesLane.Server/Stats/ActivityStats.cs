@@ -18,7 +18,8 @@ public record NamedCount(string Name, int Count);
 
 /// <summary>
 /// The admin page's activity report: the days covered (oldest first), the visits on each, each game's activity (in the
-/// usual order of the games), and the visits by return bucket (in order), source and language (most first).
+/// usual order of the games), the visits by return bucket (in order), source and language (most first), and the sign-up
+/// card's steps (in order).
 /// </summary>
 public record ActivityReport(
     IReadOnlyList<DateOnly> Days,
@@ -26,7 +27,8 @@ public record ActivityReport(
     IReadOnlyList<ActivityGameRow> Games,
     IReadOnlyList<NamedCount> Returning,
     IReadOnlyList<NamedCount> Sources,
-    IReadOnlyList<NamedCount> Languages);
+    IReadOnlyList<NamedCount> Languages,
+    IReadOnlyList<NamedCount> SignUpCard);
 
 /// <summary>
 /// Reports on the activity counts.
@@ -60,11 +62,16 @@ public static class ActivityStats
                 Sum(ActivityEvent.FinishGame, type),
                 Sum(ActivityEvent.OpenInvite, type),
                 Sum(ActivityEvent.JoinGame, type, ActivityCounter.Private)))],
-            [.. VisitRules.ReturnBuckets.Select(bucket => new NamedCount(bucket,
-                kept.Where(c => c.Event == nameof(ActivityEvent.VisitReturn) && c.Detail == bucket).Sum(c => c.Count)))],
+            InOrder(kept, ActivityEvent.VisitReturn, VisitRules.ReturnBuckets),
             Ranked(kept, ActivityEvent.VisitSource),
-            Ranked(kept, ActivityEvent.VisitLanguage));
+            Ranked(kept, ActivityEvent.VisitLanguage),
+            InOrder(kept, ActivityEvent.SignUpCard, VisitRules.SignUpCardSteps));
     }
+
+    // The totals of an activity's details, in the order given; other details are left out.
+    private static IReadOnlyList<NamedCount> InOrder(IEnumerable<ActivityCount> counts, ActivityEvent activity, IReadOnlyList<string> details) =>
+        [.. details.Select(detail => new NamedCount(detail,
+            counts.Where(c => c.Event == activity.ToString() && c.Detail == detail).Sum(c => c.Count)))];
 
     // The details of an activity with their totals, most first; ties in alphabetical order.
     private static IReadOnlyList<NamedCount> Ranked(IEnumerable<ActivityCount> counts, ActivityEvent activity) =>

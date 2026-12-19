@@ -564,6 +564,11 @@ public class GameSessionStoreTests
             C(today, ActivityEvent.FinishGame, "Yaniv", "", 2),
             C(today, ActivityEvent.OpenInvite, "Yaniv", "", 4),
             C(today, ActivityEvent.OpenGame, "Chess", "", 7),
+            C(today, ActivityEvent.SignUpCard, "", VisitRules.Shown, 6),
+            C(today.AddDays(-1), ActivityEvent.SignUpCard, "", VisitRules.Shown, 4),
+            C(today, ActivityEvent.SignUpCard, "", VisitRules.Tapped, 2),
+            C(today, ActivityEvent.SignUpCard, "", "Unknown", 5),
+            C(today.AddDays(-5), ActivityEvent.SignUpCard, "", VisitRules.SignedUp, 9),
         ];
         GamePlay[] plays =
         [
@@ -581,6 +586,7 @@ public class GameSessionStoreTests
         Assert.Equal([new NamedCount("New", 3), new NamedCount("Within7Days", 0), new NamedCount("After7Days", 1)], report.Returning);
         Assert.Equal([new NamedCount("direct", 3), new NamedCount("facebook.com", 3)], report.Sources);
         Assert.Equal([new NamedCount("he-IL", 4)], report.Languages);
+        Assert.Equal([new NamedCount("Shown", 10), new NamedCount("Tapped", 2), new NamedCount("SignedUp", 0)], report.SignUpCard);
     }
 
     [Fact]

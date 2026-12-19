@@ -115,6 +115,10 @@ const APP_SIGNIN_CODE_KEY = "appSignInCode";
 const APP_SIGNIN_VERIFIER_KEY = "appSignInVerifier";
 const APP_SIGNIN_NAME_KEY = "appSignInName";
 const APP_SIGNIN_AUTHORIZATION_KEY = "appSignInAuthorization";
+// A tap on the sign-up card's "Create a free account", and creating an account with a username, kept until the next
+// page load (see reportSignUpCard). Declared before accountReady, which reads them.
+const SIGN_UP_CARD_TAPPED_KEY = "signUpCardTapped";
+const ACCOUNT_CREATED_KEY = "accountCreated";
 
 // The code of a TV to pair, from the QR code a TV shows (/pair/CODE, which the server sends to /?tv=CODE). It is kept until the TV is paired, also
 // through logging in, and the profile dialog opens with it filled in (see setUpTvs).
@@ -267,6 +271,13 @@ const accountReady = (async () => {
         saveToken(account.accessToken);
         await transferSeats();
         registerForNotifications(false);
+    }
+    const tappedSignUpCard = sessionStorage.getItem(SIGN_UP_CARD_TAPPED_KEY);
+    const createdAccount = isNewExternalUser || sessionStorage.getItem(ACCOUNT_CREATED_KEY);
+    sessionStorage.removeItem(SIGN_UP_CARD_TAPPED_KEY);
+    sessionStorage.removeItem(ACCOUNT_CREATED_KEY);
+    if (tappedSignUpCard && createdAccount && account.signedIn && account.kind !== "Guest") {
+        reportSignUpCard("SignedUp");
     }
     renderAccount();
     dispatchEvent(new Event(SETTINGS_EVENT));
@@ -465,6 +476,13 @@ async function reportVisit() {
 }
 
 reportVisit();
+
+// Counts a step of the sign-up card on the results screen (see updateResults), anonymously: shown, a tap on "Create a
+// free account", or an account created after a tap. The tap is kept in sessionStorage until the next page load, and so
+// is creating an account with a username (external sign-ins tell isNewExternalUser instead).
+function reportSignUpCard(step) {
+    postJson("/api/signup-card", { step }).catch(() => null);
+}
 
 function showError(message) {
     $("error").textContent = message;
@@ -782,9 +800,9 @@ function setUpProfileDismissal(dialog) {
 // become a new guest, with a random name and icon) from the account card, pair TVs and watch their games on them in
 // the folded TVs section (see setUpTvs), and delete their account; admins also get links to the admin and cards
 // pages. Guests see a button on top that opens logging in, creating an account (with their name and icon), and signing
-// in with an external provider, already open when they came to pair a TV. The new user keeps the seats the previous
-// one held.
-function openProfileDialog() {
+// in with an external provider, already open when they came to pair a TV, and open at creating an account when they
+// came from the sign-up card (`signUp`). The new user keeps the seats the previous one held.
+function openProfileDialog({ signUp = false } = {}) {
     const isGuest = account.kind === "Guest";
     const pairingTv = Boolean(sessionStorage.getItem(PENDING_TV_KEY));
     const icons = account.uploadedIcon ? [account.uploadedIcon, ...account.icons] : account.icons;
@@ -989,7 +1007,8 @@ function openProfileDialog() {
             showLogin.setAttribute("aria-expanded", String(!panel.hidden));
         });
         setUpLogin(dialog, () => ({ name: form.elements.name.value, icon: picker.value }));
-        if (pairingTv) showLogin.click();
+        if (pairingTv || signUp) showLogin.click();
+        if (signUp) dialog.querySelector('[data-tab="register"]').click();
     } else {
         setUpTvs(dialog);
         dialog.querySelector("[data-logout]").addEventListener("click", () => {
@@ -1255,9 +1274,12 @@ function setUpLogin(dialog, profile) {
     show("login");
 
     const panel = (name) => dialog.querySelector(`[data-panel="${name}"]`);
-    const onSubmit = (name, busyText, url, body) => panel(name).addEventListener("submit", (event) => {
+    const onSubmit = (name, busyText, url, body) => panel(name).addEventListener("submit", async (event) => {
         event.preventDefault();
-        submitAccountForm(event.target, busyText, url, body(new FormData(event.target)), true);
+        if (name === "register") sessionStorage.setItem(ACCOUNT_CREATED_KEY, "1");
+        if (!(await submitAccountForm(event.target, busyText, url, body(new FormData(event.target)), true))) {
+            sessionStorage.removeItem(ACCOUNT_CREATED_KEY);
+        }
     });
     onSubmit("login", t("Logging in…"), "/auth/login", (f) => ({ username: f.get("username"), password: f.get("password") }));
     onSubmit("register", t("Creating account…"), "/auth/register", (f) => ({
@@ -2763,53 +2785,109 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         momentsPrimed = true;
     }
 
-    // The results screen (see resultTitle): over the game screen once the game has a result, until it is closed, with
-    // Play again and Back to lobby for players once the game is over, or Next round in a game that goes on game after
-    // game (Rich Man, Poor Man). It celebrates once per result in this tab, and not for a result already there when the
-    // page opens.
+    // The results (see resultTitle) once the game has a result, in one of two places, so their buttons are on the screen
+    // once: the results screen over the game screen, or, after See the board, the results bar along the bottom of the
+    // screen, which leaves the game as it ended in view, until Results opens the results screen again. Both have Play
+    // again and Back to the lobby for players once the game is over, or Next round in a game that goes on game after game
+    // (Rich Man, Poor Man). The results screen celebrates once per result in this tab, and not for a result already there
+    // when the page opens. Once a game is over, guests also see the sign-up card under its buttons (counted once per
+    // result in this tab, see reportSignUpCard): "Create a free account" shows the results bar and opens the profile at
+    // creating an account, and the bar stays after the page reloads with the new account (COLLAPSED_RESULT_KEY). A TV
+    // shows the results screen without the bar or any buttons.
     const results = el("dialog", "dialog results-dialog");
-    document.body.append(results);
-    let closedResult = null;
+    const resultsBar = el("div", "results-bar");
+    resultsBar.hidden = true;
+    document.body.append(results, resultsBar);
+    const COLLAPSED_RESULT_KEY = "collapsedResult";
+    let collapsedResult = sessionStorage.getItem(COLLAPSED_RESULT_KEY);
+    sessionStorage.removeItem(COLLAPSED_RESULT_KEY);
     let resultsOpened = false;
+    let resultsState = null;
+
+    // The page keeps room for the results bar under the game (the body's bottom padding, which fitHandPanel reads).
+    function showResultsBar(shown) {
+        resultsBar.hidden = !shown;
+        document.body.classList.toggle("has-results-bar", shown);
+        document.body.style.setProperty("--results-bar-height", shown ? `${resultsBar.offsetHeight}px` : "0px");
+        fitGameScreen();
+    }
+    new ResizeObserver(() => {
+        if (!resultsBar.hidden) document.body.style.setProperty("--results-bar-height", `${resultsBar.offsetHeight}px`);
+    }).observe(resultsBar);
 
     function updateResults(state) {
         const opening = !resultsOpened;
         resultsOpened = true;
+        resultsState = state;
         const key = state.result ? `${sessionId}:${state.gameNumber}:${JSON.stringify(state.result)}` : null;
-        if (!key || key === closedResult) {
+        if (!key) {
             if (results.open) results.close();
+            if (!resultsBar.hidden) showResultsBar(false);
             return;
         }
         const { title, effect } = resultTitle(state, view, state.result);
-        const button = (text, className, onClick) => {
-            const b = el("button", className, t(text));
+        const button = (text, className, onClick, arrow = "") => {
+            const b = el("button", className, t(text) + arrow);
             b.type = "button";
             b.addEventListener("click", onClick);
             return b;
         };
-        const close = () => {
-            closedResult = key;
+        const collapse = () => {
+            collapsedResult = key;
             results.close();
+            updateResults(resultsState);
         };
-        const actions = [
-            ...(view.isPlayer && state.phase === "Over"
-                ? [button("Play again", "", () => act("NewGame", state.gameNumber)), button("Back to the lobby", "secondary", () => act("ReturnToLobby"))]
-                : view.isPlayer && state.phase === "Playing"
-                    ? [button("Next round", "", () => act("NextRound", state.game.gameNumber))]
-                    : []),
-            ...(tvDisplay ? [] : [button("Close", "secondary", close)]),
-        ];
+        const playerActions = () => (view.isPlayer && state.phase === "Over"
+            ? [button("Play again", "", () => act("NewGame", state.gameNumber)), button("Back to the lobby", "secondary", () => act("ReturnToLobby"))]
+            : view.isPlayer && state.phase === "Playing"
+                ? [button("Next round", "", () => act("NextRound", state.game.gameNumber))]
+                : []);
+
+        if (key === collapsedResult && !tvDisplay) {
+            if (results.open) results.close();
+            resultsBar.replaceChildren(
+                el("strong", "results-bar-title", title),
+                el("div", "results-bar-actions", ...playerActions(), button("Results", "secondary", () => {
+                    collapsedResult = null;
+                    updateResults(resultsState);
+                }, " ▴")));
+            showResultsBar(true);
+            return;
+        }
+        if (!resultsBar.hidden) showResultsBar(false);
+        const actions = [...playerActions(), ...(tvDisplay ? [] : [button("See the board", "secondary", collapse, " ▾")])];
+        const stored = `result:${key}`;
+        const showSignUpCard = !tvDisplay && state.phase === "Over" && account?.kind === "Guest";
+        if (showSignUpCard && !sessionStorage.getItem(stored)) reportSignUpCard("Shown");
+        const signUpCard = showSignUpCard ? el("section", "signup-card",
+            el("h3", "signup-card-title", t("Make GamesLane yours")),
+            el("ul", "signup-card-benefits",
+                el("li", null, t("Keep your game options")),
+                el("li", null, t("Show favorite games first")),
+                el("li", null, t("Save games to finish later")),
+                el("li", null, t("Watch your games on a TV")),
+                el("li", null, t("Use one profile on every device"))),
+            el("div", "actions signup-card-actions",
+                button("Create a free account", "small", () => {
+                    sessionStorage.setItem(COLLAPSED_RESULT_KEY, key);
+                    sessionStorage.setItem(SIGN_UP_CARD_TAPPED_KEY, "1");
+                    reportSignUpCard("Tapped");
+                    collapse();
+                    openProfileDialog({ signUp: true });
+                })),
+            el("p", "hint", t("No email needed"))) : null;
         results.replaceChildren(
             el("h2", "results-title", title),
             ...(state.result.places.length > 0 ? [el("ol", "result-lines", ...state.result.places.map((place) => resultLine(state, view, place)))] : []),
-            ...(actions.length > 0 ? [el("div", "actions results-actions", ...actions)] : []));
+            ...(actions.length > 0 ? [el("div", "actions results-actions", ...actions)] : []),
+            ...(signUpCard ? [signUpCard] : []));
         if (!results.open) results.showModal();
-        const stored = `result:${key}`;
         if (!sessionStorage.getItem(stored)) {
             sessionStorage.setItem(stored, "1");
             if (!opening) celebrateResult(effect, results);
         }
     }
+    // Esc collapses the results screen into the bar.
     results.addEventListener("cancel", (event) => {
         event.preventDefault();
         if (!tvDisplay) results.querySelector(".results-actions button:last-child")?.click();
@@ -3341,12 +3419,11 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             wasActing = false;
             seenMoments.clear();
             momentsPrimed = true;
-            closedResult = null;
+            collapsedResult = null;
             updateResults(state);
             return;
         }
 
-        $("play-again").hidden = $("to-lobby").hidden = !(view.isPlayer && state.phase === "Over");
         const gameOptions = $("game-options");
         if (gameOptions) {
             gameOptions.replaceChildren(...optionsList(state));
@@ -3433,8 +3510,6 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     });
     $("start-game").addEventListener("click", () => act("NewGame", lastState?.gameNumber ?? 0));
     $("lobby-options").addEventListener("click", openOptionsDialog);
-    $("play-again").addEventListener("click", () => act("NewGame", lastState?.gameNumber ?? 0));
-    $("to-lobby").addEventListener("click", () => act("ReturnToLobby"));
     standUp.addEventListener("click", () => {
         showMenu(false);
         if (lastState?.isPublic) {

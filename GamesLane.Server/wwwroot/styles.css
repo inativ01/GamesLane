@@ -4621,6 +4621,93 @@ a.button.is-busy {
     gap: 0.5rem;
 }
 
+/* The results bar (see updateResults in common.js): along the bottom of the screen once the results screen is
+   collapsed, with the result, the players' buttons and Results; on a phone, the buttons go under the result. The page
+   keeps room for it under the game (--results-bar-height, set from the bar's height). */
+.results-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 17;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.7rem max(1rem, env(safe-area-inset-right)) calc(0.7rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    background: var(--surface);
+    border-top: 2px solid var(--gold);
+    box-shadow: 0 -4px 14px rgba(31, 26, 21, 0.12);
+}
+
+.results-bar[hidden] {
+    display: none;
+}
+
+body.has-results-bar {
+    padding-bottom: var(--results-bar-height, 0px);
+}
+
+.results-bar-title {
+    flex: 1 1 12rem;
+    font-size: 1.1rem;
+}
+
+.results-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (max-width: 520px) {
+    .results-bar-actions {
+        flex: 1 1 100%;
+    }
+
+    .results-bar-actions button {
+        flex: 1 1 auto;
+    }
+}
+
+/* The sign-up card for guests under the results' buttons: a short title, three benefits, its button, and a note under
+   it. */
+.signup-card {
+    margin-top: 1rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius);
+    background: var(--warm-soft);
+    border: 1px solid var(--line);
+    text-align: start;
+}
+
+.signup-card-title {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+    text-align: center;
+}
+
+.signup-card-benefits {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    font-size: 0.9rem;
+}
+
+.signup-card-benefits li + li {
+    margin-top: 0.2rem;
+}
+
+.signup-card .hint {
+    margin: 0.3rem 0 0;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.signup-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+}
+
 /* A big banner across the middle of the screen for a moment (see showBanner in common.js): it pops in, holds and fades
    out. Each kind has its colors; "small" is a lighter one near the top. */
 .game-banner {
