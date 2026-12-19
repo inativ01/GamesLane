@@ -3176,6 +3176,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
 
         const item = (option) => form.querySelector(`.option[data-key="${option.key}"]`);
         const inputs = (option) => [...item(option).querySelectorAll("input")];
+        // An option's default, which may depend on the value of another option (e.g. each style's own timer).
+        const defaultOf = (option, values) => option.defaultBy?.values[values[option.defaultBy.key]] ?? option.default;
         const chosen = () => Object.fromEntries(state.optionList.map((option) => [option.key, option.kind === "Set"
             ? inputs(option).filter((i) => !i.checked).map((i) => i.value).join(",")
             : item(option).querySelector("select").value || option.default]));
@@ -3194,18 +3196,32 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                 }
             });
         };
+        let shown = {};
         const fill = (values) => {
             state.optionList.forEach((option) => {
-                const value = values[option.key] ?? option.default;
+                const value = values[option.key] ?? defaultOf(option, values);
                 if (option.kind === "Set") {
                     inputs(option).forEach((input) => { input.checked = !turnedOff(value).includes(input.value); });
                 } else {
                     item(option).querySelector("select").value = value;
                 }
             });
+            shown = chosen();
             update();
         };
-        form.addEventListener("change", update);
+        // When the option an option's default depends on changes, an option still at the earlier default takes the new one;
+        // an option the user changed keeps its value.
+        form.addEventListener("change", () => {
+            const now = chosen();
+            state.optionList.filter((option) => option.defaultBy && now[option.defaultBy.key] !== shown[option.defaultBy.key])
+                .forEach((option) => {
+                    if (shown[option.key] === defaultOf(option, shown)) {
+                        item(option).querySelector("select").value = defaultOf(option, now);
+                    }
+                });
+            shown = chosen();
+            update();
+        });
         const url = `/api/options/${state.gameType}`;
         const unreachable = t("Could not reach the server. Check your connection and try again");
         fill(state.options);
