@@ -701,8 +701,9 @@ public class GameHub(
     /// <inheritdoc />
     public async Task TakeSpitPile(string sessionId, int seat, int pile)
     {
+        var before = (await store.GetAsync(sessionId) as ISpitSession)?.CountdownEndsAt;
         await Act(sessionId, (ISpitSession s, out string? error) => s.TryTakePile(UserKey, seat, pile, timeProvider.GetUtcNow(), out error));
-        if (await store.GetAsync(sessionId) is ISpitSession { CountdownEndsAt: { } endsAt } session)
+        if (await store.GetAsync(sessionId) is ISpitSession { CountdownEndsAt: { } endsAt } session && endsAt != before)
         {
             _ = EndCountdownAsync(hubContext.Clients, store, notifier, timeProvider, logger, session, endsAt);
         }

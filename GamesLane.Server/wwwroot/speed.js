@@ -1,8 +1,8 @@
 "use strict";
 
 // Speed: two players play at once, without turns (see race.js), each from a hidden hand of five (in view.private) that
-// fills up from their draw pile: by the player tapping the draw pile, or after every card played. To start, and when neither can play, both tap Flip!, and each side pile turns up a card
-// on its centre pile. The page shows the centre piles with their side piles on top, then the user's own hand, then the
+// fills up from their draw pile: by the player tapping the draw pile, or after every card played. To start, and when
+// neither can play or draw, both tap Flip!, and each side pile turns up a card on its centre pile. The page shows the centre piles with their side piles on top, then the user's own hand, then the
 // players' table with the cards each has in hand and in their draw pile. A card is played by tapping it (it is chosen)
 // and then a pile, or by dragging it onto a pile. Nothing shows which cards can be played or where.
 
@@ -159,7 +159,8 @@ function drawCard(game, hand, button) {
             button.getBoundingClientRect());
         return;
     }
-    ready.then(() => connection.invoke("DrawSpeedCard", speed.sessionId, hand.seat)).catch(() => {});
+    ready.then(() => connection.invoke("DrawSpeedCard", speed.sessionId, hand.seat))
+        .catch((err) => quickNote(errorText(err), button.getBoundingClientRect()));
 }
 
 // The user's draw pile, face down with its count, to tap for a card.

@@ -371,6 +371,7 @@ function flyPiles(game, before) {
         copy.hidden = false;
         copy.disabled = true;
         copy.classList.remove("target");
+        copy.querySelector(".spit-claim")?.style.setProperty("animation", "none");
         Object.assign(copy.style, {
             position: "fixed", left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`,
             margin: "0", zIndex: "900", pointerEvents: "none",
