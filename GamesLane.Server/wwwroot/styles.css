@@ -4621,7 +4621,7 @@ a.button.is-busy {
     gap: 0.5rem;
 }
 
-/* The sign-up card for guests under the results' buttons: a short title, three benefits, and its two buttons. */
+/* The sign-up card for guests under the results' buttons: a short title, three benefits, and its button. */
 .signup-card {
     margin-top: 1rem;
     padding: 0.75rem 0.9rem;

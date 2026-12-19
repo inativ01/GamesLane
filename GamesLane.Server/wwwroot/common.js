@@ -116,7 +116,7 @@ const APP_SIGNIN_VERIFIER_KEY = "appSignInVerifier";
 const APP_SIGNIN_NAME_KEY = "appSignInName";
 const APP_SIGNIN_AUTHORIZATION_KEY = "appSignInAuthorization";
 // A tap on the sign-up card's "Create a free account", and creating an account with a username, kept until the next
-// page load (see nextSignUpCard). Declared before accountReady, which reads them.
+// page load (see reportSignUpCard). Declared before accountReady, which reads them.
 const SIGN_UP_CARD_TAPPED_KEY = "signUpCardTapped";
 const ACCOUNT_CREATED_KEY = "accountCreated";
 
@@ -477,40 +477,9 @@ async function reportVisit() {
 
 reportVisit();
 
-// The sign-up card that guests see on the results screen of a game that ended (see updateResults): on the first game
-// that ends, then after 2 games without it, then 3, then every 5th game. The browser keeps how many times it was shown
-// and how many games ended since (localStorage). The anonymous counts (POST /api/signup-card) are its showings, taps on
-// "Create a free account", and accounts created after a tap: the tap is kept in sessionStorage until the next page
-// load, and so is creating an account with a username (external sign-ins tell isNewExternalUser instead).
-const SIGN_UP_CARD_KEY = "signUpCard";
-const SIGN_UP_CARD_GAPS = [2, 3, 4];
-
-// Whether the next game that ends shows the sign-up card, and what the browser keeps after it, from what it kept
-// ({ shown, skipped }, or anything unreadable as never shown).
-function nextSignUpCard(seen) {
-    const count = (value) => (Number.isInteger(value) && value >= 0 ? value : 0);
-    const shown = count(seen?.shown);
-    const skipped = count(seen?.skipped);
-    const gap = shown === 0 ? 0 : SIGN_UP_CARD_GAPS[Math.min(shown, SIGN_UP_CARD_GAPS.length) - 1];
-    return skipped >= gap
-        ? { show: true, seen: { shown: shown + 1, skipped: 0 } }
-        : { show: false, seen: { shown, skipped: skipped + 1 } };
-}
-
-// Whether this game's end shows the sign-up card, counting it either way.
-function takeSignUpCardTurn() {
-    let seen = null;
-    try {
-        seen = JSON.parse(localStorage.getItem(SIGN_UP_CARD_KEY) ?? "null");
-    } catch {
-        // Unreadable, as if never shown.
-    }
-    const next = nextSignUpCard(seen);
-    localStorage.setItem(SIGN_UP_CARD_KEY, JSON.stringify(next.seen));
-    if (next.show) reportSignUpCard("Shown");
-    return next.show;
-}
-
+// Counts a step of the sign-up card on the results screen (see updateResults), anonymously: shown, a tap on "Create a
+// free account", or an account created after a tap. The tap is kept in sessionStorage until the next page load, and so
+// is creating an account with a username (external sign-ins tell isNewExternalUser instead).
 function reportSignUpCard(step) {
     postJson("/api/signup-card", { step }).catch(() => null);
 }
@@ -2819,17 +2788,15 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     // The results screen (see resultTitle): over the game screen once the game has a result, until it is closed, with
     // Play again and Back to lobby for players once the game is over, or Next round in a game that goes on game after
     // game (Rich Man, Poor Man). It celebrates once per result in this tab, and not for a result already there when the
-    // page opens. Guests may also see the sign-up card (see nextSignUpCard) under the buttons, when a game ends: "Not
-    // now" hides it, and "Create a free account" closes the results and opens the profile at creating an account. The
-    // result closed that way stays closed after the page reloads with the new account (CLOSED_RESULT_KEY).
+    // page opens. Once a game is over, guests also see the sign-up card under the buttons (counted once per result in
+    // this tab, see reportSignUpCard): "Create a free account" closes the results and opens the profile at creating an
+    // account. The result closed that way stays closed after the page reloads with the new account (CLOSED_RESULT_KEY).
     const results = el("dialog", "dialog results-dialog");
     document.body.append(results);
     const CLOSED_RESULT_KEY = "closedResult";
     let closedResult = sessionStorage.getItem(CLOSED_RESULT_KEY);
     sessionStorage.removeItem(CLOSED_RESULT_KEY);
     let resultsOpened = false;
-    let signUpCardResult = null;
-    let showSignUpCard = false;
 
     function updateResults(state) {
         const opening = !resultsOpened;
@@ -2859,11 +2826,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             ...(tvDisplay ? [] : [button("Close", "secondary", close)]),
         ];
         const stored = `result:${key}`;
-        if (key !== signUpCardResult) {
-            signUpCardResult = key;
-            showSignUpCard = !opening && !tvDisplay && state.phase === "Over" && account?.kind === "Guest" &&
-                !sessionStorage.getItem(stored) && takeSignUpCardTurn();
-        }
+        const showSignUpCard = !tvDisplay && state.phase === "Over" && account?.kind === "Guest";
+        if (showSignUpCard && !sessionStorage.getItem(stored)) reportSignUpCard("Shown");
         const signUpCard = showSignUpCard ? el("section", "signup-card",
             el("h3", "signup-card-title", t("Make GamesLane yours")),
             el("ul", "signup-card-benefits",
@@ -2878,10 +2842,6 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                     sessionStorage.setItem(SIGN_UP_CARD_TAPPED_KEY, "1");
                     reportSignUpCard("Tapped");
                     openProfileDialog({ signUp: true });
-                }),
-                button("Not now", "secondary small", () => {
-                    showSignUpCard = false;
-                    signUpCard.remove();
                 }))) : null;
         results.replaceChildren(
             el("h2", "results-title", title),

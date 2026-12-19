@@ -136,7 +136,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 - **END-2** [All] Every game ends with the shared results screen (`GetResult`, built with `Ranked`, `WinnerFirst`, `Decided` or `InOrder`; Poker Heist's `crewWon`): places with medals and scores, then **Play again** and **Back to the lobby**. It celebrates once: confetti and the victory tune for the winner, a medal and the fanfare for second and third with three sides or more, the defeat tune for the loser of two sides.
 - **END-3** [Round-based games] Between rounds, the felt shows the round's result, a line per player or team (`trickResult` in `.trick-result`), and players see **Next round**. See [D-8](#d-8).
 - **END-4** [Match games] A match counts wins with `Match`, starts the next game with **Next round** (`IRoundBasedSession`), and shows the score in the chips and the match facts.
-- **END-5** [All] The shared results screen of a game that is over shows guests the sign-up card under its buttons, from time to time (`nextSignUpCard` in `common.js`); never on a TV or for **Next round**. It never stands between the players and **Play again**: a game adds no screen of its own before or over the results, and asks guests to sign up nowhere else.
+- **END-5** [All] The shared results screen of a game that is over always shows guests the sign-up card under its buttons (`updateResults` in `common.js`); never on a TV or for **Next round**. It never stands between the players and **Play again**: a game adds no screen of its own before or over the results, and asks guests to sign up nowhere else.
 
 ## TVs
 
