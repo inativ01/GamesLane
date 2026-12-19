@@ -312,7 +312,12 @@ function slapPile(seat, pile, button) {
 // pile does (there is no count).
 function thickPile(face, count) {
     const stack = el("span", "spit-stack", face);
-    stack.style.setProperty("--thick", String(Math.min(count, 52)));
+    const thick = Math.min(count, 52);
+    stack.style.setProperty("--thick", String(thick));
+    // The pile's edge: the card's own contour, rounded corners included, repeated one pixel to the right for each card.
+    const edges = [];
+    for (let i = 1; i <= thick; i++) edges.push(`calc(${i}px * var(--spit-fit, 1)) 0 0 ${i % 2 ? "#a8a290" : "#f7f4ea"}`);
+    if (thick) face.style.boxShadow = edges.join(", ") + ", calc(" + (thick + 2) + "px * var(--spit-fit, 1)) 2px 5px rgba(0, 0, 0, 0.45)";
     return stack;
 }
 
