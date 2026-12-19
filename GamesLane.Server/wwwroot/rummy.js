@@ -1,6 +1,6 @@
 "use strict";
 
-// Rummy with GamesLane cards. Sets of 3 or more cards (runs of one suit in a row, the ace low or high; groups of one
+// Rummy with GamesLane cards. Sets of 3 or more cards (runs of one suit in a row, the ace low, or also high with the option; groups of one
 // rank) lie on the table with the cards overlapping, each showing its corner. Tile style: each player in turn changes
 // the table with cards from their hand, and may move cards between sets once they have made their first play; or they
 // draw a card. Classic: each player draws from the deck or takes the discard pile's top card, lays down sets and adds

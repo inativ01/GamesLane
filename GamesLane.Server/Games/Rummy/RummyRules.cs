@@ -77,7 +77,10 @@ public record RummyRoundResult(int Round, int? Winner, bool Blocked, RummyCard[]
 /// <summary>
 /// The rules of a game, from its options: the style; the cards dealt to each player (null for the style's); the jokers;
 /// the points a player's first play must be worth (0 for none), and whether it must include a run; what the cards count
-/// for; the score that ends the game (null for a single round); and the seconds of a turn (0 for no timer).
+/// for; the score that ends the game (null for a single round); the seconds of a turn (0 for no timer); whether an ace
+/// can also be high (after a king); whether a turn lays down at most one new set (Classic); whether the discard pile is
+/// shuffled when the deck runs out (Classic); and whether a set holding a joker stays as it is, a joker leaving it only
+/// for the tile it stands for (Tile style).
 /// </summary>
 public record RummyRules(
     RummyStyle Style = RummyStyle.Tile,
@@ -87,7 +90,11 @@ public record RummyRules(
     RummyValues Values = RummyValues.Tile,
     int? Target = 100,
     int TurnSeconds = 120,
-    bool OpeningRequiresRun = false)
+    bool OpeningRequiresRun = false,
+    bool AceHigh = false,
+    bool OneMeldPerTurn = true,
+    bool ShuffleDiscards = false,
+    bool FixedJokers = true)
 {
     /// <summary>The fewest players.</summary>
     public const int MinPlayers = 2;
@@ -159,6 +166,18 @@ public static class RummyOptions
     /// <summary>The key of the turn timer option.</summary>
     public const string Timer = "timer";
 
+    /// <summary>The key of the ace option.</summary>
+    public const string Ace = "ace";
+
+    /// <summary>The key of the melds per turn option.</summary>
+    public const string Melds = "melds";
+
+    /// <summary>The key of the option for when the deck runs out.</summary>
+    public const string Deck = "deck";
+
+    /// <summary>The key of the jokers on the table option.</summary>
+    public const string TableJokers = "tableJokers";
+
     /// <summary>The value of an option that follows the style.</summary>
     public const string StyleDefault = "style";
 
@@ -220,10 +239,45 @@ public static class RummyOptions
             "Card values",
             [
                 FromStyle("Tile style: J 11, Q 12, K 13. Classic: J, Q, K 10"),
-                new GameOptionChoice(nameof(RummyValues.Tile), "J 11, Q 12, K 13", "An ace 1 (14 after a king), 2 to 10 their number; a joker left in a hand 30"),
-                new GameOptionChoice(nameof(RummyValues.Classic), "J, Q, K 10", "An ace 1 (11 after a king), 2 to 10 their number; a joker left in a hand 25"),
+                new GameOptionChoice(nameof(RummyValues.Tile), "J 11, Q 12, K 13", "An ace 1 (14 after a king, when aces can be high), 2 to 10 their number; a joker left in a hand 30"),
+                new GameOptionChoice(nameof(RummyValues.Classic), "J, Q, K 10", "An ace 1 (11 after a king, when aces can be high), 2 to 10 their number; a joker left in a hand 25"),
             ],
             StyleDefault),
+        new GameOption(
+            Ace,
+            "Can an ace be high",
+            [
+                new GameOptionChoice("Low", "No, only low", "A-2-3 is a run, Q-K-A is not"),
+                new GameOptionChoice("High", "Yes, also after a king", "Both A-2-3 and Q-K-A are runs"),
+            ],
+            "Low"),
+        new GameOption(
+            Melds,
+            "How many new sets in a turn",
+            [
+                new GameOptionChoice("One", "One", "You can lay down one new set a turn, and add cards to sets on the table without limit"),
+                new GameOptionChoice("Any", "Any number", "You can lay down as many new sets as you like"),
+            ],
+            "One",
+            ShownWhen: new GameOptionCondition(Style, nameof(RummyStyle.Classic))),
+        new GameOption(
+            Deck,
+            "When the deck runs out",
+            [
+                new GameOptionChoice("TurnOver", "Turn over the discard pile", "The discard pile, but its top card, becomes the new deck in the same order"),
+                new GameOptionChoice("Shuffle", "Shuffle the discard pile", "The discard pile, but its top card, is shuffled into a new deck"),
+            ],
+            "TurnOver",
+            ShownWhen: new GameOptionCondition(Style, nameof(RummyStyle.Classic))),
+        new GameOption(
+            TableJokers,
+            "Jokers on the table",
+            [
+                new GameOptionChoice("Fixed", "Stay in their set", "Cards can be added to a set with a joker but not taken out; a joker leaves only for the card it stands for, from your hand"),
+                new GameOptionChoice("Free", "Move freely", "Sets with a joker can be rearranged like any other"),
+            ],
+            "Fixed",
+            ShownWhen: new GameOptionCondition(Style, nameof(RummyStyle.Tile))),
         new GameOption(
             End,
             "Game end",
@@ -265,6 +319,10 @@ public static class RummyOptions
             Values = Enum.TryParse<RummyValues>(options.GetValueOrDefault(Values), out var values) ? values : rules.Values,
             Target = end == OneRound ? null : Number(End) ?? rules.Target,
             TurnSeconds = Number(Timer) ?? rules.TurnSeconds,
+            AceHigh = options.GetValueOrDefault(Ace) == "High",
+            OneMeldPerTurn = options.GetValueOrDefault(Melds) != "Any",
+            ShuffleDiscards = options.GetValueOrDefault(Deck) == "Shuffle",
+            FixedJokers = options.GetValueOrDefault(TableJokers) != "Free",
         };
     }
 }

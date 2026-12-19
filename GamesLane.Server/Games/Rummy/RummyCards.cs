@@ -101,14 +101,14 @@ public static class RummyCards
     /// <summary>
     /// Whether <paramref name="cards"/> make a valid set; if so, <paramref name="arranged"/> holds them in order (a run
     /// from its lowest card, each joker in the place it fills; a group by suit, jokers last) and <paramref name="value"/>
-    /// what the cards they stand for count for. When the cards can be arranged more than one way (e.g. one card and two
+    /// what the cards they stand for count for (an ace is high after a king only when <paramref name="aceHigh"/>). When the cards can be arranged more than one way (e.g. one card and two
     /// jokers), the one worth most is chosen.
     /// </summary>
-    public static bool TryArrange(IReadOnlyList<RummyCard> cards, RummyValues values, out RummyCard[] arranged, out int value)
+    public static bool TryArrange(IReadOnlyList<RummyCard> cards, RummyValues values, bool aceHigh, out RummyCard[] arranged, out int value)
     {
         (arranged, value) = ([.. cards], 0);
         var found = false;
-        foreach (var (ok, set, points) in new[] { TryGroup(cards, values), TryRun(cards, values, false), TryRun(cards, values, true) })
+        foreach (var (ok, set, points) in new[] { TryGroup(cards, values), TryRun(cards, values, false), aceHigh ? TryRun(cards, values, true) : (false, [], 0) })
         {
             if (ok && (!found || points > value))
             {
@@ -119,9 +119,9 @@ public static class RummyCards
         return found;
     }
 
-    /// <summary>Whether <paramref name="cards"/> can be arranged as a run (with low or high aces and jokers).</summary>
-    public static bool IsRun(IReadOnlyList<RummyCard> cards) =>
-        TryRun(cards, RummyValues.Tile, false).Item1 || TryRun(cards, RummyValues.Tile, true).Item1;
+    /// <summary>Whether <paramref name="cards"/> can be arranged as a run (with a low or, if <paramref name="aceHigh"/>, high ace, and jokers).</summary>
+    public static bool IsRun(IReadOnlyList<RummyCard> cards, bool aceHigh) =>
+        TryRun(cards, RummyValues.Tile, false).Item1 || (aceHigh && TryRun(cards, RummyValues.Tile, true).Item1);
 
     private static (bool, RummyCard[], int) TryGroup(IReadOnlyList<RummyCard> cards, RummyValues values)
     {
