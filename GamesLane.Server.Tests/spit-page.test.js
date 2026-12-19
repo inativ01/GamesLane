@@ -193,7 +193,7 @@ test("centre piles cannot be chosen until the celebration finishes", () => {
     const calls = [];
     const centreElement = loadFunction("centreElement", {
         selected: null,
-        cardElement: (card) => ({ card }),
+        cardElement: (card) => ({ card, style: {} }),
         t: (text) => text,
         el: element,
         call: (...args) => { calls.push(args); return Promise.resolve(); },
@@ -220,7 +220,7 @@ test("in a slap the piles show their thickness and not their count, and a pile t
     };
     const globals = {
         selected: null,
-        cardElement: (card) => ({ card }),
+        cardElement: (card) => ({ card, style: {} }),
         t: (text) => text,
         el: element,
         iconElement: (icon, className) => ({ icon, className }),
