@@ -28,6 +28,12 @@ TRANSLATIONS.fr = {
     "Log in": "Se connecter",
     "Too many attempts. Wait a minute and try again": "Trop de tentatives. Attends une minute et réessaie",
     "Create account": "Créer un compte",
+    "Make GamesLane yours": "Fais de GamesLane le tien",
+    "Play each game your way: your game options are saved": "Joue à chaque jeu à ta façon : tes options de partie sont enregistrées",
+    "Your favorite games first, and your name, picture and settings on every device": "Tes jeux préférés en premier, et ton nom, ton image et tes réglages sur tous tes appareils",
+    "Save games to finish later, and watch your games on a TV": "Enregistre des parties pour les finir plus tard, et regarde tes parties sur une télé",
+    "Free, and no email needed": "Gratuit, et sans e-mail",
+    "Create a free account": "Créer un compte gratuit",
     "Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device":
         "Tu joues en tant qu'invité. Connecte-toi ou crée un compte pour garder ton profil, l'ordre des jeux et les options de partie sur tous tes appareils",
     "Log in or create account": "Se connecter ou créer un compte",

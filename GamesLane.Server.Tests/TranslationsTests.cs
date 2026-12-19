@@ -423,7 +423,7 @@ public partial class TranslationsTests
     public void The_profile_saves_each_change_and_folds_the_preferences_and_tvs()
     {
         var common = File.ReadAllText(Path.Combine(Wwwroot, "common.js"));
-        var profile = Regex.Match(common, @"function openProfileDialog\(\) \{.*?\n\}", RegexOptions.Singleline).Value;
+        var profile = Regex.Match(common, @"function openProfileDialog\([^)]*\) \{.*?\n\}", RegexOptions.Singleline).Value;
         Assert.NotEmpty(profile);
         Assert.DoesNotContain("profile-actions", profile);
         Assert.Contains("class=\"profile-close\" data-close", profile);

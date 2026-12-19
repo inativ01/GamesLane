@@ -34,6 +34,12 @@ public enum ActivityEvent
 
     /// <summary>An invite link (<c>/join/{code}</c>) of a game was opened.</summary>
     OpenInvite,
+
+    /// <summary>
+    /// A step of the sign-up card that guests see when a game ends (the detail, a <see cref="VisitRules.SignUpCardSteps"/>
+    /// step): it was shown, its "Create a free account" was tapped, or an account was created after tapping it.
+    /// </summary>
+    SignUpCard,
 }
 
 /// <summary>

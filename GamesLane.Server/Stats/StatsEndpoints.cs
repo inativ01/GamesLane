@@ -33,7 +33,7 @@ public static class StatsEndpoints
     }
 
     /// <summary>
-    /// Maps <c>/api/admin/stats</c>, <c>/api/admin/activity</c> and <c>/api/visits</c>.
+    /// Maps <c>/api/admin/stats</c>, <c>/api/admin/activity</c>, <c>/api/visits</c> and <c>/api/signup-card</c>.
     /// </summary>
     public static void MapStatsEndpoints(this WebApplication app)
     {
@@ -91,6 +91,24 @@ public static class StatsEndpoints
                 await counter.CountAsync(activity, gameType, detail);
             }
 
+            return Results.NoContent();
+        }).RequireRateLimiting(VisitRateLimit);
+
+        // Logged-in users report a step of the sign-up card (see SignUpCardReport); only counts are kept. 400 for an
+        // unknown step, 401 without a login, 429 after too many reports (shared with the visit reports).
+        app.MapPost("/api/signup-card", async (SignUpCardReport report, HttpContext context, ActivityCounter counter) =>
+        {
+            if (AuthSetup.GetUserId(context.User) is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            if (report.Step is not { } step || !VisitRules.SignUpCardSteps.Contains(step))
+            {
+                return Results.BadRequest();
+            }
+
+            await counter.CountAsync(ActivityEvent.SignUpCard, detail: step);
             return Results.NoContent();
         }).RequireRateLimiting(VisitRateLimit);
     }

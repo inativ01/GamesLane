@@ -2,8 +2,8 @@
 
 // The admin page (English only): the games started per day over the last N days, as a line per game (each game can be
 // shown or hidden), and each game's total; then the activity over the same days: the visits per day, each game from
-// opening its page to finishing a game, and the visits by return, source and language. Only admins get the reports;
-// anyone else is told the page is not available.
+// opening its page to finishing a game, the visits by return, source and language, and the sign-up card's steps. Only
+// admins get the reports; anyone else is told the page is not available.
 
 const GAME_LABELS = {
     PokerHeist: "Poker Heist", Backgammon: "Backgammon", RichManPoorMan: "Rich Man, Poor Man", FinalCard: "Final Card",
@@ -21,6 +21,7 @@ const HIDDEN_KEY = "admin.hiddenGames";
 const CHART = { width: 800, height: 320, left: 44, right: 12, top: 12, bottom: 34 };
 
 const RETURN_LABELS = { New: "New", Within7Days: "Back within 7 days", After7Days: "Back after 7 days or more" };
+const SIGN_UP_CARD_LABELS = { Shown: "Shown", Tapped: "Create account tapped", SignedUp: "Account created" };
 const VISITS_COLOR = "#19285d";
 
 let report = null;
@@ -157,6 +158,9 @@ function renderActivity() {
     $("activity-returning").replaceChildren(...named(activity.returning, (name) => RETURN_LABELS[name] ?? name));
     $("activity-sources").replaceChildren(...named(activity.sources));
     $("activity-languages").replaceChildren(...named(activity.languages));
+    const shown = activity.signUpCard.find((c) => c.name === "Shown")?.count ?? 0;
+    $("activity-signup-card").replaceChildren(...tableRows(activity.signUpCard.map((c) =>
+        [SIGN_UP_CARD_LABELS[c.name] ?? c.name, c.count, percent(c.count, shown)])));
 }
 
 async function loadActivity(days) {

@@ -4621,6 +4621,44 @@ a.button.is-busy {
     gap: 0.5rem;
 }
 
+/* The sign-up card for guests under the results' buttons: a short title, three benefits, and its two buttons. */
+.signup-card {
+    margin-top: 1rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius);
+    background: var(--warm-soft);
+    border: 1px solid var(--line);
+    text-align: start;
+}
+
+.signup-card-title {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+    text-align: center;
+}
+
+.signup-card-benefits {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    font-size: 0.9rem;
+}
+
+.signup-card-benefits li + li {
+    margin-top: 0.2rem;
+}
+
+.signup-card .hint {
+    margin: 0.4rem 0;
+    text-align: center;
+}
+
+.signup-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
 /* A big banner across the middle of the screen for a moment (see showBanner in common.js): it pops in, holds and fades
    out. Each kind has its colors; "small" is a lighter one near the top. */
 .game-banner {

@@ -28,6 +28,12 @@ TRANSLATIONS["zh-TW"] = {
     "Log in": "登入",
     "Too many attempts. Wait a minute and try again": "嘗試次數過多。請稍候一分鐘再試一次",
     "Create account": "建立帳號",
+    "Make GamesLane yours": "打造您自己的 GamesLane",
+    "Play each game your way: your game options are saved": "每個遊戲都照您的方式玩：您的遊戲選項會被儲存",
+    "Your favorite games first, and your name, picture and settings on every device": "您喜愛的遊戲排在前面，您的名稱、頭像和設定在每台裝置上都在",
+    "Save games to finish later, and watch your games on a TV": "儲存遊戲稍後繼續，並在電視上觀看您的遊戲",
+    "Free, and no email needed": "免費，不需要電子郵件",
+    "Create a free account": "建立免費帳號",
     "Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device":
         "您正以訪客身分遊玩。請登入或建立帳號，以便在任何裝置上保留您的個人檔案、遊戲順序和遊戲選項",
     "Log in or create account": "登入或建立帳號",

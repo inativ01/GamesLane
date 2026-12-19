@@ -28,6 +28,12 @@ TRANSLATIONS.pt = {
     "Log in": "Entrar",
     "Too many attempts. Wait a minute and try again": "Muitas tentativas. Espere um minuto e tente de novo",
     "Create account": "Criar conta",
+    "Make GamesLane yours": "Faça o GamesLane do seu jeito",
+    "Play each game your way: your game options are saved": "Jogue cada jogo do seu jeito: suas opções de jogo ficam salvas",
+    "Your favorite games first, and your name, picture and settings on every device": "Seus jogos favoritos primeiro, e seu nome, foto e configurações em todos os seus dispositivos",
+    "Save games to finish later, and watch your games on a TV": "Salve jogos para terminar depois, e assista aos seus jogos numa TV",
+    "Free, and no email needed": "Grátis, e sem precisar de e-mail",
+    "Create a free account": "Criar uma conta grátis",
     "Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device":
         "Jogando como convidado. Entre ou crie uma conta para manter seu perfil, a ordem dos jogos e as opções de partida em qualquer dispositivo",
     "Log in or create account": "Entrar ou criar conta",

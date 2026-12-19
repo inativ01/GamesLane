@@ -115,6 +115,10 @@ const APP_SIGNIN_CODE_KEY = "appSignInCode";
 const APP_SIGNIN_VERIFIER_KEY = "appSignInVerifier";
 const APP_SIGNIN_NAME_KEY = "appSignInName";
 const APP_SIGNIN_AUTHORIZATION_KEY = "appSignInAuthorization";
+// A tap on the sign-up card's "Create a free account", and creating an account with a username, kept until the next
+// page load (see nextSignUpCard). Declared before accountReady, which reads them.
+const SIGN_UP_CARD_TAPPED_KEY = "signUpCardTapped";
+const ACCOUNT_CREATED_KEY = "accountCreated";
 
 // The code of a TV to pair, from the QR code a TV shows (/pair/CODE, which the server sends to /?tv=CODE). It is kept until the TV is paired, also
 // through logging in, and the profile dialog opens with it filled in (see setUpTvs).
@@ -267,6 +271,13 @@ const accountReady = (async () => {
         saveToken(account.accessToken);
         await transferSeats();
         registerForNotifications(false);
+    }
+    const tappedSignUpCard = sessionStorage.getItem(SIGN_UP_CARD_TAPPED_KEY);
+    const createdAccount = isNewExternalUser || sessionStorage.getItem(ACCOUNT_CREATED_KEY);
+    sessionStorage.removeItem(SIGN_UP_CARD_TAPPED_KEY);
+    sessionStorage.removeItem(ACCOUNT_CREATED_KEY);
+    if (tappedSignUpCard && createdAccount && account.signedIn && account.kind !== "Guest") {
+        reportSignUpCard("SignedUp");
     }
     renderAccount();
     dispatchEvent(new Event(SETTINGS_EVENT));
@@ -465,6 +476,44 @@ async function reportVisit() {
 }
 
 reportVisit();
+
+// The sign-up card that guests see on the results screen of a game that ended (see updateResults): on the first game
+// that ends, then after 2 games without it, then 3, then every 5th game. The browser keeps how many times it was shown
+// and how many games ended since (localStorage). The anonymous counts (POST /api/signup-card) are its showings, taps on
+// "Create a free account", and accounts created after a tap: the tap is kept in sessionStorage until the next page
+// load, and so is creating an account with a username (external sign-ins tell isNewExternalUser instead).
+const SIGN_UP_CARD_KEY = "signUpCard";
+const SIGN_UP_CARD_GAPS = [2, 3, 4];
+
+// Whether the next game that ends shows the sign-up card, and what the browser keeps after it, from what it kept
+// ({ shown, skipped }, or anything unreadable as never shown).
+function nextSignUpCard(seen) {
+    const count = (value) => (Number.isInteger(value) && value >= 0 ? value : 0);
+    const shown = count(seen?.shown);
+    const skipped = count(seen?.skipped);
+    const gap = shown === 0 ? 0 : SIGN_UP_CARD_GAPS[Math.min(shown, SIGN_UP_CARD_GAPS.length) - 1];
+    return skipped >= gap
+        ? { show: true, seen: { shown: shown + 1, skipped: 0 } }
+        : { show: false, seen: { shown, skipped: skipped + 1 } };
+}
+
+// Whether this game's end shows the sign-up card, counting it either way.
+function takeSignUpCardTurn() {
+    let seen = null;
+    try {
+        seen = JSON.parse(localStorage.getItem(SIGN_UP_CARD_KEY) ?? "null");
+    } catch {
+        // Unreadable, as if never shown.
+    }
+    const next = nextSignUpCard(seen);
+    localStorage.setItem(SIGN_UP_CARD_KEY, JSON.stringify(next.seen));
+    if (next.show) reportSignUpCard("Shown");
+    return next.show;
+}
+
+function reportSignUpCard(step) {
+    postJson("/api/signup-card", { step }).catch(() => null);
+}
 
 function showError(message) {
     $("error").textContent = message;
@@ -782,9 +831,9 @@ function setUpProfileDismissal(dialog) {
 // become a new guest, with a random name and icon) from the account card, pair TVs and watch their games on them in
 // the folded TVs section (see setUpTvs), and delete their account; admins also get links to the admin and cards
 // pages. Guests see a button on top that opens logging in, creating an account (with their name and icon), and signing
-// in with an external provider, already open when they came to pair a TV. The new user keeps the seats the previous
-// one held.
-function openProfileDialog() {
+// in with an external provider, already open when they came to pair a TV, and open at creating an account when they
+// came from the sign-up card (`signUp`). The new user keeps the seats the previous one held.
+function openProfileDialog({ signUp = false } = {}) {
     const isGuest = account.kind === "Guest";
     const pairingTv = Boolean(sessionStorage.getItem(PENDING_TV_KEY));
     const icons = account.uploadedIcon ? [account.uploadedIcon, ...account.icons] : account.icons;
@@ -989,7 +1038,8 @@ function openProfileDialog() {
             showLogin.setAttribute("aria-expanded", String(!panel.hidden));
         });
         setUpLogin(dialog, () => ({ name: form.elements.name.value, icon: picker.value }));
-        if (pairingTv) showLogin.click();
+        if (pairingTv || signUp) showLogin.click();
+        if (signUp) dialog.querySelector('[data-tab="register"]').click();
     } else {
         setUpTvs(dialog);
         dialog.querySelector("[data-logout]").addEventListener("click", () => {
@@ -1255,9 +1305,12 @@ function setUpLogin(dialog, profile) {
     show("login");
 
     const panel = (name) => dialog.querySelector(`[data-panel="${name}"]`);
-    const onSubmit = (name, busyText, url, body) => panel(name).addEventListener("submit", (event) => {
+    const onSubmit = (name, busyText, url, body) => panel(name).addEventListener("submit", async (event) => {
         event.preventDefault();
-        submitAccountForm(event.target, busyText, url, body(new FormData(event.target)), true);
+        if (name === "register") sessionStorage.setItem(ACCOUNT_CREATED_KEY, "1");
+        if (!(await submitAccountForm(event.target, busyText, url, body(new FormData(event.target)), true))) {
+            sessionStorage.removeItem(ACCOUNT_CREATED_KEY);
+        }
     });
     onSubmit("login", t("Logging in…"), "/auth/login", (f) => ({ username: f.get("username"), password: f.get("password") }));
     onSubmit("register", t("Creating account…"), "/auth/register", (f) => ({
@@ -2766,11 +2819,17 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     // The results screen (see resultTitle): over the game screen once the game has a result, until it is closed, with
     // Play again and Back to lobby for players once the game is over, or Next round in a game that goes on game after
     // game (Rich Man, Poor Man). It celebrates once per result in this tab, and not for a result already there when the
-    // page opens.
+    // page opens. Guests may also see the sign-up card (see nextSignUpCard) under the buttons, when a game ends: "Not
+    // now" hides it, and "Create a free account" closes the results and opens the profile at creating an account. The
+    // result closed that way stays closed after the page reloads with the new account (CLOSED_RESULT_KEY).
     const results = el("dialog", "dialog results-dialog");
     document.body.append(results);
-    let closedResult = null;
+    const CLOSED_RESULT_KEY = "closedResult";
+    let closedResult = sessionStorage.getItem(CLOSED_RESULT_KEY);
+    sessionStorage.removeItem(CLOSED_RESULT_KEY);
     let resultsOpened = false;
+    let signUpCardResult = null;
+    let showSignUpCard = false;
 
     function updateResults(state) {
         const opening = !resultsOpened;
@@ -2799,12 +2858,37 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                     : []),
             ...(tvDisplay ? [] : [button("Close", "secondary", close)]),
         ];
+        const stored = `result:${key}`;
+        if (key !== signUpCardResult) {
+            signUpCardResult = key;
+            showSignUpCard = !opening && !tvDisplay && state.phase === "Over" && account?.kind === "Guest" &&
+                !sessionStorage.getItem(stored) && takeSignUpCardTurn();
+        }
+        const signUpCard = showSignUpCard ? el("section", "signup-card",
+            el("h3", "signup-card-title", t("Make GamesLane yours")),
+            el("ul", "signup-card-benefits",
+                el("li", null, t("Play each game your way: your game options are saved")),
+                el("li", null, t("Your favorite games first, and your name, picture and settings on every device")),
+                el("li", null, t("Save games to finish later, and watch your games on a TV"))),
+            el("p", "hint", t("Free, and no email needed")),
+            el("div", "actions signup-card-actions",
+                button("Create a free account", "small", () => {
+                    close();
+                    sessionStorage.setItem(CLOSED_RESULT_KEY, key);
+                    sessionStorage.setItem(SIGN_UP_CARD_TAPPED_KEY, "1");
+                    reportSignUpCard("Tapped");
+                    openProfileDialog({ signUp: true });
+                }),
+                button("Not now", "secondary small", () => {
+                    showSignUpCard = false;
+                    signUpCard.remove();
+                }))) : null;
         results.replaceChildren(
             el("h2", "results-title", title),
             ...(state.result.places.length > 0 ? [el("ol", "result-lines", ...state.result.places.map((place) => resultLine(state, view, place)))] : []),
-            ...(actions.length > 0 ? [el("div", "actions results-actions", ...actions)] : []));
+            ...(actions.length > 0 ? [el("div", "actions results-actions", ...actions)] : []),
+            ...(signUpCard ? [signUpCard] : []));
         if (!results.open) results.showModal();
-        const stored = `result:${key}`;
         if (!sessionStorage.getItem(stored)) {
             sessionStorage.setItem(stored, "1");
             if (!opening) celebrateResult(effect, results);

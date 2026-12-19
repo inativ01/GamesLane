@@ -28,6 +28,12 @@ TRANSLATIONS.he = {
     "Log in": "התחברות",
     "Too many attempts. Wait a minute and try again": "יותר מדי ניסיונות. חכו דקה ונסו שוב",
     "Create account": "יצירת חשבון",
+    "Make GamesLane yours": "תעשו את GamesLane שלכם",
+    "Play each game your way: your game options are saved": "כל משחק בדרך שלכם: אפשרויות המשחק שלכם נשמרות",
+    "Your favorite games first, and your name, picture and settings on every device": "המשחקים האהובים עליכם ראשונים, והשם, התמונה וההגדרות שלכם בכל מכשיר",
+    "Save games to finish later, and watch your games on a TV": "שמירת משחקים כדי לסיים אחר כך, וצפייה במשחקים שלכם בטלוויזיה",
+    "Free, and no email needed": "בחינם, ובלי צורך באימייל",
+    "Create a free account": "יצירת חשבון בחינם",
     "Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device":
         "משחקים כאורחים. התחברו או צרו חשבון כדי לשמור את הפרופיל, סדר המשחקים ואפשרויות המשחק שלכם בכל מכשיר",
     "Log in or create account": "התחברות או יצירת חשבון",

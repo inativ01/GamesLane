@@ -12,6 +12,12 @@ namespace GamesLane.Server.Stats;
 public record VisitReport(GameType? Game, bool FirstToday, string? Source, string? Language, int? DaysSinceLastVisit);
 
 /// <summary>
+/// What a page reports about the sign-up card (<c>POST /api/signup-card</c>): one of
+/// <see cref="VisitRules.SignUpCardSteps"/>.
+/// </summary>
+public record SignUpCardReport(string? Step);
+
+/// <summary>
 /// Turns a <see cref="VisitReport"/> into the counts to add, keeping only short, plain values, so the counts cannot be
 /// filled with anything else.
 /// </summary>
@@ -34,8 +40,20 @@ public static partial class VisitRules
 
     private const int MaxSourceLength = 50;
 
+    /// <summary>The sign-up card was shown to a guest at the end of a game.</summary>
+    public const string Shown = "Shown";
+
+    /// <summary>The sign-up card's "Create a free account" was tapped.</summary>
+    public const string Tapped = "Tapped";
+
+    /// <summary>An account was created after tapping the sign-up card.</summary>
+    public const string SignedUp = "SignedUp";
+
     /// <summary>The return buckets, in order.</summary>
     public static IReadOnlyList<string> ReturnBuckets { get; } = [New, Within7Days, After7Days];
+
+    /// <summary>The sign-up card's steps, in order.</summary>
+    public static IReadOnlyList<string> SignUpCardSteps { get; } = [Shown, Tapped, SignedUp];
 
     /// <summary>
     /// The counts to add for <paramref name="report"/>: for a first visit of the day, the visit (with the game page it

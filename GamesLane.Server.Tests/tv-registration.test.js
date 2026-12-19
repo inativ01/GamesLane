@@ -160,7 +160,10 @@ test("profile reopening is consumed once after the account is ready", async () =
             isNewExternalUser: false,
             PROFILE_AFTER_RELOAD_KEY: "profile",
             PENDING_TV_KEY: "tv",
+            SIGN_UP_CARD_TAPPED_KEY: "tapped",
+            ACCOUNT_CREATED_KEY: "created",
             SETTINGS_EVENT: "settings",
+            reportSignUpCard() {},
             sessionStorage: {
                 getItem: (key) => stored.get(key) ?? null,
                 removeItem: (key) => stored.delete(key),
@@ -185,6 +188,51 @@ test("profile reopening is consumed once after the account is ready", async () =
     assert.equal(stored.has("profile"), false);
     await run(true);
     assert.equal(opened, 1);
+});
+
+test("an account created after tapping the sign-up card is counted once", async () => {
+    const start = common.indexOf("const accountReady = (async () => {");
+    const end = common.indexOf("\n})();", start);
+    const run = async (stored, { kind, isNewExternalUser = false }) => {
+        const reported = [];
+        const context = {
+            account: null,
+            tvDisplay: false,
+            isNewExternalUser,
+            PROFILE_AFTER_RELOAD_KEY: "profile",
+            PENDING_TV_KEY: "tv",
+            SIGN_UP_CARD_TAPPED_KEY: "tapped",
+            ACCOUNT_CREATED_KEY: "created",
+            SETTINGS_EVENT: "settings",
+            sessionStorage: {
+                getItem: (key) => stored.get(key) ?? null,
+                removeItem: (key) => stored.delete(key),
+            },
+            completeExternalSignIn: async () => {},
+            fetchAccount: async () => ({ signedIn: true, kind }),
+            becomeGuest: async () => false,
+            saveToken() {},
+            transferSeats: async () => {},
+            registerForNotifications() {},
+            renderAccount() {},
+            dispatchEvent() {},
+            setUpFeedbackLink() {},
+            openProfileDialog() {},
+            reportSignUpCard: (step) => reported.push(step),
+            Event: class {},
+        };
+        vm.runInNewContext(`${common.slice(start, end + 6)}\nthis.ready = accountReady;`, context);
+        await context.ready;
+        assert.equal(stored.has("tapped"), false);
+        assert.equal(stored.has("created"), false);
+        return reported;
+    };
+
+    assert.deepEqual(await run(new Map([["tapped", "1"], ["created", "1"]]), { kind: "Registered" }), ["SignedUp"]);
+    assert.deepEqual(await run(new Map([["tapped", "1"]]), { kind: "Google", isNewExternalUser: true }), ["SignedUp"]);
+    assert.deepEqual(await run(new Map([["tapped", "1"]]), { kind: "Registered" }), []);
+    assert.deepEqual(await run(new Map([["created", "1"]]), { kind: "Registered" }), []);
+    assert.deepEqual(await run(new Map([["tapped", "1"], ["created", "1"]]), { kind: "Guest" }), []);
 });
 
 test("TV game headers space the key between the QR code and game code, in the language's direction", () => {
