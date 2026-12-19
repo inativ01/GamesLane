@@ -699,8 +699,15 @@ public class GameHub(
         Act(sessionId, (ISpitSession s, out string? error) => s.TryTurnUp(UserKey, seat, pile, out error));
 
     /// <inheritdoc />
-    public Task TakeSpitPile(string sessionId, int seat, int pile) =>
-        Act(sessionId, (ISpitSession s, out string? error) => s.TryTakePile(UserKey, seat, pile, out error));
+    public async Task TakeSpitPile(string sessionId, int seat, int pile)
+    {
+        var before = (await store.GetAsync(sessionId) as ISpitSession)?.CountdownEndsAt;
+        await Act(sessionId, (ISpitSession s, out string? error) => s.TryTakePile(UserKey, seat, pile, timeProvider.GetUtcNow(), out error));
+        if (await store.GetAsync(sessionId) is ISpitSession { CountdownEndsAt: { } endsAt } session && endsAt != before)
+        {
+            _ = EndCountdownAsync(hubContext.Clients, store, notifier, timeProvider, logger, session, endsAt);
+        }
+    }
 
     /// <inheritdoc />
     public async Task CallSpeed(string sessionId, int seat)
@@ -715,6 +722,10 @@ public class GameHub(
     /// <inheritdoc />
     public Task PlaySpeedCard(string sessionId, int seat, string? card, int pile) =>
         Act(sessionId, (ISpeedSession s, out string? error) => s.TryPlay(UserKey, seat, card, pile, out error));
+
+    /// <inheritdoc />
+    public Task DrawSpeedCard(string sessionId, int seat) =>
+        Act(sessionId, (ISpeedSession s, out string? error) => s.TryDraw(UserKey, seat, out error));
 
     /// <summary>
     /// Turns up the cards when a countdown ends at <paramref name="endsAt"/>, and sends the new state, in the background

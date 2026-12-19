@@ -3,8 +3,9 @@ import Foundation
 /// The facts of a two-player match played game after game (`matchFacts` in common.js): the round (called by
 /// `roundText`) unless the match is one game, and the wins that win it, if any.
 enum MatchFacts {
-    static func lines(round: Int, target: Int, texts: Texts, roundText: String = "Game {n}") -> [String] {
-        [target == 1 ? nil : texts.t(roundText, ["n": round]), target > 1 ? texts.t("First to {n} wins", ["n": target]) : nil].compactMap { $0 }
+    static func lines(round: Int, target: Int, texts: Texts, roundText: String = "Game {n}", byPoints: Bool = false) -> [String] {
+        [target == 1 ? nil : texts.t(roundText, ["n": round]),
+         target > 1 ? texts.t(byPoints ? "First to {n} points" : "First to {n} wins", ["n": target]) : nil].compactMap { $0 }
     }
 }
 

@@ -23,23 +23,41 @@ public static class MatchOptions
     /// </summary>
     public const string Endless = "Endless";
 
+    /// <summary>
+    /// The start of the value of a game played to a number of points, e.g. "Points25".
+    /// </summary>
+    public const string PointsPrefix = "Points";
+
     private static readonly int[] Targets = [3, 5, 10];
 
+    private static readonly int[] PointTargets = [15, 25, 50];
+
     /// <summary>
-    /// The Game end option, with Endless if <paramref name="endless"/>, defaulting to <paramref name="defaultValue"/>.
+    /// The Game end option, with Endless if <paramref name="endless"/> and a match to a number of points if
+    /// <paramref name="points"/>, defaulting to <paramref name="defaultValue"/>.
     /// </summary>
-    public static IReadOnlyList<GameOption> All(bool endless, string defaultValue) =>
+    public static IReadOnlyList<GameOption> All(bool endless, string defaultValue, bool points = false) =>
     [
         new GameOption(
             GameEnd,
             "Game end",
             [
                 new GameOptionChoice(OneGame, "One game", "One game, then play again"),
+                .. points
+                    ? PointTargets.Select(n => new GameOptionChoice(PointsPrefix + n, $"First to {n} points",
+                        "Game after game, until a player has scored that many points"))
+                    : [],
                 .. Targets.Select(n => new GameOptionChoice(n.ToString(), $"First to {n} wins", "Game after game, until a player has won that many")),
                 .. endless ? [new GameOptionChoice(Endless, "Endless", "Game after game, until the players leave")] : Array.Empty<GameOptionChoice>(),
             ],
             defaultValue),
     ];
+
+    /// <summary>
+    /// Whether the chosen options make a match played to a number of points, not of wins.
+    /// </summary>
+    public static bool IsPoints(IReadOnlyDictionary<string, string> options) =>
+        options.GetValueOrDefault(GameEnd)?.StartsWith(PointsPrefix, StringComparison.Ordinal) ?? false;
 
     /// <summary>
     /// The match the chosen options make.
@@ -48,6 +66,8 @@ public static class MatchOptions
         options.GetValueOrDefault(GameEnd) switch
         {
             Endless => new Match(Match.EndlessTarget),
+            { } value when value.StartsWith(PointsPrefix, StringComparison.Ordinal)
+                && int.TryParse(value[PointsPrefix.Length..], out var target) && target > 1 => new Match(target),
             { } value when int.TryParse(value, out var target) && target > 1 => new Match(target),
             _ => new Match(Match.OneGameTarget),
         };
@@ -99,9 +119,10 @@ public sealed class Match(int target)
     public int? Winner => IsOver && _wins[0] != _wins[1] ? (_wins[0] > _wins[1] ? 0 : 1) : null;
 
     /// <summary>
-    /// Records the current game's result: won by <paramref name="player"/> (0 or 1), or drawn if null.
+    /// Records the current game's result: won by <paramref name="player"/> (0 or 1), or drawn if null. A win counts
+    /// <paramref name="amount"/> in <see cref="Wins"/> (1, or the points scored in a match to a number of points).
     /// </summary>
-    public void Record(int? player)
+    public void Record(int? player, int amount = 1)
     {
         if (_decided)
         {
@@ -111,7 +132,7 @@ public sealed class Match(int target)
         _decided = true;
         if (player is { } winner)
         {
-            _wins[winner]++;
+            _wins[winner] += amount;
         }
         else
         {

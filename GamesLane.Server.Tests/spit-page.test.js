@@ -182,25 +182,121 @@ test("the chooser's status announces the win before asking for a pile", () => {
     assert.equal(statusText(game, {}, view, false), "👉 Take a centre pile");
 });
 
+const element = (tag, className, ...children) => ({
+    tag, className, children, dataset: {},
+    style: { values: {}, setProperty(name, value) { this.values[name] = value; } },
+    classList: { toggle() {} },
+    addEventListener(_name, listener) { this.click = listener; },
+});
+
 test("centre piles cannot be chosen until the celebration finishes", () => {
     const calls = [];
     const centreElement = loadFunction("centreElement", {
         selected: null,
-        cardElement: (card) => ({ card }),
+        cardElement: (card) => ({ card, style: {} }),
         t: (text) => text,
-        el: (tag, className, ...children) => ({
-            tag, className, children, dataset: {},
-            classList: { toggle() {} },
-            addEventListener(_name, listener) { this.click = listener; },
-        }),
+        el: element,
         call: (...args) => { calls.push(args); return Promise.resolve(); },
         spit: { sessionId: "ABC" },
     });
-    const game = { phase: "Choosing", chooser: 1, style: "Spit", onePile: null, piles: [{ top: "2C", count: 1 }, { top: "3C", count: 1 }] };
-    const waiting = centreElement(game, false);
+    const game = {
+        phase: "Choosing", chooser: 1, slap: false, claims: [null, null], onePile: null,
+        piles: [{ top: "2C", count: 1 }, { top: "3C", count: 1 }],
+    };
+    const waiting = centreElement(game, {}, {}, false);
     assert.ok(waiting.children.every((button) => button.disabled));
-    const ready = centreElement(game, true);
+    const ready = centreElement(game, {}, {}, true);
     assert.ok(ready.children.every((button) => !button.disabled));
     ready.children[0].click({ stopPropagation() {} });
     assert.deepEqual(calls, [["TakeSpitPile", "ABC", 1, 0]]);
+});
+
+test("in a slap the piles show their thickness and not their count, and a pile taken shows the icon of its player and cannot be tapped", () => {
+    const slaps = [];
+    const game = {
+        phase: "Choosing", slap: true, chooser: null, claims: [null, 1], onePile: null,
+        players: [{ seat: 0 }, { seat: 1 }],
+        piles: [{ top: "2C", count: 7 }, { top: "3C", count: 90 }],
+    };
+    const globals = {
+        selected: null,
+        cardElement: (card) => ({ card, style: {} }),
+        t: (text) => text,
+        el: element,
+        iconElement: (icon, className) => ({ icon, className }),
+        playerOf: (g, seat) => g.players.find((p) => p.seat === seat),
+        slapSeat: loadFunction("slapSeat", { playerOf: (g, seat) => g.players.find((p) => p.seat === seat) }),
+        thickPile: loadFunction("thickPile", { el: element }),
+        slapPile: (...args) => slaps.push(args),
+    };
+    const centreElement = loadFunction("centreElement", globals);
+    const state = { seats: [{ icon: "🦊" }, { icon: "🐼" }] };
+
+    const piles = centreElement(game, state, { mySeats: [0] }, false).children;
+    const [free, taken] = piles;
+    assert.equal(free.disabled, false);
+    assert.equal(taken.disabled, true);
+    assert.deepEqual(taken.children[0].children[0], { icon: "🐼", className: "icon spit-claim-icon" });
+    assert.equal(free.children.length, 1, "no count under a pile");
+    assert.equal(free.children[0].style.values["--thick"], "7");
+    assert.equal(taken.children[1].style.values["--thick"], "52");
+
+    free.click({ stopPropagation() {} });
+    assert.deepEqual(slaps, [[0, 0, free]]);
+
+    const watching = centreElement(game, state, { mySeats: [1] }, false).children;
+    assert.ok(watching.every((button) => button.disabled), "a player who has taken a pile cannot tap another");
+    const observing = centreElement(game, state, { mySeats: [] }, false).children;
+    assert.ok(observing.every((button) => button.disabled));
+});
+
+test("a slap asks the user to tap a pile until they have taken one", () => {
+    const statusText = loadFunction("statusText", {
+        t: (text) => text,
+        about: (_state, _view, _seat, text) => text,
+        playerName: () => "Player",
+        slapSeat: loadFunction("slapSeat", { playerOf: (g, seat) => g.players.find((p) => p.seat === seat) }),
+    });
+    const game = { phase: "Choosing", slap: true, claims: [null, null], players: [{ seat: 0 }, { seat: 1 }] };
+    assert.equal(statusText(game, {}, { mySeats: [0], isMe: (s) => s === 0 }), "👉 Tap a centre pile");
+    game.claims = [0, null];
+    assert.equal(statusText(game, {}, { mySeats: [0], isMe: (s) => s === 0 }), "⏳ Taking the piles…");
+    assert.equal(statusText(game, {}, { mySeats: [], isMe: () => false }), "⏳ Taking the piles…");
+});
+
+test("a pile tapped an instant too late shows Too slow! and the buzz, any other refusal shows nothing", async () => {
+    const notes = [];
+    const sounds = [];
+    let failure = new Error("HubException: That pile is taken");
+    const slapPile = loadFunction("slapPile", {
+        ready: Promise.resolve(),
+        connection: { invoke: () => Promise.reject(failure) },
+        spit: { sessionId: "ABC" },
+        errorText: (err) => err.message.replace("HubException: ", ""),
+        t: (text) => text,
+        playGameSound: (name) => sounds.push(name),
+        tooSlow: (rect) => notes.push(rect),
+    });
+    const button = { getBoundingClientRect: () => ({ left: 1 }) };
+    slapPile(0, 1, button);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual([notes, sounds], [[{ left: 1 }], ["wrong"]]);
+
+    failure = new Error("HubException: You have taken a pile");
+    slapPile(0, 1, button);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual([notes.length, sounds.length], [1, 1]);
+});
+
+test("a stock card moves onto the same rank only when the game allows it", () => {
+    const canMove = loadFunction("canMove", {
+        playerOf: (g, seat) => g.players.find((p) => p.seat === seat),
+        sameRank: (a, b) => a.slice(0, -1) === b.slice(0, -1),
+    });
+    const stock = [{ faceUp: [], faceDown: 0 }, { faceUp: ["5♦"], faceDown: 0 }];
+    const game = (sameRankMoves) => ({ phase: "Playing", sameRankMoves, players: [{ seat: 0, stock }] });
+    const source = { seat: 0, card: "5♣", from: 2 };
+    assert.equal(canMove(game(false), source, 0, 0), true, "an empty place");
+    assert.equal(canMove(game(false), source, 0, 1), false);
+    assert.equal(canMove(game(true), source, 0, 1), true);
 });

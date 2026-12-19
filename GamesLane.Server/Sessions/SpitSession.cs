@@ -37,7 +37,11 @@ public record SpitDealState(int Deal, int? FirstOut, bool Blocked, IReadOnlyList
 
 /// <summary>
 /// Public Spit state. <see cref="Chooser"/>, <see cref="Winner"/> and the players' seats are seats; the players
-/// are in seat order. <see cref="OnePile"/> is the only centre pile of a deal that has one. <see cref="Stuck"/> tells
+/// are in seat order. <see cref="OnePile"/> is the only centre pile of a deal that has one. <see cref="Slap"/> tells that
+/// at the end of a deal both players tap a pile (there is no <see cref="Chooser"/>); <see cref="Claims"/> are the seats
+/// that have tapped each centre pile (null for none) and <see cref="ClaimEndsAt"/> when the piles go to their players;
+/// <see cref="FirstOut"/> is the seat that played all its stock cards first, while choosing; <see cref="SameRankMoves"/>
+/// tells that a stock card may move onto a card of the same rank. <see cref="Stuck"/> tells
 /// that neither player can play. <see cref="Countdowns"/> counts the countdowns, <see cref="Actions"/> the cards played
 /// and moved, and <see cref="Shuffles"/> the shuffles, so a page can tell a new one.
 /// </summary>
@@ -55,16 +59,22 @@ public record SpitState(
     int? Chooser,
     SpitDealState? LastDeal,
     int? Winner,
-    int Shuffles);
+    int Shuffles,
+    bool Slap,
+    bool SameRankMoves,
+    int? FirstOut,
+    IReadOnlyList<int?> Claims,
+    DateTimeOffset? ClaimEndsAt);
 
 /// <summary>
 /// A Spit game for 2 seats, where every card is seen (there is no private information). The players are the game's seats
 /// in seat order. To start a deal, and when neither can play, the game waits for the seats that have not called Spit; at
-/// the end of a deal, for the one that chooses a pile. Absent players cannot be skipped. The countdown ends in <see cref="GameSession.UpdateTimers"/>.
+/// the end of a deal, for the one that chooses a pile (or in a slap, for the seats that have not tapped one). Absent players cannot be skipped. The countdown ends in <see cref="GameSession.UpdateTimers"/>.
 /// </summary>
 public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSession(id), ISpitSession
 {
     private SpitGame? _game;
+    private SpitSettings _settings = new();
 
     /// <inheritdoc />
     public override GameType Type => GameType.Spit;
@@ -87,7 +97,7 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
         {
             lock (Sync)
             {
-                return IsPlaying ? _game?.FlipAt : null;
+                return IsPlaying ? _game?.FlipAt ?? _game?.ClaimEndsAt : null;
             }
         }
     }
@@ -111,11 +121,15 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
         WithPlayer(userKey, seat, (game, player) => (game.TryTurnUp(player, pile, out var e), e), out error);
 
     /// <inheritdoc />
-    public bool TryTakePile(string userKey, int seat, int pile, [NotNullWhen(false)] out string? error) =>
-        WithPlayer(userKey, seat, (game, player) => (game.TryTakePile(player, pile, out var e), e), out error);
+    public bool TryTakePile(string userKey, int seat, int pile, DateTimeOffset now, [NotNullWhen(false)] out string? error) =>
+        WithPlayer(userKey, seat, (game, player) => (game.TryTakePile(player, pile, now, out var e), e), out error);
 
     /// <inheritdoc />
-    protected override void StartNewGame(IReadOnlyList<int> seats) => _game = new SpitGame(shuffle);
+    protected override void StartNewGame(IReadOnlyList<int> seats)
+    {
+        _settings = SpitOptions.SettingsFrom(Options);
+        _game = new SpitGame(shuffle, _settings);
+    }
 
     /// <inheritdoc />
     protected override void OnRestored() => _game?.Reattach(shuffle);
@@ -128,6 +142,7 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
     {
         { Phase: SpitPhase.Ready } or { IsStuck: true } => Players.Where(p => !_game.HasCalled(p)).Select(SeatOf),
         { Phase: SpitPhase.Choosing, Chooser: { } chooser } => [SeatOf(chooser)],
+        { Phase: SpitPhase.Choosing, Slap: true } => Players.Where(p => !_game.HasTaken(p)).Select(SeatOf),
         _ => [],
     };
 
@@ -158,17 +173,21 @@ public class SpitSession(string id, Action<Card[]>? shuffle = null) : GameSessio
                     [.. Players.Select(p => new SpitDealPlayerState(SeatOf(p), deal.Taken[p], deal.Cards[p]))])
                 : null,
             game.Winner is { } winner ? SeatOf(winner) : null,
-            game.Shuffles);
+            game.Shuffles,
+            game.Slap,
+            game.SameRankMoves,
+            game.Phase == SpitPhase.Choosing && game.FirstOut is { } first ? SeatOf(first) : null,
+            [.. Players.Select(pile => game.ClaimedBy(pile) is { } p ? SeatOf(p) : (int?)null)],
+            game.ClaimEndsAt);
     }
 
     /// <inheritdoc />
     protected override IReadOnlyList<GameMoment> GetMoments()
     {
-        // A player out first chooses a pile before the deal ends: the moment comes as they do.
-        if (_game is { Phase: SpitPhase.Choosing, Chooser: { } chooser } choosing
-            && Enumerable.Range(0, SpitRules.StockPiles).All(i => choosing.Stock(chooser, i).Count == 0))
+        // A player out first takes a pile before the deal ends: the moment comes as they do.
+        if (_game is { Phase: SpitPhase.Choosing, FirstOut: { } firstOut } choosing)
         {
-            return [OutFirst(choosing.Deal, chooser)];
+            return [OutFirst(choosing.Deal, firstOut)];
         }
 
         return _game?.LastDeal is not { } deal ? []

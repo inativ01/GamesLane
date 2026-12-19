@@ -7,8 +7,9 @@ public partial class SpitGame
     /// <summary>
     /// Ends the deal, once <paramref name="firstOut"/> played all their stock cards, or (null) when the play was
     /// blocked with no spit cards left. With one centre pile, the other player (when blocked, the one with more stock
-    /// cards, or else the one who spat on it) takes it. With two, the first out (when blocked, the one with fewer stock
-    /// cards) chooses one; when blocked with as many stock cards each, each takes the pile they spat on.
+    /// cards, or else the one who spat on it) takes it. With two, in a slap both players tap a pile (see
+    /// <see cref="TryTakePile"/>); otherwise the first out (when blocked, the one with fewer stock cards) chooses one, and
+    /// when blocked with as many stock cards each, each takes the pile they spat on.
     /// </summary>
     private void EndDeal(int? firstOut)
     {
@@ -21,6 +22,10 @@ public partial class SpitGame
             var taken = new[] { -1, -1 };
             taken[taker] = one;
             Collect(taken);
+        }
+        else if (_settings.Slap)
+        {
+            Phase = SpitPhase.Choosing;
         }
         else if (firstOut is null && stock0 == stock1)
         {
@@ -42,7 +47,8 @@ public partial class SpitGame
             .Select(p => _stock[p].SelectMany(pile => pile).Concat(_spit[p]).Concat(taken[p] >= 0 ? _centre[taken[p]] : []).ToArray())
             .ToArray();
         LastDeal = new SpitDealResult(Deal, _firstOut, _firstOut is null, taken, [.. held.Select(h => h.Length)]);
-        (Chooser, _firstOut, LastPlay) = (null, null, null);
+        (Chooser, _firstOut, LastPlay, ClaimEndsAt) = (null, null, null, null);
+        Array.Fill(_claims, -1);
         foreach (var centre in _centre)
         {
             centre.Clear();
@@ -121,7 +127,7 @@ public partial class SpitGame
         var up = _faceUp[player];
         var all = Enumerable.Range(0, SpitRules.StockPiles).ToArray();
         bool HasDown(int i) => piles[i].Count > up[i];
-        bool SameRank(int from, int to) => to != from && up[to] > 0 && piles[to][^1].Rank == piles[from][^1].Rank;
+        bool SameRank(int from, int to) => _settings.SameRankMoves && to != from && up[to] > 0 && piles[to][^1].Rank == piles[from][^1].Rank;
         return all.Any(i => piles[i].Count > 0 && up[i] == 0)
             || all.Any(q => up[q] == 1 && HasDown(q) && all.Any(t => t != q && (piles[t].Count == 0 || SameRank(q, t))))
             || (all.Any(HasDown) && all.Any(q => piles[q].Count == 1 && up[q] == 1 && all.Any(t => SameRank(q, t))));
