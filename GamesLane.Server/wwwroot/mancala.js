@@ -177,10 +177,9 @@ function fitBoardOrientation() {
     const mainStyle = getComputedStyle(main);
     const pixels = value => parseFloat(value) || 0;
     const availableWidth = main.clientWidth - pixels(mainStyle.paddingLeft) - pixels(mainStyle.paddingRight);
-    const actions = main.querySelector(".game-actions");
     const options = main.querySelector(".game-options");
     const names = main.querySelector(".mancala-tv-names");
-    const reservedHeight = [actions, options, ...(names ? [names] : [])].reduce((total, element) => {
+    const reservedHeight = [options, ...(names ? [names] : [])].reduce((total, element) => {
         const style = getComputedStyle(element);
         return total + (style.display === "none" ? 0 : element.getBoundingClientRect().height + pixels(style.marginTop) + pixels(style.marginBottom));
     }, 0);

@@ -2785,46 +2785,77 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         momentsPrimed = true;
     }
 
-    // The results screen (see resultTitle): over the game screen once the game has a result, until it is closed, with
-    // Play again and Back to lobby for players once the game is over, or Next round in a game that goes on game after
-    // game (Rich Man, Poor Man). It celebrates once per result in this tab, and not for a result already there when the
-    // page opens. Once a game is over, guests also see the sign-up card under the buttons (counted once per result in
-    // this tab, see reportSignUpCard): "Create a free account" closes the results and opens the profile at creating an
-    // account. The result closed that way stays closed after the page reloads with the new account (CLOSED_RESULT_KEY).
+    // The results (see resultTitle) once the game has a result, in one of two places, so their buttons are on the screen
+    // once: the results screen over the game screen, or, after See the board, the results bar along the bottom of the
+    // screen, which leaves the game as it ended in view, until Results opens the results screen again. Both have Play
+    // again and Back to the lobby for players once the game is over, or Next round in a game that goes on game after game
+    // (Rich Man, Poor Man). The results screen celebrates once per result in this tab, and not for a result already there
+    // when the page opens. Once a game is over, guests also see the sign-up card under its buttons (counted once per
+    // result in this tab, see reportSignUpCard): "Create a free account" shows the results bar and opens the profile at
+    // creating an account, and the bar stays after the page reloads with the new account (COLLAPSED_RESULT_KEY). A TV
+    // shows the results screen without the bar or any buttons.
     const results = el("dialog", "dialog results-dialog");
-    document.body.append(results);
-    const CLOSED_RESULT_KEY = "closedResult";
-    let closedResult = sessionStorage.getItem(CLOSED_RESULT_KEY);
-    sessionStorage.removeItem(CLOSED_RESULT_KEY);
+    const resultsBar = el("div", "results-bar");
+    resultsBar.hidden = true;
+    document.body.append(results, resultsBar);
+    const COLLAPSED_RESULT_KEY = "collapsedResult";
+    let collapsedResult = sessionStorage.getItem(COLLAPSED_RESULT_KEY);
+    sessionStorage.removeItem(COLLAPSED_RESULT_KEY);
     let resultsOpened = false;
+    let resultsState = null;
+
+    // The page keeps room for the results bar under the game (the body's bottom padding, which fitHandPanel reads).
+    function showResultsBar(shown) {
+        resultsBar.hidden = !shown;
+        document.body.classList.toggle("has-results-bar", shown);
+        document.body.style.setProperty("--results-bar-height", shown ? `${resultsBar.offsetHeight}px` : "0px");
+        fitGameScreen();
+    }
+    new ResizeObserver(() => {
+        if (!resultsBar.hidden) document.body.style.setProperty("--results-bar-height", `${resultsBar.offsetHeight}px`);
+    }).observe(resultsBar);
 
     function updateResults(state) {
         const opening = !resultsOpened;
         resultsOpened = true;
+        resultsState = state;
         const key = state.result ? `${sessionId}:${state.gameNumber}:${JSON.stringify(state.result)}` : null;
-        if (!key || key === closedResult) {
+        if (!key) {
             if (results.open) results.close();
+            if (!resultsBar.hidden) showResultsBar(false);
             return;
         }
         const { title, effect } = resultTitle(state, view, state.result);
-        const button = (text, className, onClick) => {
-            const b = el("button", className, t(text));
+        const button = (text, className, onClick, arrow = "") => {
+            const b = el("button", className, t(text) + arrow);
             b.type = "button";
             b.addEventListener("click", onClick);
             return b;
         };
-        const close = () => {
-            closedResult = key;
+        const collapse = () => {
+            collapsedResult = key;
             results.close();
+            updateResults(resultsState);
         };
-        const actions = [
-            ...(view.isPlayer && state.phase === "Over"
-                ? [button("Play again", "", () => act("NewGame", state.gameNumber)), button("Back to the lobby", "secondary", () => act("ReturnToLobby"))]
-                : view.isPlayer && state.phase === "Playing"
-                    ? [button("Next round", "", () => act("NextRound", state.game.gameNumber))]
-                    : []),
-            ...(tvDisplay ? [] : [button("Close", "secondary", close)]),
-        ];
+        const playerActions = () => (view.isPlayer && state.phase === "Over"
+            ? [button("Play again", "", () => act("NewGame", state.gameNumber)), button("Back to the lobby", "secondary", () => act("ReturnToLobby"))]
+            : view.isPlayer && state.phase === "Playing"
+                ? [button("Next round", "", () => act("NextRound", state.game.gameNumber))]
+                : []);
+
+        if (key === collapsedResult && !tvDisplay) {
+            if (results.open) results.close();
+            resultsBar.replaceChildren(
+                el("strong", "results-bar-title", title),
+                el("div", "results-bar-actions", ...playerActions(), button("Results", "secondary", () => {
+                    collapsedResult = null;
+                    updateResults(resultsState);
+                }, " ▴")));
+            showResultsBar(true);
+            return;
+        }
+        if (!resultsBar.hidden) showResultsBar(false);
+        const actions = [...playerActions(), ...(tvDisplay ? [] : [button("See the board", "secondary", collapse, " ▾")])];
         const stored = `result:${key}`;
         const showSignUpCard = !tvDisplay && state.phase === "Over" && account?.kind === "Guest";
         if (showSignUpCard && !sessionStorage.getItem(stored)) reportSignUpCard("Shown");
@@ -2832,17 +2863,17 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             el("h3", "signup-card-title", t("Make GamesLane yours")),
             el("ul", "signup-card-benefits",
                 el("li", null, t("Play each game your way: your game options are saved")),
-                el("li", null, t("Your favorite games first, and your name, picture and settings on every device")),
-                el("li", null, t("Save games to finish later, and watch your games on a TV"))),
-            el("p", "hint", t("Free, and no email needed")),
+                el("li", null, t("Your favorite games first, and your profile on every device")),
+                el("li", null, t("Save games to finish later, and watch them on a TV"))),
             el("div", "actions signup-card-actions",
                 button("Create a free account", "small", () => {
-                    close();
-                    sessionStorage.setItem(CLOSED_RESULT_KEY, key);
+                    sessionStorage.setItem(COLLAPSED_RESULT_KEY, key);
                     sessionStorage.setItem(SIGN_UP_CARD_TAPPED_KEY, "1");
                     reportSignUpCard("Tapped");
+                    collapse();
                     openProfileDialog({ signUp: true });
-                }))) : null;
+                })),
+            el("p", "hint", t("No email needed"))) : null;
         results.replaceChildren(
             el("h2", "results-title", title),
             ...(state.result.places.length > 0 ? [el("ol", "result-lines", ...state.result.places.map((place) => resultLine(state, view, place)))] : []),
@@ -2854,6 +2885,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             if (!opening) celebrateResult(effect, results);
         }
     }
+    // Esc collapses the results screen into the bar.
     results.addEventListener("cancel", (event) => {
         event.preventDefault();
         if (!tvDisplay) results.querySelector(".results-actions button:last-child")?.click();
@@ -3385,12 +3417,11 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             wasActing = false;
             seenMoments.clear();
             momentsPrimed = true;
-            closedResult = null;
+            collapsedResult = null;
             updateResults(state);
             return;
         }
 
-        $("play-again").hidden = $("to-lobby").hidden = !(view.isPlayer && state.phase === "Over");
         const gameOptions = $("game-options");
         if (gameOptions) {
             gameOptions.replaceChildren(...optionsList(state));
@@ -3477,8 +3508,6 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     });
     $("start-game").addEventListener("click", () => act("NewGame", lastState?.gameNumber ?? 0));
     $("lobby-options").addEventListener("click", openOptionsDialog);
-    $("play-again").addEventListener("click", () => act("NewGame", lastState?.gameNumber ?? 0));
-    $("to-lobby").addEventListener("click", () => act("ReturnToLobby"));
     standUp.addEventListener("click", () => {
         showMenu(false);
         if (lastState?.isPublic) {
