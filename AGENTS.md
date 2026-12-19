@@ -19,6 +19,7 @@ How to work on GamesLane. The [README](README.md) describes the project, and the
 - **User manual** (`docs/user-manual.md`) and **help pages** (`wwwroot/help*.html`): what users can do and see, briefly. No implementation details: no sizes, layout, fitting or scaling, internal names or code. Leave out changes that do not change what users can do. When a help page changes, change it in every language.
 - **Developer guide** (`docs/developer-guide.md`): the current code's design, architecture, APIs and operational guidance. Avoid exact UI presentation details; no earlier behavior, changes made or bugs fixed (those belong in commits and pull requests).
   - When tracked implementation or test source changes, recalculate and update its source-size table, including the snapshot date, using the table's stated scope and definitions. Do this only once a day: skip it if the table's snapshot date is today.
+- **Game guidebook** (`docs/game-guidebook.md`): the rules all games, or a kind of game, share in behavior and look, on the pages and both TVs, and in its appendix where the games differ from them. When a new shared rule is agreed, add it there in the same change; when a difference is fixed, remove it from the appendix; when one is accepted, mark it as an exception with its reason.
 - **README**: only the project's overview; change it only when that changes.
 
 ## Texts and languages
@@ -35,6 +36,7 @@ How to work on GamesLane. The [README](README.md) describes the project, and the
 
 ## Games and sessions
 
+- **Before adding or changing a game, read the [game guidebook](docs/game-guidebook.md)** and follow every rule in the game's scope; for a new game, go through its checklist. The rules below are the most important of them.
 - Public games cannot be joined or watched by code: never show a public game's code or invite QR code.
 - A new game keeps the look and feel of the existing games. Before writing its page, read a similar game's page (such as Final Card, Rummy or Hearts) and reuse its structure and shared styles rather than designing new ones:
   - on top, the green-felt table with what every player needs (piles as tappable cards with their counts underneath);

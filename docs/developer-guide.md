@@ -1,6 +1,6 @@
 # GamesLane developer guide
 
-How GamesLane is built, and how to work on it. For what users see and the game rules, see the [user manual](user-manual.md).
+How GamesLane is built, and how to work on it. For what users see and the game rules, see the [user manual](user-manual.md); for the behavior and look every game shares, see the [game guidebook](game-guidebook.md).
 
 - [Technology](#technology)
 - [Architecture](#architecture)
@@ -225,6 +225,8 @@ An **absent** seat is Reconnecting, Away or Vacant. In the code:
 - **Saved sessions** (`Sessions/SessionSnapshot.cs`): a session is saved as JSON holding every field of the session and of what it holds (seats, options, the game with its cards, checkers or chips), public or private, except open connections (marked `[NotSaved]`) and the games' dice, shuffles and random draws, which a session gives back to its game after loading (`OnRestored`). Cards are saved as text such as `"10♥"`. `Version` is a fingerprint of all those fields' names and types: after a change to the fields of a game or session, saves made by the old code are no longer loaded (that session's code then says "not found"). A new field therefore needs no other work, but changing fields ends the saved games of that type.
 
 ## Adding a game
+
+Read the [game guidebook](game-guidebook.md) first: the rules every game follows, in behavior and look, on the pages and both TVs, and its checklist for a new game. These steps list the files to add.
 
 1. **Rules:** `Games/<Game>/` with the game class and its interface in `Games/<Game>/Interfaces/`. Add unit tests in `GamesLane.Server.Tests/`. A trick-taking game for 4 players derives from `TrickTakingGame` (`Games/Tricks/`), which plays the tricks; the game adds what comes before them (e.g. passing or bidding, then `StartPlay(leader)`), its trump suit, its own limits on the cards that can be played (`RuleError`), and the scoring once the 13 tricks are played (`OnHandPlayed`).
 2. **Session:** a value in the `GameType` enum (`Sessions/GameSession.cs`); a session class deriving from `GameSession` in `Sessions/`, with its interface (the game's `Try…` actions) in `Sessions/Interfaces/`. A trick-taking game's session derives from `TrickTakingSession<TGame>`, which plays cards (`ITrickTakingSession.TryPlayCard`, the hub's `PlayTrickCard`) and deals the next hand (`NextRound`); its page loads `tricks.js` after `common.js`.
@@ -798,7 +800,7 @@ Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv
 - Ask before adding or upgrading packages.
 - Interfaces go in an `Interfaces/` subfolder of each folder, in the parent folder's namespace.
 - Never put secrets in the repo, chat or commands; they live only in Render's Environment tab (or `dotnet user-secrets` locally).
-- Keep the documentation current: user-visible behaviour and game rules in the [user manual](user-manual.md), design, APIs and setup in this guide, and only the overview in the [README](../README.md). This guide describes the project as it is now, not its history or changes.
+- Keep the documentation current: user-visible behaviour and game rules in the [user manual](user-manual.md), design, APIs and setup in this guide, the rules shared by all games in the [game guidebook](game-guidebook.md), and only the overview in the [README](../README.md). This guide describes the project as it is now, not its history or changes.
 
 ## Known limitations
 - Sessions are kept in memory by one server, and saved in the database; running more than one server instance would need a shared store (no scale-out).

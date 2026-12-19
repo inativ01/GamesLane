@@ -18,6 +18,7 @@ GamesLane is an online platform for playing classic board and card games with fr
 
 - [User manual](docs/user-manual.md): how to play, sessions and seats, and the rules of every game.
 - [Developer guide](docs/developer-guide.md): architecture, project structure, the hub API, database, setup, deployment and project status.
+- [Game guidebook](docs/game-guidebook.md): the behavior and look every game shares, and where the games differ.
 - [App Store submission](docs/app-store.md): the iPhone and Apple TV apps' listings, privacy answers, age rating and review notes.
 - [Google Play submission](docs/play-store.md): setting up Google Play and Firebase, and the Android app's listing, Data safety answers, content rating and review notes.
 
@@ -63,6 +64,6 @@ GamesLane.Server/        ASP.NET Core backend: game rules, sessions, SignalR hub
 GamesLane.Server.Tests/  Unit tests
 GamesLane.Mobile/        iPhone and Android apps (Capacitor)
 GamesLane.tvOS/          Apple TV app (SwiftUI)
-docs/                    User manual, developer guide, App Store and Google Play submissions
+docs/                    User manual, developer guide, game guidebook, App Store and Google Play submissions
 Dockerfile               Build for Render
 ```

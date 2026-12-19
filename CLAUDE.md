@@ -31,7 +31,7 @@ The pages have no build step. The `.js` page tests are not run by `dotnet test`,
 
 ## Where to start
 
-- **A new game:** follow the eight steps in the developer guide's [Adding a game](docs/developer-guide.md#adding-a-game). The Apple TV app needs a screen for it, and the web TV app needs its page in `TV_GAME_PAGES` (see [TVs](AGENTS.md#tvs)).
+- **A new game:** read the [game guidebook](docs/game-guidebook.md) in full and go through its checklist, then follow the steps in the developer guide's [Adding a game](docs/developer-guide.md#adding-a-game). The Apple TV app needs a screen for it, and the web TV app needs its page in `TV_GAME_PAGES` (see [TVs](AGENTS.md#tvs)).
 - **Changing an English message on the server:** change its key in every file in `GamesLane.Server/wwwroot/lang/`. `TranslationsTests` checks that every translation exists.
 - **Changing a saved session's fields:** saves made by the old code stop loading (`SessionSnapshot.Version`). See the developer guide's [Sessions and seats](docs/developer-guide.md#sessions-and-seats).
 - **Help pages:** change `help.html` and every `help.<code>.html` together, with the same sections.
