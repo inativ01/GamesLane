@@ -76,7 +76,7 @@ Apple TV (see [Apple TV](#apple-tv)):
 > • Yaniv: call Yaniv with the lowest hand, but beware of Assaf
 > • Final Card: the fast shedding game, in US or Israeli style
 > • Rich Man, Poor Man: the shedding game for 4 to 12 players
-> • Poker Heist: the cooperative poker game
+> • Poker Heist: a cooperative poker game
 > • 5 Dice: the classic five-dice game, alone or with up to 8 players
 > • Tic-tac-toe
 > • Rummy: Tile style or Classic, with an optional turn timer
