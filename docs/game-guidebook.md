@@ -65,7 +65,7 @@ All of this is in the shared framework (`GameSession`, `startSessionPage` in `co
 
 - **OPT-1** [All games with options] Options are declared once, in the game's rules (`GameOption` in `Games/GameOptions.cs` and the game's `…Options`), and listed in `GameOptions.For`. Pages never hard-code a game's options: the options dialog, the lobby button and the in-game list are built from `state.optionList`.
 - **OPT-2** [All] An option is a question (its label, such as "Game end") with choices; each choice has a label and, wherever it helps, a short hint shown under the chosen answer. A choice of cards may show the card's picture. See [D-18](#d-18).
-- **OPT-3** [All] The default is the most common way to play (for card games, Pagat's rules unless the game is known by other rules), and each choice's label says what it does, not a variant's name alone.
+- **OPT-3** [All] The default is the most common way to play (for card games, the most widely played rules), and each choice's label says what it does, not a variant's name alone.
 - **OPT-4** [All] An option that only matters for some answers of an earlier option says so (`ShownWhen`), and is then hidden in the dialog and in the lists. An option's default can depend on an earlier option (`DefaultBy`, e.g. Rummy's turn timer by style).
 - **OPT-5** [All] A **set** option (several choices on at once, such as Poker Heist's cards) stores the choices turned off, so choices added later are on by default.
 - **OPT-6** [All] During a game, the chosen options are listed as "Game options:" with one line per option (`optionsList`, filled into `#game-options` by `startSessionPage`). The element is at the bottom of the players' table players can hide (`…-table-body`), or, in a game without that table, at the bottom of `#game-screen`.
@@ -166,7 +166,7 @@ Follow the developer guide's [Adding a game](developer-guide.md#adding-a-game) f
 2. Read the closest game's page and script in full (Rummy, Final Card or Yaniv for a card game; Hearts for tricks; Spit or Speed for real time; Tic-tac-toe or Wolf and Sheep for a board game) and its Apple TV view.
 3. Main screen: [LIST-1](#the-list-of-games) to [LIST-5](#the-list-of-games).
 4. Seats and lobby: named seats if seats have roles ([LOBBY-5](#creating-joining-and-the-lobby)), seat limits by options ([LOBBY-6](#creating-joining-and-the-lobby)).
-5. Options: [OPT-1](#game-options) to [OPT-8](#game-options), with hints and Pagat's defaults.
+5. Options: [OPT-1](#game-options) to [OPT-8](#game-options), with hints and the most common defaults.
 6. Page: felt, piles, actions, hand, players' table, options and error, in that order ([PAGE-2](#the-game-page) to [PAGE-9](#the-game-page)), built from `tricks.js` and the shared styles.
 7. Cards and fitting: `cardElement`, `em` sizes, `--card-fit`, a fitter if needed ([CARD-1](#cards-tiles-and-fitting) to [CARD-6](#cards-tiles-and-fitting)).
 8. Texts: `t()`, every translation, no full stops, "You" texts, several seats ([TEXT-1](#texts-and-languages) to [TEXT-6](#texts-and-languages)).

@@ -999,8 +999,6 @@ The audience and growth estimates below are hypotheses. Complexity is relative t
 | 6 | **Checkers / Draughts** | Families, casual players and two-person waiting situations | Good | Low–medium for one variant | International versus English rules, capture and promotion differences |
 | 7 | **Whist** | Traditional partnership card players | Good | Low–medium | Trump, scoring and regional variants |
 
-Rule references include [Gin Rummy](https://www.pagat.com/rummy/ginrummy.html), [Euchre](https://www.pagat.com/euchre/euchre.html), [Golf](https://www.pagat.com/draw/golf.html) and [Oh Hell](https://www.pagat.com/exact/ohhell.html).
-
 ### Why Gin Rummy ranks first
 
 Two people are easier to coordinate than four. The existing Rummy, Canasta and playing-card infrastructure should provide useful building blocks.
@@ -1045,11 +1043,9 @@ The US Copyright Office distinguishes game methods and ideas from protectable wr
 
 There is a specific existing item I would investigate.
 
-The user manual attributes Poker Heist to John Cooper and Kory Heath and describes cooperative poker heists, challenges and specialist cards.
+Poker Heist is a cooperative poker game of heists, with challenge and specialist cards. The documents no longer credit outside designers or rule sources, but the game's premise stays closely related to the commercial game [The Gang, published by Thames & Kosmos](https://thamesandkosmos.com/products/the-gang).
 
-Evidence: `docs/user-manual.md:295–305`.
-
-The commercial game [The Gang, published by Thames & Kosmos](https://thamesandkosmos.com/products/the-gang), identifies the same designers and a closely related cooperative poker-heist premise.
+Evidence: `docs/user-manual.md` (Poker Heist rules), `Games/PokerHeist/`, the challenge and specialist card images in `GamesLane.tvOS/GamesLane/Assets.xcassets/PokerHeist/`.
 
 That does not establish infringement or a lack of permission. I cannot determine licensing arrangements from the repository.
 

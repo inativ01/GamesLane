@@ -311,7 +311,7 @@ Each player has 9 pieces and takes turns. First place pieces on empty points; on
 
 ### Poker Heist rules
 
-3–8 players. The cooperative poker game by John Cooper and Kory Heath. Each heist:
+3–8 players. A cooperative poker game. Each heist:
 
 - Every player gets 2 pocket cards, seen only by them. Five shared cards come out over the stages: none, then 3, 4 and 5.
 - **Four betting stages** (white, yellow, orange, red). In each, every player takes a numbered chip, from 1 (weakest hand) up to the number of players (strongest), from the middle or from another player. The stage ends when everyone has confirmed.
@@ -357,7 +357,7 @@ Each player has 9 pieces and takes turns. First place pieces on empty points; on
 
 ### 5 Dice rules
 
-1–8 players. The classic dice game, in 13 rounds.
+1–8 players. A dice game, in 13 rounds.
 
 - **A turn:** roll five dice up to three times, keeping any dice between rolls, then score them in an open box of your scorecard.
 - **The boxes:** Ones to Sixes score the dice of that number. Three of a kind and Four of a kind score the total of all the dice; a full house (three of one number and two of another) scores 25, a small straight (four in a row) 30, a large straight (five in a row) 40, five of a kind scores 50 in the 5 Dice box, and Chance the total of all the dice. A box whose pattern is not there scores 0.
@@ -479,7 +479,7 @@ Round after round (or one round), with GamesLane playing cards. The first seat s
 
 ### Canasta rules
 
-The rules follow [Pagat's descriptions](https://pagat.com/rummy/canasta.html), written in our own words. The common rules come first; the differences between the two rule sets follow.
+The common rules come first; the differences between the two rule sets follow.
 
 **Common rules**
 

@@ -3,7 +3,7 @@ using GamesLane.Server.Games;
 namespace GamesLane.Server.Games.Canasta;
 
 /// <summary>
-/// The rule set, after Pagat's names: Classic (Traditional) Canasta, or Modern American Canasta (four players).
+/// The rule set: Classic (Traditional) Canasta, or Modern American Canasta (four players).
 /// </summary>
 public enum CanastaVariant
 {
