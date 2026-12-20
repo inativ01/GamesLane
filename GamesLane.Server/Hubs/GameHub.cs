@@ -367,8 +367,15 @@ public class GameHub(
         Act(sessionId, (IGameSession s, out string? error) => s.TryNewGame(UserKey, gameNumber, out error));
 
     /// <inheritdoc />
-    public Task SetOptions(string sessionId, Dictionary<string, string>? options) =>
-        Act(sessionId, (IGameSession s, out string? error) => s.TrySetOptions(UserKey, options, out error));
+    public Task SetOptions(string sessionId, Dictionary<string, string>? options)
+    {
+        if (AuthSetup.GetSavedUserId(Context.User) is null)
+        {
+            throw new HubException("Log in or create an account to change the options");
+        }
+
+        return Act(sessionId, (IGameSession s, out string? error) => s.TrySetOptions(UserKey, options, out error));
+    }
 
     /// <inheritdoc />
     public Task EndGame(string sessionId) =>

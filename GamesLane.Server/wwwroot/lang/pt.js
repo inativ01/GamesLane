@@ -1224,6 +1224,7 @@ TRANSLATIONS.pt = {
     "Unpair {name}?": "Desparear {name}?",
     "Log in or create an account to pair the TV": "Entre ou crie uma conta para parear a TV",
     "Log in or create an account to start a new game": "Entre ou crie uma conta para começar uma nova partida",
+    "Log in or create an account to change the options": "Entre ou crie uma conta para mudar as opções",
     "No TV shows this code. Check the code on the TV": "Nenhuma TV mostra este código. Confira o código na TV",
     "This TV is not paired with your account": "Esta TV não está pareada com sua conta",
     "This TV is not open. Open GamesLane on the TV first": "Esta TV não está aberta. Abra o GamesLane na TV primeiro",

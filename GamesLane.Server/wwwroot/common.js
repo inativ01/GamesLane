@@ -3190,12 +3190,14 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         return item;
     }
 
-    // Anyone in the session chooses the options for the next game; in a public game, only its creator (others only see
-    // them). Saved users can also save them as their preferences (used automatically when they create a game) and load
-    // them back.
+    // Saved users in the session choose the options for the next game; in a public game, only its creator (others only
+    // see them). Guests only see them, with a button that opens creating an account. Saved users can also save them as
+    // their preferences (used automatically when they create a game) and load them back.
     function openOptionsDialog() {
         const state = lastState;
-        const canChange = !state.isPublic || isHost(state);
+        const creatorOnly = state.isPublic && !isHost(state);
+        const isGuest = account?.kind === "Guest";
+        const canChange = !creatorOnly && !isGuest;
         const canSave = canChange && account?.signedIn && account.kind !== "Guest";
         const dialog = createDialog(`
             <form>
@@ -3206,6 +3208,9 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                     <button type="button" class="secondary small" data-load>${t("Load my preferences")}</button>
                 </div>
                 <p class="hint" data-note role="status"></p>
+                <div class="actions" ${!creatorOnly && isGuest ? "" : "hidden"}>
+                    <button type="button" class="secondary small" data-sign-up>${t("Log in or create account")}</button>
+                </div>
                 <p class="error" role="alert"></p>
                 <div class="actions"><button type="submit">${t("Apply")}</button><button type="button" class="secondary" data-close>${t("Cancel")}</button></div>
             </form>`);
@@ -3214,8 +3219,14 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         const error = form.querySelector(".error");
         form.querySelector(".option-list").disabled = !canChange;
         form.querySelector('[type="submit"]').hidden = !canChange;
-        if (!canChange) {
+        if (creatorOnly) {
             note.textContent = t("The game's creator chooses the options");
+        } else if (isGuest) {
+            note.textContent = t("Log in or create an account to change the options");
+            form.querySelector("[data-sign-up]").addEventListener("click", () => {
+                dialog.close();
+                openProfileDialog({ signUp: true });
+            });
         }
 
         // One question per option. A choice is a list showing only the chosen answer, with that answer's hint under it.

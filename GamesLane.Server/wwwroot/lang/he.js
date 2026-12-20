@@ -1223,6 +1223,7 @@ TRANSLATIONS.he = {
     "Unpair {name}?": "לבטל את ההצמדה של {name}?",
     "Log in or create an account to pair the TV": "התחברו או צרו חשבון כדי להצמיד את הטלוויזיה",
     "Log in or create an account to start a new game": "התחברו או צרו חשבון כדי להתחיל משחק חדש",
+    "Log in or create an account to change the options": "התחברו או צרו חשבון כדי לשנות את האפשרויות",
     "No TV shows this code. Check the code on the TV": "אף טלוויזיה לא מציגה את הקוד הזה. בדקו את הקוד בטלוויזיה",
     "This TV is not paired with your account": "הטלוויזיה הזו לא מוצמדת לחשבון שלכם",
     "This TV is not open. Open GamesLane on the TV first": "הטלוויזיה הזו לא פתוחה. פתחו קודם את GamesLane בטלוויזיה",

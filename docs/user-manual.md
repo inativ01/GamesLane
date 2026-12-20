@@ -107,7 +107,7 @@ Play with other people on GamesLane.
 
 ## Game options
 
-- In the lobby, the **Game options:** button shows the chosen options. Tap it to change them: anyone in a private game, only the creator in a public game.
+- In the lobby, the **Game options:** button shows the chosen options. Tap it to change them: anyone with an account in a private game, only the creator in a public game. Guests see the options but cannot change them; tapping **Log in or create account** there opens the profile.
 - Each option is a question with its chosen answer: tap the answer to choose another. Under it, a short line explains the answer. An option shows only when it matters for the answers chosen (e.g. Spades' card exchange only with Blind Nil). Options where several choices can be on at once, such as Poker Heist's cards, show how many are on: tap them to open the list.
 - The options apply to the next game. During a game, they are listed at the bottom of the screen.
 - **Game end** (Tic-tac-toe, Wolf and Sheep, Nine Men's Morris and Speed): **One game**, a match to **3**, **5** or **10** wins, or (Tic-tac-toe only) **Endless**; Speed also offers a match to **15**, **25** or **50** points. In a match, **Next round** starts the next game, and the score shows each player's wins (in Speed, wins or points).

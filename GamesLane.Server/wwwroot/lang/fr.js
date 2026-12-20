@@ -1223,6 +1223,7 @@ TRANSLATIONS.fr = {
     "Unpair {name}?": "Dissocier {name} ?",
     "Log in or create an account to pair the TV": "Connecte-toi ou crée un compte pour associer le téléviseur",
     "Log in or create an account to start a new game": "Connecte-toi ou crée un compte pour commencer une nouvelle partie",
+    "Log in or create an account to change the options": "Connecte-toi ou crée un compte pour changer les options",
     "No TV shows this code. Check the code on the TV": "Aucun téléviseur n'affiche ce code. Vérifie le code sur le téléviseur",
     "This TV is not paired with your account": "Ce téléviseur n'est pas associé à ton compte",
     "This TV is not open. Open GamesLane on the TV first": "Ce téléviseur n'est pas ouvert. Ouvre d'abord GamesLane sur le téléviseur",

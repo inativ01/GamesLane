@@ -136,7 +136,7 @@ public interface IGameHub
     Task NewGame(string sessionId, int gameNumber);
 
     /// <summary>
-    /// Anyone in the session (in a public game, its creator), in the lobby. Sets the game's options for the next new game;
+    /// Saved users in the session (in a public game, its creator; guests are refused), in the lobby. Sets the game's options for the next new game;
     /// options left out get their default.
     /// </summary>
     Task SetOptions(string sessionId, Dictionary<string, string>? options);

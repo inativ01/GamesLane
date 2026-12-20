@@ -82,6 +82,22 @@ public class IdentityTests
     }
 
     [Fact]
+    public async Task Guests_cannot_change_the_options()
+    {
+        var session = new TicTacToeSession("ABC123");
+        var guest = AuthSetup.CreateUser("guest:0123456789abcdef", "Bob", "🐼", AuthSetup.GuestKind);
+        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, null!, null!, null!, null!, null!, null!, null!, null!,
+            NullLogger<GameHub>.Instance)
+        {
+            Context = new TestHubCallerContext("guest", guest),
+        };
+
+        var error = await Assert.ThrowsAsync<HubException>(() => hub.SetOptions(session.Id, new Dictionary<string, string>()));
+
+        Assert.Equal("Log in or create an account to change the options", error.Message);
+    }
+
+    [Fact]
     public async Task A_non_player_cannot_enter_a_public_session_by_code()
     {
         var session = new TicTacToeSession("ABC123");

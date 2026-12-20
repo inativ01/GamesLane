@@ -26,3 +26,10 @@ test("The profile says why and opens at creating an account, and the list of gam
     assert.match(common, /if \(!creating && \(reopenProfile \|\| isNewExternalUser/);
     assert.match(home, /if \(createPick in PICKS && account\?\.kind !== "Guest"\) openPicker\(createPick\);/);
 });
+
+test("Guests see the game options but get Log in or create account instead of changing them", () => {
+    assert.match(common, /const canChange = !creatorOnly && !isGuest;/);
+    assert.match(common, /note\.textContent = t\("Log in or create an account to change the options"\);/);
+    assert.match(common, /<div class="actions" \$\{!creatorOnly && isGuest \? "" : "hidden"\}>\s+<button type="button" class="secondary small" data-sign-up>\$\{t\("Log in or create account"\)\}<\/button>/);
+    assert.match(common, /dialog\.close\(\);\s+openProfileDialog\(\{ signUp: true \}\);/);
+});
