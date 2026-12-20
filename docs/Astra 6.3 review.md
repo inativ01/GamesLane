@@ -1,5 +1,57 @@
 # GamesLane — product, growth and sustainability assessment
 
+## Contents
+
+  - [Executive conclusion](#executive-conclusion)
+  - [Scope and evidence](#scope-and-evidence)
+- [1. The current product and its competitive position](#1-the-current-product-and-its-competitive-position)
+  - [What GamesLane already has](#what-gameslane-already-has)
+  - [What genuinely differentiates GamesLane?](#what-genuinely-differentiates-gameslane)
+- [2. Code and product risks](#2-code-and-product-risks)
+  - [A. Verified findings](#a-verified-findings)
+  - [B. Important concerns requiring testing](#b-important-concerns-requiring-testing)
+- [3. Consistency across games](#3-consistency-across-games)
+  - [Current experience compared](#current-experience-compared)
+  - [What I would standardize](#what-i-would-standardize)
+- [4. User interface and usability](#4-user-interface-and-usability)
+  - [The biggest usability problem is the first two minutes](#the-biggest-usability-problem-is-the-first-two-minutes)
+  - [A. Match games to actual situations](#a-match-games-to-actual-situations)
+  - [B. Improve invitations](#b-improve-invitations)
+  - [C. The shared TV experience deserves much greater prominence](#c-the-shared-tv-experience-deserves-much-greater-prominence)
+  - [D. Device-specific assessment](#d-device-specific-assessment)
+  - [E. Accessibility and localization](#e-accessibility-and-localization)
+  - [F. Usability fixes versus visual polish](#f-usability-fixes-versus-visual-polish)
+- [5. Design around real situations](#5-design-around-real-situations)
+- [6. Game roadmap](#6-game-roadmap)
+  - [First, improve the games that already exist](#first-improve-the-games-that-already-exist)
+  - [Which existing games should lead acquisition?](#which-existing-games-should-lead-acquisition)
+  - [Ranked additional games](#ranked-additional-games)
+  - [Intellectual property and licensing](#intellectual-property-and-licensing)
+- [7. User growth strategy](#7-user-growth-strategy)
+  - [A. Choose the right unit of growth](#a-choose-the-right-unit-of-growth)
+  - [B. Positioning and messaging](#b-positioning-and-messaging)
+  - [C. Prioritized acquisition channels](#c-prioritized-acquisition-channels)
+  - [D. Experiments I would actually run](#d-experiments-i-would-actually-run)
+- [8. Monetization](#8-monetization)
+  - [Is growing users first and introducing premium later a sound strategy?](#is-growing-users-first-and-introducing-premium-later-a-sound-strategy)
+  - [Recommended model — one paying organizer](#recommended-model--one-paying-organizer)
+  - [Pricing hypotheses](#pricing-hypotheses)
+  - [What sustainability might require](#what-sustainability-might-require)
+  - [When to introduce payment](#when-to-introduce-payment)
+- [9. Measurement and analytics](#9-measurement-and-analytics)
+  - [What you can already measure](#what-you-can-already-measure)
+  - [Recommended primary metric](#recommended-primary-metric)
+  - [Metrics dashboard](#metrics-dashboard)
+- [10. Phased execution plan](#10-phased-execution-plan)
+  - [First 30 days — establish the baseline and repair the critical journey](#first-30-days--establish-the-baseline-and-repair-the-critical-journey)
+  - [By day 90 — prove repeat usage and acquire targeted groups](#by-day-90--prove-repeat-usage-and-acquire-targeted-groups)
+  - [By day 180 — expand what works and test revenue](#by-day-180--expand-what-works-and-test-revenue)
+- [11. The five highest-priority actions](#11-the-five-highest-priority-actions)
+- [12. The most important unanswered questions](#12-the-most-important-unanswered-questions)
+  - [Final judgment](#final-judgment)
+
+---
+
 ## Executive conclusion
 
 **I would pause the expansion of the game catalogue for the next 90 days.** GamesLane has enough games to test whether it can become a successful business. Its biggest unanswered question is whether a group that tries it once will voluntarily organize another game.
