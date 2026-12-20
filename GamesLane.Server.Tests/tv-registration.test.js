@@ -191,7 +191,7 @@ test("profile reopening is consumed once after the account is ready", async () =
     assert.equal(opened, 1);
 });
 
-test("the profile does not reopen after a guest who tapped Create a game logs in", async () => {
+test("the profile does not reopen after a guest who tapped Start a new game logs in", async () => {
     const start = common.indexOf("const accountReady = (async () => {");
     const end = common.indexOf("\n})();", start);
     const run = async (stored, kind) => {

@@ -9,7 +9,7 @@ const wwwroot = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
 const common = fs.readFileSync(path.join(wwwroot, "common.js"), "utf8");
 const home = fs.readFileSync(path.join(wwwroot, "home.js"), "utf8");
 
-test("Guests who tap Create a game get the profile at creating an account instead of the list of games", () => {
+test("Guests who tap Start a new game get the profile at creating an account instead of the list of games", () => {
     assert.match(home, /if \(button\.dataset\.pick\.endsWith\("-create"\) && await needsAccountToCreate\(button\.dataset\.pick\)\) return;\s+openPicker\(button\.dataset\.pick\);/);
     assert.match(home, /if \(account\?\.kind !== "Guest"\) return false;\s+openProfileDialog\(\{ createPick \}\);/);
 });
@@ -20,7 +20,7 @@ test("Creating a game from a list of games or after Join a game finds none also 
 });
 
 test("The profile says why and opens at creating an account, and the list of games shows after logging in", () => {
-    assert.match(common, /\$\{createPick \? `<p class="hint">\$\{t\("Log in or create an account to create a game"\)\}<\/p>` : ""\}/);
+    assert.match(common, /\$\{createPick \? `<p class="hint">\$\{t\("Log in or create an account to start a new game"\)\}<\/p>` : ""\}/);
     assert.match(common, /if \(signUp \|\| createPick\) dialog\.querySelector\('\[data-tab="register"\]'\)\.click\(\);/);
     assert.match(common, /if \(createPick\) sessionStorage\.removeItem\(CREATE_AFTER_LOGIN_KEY\);/);
     assert.match(common, /if \(!creating && \(reopenProfile \|\| isNewExternalUser/);

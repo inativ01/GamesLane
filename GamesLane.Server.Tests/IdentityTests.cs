@@ -78,7 +78,7 @@ public class IdentityTests
 
         var error = await Assert.ThrowsAsync<HubException>(() => hub.CreateSession(GameType.TicTacToe, isPublic));
 
-        Assert.Equal("Log in or create an account to create a game", error.Message);
+        Assert.Equal("Log in or create an account to start a new game", error.Message);
     }
 
     [Fact]

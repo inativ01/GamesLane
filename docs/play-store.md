@@ -218,7 +218,7 @@ Play Console → App content → App access lets you add instructions; since eve
 GamesLane is a free app for playing twelve classic board and card games (Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich Man, Poor Man, Poker Heist, 5 Dice, Tic-tac-toe, Rummy and Speed) with family and friends in real time. No account is needed: the app starts as a guest. No ads, no purchases, no tracking.
 
 TRYING A GAME ON ONE DEVICE
-1. On the main screen, under Private games, tap Create a game and choose a game (for example Backgammon or Hearts). You are seated at once.
+1. On the main screen, under Private games, tap Start a new game and choose a game (for example Backgammon or Hearts). You are seated at once.
 2. In the lobby, tap Sit here on the other seats until enough players are seated.
 3. Tap Start. You now play for every seat you hold.
 

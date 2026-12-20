@@ -65,7 +65,7 @@ async function joinPublicGame(gameType) {
         <h2>${t("No game to join")}</h2>
         <p></p>
         <div class="actions">
-            <button type="button" data-create-new>${t("Create a new game")}</button>
+            <button type="button" data-create-new>${t("Start a new game")}</button>
             <button type="button" class="secondary" data-close>${t("Back to the main menu")}</button>
         </div>`);
     dialog.querySelector("p").textContent = t("No public {game} game is waiting for players right now", { game: gameTitle(gameType) });

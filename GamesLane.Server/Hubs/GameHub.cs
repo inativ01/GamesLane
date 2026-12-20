@@ -160,7 +160,7 @@ public class GameHub(
         var profile = RequireProfile("Log in to start a game");
         if (AuthSetup.GetSavedUserId(Context.User) is not { } userId)
         {
-            throw new HubException("Log in or create an account to create a game");
+            throw new HubException("Log in or create an account to start a new game");
         }
 
         if (!Enum.IsDefined(gameType) || !await CanStart(gameType))
