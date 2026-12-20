@@ -21,8 +21,18 @@ async function findSession(code) {
     return response.json();
 }
 
+// Guests log in or create an account before creating a game. Returns true if the profile opened for that; once logged
+// in, the page reloads and shows the list of games for `createPick`.
+async function needsAccountToCreate(createPick) {
+    await accountReady;
+    if (account?.kind !== "Guest") return false;
+    openProfileDialog({ createPick });
+    return true;
+}
+
 // Creates a game and opens its page. The overlay stays up until the game's page has loaded.
 async function startGame(gameType, isPublic) {
+    if (await needsAccountToCreate(isPublic ? "public-create" : "private-create")) return;
     showBusy(t("Starting your game…"), 0);
     try {
         const sessionId = await call("CreateSession", gameType, isPublic);
@@ -110,7 +120,15 @@ function backToMenu() {
 addEventListener("popstate", () => showView(history.state?.pick));
 showView(history.state?.pick);
 document.querySelectorAll("[data-pick]").forEach((button) => {
-    button.addEventListener("click", () => openPicker(button.dataset.pick));
+    button.addEventListener("click", async () => {
+        if (button.dataset.pick.endsWith("-create") && await needsAccountToCreate(button.dataset.pick)) return;
+        openPicker(button.dataset.pick);
+    });
+});
+accountReady.then(() => {
+    const createPick = sessionStorage.getItem(CREATE_AFTER_LOGIN_KEY);
+    sessionStorage.removeItem(CREATE_AFTER_LOGIN_KEY);
+    if (createPick in PICKS && account?.kind !== "Guest") openPicker(createPick);
 });
 $("picker-back").addEventListener("click", backToMenu);
 

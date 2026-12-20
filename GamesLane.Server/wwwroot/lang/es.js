@@ -1223,6 +1223,7 @@ TRANSLATIONS.es = {
     "Unpair": "Desvincular",
     "Unpair {name}?": "¿Desvincular {name}?",
     "Log in or create an account to pair the TV": "Inicia sesión o crea una cuenta para vincular el televisor",
+    "Log in or create an account to create a game": "Inicia sesión o crea una cuenta para crear una partida",
     "No TV shows this code. Check the code on the TV": "Ningún televisor muestra este código. Revisa el código en el televisor",
     "This TV is not paired with your account": "Este televisor no está vinculado con tu cuenta",
     "This TV is not open. Open GamesLane on the TV first": "Este televisor no está abierto. Primero abre GamesLane en el televisor",

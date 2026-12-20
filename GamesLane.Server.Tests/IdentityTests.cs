@@ -64,6 +64,23 @@ public class IdentityTests
         Assert.Null(AuthSetup.GetKind(anonymous));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Guests_cannot_create_a_game(bool isPublic)
+    {
+        var guest = AuthSetup.CreateUser("guest:0123456789abcdef", "Bob", "🐼", AuthSetup.GuestKind);
+        var hub = new GameHub(null!, TimeProvider.System, null!, null!, null!, null!, null!, null!, null!, null!,
+            NullLogger<GameHub>.Instance)
+        {
+            Context = new TestHubCallerContext("guest", guest),
+        };
+
+        var error = await Assert.ThrowsAsync<HubException>(() => hub.CreateSession(GameType.TicTacToe, isPublic));
+
+        Assert.Equal("Log in or create an account to create a game", error.Message);
+    }
+
     [Fact]
     public async Task A_non_player_cannot_enter_a_public_session_by_code()
     {

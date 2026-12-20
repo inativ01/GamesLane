@@ -119,6 +119,8 @@ const APP_SIGNIN_AUTHORIZATION_KEY = "appSignInAuthorization";
 // page load (see reportSignUpCard). Declared before accountReady, which reads them.
 const SIGN_UP_CARD_TAPPED_KEY = "signUpCardTapped";
 const ACCOUNT_CREATED_KEY = "accountCreated";
+// The main screen's list of games to show once a guest who tapped Create a game has logged in (see openProfileDialog).
+const CREATE_AFTER_LOGIN_KEY = "createAfterLogin";
 
 // The code of a TV to pair, from the QR code a TV shows (/pair/CODE, which the server sends to /?tv=CODE). It is kept until the TV is paired, also
 // through logging in, and the profile dialog opens with it filled in (see setUpTvs).
@@ -285,7 +287,8 @@ const accountReady = (async () => {
     if (account.signedIn) {
         const reopenProfile = sessionStorage.getItem(PROFILE_AFTER_RELOAD_KEY);
         sessionStorage.removeItem(PROFILE_AFTER_RELOAD_KEY);
-        if (reopenProfile || isNewExternalUser || sessionStorage.getItem(PENDING_TV_KEY)) {
+        const creating = sessionStorage.getItem(CREATE_AFTER_LOGIN_KEY) && account.kind !== "Guest";
+        if (!creating && (reopenProfile || isNewExternalUser || sessionStorage.getItem(PENDING_TV_KEY))) {
             openProfileDialog();
         }
     }
@@ -801,8 +804,10 @@ function setUpProfileDismissal(dialog) {
 // the folded TVs section (see setUpTvs), and delete their account; admins also get links to the admin and cards
 // pages. Guests see a button on top that opens logging in, creating an account (with their name and icon), and signing
 // in with an external provider, already open when they came to pair a TV, and open at creating an account when they
-// came from the sign-up card (`signUp`). The new user keeps the seats the previous one held.
-function openProfileDialog({ signUp = false } = {}) {
+// came from the sign-up card (`signUp`). A guest who tapped Create a game (`createPick`, the list of games to show) sees
+// why, with creating an account open; once they have logged in, the main screen shows that list instead of the profile.
+// The new user keeps the seats the previous one held.
+function openProfileDialog({ signUp = false, createPick = null } = {}) {
     const isGuest = account.kind === "Guest";
     const pairingTv = Boolean(sessionStorage.getItem(PENDING_TV_KEY));
     const icons = account.uploadedIcon ? [account.uploadedIcon, ...account.icons] : account.icons;
@@ -815,6 +820,7 @@ function openProfileDialog({ signUp = false } = {}) {
         <section class="profile-guest">
             <p class="hint">${t("Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device")}</p>
             ${pairingTv ? `<p class="hint">${t("Log in or create an account to pair the TV")}</p>` : ""}
+            ${createPick ? `<p class="hint">${t("Log in or create an account to create a game")}</p>` : ""}
             <button type="button" class="secondary" data-show-login aria-expanded="false">${t("Log in or create account")}</button>
             <div class="profile-account" hidden>
                 <div class="tabs" role="tablist">
@@ -1007,8 +1013,9 @@ function openProfileDialog({ signUp = false } = {}) {
             showLogin.setAttribute("aria-expanded", String(!panel.hidden));
         });
         setUpLogin(dialog, () => ({ name: form.elements.name.value, icon: picker.value }));
-        if (pairingTv || signUp) showLogin.click();
-        if (signUp) dialog.querySelector('[data-tab="register"]').click();
+        if (createPick) sessionStorage.setItem(CREATE_AFTER_LOGIN_KEY, createPick);
+        if (pairingTv || signUp || createPick) showLogin.click();
+        if (signUp || createPick) dialog.querySelector('[data-tab="register"]').click();
     } else {
         setUpTvs(dialog);
         dialog.querySelector("[data-logout]").addEventListener("click", () => {
@@ -1025,7 +1032,10 @@ function openProfileDialog({ signUp = false } = {}) {
             withBusyButton(deleteAccount, t("Deleting account…"), () => submitAccount("/auth/delete", {}, error));
         });
     }
-    dialog.addEventListener("close", () => dialog.remove());
+    dialog.addEventListener("close", () => {
+        if (createPick) sessionStorage.removeItem(CREATE_AFTER_LOGIN_KEY);
+        dialog.remove();
+    });
     setUpProfileDismissal(dialog);
     dialog.showModal();
 }

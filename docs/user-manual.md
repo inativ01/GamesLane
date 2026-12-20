@@ -17,8 +17,8 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 
 ## Getting started
 
-1. Open https://gameslane.onrender.com. You can play straight away as a guest.
-2. On the **Private games** tab, tap **Create a game** and choose a game.
+1. Open https://gameslane.onrender.com. You can join a game straight away as a guest.
+2. On the **Private games** tab, tap **Create a game** and choose a game. To create a game, you need an account: as a guest, you are first asked to log in or create one, then you choose the game.
 3. Send the others the invite link, or tell them the game code.
 4. Once enough players are seated, any player taps **Start**.
 
@@ -34,7 +34,7 @@ GamesLane follows your device's light or dark mode setting. In dark mode, the ga
 
 Tap your icon and name in the top bar. Every change is saved as soon as you make it; after logging in, logging out, or changing your name or icon, your profile stays open. Tap ✕ or outside the profile to close it.
 
-- **Guest or account:** you start as a guest, with a random name and icon kept in this browser only. To keep your profile, liked games and game options on any device, tap **Log in or create account**: create a GamesLane account, or sign in with Apple, Google, Microsoft or Discord. GamesLane collects no email, so a forgotten password cannot be reset.
+- **Guest or account:** you start as a guest, with a random name and icon kept in this browser only. Guests can join games, but creating one needs an account. To create games and keep your profile, liked games and game options on any device, tap **Log in or create account**: create a GamesLane account, or sign in with Apple, Google, Microsoft or Discord. GamesLane collects no email, so a forgotten password cannot be reset.
 - **Name and icon:** ✎ changes your name: type it and tap ✓ (or press Enter); ✕ (or Esc) keeps the old one. Tap your icon to choose another. With an account, you can also upload a picture.
 - **Preferences:** tap **Preferences** to unfold it.
   - **Chat in games:** turn it off to hide the chat.
@@ -47,7 +47,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
 ## Playing with family and friends
 
-- **Create:** on the **Private games** tab, tap **Create a game** and choose a game. You are seated at once.
+- **Create:** on the **Private games** tab, tap **Create a game** and choose a game. You are seated at once. As a guest, you are first asked to log in or create an account.
 - **The list of games:** with an account, tap a game's ♡ to like it (♥), and tap again to unlike it. The games you like come first, then the others; in each, the games you play most often and most recently come first.
 - **Invite:** the game code is the button in the bar under the top bar (🔑). Tap it to open **Invite friends**: a QR code the others can scan to join, the game code, and **Share…** for the invite link (**Copy link** where the device cannot share). On a phone with the GamesLane app (iPhone or Android), the link opens in the app.
 - **Join:** open the link, or enter the code on the main screen and tap **Join**. You are seated at once if a seat is free; otherwise you watch.
@@ -78,8 +78,8 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
 Play with other people on GamesLane.
 
-- **Create a game** on the **Public games** tab, then choose a game. As its creator, you choose the [game options](#game-options) and tap **Start**.
-- **Join a game** seats you in a game of your choice that is waiting for players. If there is none, you can create one.
+- **Create a game** on the **Public games** tab, then choose a game (as a guest, you are first asked to log in or create an account). As its creator, you choose the [game options](#game-options) and tap **Start**.
+- **Join a game** seats you in a game of your choice that is waiting for players; guests can join too. If there is none, you can create one.
 - A public game has no code or invite link and no chat, and nobody can watch it, except a TV one of its players watches their games on (see [Watching on a TV](#watching-on-a-tv)).
 - It starts by itself once all its seats are taken; the creator can also start it once enough players are seated. Until then, the lobby shows the players who have joined and says that it is waiting for more players.
 - **Leave game** (on your seat, or in the ☰ menu) gives up your seat. During a game, this ends the game for everyone and returns to the lobby, except in Rich Man, Poor Man and Yaniv, which go on.

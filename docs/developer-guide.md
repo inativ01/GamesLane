@@ -181,21 +181,21 @@ The Byron Knoll Classic card faces, including the joker (on the website, and cop
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-19. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-20. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
-| C# | 45,414 | 30,992 |
+| C# | 45,433 | 31,007 |
 | CSS | 8,457 | 6,863 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 6,493 | 6,165 |
 | Java | 446 | 341 |
-| JavaScript | 24,530 | 21,707 |
+| JavaScript | 24,634 | 21,798 |
 | Swift | 10,375 | 8,816 |
 | TypeScript | 40 | 27 |
-| **Total** | **96,013** | **75,081** |
+| **Total** | **96,136** | **75,187** |
 
 ## Sessions and seats
 
@@ -277,7 +277,7 @@ Clients connect to the SignalR hub at `/hubs/game` and call these methods:
 
 | Method | Returns | Description |
 | --- | --- | --- |
-| `CreateSession(gameType, isPublic)` | session code | Logged-in users only. Creates a private or public session (`"TicTacToe"`, `"PokerHeist"`, `"Backgammon"`, `"RichManPoorMan"`, `"FiveDice"`, `"FinalCard"`, `"Yaniv"`, `"Hearts"`, `"Spades"`, `"Dominoes"`, `"Rummy"`, `"Spit"`, `"Speed"`, `"WolfAndSheep"`, `"Mancala"`, `"NineMensMorris"` or `"Canasta"`) and returns its 6-character code. The creator is seated; the creator of a public session is also its host. The session starts with the creator's saved options for the game, if any. |
+| `CreateSession(gameType, isPublic)` | session code | Saved users only; guests are refused ("Log in or create an account to create a game"). Creates a private or public session (`"TicTacToe"`, `"PokerHeist"`, `"Backgammon"`, `"RichManPoorMan"`, `"FiveDice"`, `"FinalCard"`, `"Yaniv"`, `"Hearts"`, `"Spades"`, `"Dominoes"`, `"Rummy"`, `"Spit"`, `"Speed"`, `"WolfAndSheep"`, `"Mancala"`, `"NineMensMorris"` or `"Canasta"`) and returns its 6-character code. The creator is seated; the creator of a public session is also its host. The session starts with the creator's saved options for the game, if any. |
 | `JoinPublicGame(gameType)` | session code, or `null` | Seats the caller in a random public session of `gameType` that is in its lobby with a player and a free seat, and returns its code; `null` if there is none. The game starts if this fills the last seat. |
 | `WaitingGames()` | `[{ sessionId, gameType, isPublic }]` | The games in progress where the caller holds a seat but has no connection (Reconnecting or Away), most recently active first. |
 | `SetPageHidden(hidden)` | — | Anyone. Tells whether the caller's page is out of view (`document.hidden`); `common.js` calls it on every `visibilitychange`, and after connecting while hidden. A new connection counts as in view. Used only to choose who gets a turn notification (see **Turn notifications** above). |
@@ -497,6 +497,7 @@ Every game marks its rounds the same way, with a quick banner, and its end with 
 - **Results:** `GetResult()` returns the game's `GameResult` once it is over (and `null` until then): its places in order, each with its seats (a team shares a place) and score; ties share a place. `Ranked` ranks by score (highest or lowest wins), `WinnerFirst` puts the declared winner first, `Decided` uses the winners alone (no winners: everyone shares first place, a draw), and `InOrder` follows a finishing order. Poker Heist, which all players win or lose together, gives only `crewWon`.
 - **Pages** (`common.js`): `startSessionPage` shows each new moment once, in turn, as a small `showBanner` (`showMoments`, 2.3 seconds apart), with a sound from `momentSound`: `everyone` for all; otherwise none on a TV or for watchers, the fanfare for the cheered and the oh-oh for the disappointed. A page opened during a game marks the moments already there as seen. The results dialog (`updateResults`) shows the title for the viewer (`resultTitle`: first place with confetti and the victory tune (`victory`, about two seconds), a game played alone with the victory tune, second or third with three sides or more with a medal and the fanfare, a loser of two sides with the defeat tune (`defeat`: four falling notes, the last held), others "Well played", a draw silent; watchers see the confetti without a sound, while a TV also plays the victory tune), a line per place (`resultLine`), and, for players, **Play again** and **Back to the lobby** once the game is over, or **Next round** for a result given between games (Rich Man, Poor Man). It celebrates once per tab (`sessionStorage`), and not for a result already there when the page opens.
 - **Results bar** (`common.js`): **See the board** (or Esc) collapses the results dialog into `.results-bar`, fixed along the bottom of the screen: the title, the same player buttons, and **Results**, which opens the dialog again. A collapsed result (`collapsedResult`) shows the bar on every update until the result changes or the lobby comes back. While it shows, the body's bottom padding (`--results-bar-height`, kept by a `ResizeObserver`) keeps room for it, so `screenBottom` and `fitHandPanel` fit the game above it. Game pages have no Play again or Back to the lobby of their own. A TV never collapses its results.
+- **Creating needs an account** (`home.js`, `common.js`): a guest who taps **Create a game** (either tab), or a game in a list of games to create, or **Create a new game** after **Join a game** finds none, gets the profile at creating an account with a line saying why (`openProfileDialog({ createPick })`), instead of the list of games. `createAfterLogin` in `sessionStorage` keeps the list to show (`private-create` or `public-create`); closing the profile removes it. On the page load after logging in, `accountReady` does not reopen the profile while it is set, and `home.js` removes it and opens that list. `GameHub.CreateSession` refuses guests too.
 - **Sign-up card** (`common.js`): guests (not a TV) always see a card under the results dialog's buttons when a game is over (not for **Next round**), naming what an account gives, with **Create a free account**. Its showing is counted once per result in a tab (the same `sessionStorage` mark as the celebration). **Create a free account** collapses the results into the bar, keeps it collapsed through the reload that follows signing up (`collapsedResult` in `sessionStorage`), and opens the profile at creating an account (`openProfileDialog({ signUp: true })`). It never delays **Play again**.
 - **Matches:** `MatchOptions.All` builds the `gameEnd` option (one game, the first to 3, 5 or 10 wins, for Speed also the first to 15, 25 or 50 points, and, for Tic-tac-toe, endless), and `MatchOptions.MatchFrom` the `Match` that counts the wins (or, in Speed, the points `Record` is given) and draws, decides each game once (`Record`) and starts the next (`TryNext`). These sessions implement `IRoundBasedSession`, so `NextRound` starts their next game.
 

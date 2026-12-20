@@ -45,8 +45,8 @@ public interface IGameHub
     Task StopWatchOnTv(string tvId);
 
     /// <summary>
-    /// Logged-in users only. Creates a session and returns its code. The session starts with the creator's saved options
-    /// for the game, if they have any. The creator is seated.
+    /// Saved users only: guests are refused. Creates a session and returns its code. The session starts with the
+    /// creator's saved options for the game, if they have any. The creator is seated.
     /// </summary>
     Task<string> CreateSession(GameType gameType, bool isPublic);
 

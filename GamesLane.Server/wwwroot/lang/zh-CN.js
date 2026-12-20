@@ -1223,6 +1223,7 @@ TRANSLATIONS["zh-CN"] = {
     "Unpair": "取消配对",
     "Unpair {name}?": "要取消与 {name} 的配对吗？",
     "Log in or create an account to pair the TV": "请登录或创建账户以配对电视",
+    "Log in or create an account to create a game": "请登录或创建账户以创建游戏",
     "No TV shows this code. Check the code on the TV": "没有电视显示此代码。请核对电视上的代码",
     "This TV is not paired with your account": "此电视未与您的账户配对",
     "This TV is not open. Open GamesLane on the TV first": "此电视未打开。请先在电视上打开 GamesLane",
