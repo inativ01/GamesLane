@@ -57,6 +57,8 @@ TRANSLATIONS.pt = {
     "Display name": "Nome de exibição",
     "Or": "Ou",
     "Sign in with {provider}": "Entrar com {provider}",
+    "Back to your profile": "Voltar ao seu perfil",
+    "Sign up with {provider}": "Cadastre-se com {provider}",
     "Connecting to {provider}…": "Conectando ao {provider}…",
     "Logging in…": "Entrando…",
     "Creating account…": "Criando conta…",

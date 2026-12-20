@@ -57,6 +57,8 @@ TRANSLATIONS.fr = {
     "Display name": "Pseudo",
     "Or": "Ou",
     "Sign in with {provider}": "Se connecter avec {provider}",
+    "Back to your profile": "Retour à ton profil",
+    "Sign up with {provider}": "S'inscrire avec {provider}",
     "Connecting to {provider}…": "Connexion à {provider}…",
     "Logging in…": "Connexion…",
     "Creating account…": "Création du compte…",

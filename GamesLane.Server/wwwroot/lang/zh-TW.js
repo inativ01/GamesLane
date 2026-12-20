@@ -57,6 +57,8 @@ TRANSLATIONS["zh-TW"] = {
     "Display name": "顯示名稱",
     "Or": "或",
     "Sign in with {provider}": "使用 {provider} 登入",
+    "Back to your profile": "返回您的個人檔案",
+    "Sign up with {provider}": "使用 {provider} 註冊",
     "Connecting to {provider}…": "正在連線到 {provider}…",
     "Logging in…": "正在登入…",
     "Creating account…": "正在建立帳號…",

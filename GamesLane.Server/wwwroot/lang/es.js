@@ -57,6 +57,8 @@ TRANSLATIONS.es = {
     "Display name": "Nombre visible",
     "Or": "O",
     "Sign in with {provider}": "Iniciar sesión con {provider}",
+    "Back to your profile": "Volver a tu perfil",
+    "Sign up with {provider}": "Regístrate con {provider}",
     "Connecting to {provider}…": "Conectando con {provider}…",
     "Logging in…": "Iniciando sesión…",
     "Creating account…": "Creando cuenta…",

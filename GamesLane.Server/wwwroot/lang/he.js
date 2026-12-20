@@ -57,6 +57,8 @@ TRANSLATIONS.he = {
     "Display name": "שם תצוגה",
     "Or": "או",
     "Sign in with {provider}": "התחברות עם {provider}",
+    "Back to your profile": "חזרה לפרופיל",
+    "Sign up with {provider}": "הרשמה עם {provider}",
     "Connecting to {provider}…": "מתחברים ל־{provider}…",
     "Logging in…": "מתחברים…",
     "Creating account…": "יוצרים חשבון…",

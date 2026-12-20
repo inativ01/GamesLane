@@ -57,6 +57,8 @@ TRANSLATIONS["zh-CN"] = {
     "Display name": "显示名称",
     "Or": "或",
     "Sign in with {provider}": "使用 {provider} 登录",
+    "Back to your profile": "返回您的个人资料",
+    "Sign up with {provider}": "使用 {provider} 注册",
     "Connecting to {provider}…": "正在连接 {provider}…",
     "Logging in…": "正在登录…",
     "Creating account…": "正在创建账户…",

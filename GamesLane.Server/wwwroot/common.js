@@ -802,8 +802,9 @@ function setUpProfileDismissal(dialog) {
 // preference (put back if it could not be saved). Saved users can also upload a picture as their icon, log out (to
 // become a new guest, with a random name and icon) from the account card, pair TVs and watch their games on them in
 // the folded TVs section (see setUpTvs), and delete their account; admins also get links to the admin and cards
-// pages. Guests see a button on top that opens logging in, creating an account (with their name and icon), and signing
-// in with an external provider, already open when they came to pair a TV, and open at creating an account when they
+// pages. Guests see a button on top that switches the dialog to logging in, creating an account (with their name and
+// icon), and signing in with an external provider, with a button back to the profile; it is already shown when they
+// came to pair a TV, and shown at creating an account when they
 // came from the sign-up card (`signUp`). A guest who tapped Start a new game (`createPick`, the list of games to show) sees
 // why, with creating an account open; once they have logged in, the main screen shows that list instead of the profile.
 // The new user keeps the seats the previous one held.
@@ -818,7 +819,7 @@ function openProfileDialog({ signUp = false, createPick = null } = {}) {
         </div>
         ${isGuest ? `
         <section class="profile-guest">
-            <p class="hint">${t("Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device")}</p>
+            <p class="hint" data-guest-note>${t("Playing as a guest. Log in or create an account to keep your profile, game order and game options on any device")}</p>
             ${pairingTv ? `<p class="hint">${t("Log in or create an account to pair the TV")}</p>` : ""}
             ${createPick ? `<p class="hint">${t("Log in or create an account to start a new game")}</p>` : ""}
             <button type="button" class="secondary" data-show-login aria-expanded="false">${t("Log in or create account")}</button>
@@ -842,6 +843,7 @@ function openProfileDialog({ signUp = false, createPick = null } = {}) {
                     <div class="actions"><button type="submit">${t("Create account")}</button></div>
                 </form>
                 <div class="login-providers"><p class="hint">${t("Or")}</p></div>
+                <div class="actions"><button type="button" class="secondary" data-back>${t("Back to your profile")}</button></div>
             </div>
         </section>` : ""}
         <form data-profile>
@@ -1007,11 +1009,21 @@ function openProfileDialog({ signUp = false, createPick = null } = {}) {
     preferences.forEach((input) => input.addEventListener("change", savePreferences));
     if (isGuest) {
         const showLogin = dialog.querySelector("[data-show-login]");
-        showLogin.addEventListener("click", () => {
-            const panel = dialog.querySelector(".profile-account");
-            panel.hidden = !panel.hidden;
-            showLogin.setAttribute("aria-expanded", String(!panel.hidden));
-        });
+        const guest = dialog.querySelector(".profile-guest");
+        const title = dialog.querySelector(".profile-title");
+        // Logging in takes the whole dialog: the rest of the profile is hidden until Back to your profile.
+        const showLoginView = (on) => {
+            guest.classList.toggle("is-login", on);
+            dialog.querySelector(".profile-account").hidden = !on;
+            showLogin.hidden = on;
+            guest.querySelector("[data-guest-note]").hidden = on;
+            [...dialog.children].filter((child) => !child.matches(".profile-header, .profile-guest"))
+                .forEach((child) => { child.hidden = on; });
+            title.textContent = on ? t("Log in or create account") : t("Your profile");
+            showLogin.setAttribute("aria-expanded", String(on));
+        };
+        showLogin.addEventListener("click", () => showLoginView(true));
+        dialog.querySelector("[data-back]").addEventListener("click", () => showLoginView(false));
         setUpLogin(dialog, () => ({ name: form.elements.name.value, icon: picker.value }));
         if (createPick) sessionStorage.setItem(CREATE_AFTER_LOGIN_KEY, createPick);
         if (pairingTv || signUp || createPick) showLogin.click();
@@ -1228,7 +1240,7 @@ const PROVIDER_LOGOS = {
 };
 
 // The profile dialog's login part, for guests: Log in and Create account tabs, and a button per external provider
-// (Apple first). The apps sign in with providers in the phone's sign-in window (see signInInApp); the iPhone app signs
+// (Apple first), named Sign in with… on Log in and Sign up with… on Create account. The apps sign in with providers in the phone's sign-in window (see signInInApp); the iPhone app signs
 // in with Apple in Apple's own sheet (see signInWithAppleInApp), which it offers even when the website does not, and
 // the Android app signs in with Apple as with the other providers, when the website offers it. An app version
 // without the plugin leaves out Google, which does not allow sign-in inside an app's web view.
@@ -1240,19 +1252,24 @@ function setUpLogin(dialog, profile) {
         .filter((provider) => !(isNativeApp && !appPlugin && provider === "Google"))
         .sort((a, b) => (b === "Apple") - (a === "Apple"));
     providers.hidden = offered.length === 0;
+    let tab = "login";
+    const providerText = (provider) => tab === "register"
+        ? t("Sign up with {provider}", { provider }) : t("Sign in with {provider}", { provider });
+    const labels = [];
     for (const provider of offered) {
         const link = document.createElement("a");
         link.className = `button provider-button provider-${provider.toLowerCase()}`;
         link.href = externalSignInUrl(provider);
         const logo = el("span", "provider-logo");
         logo.innerHTML = PROVIDER_LOGOS[provider] ?? "";
-        const label = el("span", "provider-label", t("Sign in with {provider}", { provider }));
+        const label = el("span", "provider-label", providerText(provider));
         link.append(logo, label);
         const notBusy = () => {
             link.classList.remove("is-busy");
             link.removeAttribute("aria-disabled");
-            label.textContent = t("Sign in with {provider}", { provider });
+            label.textContent = providerText(provider);
         };
+        labels.push({ link, label, provider });
         // The dialog stays open while the browser goes to the provider; the link shows a spinner meanwhile.
         link.addEventListener("click", async (event) => {
             if (link.classList.contains("is-busy")) {
@@ -1276,9 +1293,12 @@ function setUpLogin(dialog, profile) {
         providers.appendChild(link);
     }
 
-    const show = (tab) => {
+    const show = (shown) => {
+        tab = shown;
         dialog.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
         dialog.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== tab; });
+        labels.filter(({ link }) => !link.classList.contains("is-busy"))
+            .forEach(({ label, provider }) => { label.textContent = providerText(provider); });
     };
     dialog.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
     show("login");
