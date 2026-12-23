@@ -111,7 +111,7 @@ public partial class TranslationsTests
     [Fact]
     public void Rummy_options_are_translated()
     {
-        var texts = Games.GameOptions.For(GameType.Rummy)
+        var texts = Games.GameOptions.For(GameType.TileRummy).Concat(Games.GameOptions.For(GameType.ClassicRummy))
             .Where(option => option.Key is Games.Rummy.RummyOptions.Look or Games.Rummy.RummyOptions.Values)
             .SelectMany(option => new[] { option.Label }.Concat(option.Choices.SelectMany(c => new[] { c.Label, c.Hint! })));
         foreach (var code in Translated)
@@ -485,7 +485,7 @@ public partial class TranslationsTests
 
     // The game pages, from the server's PageFor.
     private static IEnumerable<string> GamePages() =>
-        Enum.GetValues<GameType>().Select(type => GameSessionStore.PageFor(type).TrimStart('/'));
+        Enum.GetValues<GameType>().Select(type => SharedPages.FileFor(GameSessionStore.PageFor(type)).TrimStart('/')).Distinct();
 
     // On iPhones, the sounds play as background sounds: they do not stop music or a podcast that is playing.
     [Fact]
