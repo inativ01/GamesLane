@@ -170,8 +170,18 @@ struct RummyTexts {
         "\(paused ? "⏸" : "⏱") \(seconds / 60):\(String(format: "%02d", seconds % 60))"
     }
 
-    /// The cards to mark: those played from the hand during the draft; after a turn, those it played.
-    var marked: Set<String> { Set(game.changed ? game.played : game.lastPlayed) }
+    /// The cards to mark (`markedCards` in rummy.js): those played from the hand during the draft, or until the player to
+    /// play does something (changes the table, or draws), those the turn before played.
+    var marked: Set<String> {
+        if game.changed {
+            return Set(game.played)
+        }
+        let acted = game.phase == "Playing" && game.hasDrawn
+        guard !acted, let action = game.lastAction, action.cards > 0, action.kind != "Drew" else {
+            return []
+        }
+        return Set(game.lastPlayed)
+    }
 
     /// The players' table head: the round, and the target or One round.
     var round: String {
