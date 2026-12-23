@@ -111,7 +111,7 @@ Play with other people on GamesLane.
 - Each option is a question with its chosen answer: tap the answer to choose another. Under it, a short line explains the answer. An option shows only when it matters for the answers chosen (e.g. Spades' card exchange only with Blind Nil). Options where several choices can be on at once, such as Poker Heist's cards, show how many are on: tap them to open the list.
 - The options apply to the next game. During a game, they are listed at the bottom of the screen.
 - **Game end** (Tic-tac-toe, Wolf and Sheep, Nine Men's Morris and Speed): **One game**, a match to **3**, **5** or **10** wins, or (Tic-tac-toe only) **Endless**; Speed also offers a match to **15**, **25** or **50** points. In a match, **Next round** starts the next game, and the score shows each player's wins (in Speed, wins or points).
-- With an account, you can save the options as your preferences for that game, and load them back. Games you create start with them.
+- With an account, the options you change in a game you created are saved when you tap **Apply**, and games you create start with them. In someone else's game, or if you tap **Apply** without a change, you are asked whether to save them when they differ from your saved ones.
 
 ## Playing each game
 

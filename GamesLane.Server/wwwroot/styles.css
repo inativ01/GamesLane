@@ -4058,10 +4058,6 @@ button.lobby-options::after {
     color: var(--muted);
 }
 
-.option-prefs {
-    justify-content: center;
-}
-
 /* The options window's note and error take no room until they have something to say, so Apply and Cancel sit right
    under the options. */
 .dialog form:has(.option-list) > p:empty {

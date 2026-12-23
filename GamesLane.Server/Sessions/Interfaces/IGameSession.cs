@@ -118,6 +118,12 @@ public interface IGameSession
     void MakePublic();
 
     /// <summary>
+    /// Whether <paramref name="userKey"/> is the session's host: the user who created it (in a public game, its first
+    /// seated player once the creator leaves).
+    /// </summary>
+    bool IsHost(string userKey);
+
+    /// <summary>
     /// Whether <paramref name="userKey"/> holds a seat.
     /// </summary>
     bool IsSeated(string userKey);

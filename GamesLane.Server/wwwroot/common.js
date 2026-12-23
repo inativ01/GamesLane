@@ -2718,6 +2718,8 @@ function startChat(sessionId, view) {
 
 // A set option's value lists the choices turned off, separated by commas.
 const turnedOff = (value) => (value ?? "").split(",").filter(Boolean);
+// Whether two sets of chosen values are the same, whatever the order of the choices turned off in a set.
+const sameOptions = (options, a, b) => options.every(({ key }) => turnedOff(a[key]).sort().join() === turnedOff(b[key]).sort().join());
 // Whether an option applies, given the chosen values and all the options (e.g. card options only in Advanced mode): the
 // option it depends on has one of its values and applies too.
 const applies = (option, values, options) => !option.shownWhen
@@ -3219,22 +3221,19 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     }
 
     // Saved users in the session choose the options for the next game; in a public game, only its creator (others only
-    // see them). Guests only see them, with a button that opens creating an account. Saved users can also save them as
-    // their preferences (used automatically when they create a game) and load them back.
+    // see them). Guests only see them, with a button that opens creating an account. The server saves a user's changes in
+    // a game they created, and games they create start with them. In someone else's game, or applied without a change,
+    // the options replace the user's saved ones only if they agree.
     function openOptionsDialog() {
         const state = lastState;
         const creatorOnly = state.isPublic && !isHost(state);
         const isGuest = account?.kind === "Guest";
         const canChange = !creatorOnly && !isGuest;
-        const canSave = canChange && account?.signedIn && account.kind !== "Guest";
+        const hasSaved = account?.signedIn && !isGuest;
         const dialog = createDialog(`
             <form>
                 <h2 tabindex="-1" autofocus>${t("Game options")}</h2>
                 <fieldset class="option-list"></fieldset>
-                <div class="actions option-prefs" ${canSave ? "" : "hidden"}>
-                    <button type="button" class="secondary small" data-save>${t("Save as my preferences")}</button>
-                    <button type="button" class="secondary small" data-load>${t("Load my preferences")}</button>
-                </div>
                 <p class="hint" data-note role="status"></p>
                 <div class="actions" ${!creatorOnly && isGuest ? "" : "hidden"}>
                     <button type="button" class="secondary small" data-sign-up>${t("Log in or create account")}</button>
@@ -3357,43 +3356,41 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             shown = chosen();
             update();
         });
-        const url = `/api/options/${state.gameType}`;
-        const unreachable = t("Could not reach the server. Check your connection and try again");
         fill(state.options);
+        const opened = chosen();
 
-        form.querySelector("[data-save]").addEventListener("click", (event) => withBusyButton(event.currentTarget, t("Saving…"), async () => {
-            note.textContent = error.textContent = "";
-            const response = await authFetch(url, {
-                method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(chosen()),
+        // Offers to save the options applied, when those shown are not the ones the user's new games start with. Returns
+        // an error, or null when there is nothing more to do.
+        const offerToSave = async (values) => {
+            const url = `/api/options/${state.gameType}`;
+            const failed = (response) => t(response ? "Something went wrong" : "Could not reach the server. Check your connection and try again");
+            const current = await authFetch(url).catch(() => null);
+            if (!current?.ok) return failed(current);
+            const shownOptions = state.optionList.filter((option) => applies(option, values, state.optionList));
+            if (sameOptions(shownOptions, values, (await current.json()).options)
+                || !confirm(t("Start your new games with these options? They replace the options saved for this game"))) return null;
+            const saved = await authFetch(url, {
+                method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values),
             }).catch(() => null);
-            if (response?.ok) {
-                note.textContent = t("Saved. New games you start will use these options");
-            } else {
-                error.textContent = translateServerText((await response?.json().catch(() => null))?.error)
-                    ?? (response ? t("Something went wrong") : unreachable);
-            }
-        }));
-        form.querySelector("[data-load]").addEventListener("click", (event) => withBusyButton(event.currentTarget, t("Loading…"), async () => {
-            note.textContent = error.textContent = "";
-            const response = await authFetch(url).catch(() => null);
-            if (!response?.ok) {
-                error.textContent = response ? t("Something went wrong") : unreachable;
-                return;
-            }
-            const result = await response.json();
-            fill(result.options);
-            note.textContent = t(result.saved ? "Your preferences are loaded. Press Apply to use them" : "You have no saved preferences yet");
-        }));
+            return saved?.ok ? null : failed(saved);
+        };
+
         form.addEventListener("submit", (event) => {
             event.preventDefault();
             withBusyButton(form.querySelector('[type="submit"]'), t("Applying…"), async () => {
                 error.textContent = "";
-                try {
-                    await connection.invoke("SetOptions", sessionId, chosen());
-                    dialog.close();
-                } catch (err) {
-                    error.textContent = errorText(err);
+                const values = chosen();
+                const changed = !sameOptions(state.optionList, values, opened);
+                if (changed) {
+                    try {
+                        await connection.invoke("SetOptions", sessionId, values);
+                    } catch (err) {
+                        error.textContent = errorText(err);
+                        return;
+                    }
                 }
+                error.textContent = (hasSaved && (!changed || !isHost(state)) && await offerToSave(values)) || "";
+                if (!error.textContent) dialog.close();
             });
         });
         dialog.addEventListener("close", () => dialog.remove());
