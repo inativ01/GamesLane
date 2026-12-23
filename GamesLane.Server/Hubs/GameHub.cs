@@ -365,8 +365,28 @@ public class GameHub(
         Act(sessionId, (IGameSession s, out string? error) => s.TryNewGame(UserKey, gameNumber, out error));
 
     /// <inheritdoc />
-    public Task SetOptions(string sessionId, Dictionary<string, string>? options) =>
-        Act(sessionId, (IGameSession s, out string? error) => s.TrySetOptions(UserKey, options, out error));
+    public async Task SetOptions(string sessionId, Dictionary<string, string>? options)
+    {
+        GameType? gameType = null;
+        await Act(sessionId, (IGameSession s, out string? error) =>
+        {
+            gameType = s.Type;
+            return s.TrySetOptions(UserKey, options, out error);
+        });
+
+        if (AuthSetup.GetSavedUserId(Context.User) is { } userId && gameType is { } type)
+        {
+            try
+            {
+                await savedOptions.SaveAsync(userId, type, options);
+            }
+            catch (Exception ex)
+            {
+                // The game still uses the options.
+                logger.LogWarning(ex, "Could not save the options for {GameType}.", type);
+            }
+        }
+    }
 
     /// <inheritdoc />
     public Task EndGame(string sessionId) =>

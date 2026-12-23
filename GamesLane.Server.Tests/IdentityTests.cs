@@ -81,6 +81,39 @@ public class IdentityTests
         Assert.Equal(0, session.GetPublicState().ObserverCount);
     }
 
+    [Fact]
+    public async Task Options_a_saved_user_sets_are_saved_for_their_new_games()
+    {
+        var saved = new RecordingOptions();
+        var user = AuthSetup.CreateUser(SavedId.ToString(), "Ada", "🦊", AuthSetup.RegisteredKind);
+        var (hub, session) = OptionsHub(user, saved);
+
+        await hub.SetOptions(session.Id, new() { ["gameEnd"] = "3" });
+
+        Assert.Equal("3", session.GetPublicState().Options["gameEnd"]);
+        var (userId, gameType, options) = Assert.Single(saved.Saved);
+        Assert.Equal((SavedId, GameType.TicTacToe, "3"), (userId, gameType, options!["gameEnd"]));
+
+        // Refused options are not saved, and options that cannot be saved still apply to the game.
+        await Assert.ThrowsAsync<HubException>(() => hub.SetOptions(session.Id, new() { ["gameEnd"] = "Never" }));
+        Assert.Single(saved.Saved);
+        saved.Fails = true;
+        await hub.SetOptions(session.Id, new() { ["gameEnd"] = "5" });
+        Assert.Equal("5", session.GetPublicState().Options["gameEnd"]);
+    }
+
+    [Fact]
+    public async Task Options_a_guest_sets_are_not_saved()
+    {
+        var saved = new RecordingOptions();
+        var (hub, session) = OptionsHub(AuthSetup.CreateUser("guest:0123456789abcdef", "Bob", "🐼", AuthSetup.GuestKind), saved);
+
+        await hub.SetOptions(session.Id, new() { ["gameEnd"] = "3" });
+
+        Assert.Equal("3", session.GetPublicState().Options["gameEnd"]);
+        Assert.Empty(saved.Saved);
+    }
+
     [Theory]
     [InlineData("Ada", "Ada")]
     [InlineData("  Ada Lovelace  ", "Ada Lovelace")]
@@ -973,6 +1006,53 @@ public class IdentityTests
     }
 
     // A session store that only finds one session.
+    // A hub of `user`, seated in a Tic-tac-toe session in its lobby.
+    private static (GameHub Hub, TicTacToeSession Session) OptionsHub(ClaimsPrincipal user, IGameOptionsService options)
+    {
+        var session = new TicTacToeSession("ABC123");
+        Assert.True(session.TryTakeNextSeat(GameHub.GetUserKey(user, "conn"), AuthSetup.GetProfile(user)!, "conn", out var error), error);
+        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, options, null!, null!, new SilentNotifier(), null!, null!, null!,
+            new RecordingHub(), NullLogger<GameHub>.Instance)
+        {
+            Context = new TestHubCallerContext("conn", user),
+            Clients = new RecordingHub().CallerClients,
+        };
+        return (hub, session);
+    }
+
+    private sealed class SilentNotifier : ITurnNotifier
+    {
+        public void SetPageHidden(string connectionId, bool hidden)
+        {
+        }
+
+        public void ConnectionClosed(string connectionId)
+        {
+        }
+
+        public Task SessionChangedAsync(IGameSession session) => Task.CompletedTask;
+    }
+
+    // Saved game options, recorded as they are saved.
+    private sealed class RecordingOptions : IGameOptionsService
+    {
+        public List<(Guid UserId, GameType GameType, IReadOnlyDictionary<string, string>? Options)> Saved { get; } = [];
+        public bool Fails { get; set; }
+
+        public Task<IReadOnlyDictionary<string, string>?> GetAsync(Guid userId, GameType gameType) => throw new NotSupportedException();
+
+        public Task<string?> SaveAsync(Guid userId, GameType gameType, IReadOnlyDictionary<string, string>? options)
+        {
+            if (Fails)
+            {
+                throw new InvalidOperationException("The database is not available");
+            }
+
+            Saved.Add((userId, gameType, options));
+            return Task.FromResult<string?>(null);
+        }
+    }
+
     private sealed class OneSessionStore(IGameSession session) : IGameSessionStore
     {
         public Task<IGameSession?> GetAsync(string sessionId) =>
