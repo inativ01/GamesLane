@@ -1,6 +1,6 @@
 "use strict";
 
-// Rummy with playing cards, or with numbered tiles (the "Play with" option, game.tiles), side by side. Sets of 3 or more cards (runs of one suit in a row, the ace low, or also high with the option; groups of one
+// Rummy with playing cards, or in Tile style with tiles (the "Play with" option, game.tiles), side by side. Sets of 3 or more cards (runs of one suit in a row, the ace low, or also high with the option; groups of one
 // rank) lie on the table with the cards overlapping, each showing its corner. Tile style: each player in turn changes
 // the table with cards from their hand, and may move cards between sets once they have made their first play; or they
 // draw a card. Classic: each player draws from the deck or takes the discard pile's top card, lays down sets and adds
@@ -32,7 +32,10 @@ const myHands = (game, view) => (view.private?.hands ?? []).filter((h) => player
 const faceOf = (card) => card.split("#")[0];
 const isJoker = (card) => faceOf(card) === "JOKER";
 const rankOf = (card) => RANKS[faceOf(card).slice(0, -1)] ?? Number(faceOf(card).slice(0, -1));
-const cardName = (card) => (isJoker(card) ? t("Joker") : currentGame?.tiles ? `${rankOf(card)}${faceOf(card).slice(-1)}` : faceOf(card));
+// What a tile shows for a card: J, Q, K and A as letters, or with the "Numbers" face cards (game.values "Tile") as 11, 12, 13
+// and 1.
+const tileRank = (card) => (currentGame?.values === "Tile" ? String(rankOf(card)) : faceOf(card).slice(0, -1));
+const cardName = (card) => (isJoker(card) ? t("Joker") : currentGame?.tiles ? `${tileRank(card)}${faceOf(card).slice(-1)}` : faceOf(card));
 const isClassic = (game) => game.style === "Classic";
 
 function send(method, ...args) {
@@ -61,11 +64,13 @@ function tileServerText(text) {
 
 serverMessageText = (text) => (currentGame?.tiles ? tileServerText(text) : translateServerText(text));
 
-// The options follow the look chosen in them; the look's own choices always say what they are.
-optionText = (text, option, values) => (values.look === "Tiles" && option.key !== "look" ? tileServerText(text) : translateServerText(text));
+// The options follow the look chosen in them (tiles only in Tile style); the look's and the face cards' own texts always say
+// what they are.
+optionText = (text, option, values) => (values.style !== "Classic" && values.look === "Tiles" && !["look", "values"].includes(option.key)
+    ? tileServerText(text) : translateServerText(text));
 
-// A card as the game shows it: a playing card, or a tile with its number (A is 1, J 11, Q 12, K 13) over its suit, in
-// the suit's color. Without a face, a face-down one.
+// A card as the game shows it: a playing card, or a tile with its number or letter (tileRank) over its suit, in the suit's
+// color. Without a face, a face-down one.
 function pieceElement(face) {
     if (!currentGame?.tiles) return cardElement(face);
     const tile = el("span", "card rummy-tile");
@@ -81,7 +86,7 @@ function pieceElement(face) {
     }
     const suit = face.slice(-1);
     tile.classList.add(SUIT_CLASSES[suit]);
-    tile.append(el("span", "rummy-tile-number", String(rankOf(face))), suitShape(suit, "rummy-tile-suit"));
+    tile.append(el("span", "rummy-tile-number", tileRank(face)), suitShape(suit, "rummy-tile-suit"));
     return tile;
 }
 

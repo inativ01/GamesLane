@@ -57,7 +57,7 @@ public class RummyGameTests
         Assert.False(RummyCards.TryArrange(Cards(cards), RummyValues.Tile, true, out _, out _));
 
     [Fact]
-    public void Tile_style_shows_tiles_and_Classic_cards_unless_chosen_otherwise()
+    public void Tile_style_shows_tiles_unless_chosen_otherwise_and_Classic_always_cards()
     {
         static bool ShowsTiles(params (string Key, string Value)[] chosen) =>
             RummyOptions.ShowsTiles(GameOptions.Normalize(GameType.Rummy, chosen.ToDictionary(c => c.Key, c => c.Value)));
@@ -65,7 +65,9 @@ public class RummyGameTests
         Assert.True(ShowsTiles());
         Assert.False(ShowsTiles((RummyOptions.Style, "Classic")));
         Assert.False(ShowsTiles((RummyOptions.Look, RummyOptions.PlayingCards)));
-        Assert.True(ShowsTiles((RummyOptions.Style, "Classic"), (RummyOptions.Look, RummyOptions.Tiles)));
+        // The look is hidden in Classic, so tiles chosen before changing the style do not count.
+        Assert.False(ShowsTiles((RummyOptions.Style, "Classic"), (RummyOptions.Look, RummyOptions.Tiles)));
+        Assert.Contains(GameOptions.For(GameType.Rummy), o => o.Key == RummyOptions.Look && o.ShownWhen?.Key == RummyOptions.Style);
 
         // A game saved before the option was added has no value for it.
         Assert.True(RummyOptions.ShowsTiles(new Dictionary<string, string> { [RummyOptions.Style] = "Tile" }));

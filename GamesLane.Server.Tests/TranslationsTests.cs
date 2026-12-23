@@ -112,7 +112,7 @@ public partial class TranslationsTests
     public void Rummy_options_are_translated()
     {
         var texts = Games.GameOptions.For(GameType.Rummy)
-            .Where(option => option.Key == Games.Rummy.RummyOptions.Look)
+            .Where(option => option.Key is Games.Rummy.RummyOptions.Look or Games.Rummy.RummyOptions.Values)
             .SelectMany(option => new[] { option.Label }.Concat(option.Choices.SelectMany(c => new[] { c.Label, c.Hint! })));
         foreach (var code in Translated)
         {

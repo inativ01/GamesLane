@@ -106,7 +106,12 @@ final class RummyTextsTests: XCTestCase {
         XCTAssertEqual(try game().piece, .card)
         XCTAssertEqual(try game(["tiles": false]).piece, .card)
         XCTAssertEqual(try game(["tiles": true]).piece, .tile)
-        XCTAssertEqual(["A♥", "10♥", "J♥", "Q♥", "K♥"].map(RummyPiece.number), ["1", "10", "11", "12", "13"])
+        XCTAssertEqual(["A♥", "10♥", "J♥", "Q♥", "K♥"].map { RummyPiece.rank($0, numbers: true) }, ["1", "10", "11", "12", "13"])
+        XCTAssertEqual(["A♥", "10♥", "J♥", "Q♥", "K♥"].map { RummyPiece.rank($0, numbers: false) }, ["A", "10", "J", "Q", "K"])
+        XCTAssertTrue(try game(["tiles": true]).numbers)
+        XCTAssertFalse(try game(["tiles": true, "values": "Classic"]).numbers)
+        let letters: [String: Any] = ["seat": 0, "kind": "Discarded", "cards": 0, "discard": "K♠#1"]
+        XCTAssertEqual(try texts(game(["tiles": true, "values": "Classic", "lastAction": letters])).message, "Ada discarded K♠")
         let discarded: [String: Any] = ["seat": 0, "kind": "Discarded", "cards": 0, "discard": "K♠#1"]
         XCTAssertEqual(try texts(game(["tiles": true, "lastAction": discarded])).message, "Ada discarded 13♠")
         XCTAssertEqual(try texts(game(["tiles": true])).message, "Ada played 3 tiles")

@@ -29,8 +29,8 @@ struct RummyView: View {
                             info(rummy)
                             if showsPiles {
                                 HStack(spacing: 38) {
-                                    pile(RummyPieceView(face: nil, size: size, piece: game.piece), label: texts.t("Deck: {n}", ["n": game.deck]))
-                                    pile(RummyPieceView(face: game.discard.map(RummyState.face), size: size, piece: game.piece).opacity(game.discard == nil ? 0.3 : 1),
+                                    pile(RummyPieceView(face: nil, size: size, piece: game.piece, numbers: game.numbers), label: texts.t("Deck: {n}", ["n": game.deck]))
+                                    pile(RummyPieceView(face: game.discard.map(RummyState.face), size: size, piece: game.piece, numbers: game.numbers).opacity(game.discard == nil ? 0.3 : 1),
                                          label: texts.t("Discard pile"))
                                 }
                                 .environment(\.layoutDirection, .leftToRight)
@@ -106,7 +106,7 @@ struct RummyView: View {
             let marked = rummy.marked
             FlowLayout(spacing: RummyTexts.setSpacing, centered: true) {
                 ForEach(Array(game.table.enumerated()), id: \.offset) { _, set in
-                    RummyCardRow(cards: set.cards, size: size, marked: marked, piece: game.piece)
+                    RummyCardRow(cards: set.cards, size: size, marked: marked, piece: game.piece, numbers: game.numbers)
                         .padding(RummyTexts.setPadding)
                         .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20))
                         .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(set.valid ? Color.clear : Color(hex: 0xE53935), lineWidth: 4))
@@ -138,7 +138,7 @@ struct RummyView: View {
                     HStack(spacing: 12) {
                         if game.piece == .tile {
                             HStack(spacing: 4) {
-                                ForEach(player.cards, id: \.self) { RummyPieceView(face: RummyState.face($0), size: 24, piece: .tile) }
+                                ForEach(player.cards, id: \.self) { RummyPieceView(face: RummyState.face($0), size: 24, piece: .tile, numbers: game.numbers) }
                             }
                             .environment(\.layoutDirection, .leftToRight)
                         } else {
@@ -159,12 +159,13 @@ struct RummyView: View {
     }
 }
 
-/// A card as the game shows it: a playing card, or a tile (`pieceElement` in rummy.js) with its number over its suit in the
-/// tile's color, whatever the viewer's card style; nil is face down.
+/// A card as the game shows it: a playing card, or a tile (`pieceElement` in rummy.js) with its number or letter (see
+/// `RummyPiece.rank`) over its suit in the tile's color, whatever the viewer's card style; nil is face down.
 struct RummyPieceView: View {
     let face: String?
     let size: CGFloat
     let piece: RummyPiece
+    var numbers = true
 
     private static let colors: [Character: Color] = ["♥": Color(hex: 0xCF1F1F), "♦": Color(hex: 0xD06A00), "♣": Color(hex: 0x1553C9),
                                                      "♠": Color(hex: 0x1D1A17)]
@@ -191,7 +192,7 @@ struct RummyPieceView: View {
                 } else {
                     let suit = face.last ?? " "
                     VStack(spacing: 0.06 * size) {
-                        Text(RummyPiece.number(face))
+                        Text(RummyPiece.rank(face, numbers: numbers))
                             .font(.system(size: 1.3 * size, weight: .black))
                             .kerning(-0.05 * 1.3 * size)
                             .fixedSize()
@@ -220,11 +221,12 @@ struct RummyCardRow: View {
     let size: CGFloat
     let marked: Set<String>
     var piece = RummyPiece.card
+    var numbers = true
 
     var body: some View {
         HStack(spacing: size * (piece.step - piece.width)) {
             ForEach(cards, id: \.self) { card in
-                RummyPieceView(face: RummyState.face(card), size: size, piece: piece)
+                RummyPieceView(face: RummyState.face(card), size: size, piece: piece, numbers: numbers)
                     .overlay(RoundedRectangle(cornerRadius: RummyPieceView.cornerRadius(piece) * size).stroke(marked.contains(card) ? Theme.gold : .clear, lineWidth: 4))
                     .shadow(color: .black.opacity(0.25), radius: 2, x: 1)
             }

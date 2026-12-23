@@ -145,13 +145,13 @@ public static class RummyOptions
     /// <summary>The key of the style option.</summary>
     public const string Style = "style";
 
-    /// <summary>The key of the option for what the cards look like.</summary>
+    /// <summary>The key of the option for what the cards look like (Tile style; Classic always has playing cards).</summary>
     public const string Look = "look";
 
-    /// <summary>The look option's value for numbered tiles, the Tile style's default.</summary>
+    /// <summary>The look option's value for tiles, the Tile style's default.</summary>
     public const string Tiles = "Tiles";
 
-    /// <summary>The look option's value for playing cards, Classic's default.</summary>
+    /// <summary>The look option's value for playing cards, the only look in Classic.</summary>
     public const string PlayingCards = "Cards";
 
     /// <summary>The key of the cards per player option.</summary>
@@ -166,7 +166,10 @@ public static class RummyOptions
     /// <summary>The key of the first meld's run requirement option.</summary>
     public const string OpeningRun = "openingRun";
 
-    /// <summary>The key of the card values option.</summary>
+    /// <summary>
+    /// The key of the face cards option: what J, Q, K and an ace count for, and how a tile shows them (letters for
+    /// <see cref="RummyValues.Classic"/>, numbers for <see cref="RummyValues.Tile"/>).
+    /// </summary>
     public const string Values = "values";
 
     /// <summary>The key of the game end option.</summary>
@@ -217,10 +220,11 @@ public static class RummyOptions
             Look,
             "Play with",
             [
-                new GameOptionChoice(Tiles, "Tiles", "Big numbers in four colors: A is 1, J is 11, Q is 12 and K is 13"),
+                new GameOptionChoice(Tiles, "Tiles", "Big numbers and letters in four colors"),
                 new GameOptionChoice(PlayingCards, "Playing cards", "Cards in each player's own card style"),
             ],
             Tiles,
+            ShownWhen: new GameOptionCondition(Style, nameof(RummyStyle.Tile)),
             DefaultBy: ClassicDefault(PlayingCards)),
         new GameOption(
             Cards,
@@ -257,10 +261,10 @@ public static class RummyOptions
             "any"),
         new GameOption(
             Values,
-            "Card values",
+            "Face cards",
             [
-                new GameOptionChoice(nameof(RummyValues.Tile), "J=11, Q=12, K=13", "An ace 1 (14 after a king, when aces can be high), 2 to 10 their number; a joker left in a hand 30"),
-                new GameOptionChoice(nameof(RummyValues.Classic), "J, Q, K=10", "An ace 1 (11 after a king, when aces can be high), 2 to 10 their number; a joker left in a hand 25"),
+                new GameOptionChoice(nameof(RummyValues.Classic), "Letters (J, Q, K = 10)", "J, Q and K count 10, an ace 1 (11 after a king, when aces can be high); a joker left in a hand 25"),
+                new GameOptionChoice(nameof(RummyValues.Tile), "Numbers (11, 12, 13)", "J, Q and K count 11, 12 and 13, an ace 1 (14 after a king, when aces can be high), and tiles show these numbers; a joker left in a hand 30"),
             ],
             nameof(RummyValues.Tile),
             DefaultBy: ClassicDefault(nameof(RummyValues.Classic))),
@@ -321,11 +325,11 @@ public static class RummyOptions
     ];
 
     /// <summary>
-    /// Whether the cards are shown as numbered tiles, whatever the style: the look option, or the style's default in a
-    /// game saved without it.
+    /// Whether the cards are shown as tiles: in Tile style, the look option (tiles in a game saved without it); never in
+    /// Classic.
     /// </summary>
     public static bool ShowsTiles(IReadOnlyDictionary<string, string> options) =>
-        (options.GetValueOrDefault(Look) ?? All.Single(o => o.Key == Look).DefaultFor(options)) == Tiles;
+        options.GetValueOrDefault(Style) != nameof(RummyStyle.Classic) && options.GetValueOrDefault(Look, Tiles) == Tiles;
 
     /// <summary>
     /// The rules for the chosen options (as kept by the session, with every option present and valid): the style's

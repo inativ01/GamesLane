@@ -17,7 +17,7 @@ function loadFunction(name) {
     return context.testFunction;
 }
 
-test("Rummy shows a playing card, or with tiles its number over its suit", () => {
+test("Rummy shows a playing card, or with tiles its number or letter over its suit", () => {
     const start = source.indexOf("const RANKS =");
     const constants = source.slice(start, source.indexOf("\n", start));
     const names = source.slice(source.indexOf("const faceOf ="), source.indexOf("const isClassic ="));
@@ -27,7 +27,7 @@ test("Rummy shows a playing card, or with tiles its number over its suit", () =>
         get classList() { return { add: (name) => this.classes.push(name) }; },
         append(...children) { this.children.push(...children); },
         setAttribute(name, value) { this.attributes[name] = value; } });
-    const load = (tiles) => vm.runInNewContext(`let currentGame = { tiles: ${tiles} };\n${constants}\n${names}\n${code}\npieceElement`, {
+    const load = (tiles, values = "Tile") => vm.runInNewContext(`let currentGame = { tiles: ${tiles}, values: "${values}" };\n${constants}\n${names}\n${code}\npieceElement`, {
         el, t: (text) => text, cardElement: (face) => `card ${face}`, suitShape: (suit) => suit, SUIT_CLASSES: { "♥": "hearts", "♠": "spades" },
     });
 
@@ -37,6 +37,11 @@ test("Rummy shows a playing card, or with tiles its number over its suit", () =>
         const tile = piece(face);
         assert.deepEqual([tile.children[0].text, tile.children[1], tile.attributes["aria-label"]], [number, "♥", `${number}♥`]);
         assert.ok(tile.classes.includes("hearts"));
+    }
+    const letters = load(true, "Classic");
+    for (const [face, rank] of [["A♥", "A"], ["10♥", "10"], ["J♥", "J"], ["K♥", "K"]]) {
+        const tile = letters(face);
+        assert.deepEqual([tile.children[0].text, tile.attributes["aria-label"]], [rank, `${rank}♥`]);
     }
     assert.equal(piece("JOKER").attributes["aria-label"], "Joker");
     assert.ok(piece().classes.includes("empty"));
@@ -64,6 +69,8 @@ test("Rummy says tile instead of card when it shows tiles, in its own texts, the
     assert.equal(english.optionText("14 cards", { key: "cards" }, { look: "Tiles" }), "14 tiles");
     assert.equal(english.optionText("14 cards", { key: "cards" }, { look: "Cards" }), "14 cards");
     assert.equal(english.optionText("Playing cards", { key: "look" }, { look: "Tiles" }), "Playing cards");
+    assert.equal(english.optionText("Face cards", { key: "values" }, { look: "Tiles" }), "Face cards");
+    assert.equal(english.optionText("14 cards", { key: "cards" }, { style: "Classic", look: "Tiles" }), "14 cards");
     assert.equal(loadTexts("en", false).words("Draw a card"), "Draw a card");
 
     const hebrew = loadTexts("he", true);
@@ -79,7 +86,7 @@ test("every Rummy text that says card has its words for tiles in every language"
     const files = ["Games/Rummy/RummyRules.cs", "Games/Rummy/RummyGame.cs", "Games/Rummy/RummyGame.Turns.cs", "Sessions/RummySession.cs"];
     const code = [source, ...files.map((file) => fs.readFileSync(path.join(server, file), "utf8"))].join("\n").replace(/^\s*\/\/.*$/gm, "");
     const cards = { he: /קלפ|קלף/, es: /(?<!\p{L})cartas?(?!\p{L})/iu, fr: /(?<!\p{L})cartes?(?!\p{L})/iu, pt: /(?<!\p{L})cartas?(?!\p{L})/iu, "zh-CN": /纸牌|扑克/, "zh-TW": /紙牌|撲克/ };
-    const look = ["Playing cards", "Cards in each player's own card style"];
+    const look = ["Playing cards", "Cards in each player's own card style", "Face cards"];
     const literals = [...code.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].map((match) => match[1]).filter((text) => !look.includes(text));
     for (const [language, says] of Object.entries(cards)) {
         const { table, serverMessageText } = loadTexts(language, true);

@@ -3,7 +3,8 @@ import Foundation
 /// Rummy's public state (`RummyState` in Sessions/RummySession.cs). Seats are session seats. Cards are short text such
 /// as "7♥#2" or "JOKER#1": the card (as `CardView` draws it) and its copy. `table` holds the sets with the changes of the
 /// player to play, of which `played` came from their hand this turn. `style` is "Tile" or "Classic" (with the discard
-/// pile), and `tiles` whether the cards are shown as numbered tiles; `target` is nil for a single round. While the turn timer is paused (the player to play is disconnected),
+/// pile), `tiles` whether the cards are shown as tiles, and `values` ("Tile" or "Classic") whether a tile shows J, Q, K and
+/// an ace as numbers or letters; `target` is nil for a single round. While the turn timer is paused (the player to play is disconnected),
 /// `turnPausedSeconds` holds the seconds left and `turnEndsAt` is nil.
 struct RummyState: Decodable, Equatable {
     struct CardSet: Decodable, Equatable {
@@ -44,6 +45,7 @@ struct RummyState: Decodable, Equatable {
 
     let style: String
     let tiles: Bool?
+    let values: String?
     let opening: Int
     let target: Int?
     let turnSeconds: Int
@@ -69,6 +71,8 @@ struct RummyState: Decodable, Equatable {
 
     var isClassic: Bool { style == "Classic" }
     var piece: RummyPiece { tiles == true ? .tile : .card }
+    /// Whether a tile shows J, Q, K and an ace as 11, 12, 13 and 1 (the "Numbers" face cards), not as letters.
+    var numbers: Bool { values != "Classic" }
 
     func player(_ seat: Int) -> Player? {
         players.first { $0.seat == seat }
@@ -91,10 +95,10 @@ enum RummyPiece {
 
     private static let numbers = ["A": "1", "J": "11", "Q": "12", "K": "13"]
 
-    /// A card's number on its tile: "K♥" is "13".
-    static func number(_ face: String) -> String {
+    /// What a card's tile shows (`tileRank` in rummy.js): with `numbers`, "K♥" is "13"; otherwise "K".
+    static func rank(_ face: String, numbers: Bool) -> String {
         let rank = String(face.dropLast())
-        return numbers[rank] ?? rank
+        return numbers ? self.numbers[rank] ?? rank : rank
     }
 }
 
@@ -110,7 +114,7 @@ struct RummyTexts {
         if face == "JOKER" {
             return texts.t("Joker")
         }
-        return game.piece == .tile ? RummyPiece.number(face) + face.suffix(1) : face
+        return game.piece == .tile ? RummyPiece.rank(face, numbers: game.numbers) + face.suffix(1) : face
     }
 
     /// A text that says "card", in tiles when the game shows tiles (`tileText` in rummy.js): English swaps the word, and the
