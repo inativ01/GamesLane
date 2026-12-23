@@ -137,7 +137,8 @@ public interface IGameHub
 
     /// <summary>
     /// Anyone in the session (in a public game, its creator), in the lobby. Sets the game's options for the next new game;
-    /// options left out get their default.
+    /// options left out get their default. They are also saved for a saved user, whose new games of this type start with
+    /// them.
     /// </summary>
     Task SetOptions(string sessionId, Dictionary<string, string>? options);
 

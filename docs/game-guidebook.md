@@ -71,7 +71,7 @@ All of this is in the shared framework (`GameSession`, `startSessionPage` in `co
 - **OPT-6** [All] During a game, the chosen options are listed as "Game options:" with one line per option (`optionsList`, filled into `#game-options` by `startSessionPage`). The element is at the bottom of the players' table players can hide (`…-table-body`), or, in a game without that table, at the bottom of `#game-screen`.
 - **OPT-7** [Match games] The end of a two-player game played game after game is the shared `gameEnd` option (`MatchOptions.All`: one game, the first to 3, 5 or 10 wins, and where it fits, points or Endless), counted by `Match`. See [D-11](#d-11).
 - **OPT-8** [Round-based games] When a game can end after one round or at a score, the options are "Game end" (One round, Score target) and "Score target" (shown only for a score target), as in Final Card and Yaniv. A game with a fixed target uses "Score target" alone. See [D-20](#d-20).
-- **OPT-9** [All] Saved users can save options as their preferences and load them back; games they create start with them. This comes with the dialog: nothing to add.
+- **OPT-9** [All] The options a saved user changes in a game they created are saved when applied, and games they create start with them; options applied in someone else's game, or without a change, are saved only if the user agrees. This comes with the dialog: nothing to add.
 
 ## The game page
 
