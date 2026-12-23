@@ -1333,7 +1333,8 @@ function copyButton(text, label, failure) {
 }
 
 // The invite dialog, opened by the game code button in the session bar: the QR code of the invite link (from the
-// server's /api/tv/qr), the game code, and Share… (the device's share sheet) or, where there is none, Copy link.
+// server's /api/tv/qr), the game code, and Share… (the device's share sheet) or, where there is none, Copy link. The
+// Android app opens the share sheet itself, as its web view has no navigator.share.
 function openInviteDialog(sessionId, joinUrl) {
     const dialog = createDialog(`
         <h2>${t("Invite friends")}</h2>
@@ -1343,11 +1344,13 @@ function openInviteDialog(sessionId, joinUrl) {
         <div class="actions"><button type="button" class="secondary" data-close>${t("Close")}</button></div>`);
     dialog.classList.add("invite-dialog");
     dialog.querySelector(".invite-code").textContent = sessionId;
+    const share = typeof appPlugin?.share === "function" ? (data) => appPlugin.share(data)
+        : navigator.share ? (data) => navigator.share(data) : null;
     let send;
-    if (navigator.share) {
+    if (share) {
         send = el("button", null, t("Share…"));
         send.type = "button";
-        send.addEventListener("click", () => navigator.share({ title: t("Join my GamesLane game"), url: joinUrl }).catch(() => {}));
+        send.addEventListener("click", () => share({ title: t("Join my GamesLane game"), url: joinUrl }).catch(() => {}));
     } else {
         send = copyButton(joinUrl, t("Copy link"), t("Could not copy. Select the link and copy it manually"));
     }
