@@ -108,6 +108,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 - **TEXT-4** [All] A text about a player says "You" to the user holding that seat alone, and the player's name otherwise (`aboutSeat` in `tricks.js`, a moment's `youText`).
 - **TEXT-5** [All] When the user holds several seats, a status or hand that is about one of them starts with that seat's name ("Ada: Play a card").
 - **TEXT-6** [All] A count is written with its noun and the right form for one ("1 card", "{n} cards"; `cardCountText`).
+- **TEXT-7** [All] Hebrew speaks to the user in the plural, which is gender-neutral: instructions (בחרו, הקישו), what they did (שלפתם, ניצחתם) and what is theirs (שלכם, לכם, אצלכם). Never the singular (בחר, שלפת, שלך), in the texts, the help and the apps alike.
 
 ## Turns, waiting and absent players
 
@@ -169,7 +170,7 @@ Follow the developer guide's [Adding a game](developer-guide.md#adding-a-game) f
 5. Options: [OPT-1](#game-options) to [OPT-8](#game-options), with hints and the most common defaults.
 6. Page: felt, piles, actions, hand, players' table, options and error, in that order ([PAGE-2](#the-game-page) to [PAGE-9](#the-game-page)), built from `tricks.js` and the shared styles.
 7. Cards and fitting: `cardElement`, `em` sizes, `--card-fit`, a fitter if needed ([CARD-1](#cards-tiles-and-fitting) to [CARD-6](#cards-tiles-and-fitting)).
-8. Texts: `t()`, every translation, no full stops, "You" texts, several seats ([TEXT-1](#texts-and-languages) to [TEXT-6](#texts-and-languages)).
+8. Texts: `t()`, every translation, no full stops, "You" texts, several seats, Hebrew in the plural ([TEXT-1](#texts-and-languages) to [TEXT-7](#texts-and-languages)).
 9. Turns: 👉 and ⏳, `AwaitedSeats`, skipping if the game can ([TURN-1](#turns-waiting-and-absent-players) to [TURN-6](#turns-waiting-and-absent-players)).
 10. Sounds and animations: shuffle, card and move sounds, `view.changed`, reduced motion ([FX-1](#animations-and-sounds) to [FX-8](#animations-and-sounds)).
 11. Moments and results from the server ([END-1](#rounds-matches-and-results) to [END-4](#rounds-matches-and-results)).
