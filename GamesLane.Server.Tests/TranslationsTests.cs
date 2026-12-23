@@ -109,6 +109,23 @@ public partial class TranslationsTests
     }
 
     [Fact]
+    public void Rummy_options_are_translated()
+    {
+        var texts = Games.GameOptions.For(GameType.Rummy)
+            .Where(option => option.Key is Games.Rummy.RummyOptions.Look or Games.Rummy.RummyOptions.Values)
+            .SelectMany(option => new[] { option.Label }.Concat(option.Choices.SelectMany(c => new[] { c.Label, c.Hint! })));
+        foreach (var code in Translated)
+        {
+            var translations = Translations(code);
+            foreach (var text in texts)
+            {
+                Assert.True(translations.ContainsKey(text), $"{code}: \"{text}\" is not translated.");
+                Assert.False(translations[text].TrimEnd().EndsWith('.'), $"{code}: \"{text}\" ends with a full stop.");
+            }
+        }
+    }
+
+    [Fact]
     public void Every_round_banner_and_match_text_is_translated()
     {
         var texts = Directory.GetFiles(Path.Combine(Wwwroot, "..", "Sessions"), "*.cs")

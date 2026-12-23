@@ -3,7 +3,8 @@ import Foundation
 /// Rummy's public state (`RummyState` in Sessions/RummySession.cs). Seats are session seats. Cards are short text such
 /// as "7♥#2" or "JOKER#1": the card (as `CardView` draws it) and its copy. `table` holds the sets with the changes of the
 /// player to play, of which `played` came from their hand this turn. `style` is "Tile" or "Classic" (with the discard
-/// pile); `target` is nil for a single round. While the turn timer is paused (the player to play is disconnected),
+/// pile), `tiles` whether the cards are shown as tiles, and `values` ("Tile" or "Classic") whether a tile shows J, Q, K and
+/// an ace as numbers or letters; `target` is nil for a single round. While the turn timer is paused (the player to play is disconnected),
 /// `turnPausedSeconds` holds the seconds left and `turnEndsAt` is nil.
 struct RummyState: Decodable, Equatable {
     struct CardSet: Decodable, Equatable {
@@ -43,6 +44,8 @@ struct RummyState: Decodable, Equatable {
     }
 
     let style: String
+    let tiles: Bool?
+    let values: String?
     let opening: Int
     let target: Int?
     let turnSeconds: Int
@@ -67,6 +70,9 @@ struct RummyState: Decodable, Equatable {
     let winners: [Int]
 
     var isClassic: Bool { style == "Classic" }
+    var piece: RummyPiece { tiles == true ? .tile : .card }
+    /// Whether a tile shows J, Q, K and an ace as 11, 12, 13 and 1 (the "Numbers 11, 12, 13" option), not as letters.
+    var numbers: Bool { values != "Classic" }
 
     func player(_ seat: Int) -> Player? {
         players.first { $0.seat == seat }
@@ -78,6 +84,24 @@ struct RummyState: Decodable, Equatable {
     }
 }
 
+/// How the cards are shown, with their measures in card sizes (a CardView's `size`): playing cards that overlap, or
+/// numbered tiles side by side (`.rummy-tile` in styles.css). `step` is from one card's start to the next one's in a set.
+enum RummyPiece {
+    case card, tile
+
+    var width: CGFloat { self == .tile ? 1.7 : 2.6 }
+    var height: CGFloat { self == .tile ? 2.3 : 3.9 }
+    var step: CGFloat { self == .tile ? 1.8 : 0.9 }
+
+    private static let numbers = ["A": "1", "J": "11", "Q": "12", "K": "13"]
+
+    /// What a card's tile shows (`tileRank` in rummy.js): with `numbers`, "K♥" is "13"; otherwise "K".
+    static func rank(_ face: String, numbers: Bool) -> String {
+        let rank = String(face.dropLast())
+        return numbers ? self.numbers[rank] ?? rank : rank
+    }
+}
+
 /// What the Rummy screen says, as an observer sees it on the page (`rummy.js` is the reference): the status, what the
 /// player to play is doing or did, the deck and first play, the turn timer, and the round's results.
 struct RummyTexts {
@@ -86,7 +110,30 @@ struct RummyTexts {
     let texts: Texts
 
     func cardName(_ card: String) -> String {
-        RummyState.face(card) == "JOKER" ? texts.t("Joker") : RummyState.face(card)
+        let face = RummyState.face(card)
+        if face == "JOKER" {
+            return texts.t("Joker")
+        }
+        return game.piece == .tile ? RummyPiece.rank(face, numbers: game.numbers) + face.suffix(1) : face
+    }
+
+    /// A text that says "card", in tiles when the game shows tiles (`tileText` in rummy.js): English swaps the word, and the
+    /// other languages have the whole text again, under "Tiles: " and the text with cards.
+    func words(_ text: String, _ values: [String: Any] = [:]) -> String {
+        guard game.piece == .tile else {
+            return texts.t(text, values)
+        }
+        if texts.code == "en" {
+            return texts.t(text.replacingOccurrences(of: #"(?<!\{)\bcard"#, with: "tile", options: .regularExpression)
+                .replacingOccurrences(of: #"\bCard"#, with: "Tile", options: .regularExpression), values)
+        }
+        let key = "Tiles: \(text)"
+        return texts.t(texts.table[key] == nil ? text : key, values)
+    }
+
+    /// `words` for a text with a `{n} cards` count, in the singular when `n` is 1.
+    func words(_ text: String, count n: Int, _ values: [String: Any]) -> String {
+        words(n == 1 ? text.replacingOccurrences(of: "{n} cards", with: "1 card") : text, values)
     }
 
     func seatName(_ seat: Int) -> String {
@@ -115,26 +162,26 @@ struct RummyTexts {
             return texts.t("{name} is changing the table…", ["name": name])
         }
         if game.hasDrawn {
-            return game.tookDiscard.map { texts.t("{name} took {card} from the discard pile", ["name": name, "card": cardName($0)]) }
-                ?? texts.t("{name} drew a card", ["name": name])
+            return game.tookDiscard.map { words("{name} took {card} from the discard pile", ["name": name, "card": cardName($0)]) }
+                ?? words("{name} drew a card", ["name": name])
         }
         guard let action = game.lastAction else {
             return nil
         }
         let values: [String: Any] = ["name": seatName(action.seat), "n": action.cards, "card": action.discard.map(cardName) ?? ""]
         switch action.kind {
-        case "Played": return texts.cards("{name} played {n} cards", action.cards, values)
-        case "Drew": return texts.t("{name} drew a card", values)
+        case "Played": return words("{name} played {n} cards", count: action.cards, values)
+        case "Drew": return words("{name} drew a card", values)
         case "Passed": return texts.t("{name} passed", values)
         case "Discarded":
-            return texts.cards(action.cards > 0 ? "{name} played {n} cards and discarded {card}" : "{name} discarded {card}", action.cards, values)
+            return words(action.cards > 0 ? "{name} played {n} cards and discarded {card}" : "{name} discarded {card}", count: action.cards, values)
         case "TimedOut":
             let key = action.cards > 0 && action.discard != nil ? "{name}'s time ran out: they played {n} cards and discarded {card}"
                 : action.cards > 0 ? "{name}'s time ran out: they played {n} cards"
                 : action.discard != nil ? "{name}'s time ran out: they discarded {card}"
                 : (action.drawn ?? 0) > 0 ? "{name}'s time ran out: they drew a card"
                 : "{name}'s time ran out"
-            return texts.cards(key, action.cards, values)
+            return words(key, count: action.cards, values)
         default: return texts.t("{name}'s turn was skipped", values)
         }
     }
@@ -170,8 +217,18 @@ struct RummyTexts {
         "\(paused ? "⏸" : "⏱") \(seconds / 60):\(String(format: "%02d", seconds % 60))"
     }
 
-    /// The cards to mark: those played from the hand during the draft; after a turn, those it played.
-    var marked: Set<String> { Set(game.changed ? game.played : game.lastPlayed) }
+    /// The cards to mark (`markedCards` in rummy.js): those played from the hand during the draft, or until the player to
+    /// play does something (changes the table, or draws), those the turn before played.
+    var marked: Set<String> {
+        if game.changed {
+            return Set(game.played)
+        }
+        let acted = game.phase == "Playing" && game.hasDrawn
+        guard !acted, let action = game.lastAction, action.cards > 0, action.kind != "Drew" else {
+            return []
+        }
+        return Set(game.lastPlayed)
+    }
 
     /// The players' table head: the round, and the target or One round.
     var round: String {
@@ -195,33 +252,33 @@ struct RummyTexts {
     static let pilesExtra: CGFloat = 8 + 34 + 13
 
     /// The largest card size, from `largestCardSize` down to `smallestCardSize`, at which the sets (`counts` cards each,
-    /// rows of overlapping cards as RummyCardRow, laid out in rows as FlowLayout), and in Classic the piles above them,
-    /// fit `room`.
-    static func tableCardSize(_ counts: [Int], piles: Bool = false, in room: CGSize) -> CGFloat {
+    /// rows of `piece`s as RummyCardRow, laid out in rows as FlowLayout), and in Classic the piles above them, fit `room`.
+    static func tableCardSize(_ counts: [Int], piece: RummyPiece = .card, piles: Bool = false, in room: CGSize) -> CGFloat {
         var size = largestCardSize
-        while size > smallestCardSize && !tableFits(counts, size: size, piles: piles, in: room) {
+        while size > smallestCardSize && !tableFits(counts, piece: piece, size: size, piles: piles, in: room) {
             size -= 1
         }
         return size
     }
 
     /// The height of the sets (and in Classic the piles) at card size `size` in `width`, as `tableCardSize` counts it.
-    static func tableHeight(_ counts: [Int], piles: Bool, size: CGFloat, width: CGFloat) -> CGFloat {
-        let rows = tableRows(counts, size: size, width: width) ?? 0
-        let sets = counts.isEmpty ? 0 : CGFloat(rows) * (3.9 * size + 2 * setPadding) + CGFloat(max(rows - 1, 0)) * setSpacing
-        return sets + (piles ? 3.9 * size + pilesExtra : 0)
+    static func tableHeight(_ counts: [Int], piece: RummyPiece = .card, piles: Bool, size: CGFloat, width: CGFloat) -> CGFloat {
+        let rows = tableRows(counts, piece: piece, size: size, width: width) ?? 0
+        let sets = counts.isEmpty ? 0 : CGFloat(rows) * (piece.height * size + 2 * setPadding) + CGFloat(max(rows - 1, 0)) * setSpacing
+        return sets + (piles ? piece.height * size + pilesExtra : 0)
     }
 
-    private static func tableFits(_ counts: [Int], size: CGFloat, piles: Bool, in room: CGSize) -> Bool {
-        tableRows(counts, size: size, width: room.width) != nil && tableHeight(counts, piles: piles, size: size, width: room.width) <= room.height
+    private static func tableFits(_ counts: [Int], piece: RummyPiece, size: CGFloat, piles: Bool, in room: CGSize) -> Bool {
+        tableRows(counts, piece: piece, size: size, width: room.width) != nil
+            && tableHeight(counts, piece: piece, piles: piles, size: size, width: room.width) <= room.height
     }
 
     /// The rows the sets take at card size `size` in `width`, or nil when a set is wider than it.
-    private static func tableRows(_ counts: [Int], size: CGFloat, width room: CGFloat) -> Int? {
+    private static func tableRows(_ counts: [Int], piece: RummyPiece, size: CGFloat, width room: CGFloat) -> Int? {
         var rows = 0
         var x: CGFloat = 0
         for count in counts {
-            let width = (2.6 + 0.9 * CGFloat(max(count - 1, 0))) * size + 2 * setPadding
+            let width = (piece.width + piece.step * CGFloat(max(count - 1, 0))) * size + 2 * setPadding
             if width > room {
                 return nil
             }

@@ -145,6 +145,15 @@ public static class RummyOptions
     /// <summary>The key of the style option.</summary>
     public const string Style = "style";
 
+    /// <summary>The key of the option for what the cards look like (Tile style; Classic always has playing cards).</summary>
+    public const string Look = "look";
+
+    /// <summary>The look option's value for tiles, the Tile style's default.</summary>
+    public const string Tiles = "Tiles";
+
+    /// <summary>The look option's value for playing cards, the only look in Classic.</summary>
+    public const string PlayingCards = "Cards";
+
     /// <summary>The key of the cards per player option.</summary>
     public const string Cards = "cards";
 
@@ -157,7 +166,10 @@ public static class RummyOptions
     /// <summary>The key of the first meld's run requirement option.</summary>
     public const string OpeningRun = "openingRun";
 
-    /// <summary>The key of the card values option.</summary>
+    /// <summary>
+    /// The key of the J, Q, K option: what J, Q, K and an ace count for, and how a tile shows them (letters for
+    /// <see cref="RummyValues.Classic"/>, numbers for <see cref="RummyValues.Tile"/>).
+    /// </summary>
     public const string Values = "values";
 
     /// <summary>The key of the game end option.</summary>
@@ -205,6 +217,16 @@ public static class RummyOptions
             ],
             nameof(RummyStyle.Tile)),
         new GameOption(
+            Look,
+            "Play with",
+            [
+                new GameOptionChoice(Tiles, "Tiles", "Big numbers and letters in four colors"),
+                new GameOptionChoice(PlayingCards, "Playing cards", "Cards in each player's own card style"),
+            ],
+            Tiles,
+            ShownWhen: new GameOptionCondition(Style, nameof(RummyStyle.Tile)),
+            DefaultBy: ClassicDefault(PlayingCards)),
+        new GameOption(
             Cards,
             "Cards per player",
             [
@@ -239,10 +261,10 @@ public static class RummyOptions
             "any"),
         new GameOption(
             Values,
-            "Card values",
+            "J, Q, K",
             [
-                new GameOptionChoice(nameof(RummyValues.Tile), "J=11, Q=12, K=13", "An ace 1 (14 after a king, when aces can be high), 2 to 10 their number; a joker left in a hand 30"),
-                new GameOptionChoice(nameof(RummyValues.Classic), "J, Q, K=10", "An ace 1 (11 after a king, when aces can be high), 2 to 10 their number; a joker left in a hand 25"),
+                new GameOptionChoice(nameof(RummyValues.Classic), "Letters, count 10", "J, Q and K count 10, an ace 1 (11 after a king, when aces can be high); a joker left in a hand 25"),
+                new GameOptionChoice(nameof(RummyValues.Tile), "Numbers 11, 12, 13", "J, Q and K count 11, 12 and 13, an ace 1 (14 after a king, when aces can be high), and tiles show these numbers; a joker left in a hand 30"),
             ],
             nameof(RummyValues.Tile),
             DefaultBy: ClassicDefault(nameof(RummyValues.Classic))),
@@ -301,6 +323,13 @@ public static class RummyOptions
             "120",
             DefaultBy: ClassicDefault("0")),
     ];
+
+    /// <summary>
+    /// Whether the cards are shown as tiles: in Tile style, the look option (tiles in a game saved without it); never in
+    /// Classic.
+    /// </summary>
+    public static bool ShowsTiles(IReadOnlyDictionary<string, string> options) =>
+        options.GetValueOrDefault(Style) != nameof(RummyStyle.Classic) && options.GetValueOrDefault(Look, Tiles) == Tiles;
 
     /// <summary>
     /// The rules for the chosen options (as kept by the session, with every option present and valid): the style's
