@@ -71,7 +71,7 @@ All of this is in the shared framework (`GameSession`, `startSessionPage` in `co
 - **OPT-6** [All] During a game, the chosen options are listed as "Game options:" with one line per option (`optionsList`, filled into `#game-options` by `startSessionPage`). The element is at the bottom of the players' table players can hide (`…-table-body`), or, in a game without that table, at the bottom of `#game-screen`.
 - **OPT-7** [Match games] The end of a two-player game played game after game is the shared `gameEnd` option (`MatchOptions.All`: one game, the first to 3, 5 or 10 wins, and where it fits, points or Endless), counted by `Match`. See [D-11](#d-11).
 - **OPT-8** [Round-based games] When a game can end after one round or at a score, the options are "Game end" (One round, Score target) and "Score target" (shown only for a score target), as in Final Card and Yaniv. A game with a fixed target uses "Score target" alone. See [D-20](#d-20).
-- **OPT-9** [All] Saved users can save options as their preferences and load them back; games they create start with them. This comes with the dialog: nothing to add.
+- **OPT-9** [All] The options a saved user changes in a game they created are saved when applied, and games they create start with them; options applied in someone else's game, or without a change, are saved only if the user agrees. This comes with the dialog: nothing to add.
 
 ## The game page
 
@@ -108,6 +108,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 - **TEXT-4** [All] A text about a player says "You" to the user holding that seat alone, and the player's name otherwise (`aboutSeat` in `tricks.js`, a moment's `youText`).
 - **TEXT-5** [All] When the user holds several seats, a status or hand that is about one of them starts with that seat's name ("Ada: Play a card").
 - **TEXT-6** [All] A count is written with its noun and the right form for one ("1 card", "{n} cards"; `cardCountText`).
+- **TEXT-7** [All] Hebrew speaks to the user in the plural, which is gender-neutral: instructions (בחרו, הקישו), what they did (שלפתם, ניצחתם) and what is theirs (שלכם, לכם, אצלכם). Never the singular (בחר, שלפת, שלך), in the texts, the help and the apps alike.
 
 ## Turns, waiting and absent players
 
@@ -169,7 +170,7 @@ Follow the developer guide's [Adding a game](developer-guide.md#adding-a-game) f
 5. Options: [OPT-1](#game-options) to [OPT-8](#game-options), with hints and the most common defaults.
 6. Page: felt, piles, actions, hand, players' table, options and error, in that order ([PAGE-2](#the-game-page) to [PAGE-9](#the-game-page)), built from `tricks.js` and the shared styles.
 7. Cards and fitting: `cardElement`, `em` sizes, `--card-fit`, a fitter if needed ([CARD-1](#cards-tiles-and-fitting) to [CARD-6](#cards-tiles-and-fitting)).
-8. Texts: `t()`, every translation, no full stops, "You" texts, several seats ([TEXT-1](#texts-and-languages) to [TEXT-6](#texts-and-languages)).
+8. Texts: `t()`, every translation, no full stops, "You" texts, several seats, Hebrew in the plural ([TEXT-1](#texts-and-languages) to [TEXT-7](#texts-and-languages)).
 9. Turns: 👉 and ⏳, `AwaitedSeats`, skipping if the game can ([TURN-1](#turns-waiting-and-absent-players) to [TURN-6](#turns-waiting-and-absent-players)).
 10. Sounds and animations: shuffle, card and move sounds, `view.changed`, reduced motion ([FX-1](#animations-and-sounds) to [FX-8](#animations-and-sounds)).
 11. Moments and results from the server ([END-1](#rounds-matches-and-results) to [END-4](#rounds-matches-and-results)).
