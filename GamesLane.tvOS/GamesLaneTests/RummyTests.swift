@@ -97,6 +97,18 @@ final class RummyTextsTests: XCTestCase {
         XCTAssertEqual(rummy.points(winner), "+30 · 30 points")
     }
 
+    func testTilesShowNumbersAndLieSideBySide() throws {
+        XCTAssertEqual(try game().piece, .card)
+        XCTAssertEqual(try game(["tiles": false]).piece, .card)
+        XCTAssertEqual(try game(["tiles": true]).piece, .tile)
+        XCTAssertEqual(["A♥", "10♥", "J♥", "Q♥", "K♥"].map(RummyPiece.number), ["1", "10", "11", "12", "13"])
+        let discarded: [String: Any] = ["seat": 0, "kind": "Discarded", "cards": 0, "discard": "K♠#1"]
+        XCTAssertEqual(try texts(game(["tiles": true, "lastAction": discarded])).message, "Ada discarded 13♠")
+        // A set of 3 tiles at 100: 1.7 + 2 * 1.8 = 5.3 card sizes, and its padding.
+        XCTAssertEqual(RummyTexts.tableHeight([3], piece: .tile, piles: false, size: 100, width: 557), 2.3 * 100 + 26, accuracy: 0.01)
+        XCTAssertEqual(RummyTexts.tableCardSize([3], piece: .tile, in: CGSize(width: 557, height: 1000)), 100)
+    }
+
     func testTableCardsShrinkUntilTheSetsFit() {
         XCTAssertEqual(RummyTexts.tableCardSize([], in: CGSize(width: 1700, height: 400)), RummyTexts.largestCardSize)
         // One row of two sets: at 96 it is just over 400 high.

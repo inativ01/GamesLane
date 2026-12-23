@@ -145,6 +145,15 @@ public static class RummyOptions
     /// <summary>The key of the style option.</summary>
     public const string Style = "style";
 
+    /// <summary>The key of the option for what the cards look like.</summary>
+    public const string Look = "look";
+
+    /// <summary>The look option's value for numbered tiles, the Tile style's default.</summary>
+    public const string Tiles = "Tiles";
+
+    /// <summary>The look option's value for playing cards, Classic's default.</summary>
+    public const string PlayingCards = "Cards";
+
     /// <summary>The key of the cards per player option.</summary>
     public const string Cards = "cards";
 
@@ -204,6 +213,15 @@ public static class RummyOptions
                     "One deck. Draw from the deck or the discard pile, lay down sets and add to them, then discard. 2–6 players"),
             ],
             nameof(RummyStyle.Tile)),
+        new GameOption(
+            Look,
+            "Play with",
+            [
+                new GameOptionChoice(Tiles, "Tiles", "Big numbers in four colors: A is 1, J is 11, Q is 12 and K is 13"),
+                new GameOptionChoice(PlayingCards, "Playing cards", "Cards in each player's own card style"),
+            ],
+            Tiles,
+            DefaultBy: ClassicDefault(PlayingCards)),
         new GameOption(
             Cards,
             "Cards per player",
@@ -301,6 +319,13 @@ public static class RummyOptions
             "120",
             DefaultBy: ClassicDefault("0")),
     ];
+
+    /// <summary>
+    /// Whether the cards are shown as numbered tiles, whatever the style: the look option, or the style's default in a
+    /// game saved without it.
+    /// </summary>
+    public static bool ShowsTiles(IReadOnlyDictionary<string, string> options) =>
+        (options.GetValueOrDefault(Look) ?? All.Single(o => o.Key == Look).DefaultFor(options)) == Tiles;
 
     /// <summary>
     /// The rules for the chosen options (as kept by the session, with every option present and valid): the style's
