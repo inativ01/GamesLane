@@ -32,10 +32,11 @@ public record RummyResultPlayerState(int Seat, IReadOnlyList<string> Cards, int 
 public record RummyResultState(int Round, int? WinnerSeat, bool Blocked, IReadOnlyList<RummyResultPlayerState> Players);
 
 /// <summary>
-/// Public Rummy state. <see cref="Turn"/>, <see cref="Winners"/> and the seats in the players, actions and results are
-/// seats. <see cref="Table"/> holds the sets with the changes of the player to play (<see cref="Changed"/>), of which
-/// <see cref="Played"/> are the cards from their hand and <see cref="DraftValue"/> what their own new sets are worth
-/// (their first play so far). <see cref="LastPlayed"/> are the cards played in the last turn that played some.
+/// Public Rummy state. <see cref="Tiles"/> tells whether the cards are shown as tiles, and <see cref="Values"/> what the
+/// face cards count for, and so whether a tile shows them as letters or numbers. <see cref="Turn"/>,
+/// <see cref="Winners"/> and the seats in the players, actions and results are seats. <see cref="Table"/> holds the sets
+/// with the changes of the player to play (<see cref="Changed"/>), of which <see cref="Played"/> are the cards from
+/// their hand and <see cref="DraftValue"/> what their own new sets are worth (their first play so far). <see cref="LastPlayed"/> are the cards played in the last turn that played some.
 /// <see cref="Discard"/> is the discard pile's top card (Classic), <see cref="HasDrawn"/> whether the player to play has
 /// drawn, and <see cref="TookDiscard"/> the card they took from the discard pile, if they did. <see cref="Target"/> is
 /// null for a single round. <see cref="TurnEndsAt"/> is when the turn timer runs out, once known; while it is paused
@@ -44,6 +45,8 @@ public record RummyResultState(int Round, int? WinnerSeat, bool Blocked, IReadOn
 /// </summary>
 public record RummyState(
     RummyStyle Style,
+    bool Tiles,
+    RummyValues Values,
     int Opening,
     bool OpeningRequiresRun,
     int? Target,
@@ -274,6 +277,8 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
         var timed = _timedGame == game && _timedTurn == game.TurnNumber;
         return new RummyState(
             game.Rules.Style,
+            RummyOptions.ShowsTiles(Options),
+            game.Rules.Values,
             game.Rules.Opening,
             game.Rules.OpeningRequiresRun,
             game.Rules.Target,

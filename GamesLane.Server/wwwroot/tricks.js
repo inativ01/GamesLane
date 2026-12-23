@@ -8,8 +8,8 @@ const trickPlayerName = (state, seat) => state.seats[seat]?.name ?? t("Seat {n}"
 const trickNarrowScreen = matchMedia("(max-width: 600px)");
 
 // A text about a seat: its "you" form for the viewer (unless they hold several seats), otherwise with its name.
-function aboutSeat(state, view, seat, you, other, values = {}) {
-    return view.isMe(seat) && view.mySeats.length === 1 ? t(you, values) : t(other, { name: trickPlayerName(state, seat), ...values });
+function aboutSeat(state, view, seat, you, other, values = {}, say = t) {
+    return view.isMe(seat) && view.mySeats.length === 1 ? say(you, values) : say(other, { name: trickPlayerName(state, seat), ...values });
 }
 
 // The seats around the table from the viewer's place: their own (first) seat at the bottom (the first seat for
