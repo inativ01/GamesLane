@@ -2203,11 +2203,10 @@ public class GameSessionTests
     [Fact]
     public void Rummy_classic_seats_six_draw_from_the_discard_pile_and_discard()
     {
-        var session = new RummySession("ABC123", UnshuffledRummy);
+        Assert.Equal((GameType.TileRummy, 4), (new RummySession("ABC123").Type, Seated(new RummySession("ABC123")).GetPublicState().MaxSeats));
+        var session = new RummySession("ABC123", UnshuffledRummy, RummyStyle.Classic);
         Seated(session);
-        Assert.Equal(4, session.GetPublicState().MaxSeats);
-        Assert.True(session.TrySetOptions(Alice, new Dictionary<string, string> { [RummyOptions.Style] = "Classic" }, out var error), error);
-        Assert.Equal(6, session.GetPublicState().MaxSeats);
+        Assert.Equal((GameType.ClassicRummy, 6), (session.Type, session.GetPublicState().MaxSeats));
         session.TryNewGame(Alice, 0, out _);
 
         var state = Rummy(session);
@@ -2216,7 +2215,7 @@ public class GameSessionTests
         var hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
         Assert.Equal((10, true, true, false), (hand.Cards.Count, hand.CanDraw, hand.CanTakeDiscard, hand.CanDiscard));
 
-        Assert.True(session.TryDraw(Alice, 0, true, out error), error);
+        Assert.True(session.TryDraw(Alice, 0, true, out var error), error);
         Assert.Equal((true, "9♦#1", (string?)null), (Rummy(session).HasDrawn, Rummy(session).TookDiscard, Rummy(session).Discard));
         hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
         Assert.Equal(["9♦#1"], hand.Drawn);
@@ -2303,12 +2302,9 @@ public class GameSessionTests
     [Fact]
     public void Rummy_classic_timed_out_turn_discards_the_drawn_card_and_clears_it()
     {
-        var session = new RummySession("ABC123", UnshuffledRummy);
+        var session = new RummySession("ABC123", UnshuffledRummy, RummyStyle.Classic);
         Seated(session);
-        Assert.True(session.TrySetOptions(Alice, new Dictionary<string, string>
-        {
-            [RummyOptions.Style] = "Classic", [RummyOptions.Timer] = "120",
-        }, out var error), error);
+        Assert.True(session.TrySetOptions(Alice, new Dictionary<string, string> { [RummyOptions.Timer] = "120" }, out var error), error);
         session.TryNewGame(Alice, 0, out _);
         Assert.True(session.UpdateTimers(Now));
 

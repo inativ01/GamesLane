@@ -137,21 +137,18 @@ public record RummyRules(
 }
 
 /// <summary>
-/// The options of Rummy. The first is the style; several others have each style's own default (see
-/// <see cref="RummyRules.For"/>), which a page sets when the style changes.
+/// The options of Tile Rummy and Classic Rummy, built from the same definitions by <see cref="For"/>: each game has the
+/// options of its style, with that style's defaults (see <see cref="RummyRules.For"/>).
 /// </summary>
 public static class RummyOptions
 {
-    /// <summary>The key of the style option.</summary>
-    public const string Style = "style";
-
-    /// <summary>The key of the option for what the cards look like (Tile style; Classic always has playing cards).</summary>
+    /// <summary>The key of the option for what the cards look like (Tile Rummy; Classic Rummy always has playing cards).</summary>
     public const string Look = "look";
 
-    /// <summary>The look option's value for tiles, the Tile style's default.</summary>
+    /// <summary>The look option's value for tiles, its default.</summary>
     public const string Tiles = "Tiles";
 
-    /// <summary>The look option's value for playing cards, the only look in Classic.</summary>
+    /// <summary>The look option's value for playing cards.</summary>
     public const string PlayingCards = "Cards";
 
     /// <summary>The key of the cards per player option.</summary>
@@ -181,13 +178,13 @@ public static class RummyOptions
     /// <summary>The key of the ace option.</summary>
     public const string Ace = "ace";
 
-    /// <summary>The key of the melds per turn option.</summary>
+    /// <summary>The key of the melds per turn option (Classic Rummy).</summary>
     public const string Melds = "melds";
 
-    /// <summary>The key of the option for when the deck runs out.</summary>
+    /// <summary>The key of the option for when the deck runs out (Classic Rummy).</summary>
     public const string Deck = "deck";
 
-    /// <summary>The key of the jokers on the table option.</summary>
+    /// <summary>The key of the jokers on the table option (Tile Rummy).</summary>
     public const string TableJokers = "tableJokers";
 
     /// <summary>The cards per player option's value for the number the style deals to that many players.</summary>
@@ -196,148 +193,144 @@ public static class RummyOptions
     /// <summary>The game end option's value for a single round.</summary>
     public const string OneRound = "round";
 
-    private const string TimerHint = "When time runs out, your last valid play is kept; without one, the table goes back as it was and you take a card. In Classic, after drawing you discard the card you drew, or your highest card";
+    private const string TileTimerHint = "When time runs out, your last valid play is kept; without one, the table goes back as it was and you take a card";
 
-    private static GameOptionDefaultBy ClassicDefault(string value) =>
-        new(Style, new Dictionary<string, string> { [nameof(RummyStyle.Classic)] = value });
+    private const string ClassicTimerHint = "When time runs out, your last valid play is kept; without one, the table goes back as it was and you take a card. After drawing, you discard the card you drew, or your highest card";
 
-    /// <summary>
-    /// All options, in the order they are shown.
-    /// </summary>
-    public static IReadOnlyList<GameOption> All { get; } =
-    [
-        new GameOption(
-            Style,
-            "Style",
-            [
-                new GameOptionChoice(nameof(RummyStyle.Tile), "Tile style",
-                    "Two decks. Rearrange the sets on the table as you like; play cards or draw one. 2–4 players"),
-                new GameOptionChoice(nameof(RummyStyle.Classic), "Classic",
-                    "One deck. Draw from the deck or the discard pile, lay down sets and add to them, then discard. 2–6 players"),
-            ],
-            nameof(RummyStyle.Tile)),
-        new GameOption(
-            Look,
-            "Play with",
-            [
-                new GameOptionChoice(Tiles, "Tiles", "Big numbers and letters in four colors"),
-                new GameOptionChoice(PlayingCards, "Playing cards", "Cards in each player's own card style"),
-            ],
-            Tiles,
-            ShownWhen: new GameOptionCondition(Style, nameof(RummyStyle.Tile)),
-            DefaultBy: ClassicDefault(PlayingCards)),
-        new GameOption(
-            Cards,
-            "Cards per player",
-            [
-                new GameOptionChoice(PerPlayers, "By number of players", "10 with 2 players, 7 with 3 or 4, 6 with 5 or 6"),
-                .. new[] { 6, 7, 10, 14 }.Select(n => new GameOptionChoice(n.ToString(), $"{n} cards")),
-            ],
-            "14",
-            DefaultBy: ClassicDefault(PerPlayers)),
-        new GameOption(
-            Jokers,
-            "Jokers",
-            [.. new[] { 0, 2, 4 }.Select(n => new GameOptionChoice(n.ToString(), $"{n} jokers"))],
-            "2",
-            DefaultBy: ClassicDefault("0")),
-        new GameOption(
-            Opening,
-            "First play",
-            [
-                new GameOptionChoice("30", "30 points", "Each player's first play must add up to 30 points or more, from their own cards"),
-                new GameOptionChoice("50", "50 points", "Each player's first play must add up to 50 points or more, from their own cards"),
-                new GameOptionChoice("0", "Any", "Players may play any set at any time"),
-            ],
-            "30",
-            DefaultBy: ClassicDefault("0")),
-        new GameOption(
-            OpeningRun,
-            "First meld",
-            [
-                new GameOptionChoice("any", "Any sets"),
-                new GameOptionChoice("run", "At least one run", "Your first play must include a run"),
-            ],
-            "any"),
-        new GameOption(
-            Values,
-            "J, Q, K",
-            [
-                new GameOptionChoice(nameof(RummyValues.Classic), "Letters, count 10", "J, Q and K count 10, an ace 1 (11 after a king, when aces can be high); a joker left in a hand 25"),
-                new GameOptionChoice(nameof(RummyValues.Tile), "Numbers 11, 12, 13", "J, Q and K count 11, 12 and 13, an ace 1 (14 after a king, when aces can be high), and tiles show these numbers; a joker left in a hand 30"),
-            ],
-            nameof(RummyValues.Tile),
-            DefaultBy: ClassicDefault(nameof(RummyValues.Classic))),
-        new GameOption(
-            Ace,
-            "Can an ace be high",
-            [
-                new GameOptionChoice("Low", "No, only low", "A-2-3 is a run, Q-K-A is not"),
-                new GameOptionChoice("High", "Yes, also after a king", "Both A-2-3 and Q-K-A are runs"),
-            ],
-            "Low"),
-        new GameOption(
-            Melds,
-            "How many new sets in a turn",
-            [
-                new GameOptionChoice("One", "One", "You can lay down one new set a turn, and add cards to sets on the table without limit"),
-                new GameOptionChoice("Any", "Any number", "You can lay down as many new sets as you like"),
-            ],
-            "One",
-            ShownWhen: new GameOptionCondition(Style, nameof(RummyStyle.Classic))),
-        new GameOption(
-            Deck,
-            "When the deck runs out",
-            [
-                new GameOptionChoice("TurnOver", "Turn over the discard pile", "The discard pile, but its top card, becomes the new deck in the same order"),
-                new GameOptionChoice("Shuffle", "Shuffle the discard pile", "The discard pile, but its top card, is shuffled into a new deck"),
-            ],
-            "TurnOver",
-            ShownWhen: new GameOptionCondition(Style, nameof(RummyStyle.Classic))),
-        new GameOption(
-            TableJokers,
-            "Jokers on the table",
-            [
-                new GameOptionChoice("Fixed", "Stay in their set", "Cards can be added to a set with a joker but not taken out; a joker leaves only for the card it stands for, from your hand"),
-                new GameOptionChoice("Free", "Move freely", "Sets with a joker can be rearranged like any other"),
-            ],
-            "Fixed",
-            ShownWhen: new GameOptionCondition(Style, nameof(RummyStyle.Tile))),
-        new GameOption(
-            End,
-            "Game end",
-            [
-                new GameOptionChoice(OneRound, "One round", "The first to go out wins the game"),
-                .. new[] { 50, 100, 200 }.Select(n => new GameOptionChoice(n.ToString(), $"{n} points")),
-            ],
-            "100"),
-        new GameOption(
-            Timer,
-            "Turn timer",
-            [
-                new GameOptionChoice("60", "1 minute", TimerHint),
-                new GameOptionChoice("120", "2 minutes", TimerHint),
-                new GameOptionChoice("180", "3 minutes", TimerHint),
-                new GameOptionChoice("0", "Off"),
-            ],
-            "120",
-            DefaultBy: ClassicDefault("0")),
-    ];
+    private static readonly IReadOnlyList<GameOption> TileOptions = Build(RummyStyle.Tile);
+
+    private static readonly IReadOnlyList<GameOption> ClassicOptions = Build(RummyStyle.Classic);
 
     /// <summary>
-    /// Whether the cards are shown as tiles: in Tile style, the look option (tiles in a game saved without it); never in
-    /// Classic.
+    /// The options of a style's game, in the order they are shown.
     /// </summary>
-    public static bool ShowsTiles(IReadOnlyDictionary<string, string> options) =>
-        options.GetValueOrDefault(Style) != nameof(RummyStyle.Classic) && options.GetValueOrDefault(Look, Tiles) == Tiles;
+    public static IReadOnlyList<GameOption> For(RummyStyle style) => style == RummyStyle.Tile ? TileOptions : ClassicOptions;
 
-    /// <summary>
-    /// The rules for the chosen options (as kept by the session, with every option present and valid): the style's
-    /// rules, with each option that does not follow the style.
-    /// </summary>
-    public static RummyRules RulesFrom(IReadOnlyDictionary<string, string> options)
+    private static IReadOnlyList<GameOption> Build(RummyStyle style)
     {
-        var style = Enum.TryParse<RummyStyle>(options.GetValueOrDefault(Style), out var chosen) ? chosen : RummyStyle.Tile;
+        var tile = style == RummyStyle.Tile;
+        string ByStyle(string inTile, string inClassic) => tile ? inTile : inClassic;
+        var timerHint = ByStyle(TileTimerHint, ClassicTimerHint);
+        return
+        [
+            .. tile
+                ? [new GameOption(
+                    Look,
+                    "Play with",
+                    [
+                        new GameOptionChoice(Tiles, "Tiles", "Big numbers and letters in four colors"),
+                        new GameOptionChoice(PlayingCards, "Playing cards", "Cards in each player's own card style"),
+                    ],
+                    Tiles)]
+                : Array.Empty<GameOption>(),
+            new GameOption(
+                Cards,
+                "Cards per player",
+                [
+                    new GameOptionChoice(PerPlayers, "By number of players", "10 with 2 players, 7 with 3 or 4, 6 with 5 or 6"),
+                    .. new[] { 6, 7, 10, 14 }.Select(n => new GameOptionChoice(n.ToString(), $"{n} cards")),
+                ],
+                ByStyle("14", PerPlayers)),
+            new GameOption(
+                Jokers,
+                "Jokers",
+                [.. new[] { 0, 2, 4 }.Select(n => new GameOptionChoice(n.ToString(), $"{n} jokers"))],
+                ByStyle("2", "0")),
+            new GameOption(
+                Opening,
+                "First play",
+                [
+                    new GameOptionChoice("30", "30 points", "Each player's first play must add up to 30 points or more, from their own cards"),
+                    new GameOptionChoice("50", "50 points", "Each player's first play must add up to 50 points or more, from their own cards"),
+                    new GameOptionChoice("0", "Any", "Players may play any set at any time"),
+                ],
+                ByStyle("30", "0")),
+            new GameOption(
+                OpeningRun,
+                "First meld",
+                [
+                    new GameOptionChoice("any", "Any sets"),
+                    new GameOptionChoice("run", "At least one run", "Your first play must include a run"),
+                ],
+                "any"),
+            new GameOption(
+                Values,
+                "J, Q, K",
+                [
+                    new GameOptionChoice(nameof(RummyValues.Classic), "Letters, count 10", "J, Q and K count 10, an ace 1 (11 after a king, when aces can be high); a joker left in a hand 25"),
+                    new GameOptionChoice(nameof(RummyValues.Tile), "Numbers 11, 12, 13", "J, Q and K count 11, 12 and 13, an ace 1 (14 after a king, when aces can be high), and tiles show these numbers; a joker left in a hand 30"),
+                ],
+                ByStyle(nameof(RummyValues.Tile), nameof(RummyValues.Classic))),
+            new GameOption(
+                Ace,
+                "Can an ace be high",
+                [
+                    new GameOptionChoice("Low", "No, only low", "A-2-3 is a run, Q-K-A is not"),
+                    new GameOptionChoice("High", "Yes, also after a king", "Both A-2-3 and Q-K-A are runs"),
+                ],
+                "Low"),
+            .. tile
+                ? [new GameOption(
+                    TableJokers,
+                    "Jokers on the table",
+                    [
+                        new GameOptionChoice("Fixed", "Stay in their set", "Cards can be added to a set with a joker but not taken out; a joker leaves only for the card it stands for, from your hand"),
+                        new GameOptionChoice("Free", "Move freely", "Sets with a joker can be rearranged like any other"),
+                    ],
+                    "Fixed")]
+                : new[]
+                {
+                    new GameOption(
+                        Melds,
+                        "How many new sets in a turn",
+                        [
+                            new GameOptionChoice("One", "One", "You can lay down one new set a turn, and add cards to sets on the table without limit"),
+                            new GameOptionChoice("Any", "Any number", "You can lay down as many new sets as you like"),
+                        ],
+                        "One"),
+                    new GameOption(
+                        Deck,
+                        "When the deck runs out",
+                        [
+                            new GameOptionChoice("TurnOver", "Turn over the discard pile", "The discard pile, but its top card, becomes the new deck in the same order"),
+                            new GameOptionChoice("Shuffle", "Shuffle the discard pile", "The discard pile, but its top card, is shuffled into a new deck"),
+                        ],
+                        "TurnOver"),
+                },
+            new GameOption(
+                End,
+                "Game end",
+                [
+                    new GameOptionChoice(OneRound, "One round", "The first to go out wins the game"),
+                    .. new[] { 50, 100, 200 }.Select(n => new GameOptionChoice(n.ToString(), $"{n} points")),
+                ],
+                "100"),
+            new GameOption(
+                Timer,
+                "Turn timer",
+                [
+                    new GameOptionChoice("60", "1 minute", timerHint),
+                    new GameOptionChoice("120", "2 minutes", timerHint),
+                    new GameOptionChoice("180", "3 minutes", timerHint),
+                    new GameOptionChoice("0", "Off"),
+                ],
+                ByStyle("120", "0")),
+        ];
+    }
+
+    /// <summary>
+    /// Whether the cards are shown as tiles: in Tile Rummy, the look option (tiles in a game saved without it); never in
+    /// Classic Rummy.
+    /// </summary>
+    public static bool ShowsTiles(RummyStyle style, IReadOnlyDictionary<string, string> options) =>
+        style == RummyStyle.Tile && options.GetValueOrDefault(Look, Tiles) == Tiles;
+
+    /// <summary>
+    /// The rules of a style's game for the chosen options (as kept by the session, with every option present and valid):
+    /// the style's rules, with each option chosen.
+    /// </summary>
+    public static RummyRules RulesFrom(RummyStyle style, IReadOnlyDictionary<string, string> options)
+    {
         var rules = RummyRules.For(style);
         int? Number(string key) => int.TryParse(options.GetValueOrDefault(key), out var n) ? n : null;
         var end = options.GetValueOrDefault(End);

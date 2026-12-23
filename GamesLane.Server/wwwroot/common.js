@@ -81,7 +81,8 @@ const GAME_PAGES = {
     Hearts: "/hearts.html",
     Spades: "/spades.html",
     Dominoes: "/dominoes.html",
-    Rummy: "/rummy.html",
+    TileRummy: "/tile-rummy.html",
+    ClassicRummy: "/classic-rummy.html",
     Spit: "/spit.html",
     WolfAndSheep: "/wolf-and-sheep.html",
     Mancala: "/mancala.html",
@@ -92,7 +93,7 @@ const GAME_PAGES = {
 const GAME_TITLES = {
     TicTacToe: "Tic-tac-toe", PokerHeist: "Poker Heist", Backgammon: "Backgammon",
     RichManPoorMan: "Rich Man, Poor Man", FiveDice: "5 Dice", FinalCard: "Final Card", Yaniv: "Yaniv",
-    Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", Rummy: "Rummy", Spit: "Spit", Speed: "Speed",
+    Hearts: "Hearts", Spades: "Spades", Dominoes: "Dominoes", TileRummy: "Tile Rummy", ClassicRummy: "Classic Rummy", Spit: "Spit", Speed: "Speed",
     WolfAndSheep: "Wolf and Sheep", Mancala: "Mancala", NineMensMorris: "Nine Men's Morris", Canasta: "Canasta",
 };
 

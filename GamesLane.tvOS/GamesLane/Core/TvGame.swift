@@ -39,7 +39,7 @@ enum TvGame: Equatable {
         case "Hearts": return game(HeartsState.self).map(TvGame.hearts)
         case "Spades": return game(SpadesState.self).map(TvGame.spades)
         case "Dominoes": return game(DominoesState.self).map(TvGame.dominoes)
-        case "Rummy": return game(RummyState.self).map(TvGame.rummy)
+        case "TileRummy", "ClassicRummy": return game(RummyState.self).map(TvGame.rummy)
         case "Spit": return game(SpitState.self).map(TvGame.spit)
         case "Speed": return game(SpeedState.self).map(TvGame.speed)
         case "Canasta": return game(CanastaState.self).map(TvGame.canasta)
