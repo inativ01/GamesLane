@@ -56,7 +56,8 @@ public class GameSessionStoreTests
             [GameType.Hearts] = "/hearts.html",
             [GameType.Spades] = "/spades.html",
             [GameType.Dominoes] = "/dominoes.html",
-            [GameType.Rummy] = "/rummy.html",
+            [GameType.TileRummy] = "/tile-rummy.html",
+            [GameType.ClassicRummy] = "/classic-rummy.html",
             [GameType.Spit] = "/spit.html",
             [GameType.WolfAndSheep] = "/wolf-and-sheep.html",
             [GameType.Mancala] = "/mancala.html",
@@ -71,6 +72,24 @@ public class GameSessionStoreTests
             Assert.Equal(type, (await store.CreateAsync(type)).Type);
             Assert.Equal(page, GameSessionStore.PageFor(type));
         }
+    }
+
+    [Theory]
+    [InlineData("/tile-rummy.html", "", false, "/rummy.html", null)]
+    [InlineData("/classic-rummy.html", "?session=ABC123", false, "/rummy.html", null)]
+    [InlineData("/rummy.html", "?session=ABC123&display=tv", true, "/rummy.html", "/tile-rummy.html?session=ABC123&display=tv")]
+    [InlineData("/hearts.html", "", false, "/hearts.html", null)]
+    public void Tile_Rummy_and_Classic_Rummy_share_one_page_at_their_own_addresses(
+        string path, string query, bool answered, string served, string? redirect)
+    {
+        var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        context.Request.Path = path;
+        context.Request.QueryString = new(query);
+
+        Assert.Equal(answered, SharedPages.Route(context));
+        Assert.Equal(served, context.Request.Path.Value);
+        Assert.Equal(redirect, redirect is null ? null : context.Response.Headers.Location.ToString());
+        Assert.Equal(answered ? 302 : 200, context.Response.StatusCode);
     }
 
     [Fact]
@@ -391,14 +410,14 @@ public class GameSessionStoreTests
         [
             new() { GameType = "Yaniv", PlayCount = 3, LastPlayedAt = now.AddDays(-1) },
             new() { GameType = "Hearts", PlayCount = 20, LastPlayedAt = now.AddDays(-7) },
-            new() { GameType = "Rummy", PlayCount = 1, LastPlayedAt = now },
+            new() { GameType = "TileRummy", PlayCount = 1, LastPlayedAt = now },
             new() { GameType = "Chess", PlayCount = 50, LastPlayedAt = now },
         ];
         var scores = GameRanking.Scores(played, now);
 
-        var order = GameRanking.Order(priorities, new HashSet<GameType> { GameType.Rummy, GameType.Backgammon }, scores);
+        var order = GameRanking.Order(priorities, new HashSet<GameType> { GameType.TileRummy, GameType.Backgammon }, scores);
 
-        Assert.Equal([GameType.Rummy, GameType.Backgammon, GameType.Hearts, GameType.Yaniv], order.Take(4));
+        Assert.Equal([GameType.TileRummy, GameType.Backgammon, GameType.Hearts, GameType.Yaniv], order.Take(4));
         Assert.Equal(priorities.OrderBy(p => p.Value).First().Key, order[4]);
         Assert.Equal(GameType.Spit, order[^1]);
         Assert.Equal(GamePlayStats.UsualOrder.Order(), order.Order());

@@ -2,7 +2,7 @@ namespace GamesLane.Server.Data;
 
 /// <summary>
 /// A game's settings (see <see cref="Users.GameCatalog"/>). Rows are changed directly in the database, e.g.
-/// <c>UPDATE "Games" SET "SortPriority" = 15, "IsPremium" = TRUE WHERE "GameType" = 'Rummy';</c>.
+/// <c>UPDATE "Games" SET "SortPriority" = 15, "IsPremium" = TRUE WHERE "GameType" = 'TileRummy';</c>.
 /// </summary>
 public class Game
 {

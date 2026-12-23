@@ -5,7 +5,7 @@ import XCTest
 
 final class CardLookTests: XCTestCase {
     private func viewer(_ extra: [String: Any]) throws -> TvViewer? {
-        var viewer: [String: Any] = ["name": "Ada", "icon": "🦊", "language": "en", "sessionId": "ABC123", "gameType": "Rummy"]
+        var viewer: [String: Any] = ["name": "Ada", "icon": "🦊", "language": "en", "sessionId": "ABC123", "gameType": "ClassicRummy"]
         viewer.merge(extra) { $1 }
         let value: [String: Any] = ["code": "2HFMVK", "codeExpiresAt": "2026-11-22T01:45:06Z", "pairedWith": ["Ada"], "viewer": viewer]
         return try SignalRProtocol.decode(TvStatus.self, from: value).viewer

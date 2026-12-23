@@ -48,6 +48,7 @@ builder.Services.AddSignalR(options =>
 var app = builder.Build();
 
 app.UseDefaultFiles();
+app.Use((context, next) => SharedPages.Route(context) ? Task.CompletedTask : next());
 // Browsers must check for a newer version before reusing a saved page or script, so a deploy takes effect immediately.
 app.UseStaticFiles(new StaticFileOptions
 {

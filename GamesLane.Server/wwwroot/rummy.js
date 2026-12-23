@@ -1,10 +1,11 @@
 "use strict";
 
-// Rummy with playing cards, or in Tile style with tiles (the "Play with" option, game.tiles), side by side. Sets of 3 or more cards (runs of one suit in a row, the ace low, or also high with the option; groups of one
-// rank) lie on the table with the cards overlapping, each showing its corner. Tile style: each player in turn changes
-// the table with cards from their hand, and may move cards between sets once they have made their first play; or they
-// draw a card. Classic: each player draws from the deck or takes the discard pile's top card, lays down sets and adds
-// to the sets on the table, then discards. The changes of the player to play show to everyone as they make them (the
+// Tile Rummy and Classic Rummy, which share this page, each at its own address (GAME_PAGES), with playing cards, or in
+// Tile Rummy with tiles (the "Play with" option, game.tiles), side by side. Sets of 3 or more cards (runs of one suit in
+// a row, the ace low, or also high with the option; groups of one rank) lie on the table with the cards overlapping,
+// each showing its corner. Tile Rummy: each player in turn changes the table with cards from their hand, and may move
+// cards between sets once they have made their first play; or they draw a card. Classic Rummy: each player draws from
+// the deck or takes the discard pile's top card, lays down sets and adds to the sets on the table, then discards. The changes of the player to play show to everyone as they make them (the
 // draft). Each player's own hand comes in view.private. On the user's turn, a card can be dragged from the hand to a
 // set, or from the table to another set (in Classic, from the hand onto the discard pile to discard it); tapping a card
 // and then its destination works too. Cards are text such as
@@ -18,6 +19,13 @@ const SORT_KEY = "rummy.sort";
 const TABLE_IDS = { head: "rummy-round", toggle: "rummy-toggle-table", body: "rummy-table-body", players: "rummy-scores" };
 const RANKS = { A: 1, J: 11, Q: 12, K: 13 };
 const SUITS = "♣♦♥♠";
+// The page's game, from its address. The page is written for Tile Rummy; Classic Rummy changes its name and picture.
+const RUMMY_TYPE = location.pathname === GAME_PAGES.ClassicRummy ? "ClassicRummy" : "TileRummy";
+if (RUMMY_TYPE === "ClassicRummy") {
+    document.title = `${GAME_TITLES.ClassicRummy} - GamesLane`;
+    document.querySelector(".session-name").textContent = t(GAME_TITLES.ClassicRummy);
+    document.querySelector(".session-art").src = "images/games/classic-rummy.svg";
+}
 
 // The card picked up by the user: its seat and card.
 let picked = { seat: null, card: null };
@@ -64,9 +72,8 @@ function tileServerText(text) {
 
 serverMessageText = (text) => (currentGame?.tiles ? tileServerText(text) : translateServerText(text));
 
-// The options follow the look chosen in them (tiles only in Tile style); the look's own choices always say what they are.
-optionText = (text, option, values) => (values.style !== "Classic" && values.look === "Tiles" && option.key !== "look"
-    ? tileServerText(text) : translateServerText(text));
+// The options follow the look chosen in them (Tile Rummy); the look's own choices always say what they are.
+optionText = (text, option, values) => (values.look === "Tiles" && option.key !== "look" ? tileServerText(text) : translateServerText(text));
 
 // A card as the game shows it: a playing card, or a tile with its number or letter (tileRank) over its suit, in the suit's
 // color. Without a face, a face-down one.
@@ -527,7 +534,7 @@ addFitter(fitRummy);
 
 if (tvDisplay) setUpTvPanels(document.querySelector("#game-screen > .rp-table"), document.querySelector("#game-screen > .rp-top"));
 
-const rummy = startSessionPage("Rummy", (game, state, view) => {
+const rummy = startSessionPage(RUMMY_TYPE, (game, state, view) => {
     currentGame = game;
     const hand = handToPlay(game, view);
     const reachable = hand && (hand.cards.includes(picked.card) || game.table.some((s) => s.cards.includes(picked.card)));
