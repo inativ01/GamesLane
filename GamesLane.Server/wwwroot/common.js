@@ -3190,8 +3190,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     }
 
     // Anyone in the session chooses the options for the next game; in a public game, only its creator (others only see
-    // them). The server saves a saved user's changes, and games they create start with them. Applied without a change, the
-    // options can still replace the user's saved ones (e.g. in a friend's game), if they agree.
+    // them). The server saves a saved user's changes in a game they created, and games they create start with them. In
+    // someone else's game, or applied without a change, the options replace the user's saved ones only if they agree.
     function openOptionsDialog() {
         const state = lastState;
         const canChange = !state.isPublic || isHost(state);
@@ -3316,8 +3316,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         fill(state.options);
         const opened = chosen();
 
-        // Offers to save options applied without a change, when those shown are not the ones the user's new games start
-        // with. Returns an error, or null when there is nothing more to do.
+        // Offers to save the options applied, when those shown are not the ones the user's new games start with. Returns
+        // an error, or null when there is nothing more to do.
         const offerToSave = async (values) => {
             const url = `/api/options/${state.gameType}`;
             const failed = (response) => t(response ? "Something went wrong" : "Could not reach the server. Check your connection and try again");
@@ -3337,17 +3337,17 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             withBusyButton(form.querySelector('[type="submit"]'), t("Applying…"), async () => {
                 error.textContent = "";
                 const values = chosen();
-                if (sameOptions(state.optionList, values, opened)) {
-                    error.textContent = (hasSaved && await offerToSave(values)) || "";
-                    if (!error.textContent) dialog.close();
-                    return;
+                const changed = !sameOptions(state.optionList, values, opened);
+                if (changed) {
+                    try {
+                        await connection.invoke("SetOptions", sessionId, values);
+                    } catch (err) {
+                        error.textContent = errorText(err);
+                        return;
+                    }
                 }
-                try {
-                    await connection.invoke("SetOptions", sessionId, values);
-                    dialog.close();
-                } catch (err) {
-                    error.textContent = errorText(err);
-                }
+                error.textContent = (hasSaved && (!changed || !isHost(state)) && await offerToSave(values)) || "";
+                if (!error.textContent) dialog.close();
             });
         });
         dialog.addEventListener("close", () => dialog.remove());

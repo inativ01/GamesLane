@@ -126,7 +126,7 @@ TRANSLATIONS.he = {
     "all": "הכול",
     "{on} of {total}": "{on} מתוך {total}",
     "Start your new games with these options? They replace the options saved for this game":
-        "לפתוח משחקים חדשים עם האפשרויות האלה? הן יחליפו את האפשרויות השמורות שלך למשחק הזה",
+        "לפתוח משחקים חדשים עם האפשרויות האלה? הן יחליפו את האפשרויות השמורות שלכם למשחק הזה",
     "Apply": "אישור",
     "Loading…": "טוענים…",
     "Applying…": "מעדכנים…",

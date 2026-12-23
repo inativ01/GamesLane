@@ -103,6 +103,19 @@ public class IdentityTests
     }
 
     [Fact]
+    public async Task Options_a_saved_user_sets_in_someone_else_s_game_are_not_saved()
+    {
+        var saved = new RecordingOptions();
+        var user = AuthSetup.CreateUser(SavedId.ToString(), "Ada", "🦊", AuthSetup.RegisteredKind);
+        var (hub, session) = OptionsHub(user, saved, creator: AuthSetup.CreateUser("guest:0123456789abcdef", "Bob", "🐼", AuthSetup.GuestKind));
+
+        await hub.SetOptions(session.Id, new() { ["gameEnd"] = "3" });
+
+        Assert.Equal("3", session.GetPublicState().Options["gameEnd"]);
+        Assert.Empty(saved.Saved);
+    }
+
+    [Fact]
     public async Task Options_a_guest_sets_are_not_saved()
     {
         var saved = new RecordingOptions();
@@ -1006,10 +1019,16 @@ public class IdentityTests
     }
 
     // A session store that only finds one session.
-    // A hub of `user`, seated in a Tic-tac-toe session in its lobby.
-    private static (GameHub Hub, TicTacToeSession Session) OptionsHub(ClaimsPrincipal user, IGameOptionsService options)
+    // A hub of `user`, seated in a Tic-tac-toe session in its lobby, which `creator` created if given, otherwise `user`.
+    private static (GameHub Hub, TicTacToeSession Session) OptionsHub(ClaimsPrincipal user, IGameOptionsService options,
+        ClaimsPrincipal? creator = null)
     {
         var session = new TicTacToeSession("ABC123");
+        if (creator is not null)
+        {
+            Assert.True(session.TryTakeNextSeat(GameHub.GetUserKey(creator, "creator-conn"), AuthSetup.GetProfile(creator)!, "creator-conn", out var taken), taken);
+        }
+
         Assert.True(session.TryTakeNextSeat(GameHub.GetUserKey(user, "conn"), AuthSetup.GetProfile(user)!, "conn", out var error), error);
         var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, options, null!, null!, new SilentNotifier(), null!, null!, null!,
             new RecordingHub(), NullLogger<GameHub>.Instance)

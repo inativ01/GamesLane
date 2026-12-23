@@ -367,18 +367,27 @@ public class GameHub(
     /// <inheritdoc />
     public async Task SetOptions(string sessionId, Dictionary<string, string>? options)
     {
-        GameType? gameType = null;
+        GameType? ownGame = null;
         await Act(sessionId, (IGameSession s, out string? error) =>
         {
-            gameType = s.Type;
-            return s.TrySetOptions(UserKey, options, out error);
+            if (!s.TrySetOptions(UserKey, options, out error))
+            {
+                return false;
+            }
+
+            ownGame = s.IsHost(UserKey) ? s.Type : null;
+            return true;
         });
 
-        if (AuthSetup.GetSavedUserId(Context.User) is { } userId && gameType is { } type)
+        // In someone else's game, the page asks before the options replace the user's saved ones.
+        if (AuthSetup.GetSavedUserId(Context.User) is { } userId && ownGame is { } type)
         {
             try
             {
-                await savedOptions.SaveAsync(userId, type, options);
+                if (await savedOptions.SaveAsync(userId, type, options) is { } error)
+                {
+                    logger.LogWarning("Could not save the options for {GameType}: {Error}", type, error);
+                }
             }
             catch (Exception ex)
             {
