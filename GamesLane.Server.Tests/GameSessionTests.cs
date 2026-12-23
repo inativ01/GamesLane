@@ -334,6 +334,21 @@ public class GameSessionTests
         Assert.Equal(["Alice", "Bob"], session.GetPublicState().Seats.Select(s => s!.Name));
     }
 
+    [Fact]
+    public void A_private_game_s_host_is_its_creator_even_after_they_leave()
+    {
+        var session = new PokerHeistSession("ABC123");
+        session.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out _);
+        session.TryTakeNextSeat(Bob, BobProfile, "conn-b", out _);
+        Assert.Equal(session.GetPublicState().Seats[0]!.PlayerId, session.GetPublicState().HostPlayerId);
+        Assert.True(session.IsHost(Alice));
+        Assert.False(session.IsHost(Bob));
+
+        session.LeaveAllSeats(Alice);
+        Assert.True(session.IsHost(Alice));
+        Assert.True(session.TrySetOptions(Bob, null, out var error), error);
+    }
+
     // Public games
 
     [Fact]

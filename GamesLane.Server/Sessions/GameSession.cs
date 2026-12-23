@@ -82,8 +82,8 @@ public record SeatInfo(string PlayerId, string Name, string Icon, SeatStatus Sta
 /// newcomer offered a seat can take one). <see cref="WaitingSeats"/> are the absent seats the game is waiting for, once
 /// every present player has done what they can (empty otherwise); <see cref="CanSkipWaiting"/> tells whether the game
 /// can skip them (otherwise the players can only end the game).
-/// <see cref="IsPublic"/> tells a public game; <see cref="HostPlayerId"/> is its creator's player ID (who alone chooses
-/// the options and starts it), and <see cref="Notice"/> a message for everyone, e.g. that a player left the game.
+/// <see cref="IsPublic"/> tells a public game; <see cref="HostPlayerId"/> is the player ID of the session's creator
+/// (who alone chooses the options and starts a public game), and <see cref="Notice"/> a message for everyone, e.g. that a player left the game.
 /// <see cref="ObserverCount"/> is the number of open connections to the session of users who hold no seat.
 /// <see cref="SeatOffers"/> are the player IDs of the users offered an absent seat of the game in progress (see
 /// <see cref="GameSession.HasSeatOffer"/>). <see cref="SeatNames"/> are the English names of the seats of a game whose
@@ -455,6 +455,18 @@ public abstract class GameSession : IGameSession
         lock (Sync)
         {
             _isPublic = true;
+        }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="userKey"/> is the session's host: the user who created it (in a public game, its first
+    /// seated player once the creator leaves).
+    /// </summary>
+    public bool IsHost(string userKey)
+    {
+        lock (Sync)
+        {
+            return _host == userKey;
         }
     }
 
@@ -851,13 +863,10 @@ public abstract class GameSession : IGameSession
 
             _connections[connectionId] = userKey;
             MarkConnected(userKey);
-            if (_isPublic)
+            _host ??= userKey;
+            if (_isPublic && OccupiedSeats().Count() >= SeatLimit)
             {
-                _host ??= userKey;
-                if (OccupiedSeats().Count() >= SeatLimit)
-                {
-                    TryStartGame(out _);
-                }
+                TryStartGame(out _);
             }
 
             OnSeatsChanged();
