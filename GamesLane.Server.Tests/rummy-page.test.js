@@ -42,6 +42,59 @@ test("Rummy shows a playing card, or with tiles its number over its suit", () =>
     assert.ok(piece().classes.includes("empty"));
 });
 
+// Rummy's texts in a language (without translations: English), for a game with tiles or cards.
+function loadTexts(code, tiles) {
+    const wwwroot = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
+    const translations = code === "en" ? "" : fs.readFileSync(path.join(wwwroot, "lang", `${code}.js`), "utf8");
+    const i18n = fs.readFileSync(path.join(wwwroot, "i18n.js"), "utf8").replace(/\r\n/g, "\n");
+    const take = (text, name) => text.slice(text.indexOf(`function ${name}(`), text.indexOf("\n}\n", text.indexOf(`function ${name}(`)) + 2);
+    const hooks = source.slice(source.indexOf("function tileText("), source.indexOf("// A card as the game shows it"));
+    return vm.runInNewContext(`var window = globalThis; window.TRANSLATIONS = window.TRANSLATIONS ?? {};\n${translations}
+        const language = { code: "${code}" }; let serverPatterns = null; let serverMessageText; let optionText;
+        ${take(i18n, "t")}\n${take(i18n, "translateServerText")}\nconst currentGame = { tiles: ${tiles} };\n${hooks}
+        ({ words, serverMessageText, optionText, table: TRANSLATIONS["${code}"] })`, {});
+}
+
+test("Rummy says tile instead of card when it shows tiles, in its own texts, the server's errors and the options", () => {
+    const english = loadTexts("en", true);
+    assert.equal(english.words("Play cards from your hand, or draw a card"), "Play tiles from your hand, or draw a tile");
+    assert.equal(english.words("{name} played 1 card and discarded {card}", { name: "Ada", card: "13♠" }), "Ada played 1 tile and discarded 13♠");
+    assert.equal(english.serverMessageText("You do not have that card"), "You do not have that tile");
+    assert.equal(english.optionText("Cards per player", { key: "cards" }, { look: "Tiles" }), "Tiles per player");
+    assert.equal(english.optionText("14 cards", { key: "cards" }, { look: "Tiles" }), "14 tiles");
+    assert.equal(english.optionText("14 cards", { key: "cards" }, { look: "Cards" }), "14 cards");
+    assert.equal(english.optionText("Playing cards", { key: "look" }, { look: "Tiles" }), "Playing cards");
+    assert.equal(loadTexts("en", false).words("Draw a card"), "Draw a card");
+
+    const hebrew = loadTexts("he", true);
+    assert.equal(hebrew.words("You drew a card"), "שלפת אבן");
+    assert.equal(hebrew.serverMessageText("Draw a card first"), "קודם שלפו אבן");
+    assert.equal(hebrew.serverMessageText("It is not your turn"), hebrew.table["It is not your turn"]);
+    assert.equal(hebrew.optionText("14 cards", { key: "cards" }, { look: "Tiles" }), "14 אבנים");
+    assert.equal(loadTexts("he", false).words("You drew a card"), "שלפת קלף");
+});
+
+test("every Rummy text that says card has its words for tiles in every language", () => {
+    const server = path.join(__dirname, "..", "GamesLane.Server");
+    const files = ["Games/Rummy/RummyRules.cs", "Games/Rummy/RummyGame.cs", "Games/Rummy/RummyGame.Turns.cs", "Sessions/RummySession.cs"];
+    const code = [source, ...files.map((file) => fs.readFileSync(path.join(server, file), "utf8"))].join("\n").replace(/^\s*\/\/.*$/gm, "");
+    const cards = { he: /קלפ|קלף/, es: /(?<!\p{L})cartas?(?!\p{L})/iu, fr: /(?<!\p{L})cartes?(?!\p{L})/iu, pt: /(?<!\p{L})cartas?(?!\p{L})/iu, "zh-CN": /纸牌|扑克/, "zh-TW": /紙牌|撲克/ };
+    const look = ["Playing cards", "Cards in each player's own card style"];
+    const literals = [...code.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].map((match) => match[1]).filter((text) => !look.includes(text));
+    for (const [language, says] of Object.entries(cards)) {
+        const { table, serverMessageText } = loadTexts(language, true);
+        const texts = literals.filter((text) => table[text]);
+        assert.ok(texts.length > 60, `${language}: ${texts.length} texts`);
+        for (const text of texts) {
+            assert.doesNotMatch(serverMessageText(text), says, `${language}: "${text}"`);
+        }
+        for (const key of Object.keys(table).filter((name) => name.startsWith("Tiles: "))) {
+            assert.ok(table[key.slice("Tiles: ".length)], `${language}: "${key}" has its text with cards`);
+            assert.doesNotMatch(table[key].replaceAll("{card}", ""), says, `${language}: "${key}"`);
+        }
+    }
+});
+
 test("a Rummy turn's cards are counted as 1 card or n cards", () => {
     const plays = loadFunction("plays");
     const say = (you, other) => `${you} | ${other}`;

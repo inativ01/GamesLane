@@ -104,6 +104,15 @@ final class RummyTextsTests: XCTestCase {
         XCTAssertEqual(["A♥", "10♥", "J♥", "Q♥", "K♥"].map(RummyPiece.number), ["1", "10", "11", "12", "13"])
         let discarded: [String: Any] = ["seat": 0, "kind": "Discarded", "cards": 0, "discard": "K♠#1"]
         XCTAssertEqual(try texts(game(["tiles": true, "lastAction": discarded])).message, "Ada discarded 13♠")
+        XCTAssertEqual(try texts(game(["tiles": true])).message, "Ada played 3 tiles")
+        XCTAssertEqual(try texts(game(["tiles": true, "lastAction": ["seat": 0, "kind": "TimedOut", "cards": 1, "discard": "K♠#1"]])).message,
+                       "Ada's time ran out: they played 1 tile and discarded 13♠")
+        let hebrew = Texts(code: "he", table: ["{name} drew a card": "קלף", "Tiles: {name} drew a card": "אבן", "Lowest cards": "מעט"])
+        let drew: [String: Any] = ["seat": 0, "kind": "Drew", "cards": 1, "discard": NSNull()]
+        let rummy = RummyTexts(game: try game(["tiles": true, "lastAction": drew]), state: try session(), texts: hebrew)
+        XCTAssertEqual(rummy.message, "אבן")
+        XCTAssertEqual(rummy.words("Lowest cards"), "מעט")
+        XCTAssertEqual(RummyTexts(game: try game(["lastAction": drew]), state: try session(), texts: hebrew).message, "קלף")
         // A set of 3 tiles at 100: 1.7 + 2 * 1.8 = 5.3 card sizes, and its padding.
         XCTAssertEqual(RummyTexts.tableHeight([3], piece: .tile, piles: false, size: 100, width: 557), 2.3 * 100 + 26, accuracy: 0.01)
         XCTAssertEqual(RummyTexts.tableCardSize([3], piece: .tile, in: CGSize(width: 557, height: 1000)), 100)

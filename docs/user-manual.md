@@ -209,7 +209,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 ### Rummy
 
-- The **Play with** option chooses what everyone sees: **Tiles**, with big numbers in four colors (A is 1, J is 11, Q is 12 and K is 13) and none covering another, or **Playing cards** in your card style, overlapping so that each shows its corner (rank and suit).
+- The **Play with** option chooses what everyone sees: **Tiles**, with big numbers in four colors (A is 1, J is 11, Q is 12 and K is 13) and none covering another (the game's texts then say tile instead of card), or **Playing cards** in your card style, overlapping so that each shows its corner (rank and suit).
 - The **First meld** option can require your first play to include a run, as well as meeting the **First play** points requirement.
 - Every card you draw or take is marked with a gold star until you play it or make your next move.
 - On your turn, drag a card from your hand to a set (or an empty part of the table to start a new set), or drag a card on the table to another set. You can also tap a card to pick it up (it is raised), then tap a set, **New set**, or your hand (for a card you played this turn) to put it there. Tap the picked card again to put it down.

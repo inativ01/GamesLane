@@ -540,10 +540,13 @@ async function withBusyButton(button, text, action) {
     }
 }
 
+// A message from the server in the chosen language. A game can word its messages its own way, as Rummy does with tiles.
+let serverMessageText = (text) => translateServerText(text);
+
 // HubException messages arrive as "An unexpected error occurred invoking '...' on the server. HubException: <message>"
 function errorText(err) {
     const match = /HubException: (.*)$/.exec(err?.message ?? "");
-    return match ? translateServerText(match[1]) : t("Something went wrong");
+    return match ? serverMessageText(match[1]) : t("Something went wrong");
 }
 
 // How long a game page waits for the server to give up the user's seats before going back to the main screen anyway.
@@ -2696,14 +2699,18 @@ function optionLines(state) {
     return state.optionList
         .filter((option) => applies(option, state.options, state.optionList))
         .map((option) => {
-            const label = translateServerText(option.label);
+            const label = optionText(option.label, option, state.options);
             if (option.kind === "Set") {
                 const on = option.choices.length - turnedOff(state.options[option.key]).length;
                 return `${label}: ${on === option.choices.length ? t("all") : t("{on} of {total}", { on, total: option.choices.length })}`;
             }
-            return `${label}: ${translateServerText(option.choices.find((c) => c.value === state.options[option.key])?.label) ?? ""}`;
+            return `${label}: ${optionText(option.choices.find((c) => c.value === state.options[option.key])?.label, option, state.options) ?? ""}`;
         });
 }
+
+// The text of an option (its name, a choice or a hint) in the chosen language. A game can word its options by the chosen
+// values, as Rummy does with tiles.
+let optionText = (text, option, values) => translateServerText(text);
 
 // The chosen options as "Game options:" and a bulleted list, one option per line, aligned to the start (shown on the
 // session lobby's options button, and during a game in #game-options, see startSessionPage). Nothing for a game
@@ -3274,7 +3281,11 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                         ? t("all") : t("{on} of {total}", { on, total: option.choices.length });
                 } else {
                     const hint = option.choices.find((c) => c.value === values[option.key])?.hint;
-                    item(option).querySelector(".option-hint").textContent = hint ? translateServerText(hint) : "";
+                    item(option).querySelector(".option-label").textContent = optionText(option.label, option, values);
+                    [...item(option).querySelector("select").options].forEach((choice, i) => {
+                        choice.textContent = optionText(option.choices[i].label, option, values);
+                    });
+                    item(option).querySelector(".option-hint").textContent = hint ? optionText(hint, option, values) : "";
                 }
             });
         };

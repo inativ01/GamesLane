@@ -89,7 +89,7 @@ struct RummyView: View {
                 PlayerRow(turn: game.phase == "Playing" && game.turn == player.seat, stacked: true) {
                     SeatLabel(seat: state.seat(player.seat), fallback: rummy.seatName(player.seat), texts: texts, server: server, size: 36)
                 } middle: {
-                    Text(texts.cards("{n} cards", player.cardCount, ["n": player.cardCount])).foregroundStyle(Theme.muted)
+                    Text(rummy.words("{n} cards", count: player.cardCount, ["n": player.cardCount])).foregroundStyle(Theme.muted)
                 } end: {
                     Text(texts.t("{n} points", ["n": player.score])).bold()
                 }
@@ -127,7 +127,7 @@ struct RummyView: View {
                             Tag(text: texts.t("Rummy!"), kind: .finished)
                         }
                         if result.blocked && player.points > 0 {
-                            Tag(text: texts.t("Lowest cards"), kind: .finished)
+                            Tag(text: rummy.words("Lowest cards"), kind: .finished)
                         }
                         if game.winners.contains(player.seat) {
                             Tag(text: "🏆 \(texts.t("Winner"))", kind: .finished)

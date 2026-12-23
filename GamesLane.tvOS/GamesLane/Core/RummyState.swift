@@ -113,6 +113,25 @@ struct RummyTexts {
         return game.piece == .tile ? RummyPiece.number(face) + face.suffix(1) : face
     }
 
+    /// A text that says "card", in tiles when the game shows tiles (`tileText` in rummy.js): English swaps the word, and the
+    /// other languages have the whole text again, under "Tiles: " and the text with cards.
+    func words(_ text: String, _ values: [String: Any] = [:]) -> String {
+        guard game.piece == .tile else {
+            return texts.t(text, values)
+        }
+        if texts.code == "en" {
+            return texts.t(text.replacingOccurrences(of: #"(?<!\{)\bcard"#, with: "tile", options: .regularExpression)
+                .replacingOccurrences(of: #"\bCard"#, with: "Tile", options: .regularExpression), values)
+        }
+        let key = "Tiles: \(text)"
+        return texts.t(texts.table[key] == nil ? text : key, values)
+    }
+
+    /// `words` for a text with a `{n} cards` count, in the singular when `n` is 1.
+    func words(_ text: String, count n: Int, _ values: [String: Any]) -> String {
+        words(n == 1 ? text.replacingOccurrences(of: "{n} cards", with: "1 card") : text, values)
+    }
+
     func seatName(_ seat: Int) -> String {
         state.name(seat) ?? texts.t("Seat {n}", ["n": seat + 1])
     }
@@ -139,26 +158,26 @@ struct RummyTexts {
             return texts.t("{name} is changing the table…", ["name": name])
         }
         if game.hasDrawn {
-            return game.tookDiscard.map { texts.t("{name} took {card} from the discard pile", ["name": name, "card": cardName($0)]) }
-                ?? texts.t("{name} drew a card", ["name": name])
+            return game.tookDiscard.map { words("{name} took {card} from the discard pile", ["name": name, "card": cardName($0)]) }
+                ?? words("{name} drew a card", ["name": name])
         }
         guard let action = game.lastAction else {
             return nil
         }
         let values: [String: Any] = ["name": seatName(action.seat), "n": action.cards, "card": action.discard.map(cardName) ?? ""]
         switch action.kind {
-        case "Played": return texts.cards("{name} played {n} cards", action.cards, values)
-        case "Drew": return texts.t("{name} drew a card", values)
+        case "Played": return words("{name} played {n} cards", count: action.cards, values)
+        case "Drew": return words("{name} drew a card", values)
         case "Passed": return texts.t("{name} passed", values)
         case "Discarded":
-            return texts.cards(action.cards > 0 ? "{name} played {n} cards and discarded {card}" : "{name} discarded {card}", action.cards, values)
+            return words(action.cards > 0 ? "{name} played {n} cards and discarded {card}" : "{name} discarded {card}", count: action.cards, values)
         case "TimedOut":
             let key = action.cards > 0 && action.discard != nil ? "{name}'s time ran out: they played {n} cards and discarded {card}"
                 : action.cards > 0 ? "{name}'s time ran out: they played {n} cards"
                 : action.discard != nil ? "{name}'s time ran out: they discarded {card}"
                 : (action.drawn ?? 0) > 0 ? "{name}'s time ran out: they drew a card"
                 : "{name}'s time ran out"
-            return texts.cards(key, action.cards, values)
+            return words(key, count: action.cards, values)
         default: return texts.t("{name}'s turn was skipped", values)
         }
     }
