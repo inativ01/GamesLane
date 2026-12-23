@@ -74,11 +74,11 @@ test("Rummy says tile instead of card when it shows tiles, in its own texts, the
     assert.equal(loadTexts("en", false).words("Draw a card"), "Draw a card");
 
     const hebrew = loadTexts("he", true);
-    assert.equal(hebrew.words("You drew a card"), "שלפת אבן");
+    assert.equal(hebrew.words("You drew a card"), "שלפתם אבן");
     assert.equal(hebrew.serverMessageText("Draw a card first"), "קודם שלפו אבן");
     assert.equal(hebrew.serverMessageText("It is not your turn"), hebrew.table["It is not your turn"]);
     assert.equal(hebrew.optionText("14 cards", { key: "cards" }, { look: "Tiles" }), "14 אבנים");
-    assert.equal(loadTexts("he", false).words("You drew a card"), "שלפת קלף");
+    assert.equal(loadTexts("he", false).words("You drew a card"), "שלפתם קלף");
 });
 
 test("every Rummy text that says card has its words for tiles in every language", () => {
