@@ -69,7 +69,7 @@ test("Rummy says tile instead of card when it shows tiles, in its own texts, the
     assert.equal(english.optionText("14 cards", { key: "cards" }, { look: "Tiles" }), "14 tiles");
     assert.equal(english.optionText("14 cards", { key: "cards" }, { look: "Cards" }), "14 cards");
     assert.equal(english.optionText("Playing cards", { key: "look" }, { look: "Tiles" }), "Playing cards");
-    assert.equal(english.optionText("Face cards", { key: "values" }, { look: "Tiles" }), "Face cards");
+    assert.equal(english.optionText("J, Q, K", { key: "values" }, { look: "Tiles" }), "J, Q, K");
     assert.equal(english.optionText("14 cards", { key: "cards" }, { style: "Classic", look: "Tiles" }), "14 cards");
     assert.equal(loadTexts("en", false).words("Draw a card"), "Draw a card");
 
@@ -86,7 +86,7 @@ test("every Rummy text that says card has its words for tiles in every language"
     const files = ["Games/Rummy/RummyRules.cs", "Games/Rummy/RummyGame.cs", "Games/Rummy/RummyGame.Turns.cs", "Sessions/RummySession.cs"];
     const code = [source, ...files.map((file) => fs.readFileSync(path.join(server, file), "utf8"))].join("\n").replace(/^\s*\/\/.*$/gm, "");
     const cards = { he: /קלפ|קלף/, es: /(?<!\p{L})cartas?(?!\p{L})/iu, fr: /(?<!\p{L})cartes?(?!\p{L})/iu, pt: /(?<!\p{L})cartas?(?!\p{L})/iu, "zh-CN": /纸牌|扑克/, "zh-TW": /紙牌|撲克/ };
-    const look = ["Playing cards", "Cards in each player's own card style", "Face cards"];
+    const look = ["Playing cards", "Cards in each player's own card style"];
     const literals = [...code.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].map((match) => match[1]).filter((text) => !look.includes(text));
     for (const [language, says] of Object.entries(cards)) {
         const { table, serverMessageText } = loadTexts(language, true);

@@ -167,7 +167,7 @@ public static class RummyOptions
     public const string OpeningRun = "openingRun";
 
     /// <summary>
-    /// The key of the face cards option: what J, Q, K and an ace count for, and how a tile shows them (letters for
+    /// The key of the J, Q, K option: what J, Q, K and an ace count for, and how a tile shows them (letters for
     /// <see cref="RummyValues.Classic"/>, numbers for <see cref="RummyValues.Tile"/>).
     /// </summary>
     public const string Values = "values";
@@ -261,10 +261,10 @@ public static class RummyOptions
             "any"),
         new GameOption(
             Values,
-            "Face cards",
+            "J, Q, K",
             [
-                new GameOptionChoice(nameof(RummyValues.Classic), "Letters (J, Q, K = 10)", "J, Q and K count 10, an ace 1 (11 after a king, when aces can be high); a joker left in a hand 25"),
-                new GameOptionChoice(nameof(RummyValues.Tile), "Numbers (11, 12, 13)", "J, Q and K count 11, 12 and 13, an ace 1 (14 after a king, when aces can be high), and tiles show these numbers; a joker left in a hand 30"),
+                new GameOptionChoice(nameof(RummyValues.Classic), "Letters, count 10", "J, Q and K count 10, an ace 1 (11 after a king, when aces can be high); a joker left in a hand 25"),
+                new GameOptionChoice(nameof(RummyValues.Tile), "Numbers 11, 12, 13", "J, Q and K count 11, 12 and 13, an ace 1 (14 after a king, when aces can be high), and tiles show these numbers; a joker left in a hand 30"),
             ],
             nameof(RummyValues.Tile),
             DefaultBy: ClassicDefault(nameof(RummyValues.Classic))),

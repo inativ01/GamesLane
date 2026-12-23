@@ -32,7 +32,7 @@ const myHands = (game, view) => (view.private?.hands ?? []).filter((h) => player
 const faceOf = (card) => card.split("#")[0];
 const isJoker = (card) => faceOf(card) === "JOKER";
 const rankOf = (card) => RANKS[faceOf(card).slice(0, -1)] ?? Number(faceOf(card).slice(0, -1));
-// What a tile shows for a card: J, Q, K and A as letters, or with the "Numbers" face cards (game.values "Tile") as 11, 12, 13
+// What a tile shows for a card: J, Q, K and A as letters, or with the "Numbers 11, 12, 13" option (game.values "Tile") as 11, 12, 13
 // and 1.
 const tileRank = (card) => (currentGame?.values === "Tile" ? String(rankOf(card)) : faceOf(card).slice(0, -1));
 const cardName = (card) => (isJoker(card) ? t("Joker") : currentGame?.tiles ? `${tileRank(card)}${faceOf(card).slice(-1)}` : faceOf(card));
@@ -64,9 +64,8 @@ function tileServerText(text) {
 
 serverMessageText = (text) => (currentGame?.tiles ? tileServerText(text) : translateServerText(text));
 
-// The options follow the look chosen in them (tiles only in Tile style); the look's and the face cards' own texts always say
-// what they are.
-optionText = (text, option, values) => (values.style !== "Classic" && values.look === "Tiles" && !["look", "values"].includes(option.key)
+// The options follow the look chosen in them (tiles only in Tile style); the look's own choices always say what they are.
+optionText = (text, option, values) => (values.style !== "Classic" && values.look === "Tiles" && option.key !== "look"
     ? tileServerText(text) : translateServerText(text));
 
 // A card as the game shows it: a playing card, or a tile with its number or letter (tileRank) over its suit, in the suit's

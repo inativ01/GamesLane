@@ -71,7 +71,7 @@ struct RummyState: Decodable, Equatable {
 
     var isClassic: Bool { style == "Classic" }
     var piece: RummyPiece { tiles == true ? .tile : .card }
-    /// Whether a tile shows J, Q, K and an ace as 11, 12, 13 and 1 (the "Numbers" face cards), not as letters.
+    /// Whether a tile shows J, Q, K and an ace as 11, 12, 13 and 1 (the "Numbers 11, 12, 13" option), not as letters.
     var numbers: Bool { values != "Classic" }
 
     func player(_ seat: Int) -> Player? {
