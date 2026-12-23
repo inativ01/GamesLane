@@ -6,8 +6,9 @@ namespace GamesLane.Server.Data.Migrations
 {
     /// <summary>
     /// Splits Rummy into Tile Rummy and Classic Rummy: Rummy's catalog row, play counts, activity counts and saved option
-    /// choices become Tile Rummy's, and Classic Rummy is added right after it, with Rummy's premium setting. Saved Rummy
-    /// sessions, which no longer load, and the saved games that point to them are deleted.
+    /// choices become Tile Rummy's (saved option choices of the Classic style become Classic Rummy's), and Classic Rummy is
+    /// added right after it, with Rummy's premium setting. Saved Rummy sessions, which no longer load, and the saved games
+    /// that point to them are deleted.
     /// </summary>
     public partial class SplitRummy : Migration
     {
@@ -22,6 +23,7 @@ namespace GamesLane.Server.Data.Migrations
                 UPDATE "GamePlays" SET "GameType" = 'TileRummy' WHERE "GameType" = 'Rummy';
                 UPDATE "UserGamePlays" SET "GameType" = 'TileRummy' WHERE "GameType" = 'Rummy';
                 UPDATE "ActivityCounts" SET "GameType" = 'TileRummy' WHERE "GameType" = 'Rummy';
+                UPDATE "UserGameOptions" SET "GameType" = 'ClassicRummy' WHERE "GameType" = 'Rummy' AND "Options" LIKE '%"style":"Classic"%';
                 UPDATE "UserGameOptions" SET "GameType" = 'TileRummy' WHERE "GameType" = 'Rummy';
                 DELETE FROM "SavedGames" WHERE "SessionId" IN (SELECT "Id" FROM "Sessions" WHERE "GameType" = 'Rummy');
                 DELETE FROM "Sessions" WHERE "GameType" = 'Rummy';
