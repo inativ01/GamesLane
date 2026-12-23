@@ -70,7 +70,6 @@ test("Rummy says tile instead of card when it shows tiles, in its own texts, the
     assert.equal(english.optionText("14 cards", { key: "cards" }, { look: "Cards" }), "14 cards");
     assert.equal(english.optionText("Playing cards", { key: "look" }, { look: "Tiles" }), "Playing cards");
     assert.equal(english.optionText("J, Q, K", { key: "values" }, { look: "Tiles" }), "J, Q, K");
-    assert.equal(english.optionText("14 cards", { key: "cards" }, { style: "Classic", look: "Tiles" }), "14 cards");
     assert.equal(loadTexts("en", false).words("Draw a card"), "Draw a card");
 
     const hebrew = loadTexts("he", true);
@@ -130,4 +129,24 @@ test("the cards a turn played stay marked until the next player does something",
     assert.equal(marked({ lastAction: { kind: "Passed", cards: 0 } }), "");
     assert.equal(marked({ lastAction: { kind: "Discarded", cards: 0 } }), "");
     assert.equal(marked({ lastAction: null }), "");
+});
+
+test("the Rummy page is Tile Rummy or Classic Rummy by its address", () => {
+    const start = source.indexOf("const RUMMY_TYPE =");
+    const code = source.slice(start, source.indexOf("\n}\n", start) + 2);
+    const load = (pathname) => {
+        const name = { textContent: "Tile Rummy" };
+        const art = { src: "images/games/tile-rummy.svg" };
+        const document = { title: "Tile Rummy - GamesLane", querySelector: (selector) => (selector === ".session-name" ? name : art) };
+        const type = vm.runInNewContext(`${code}\nRUMMY_TYPE`, {
+            location: { pathname }, document, t: (text) => `t:${text}`,
+            GAME_PAGES: { TileRummy: "/tile-rummy.html", ClassicRummy: "/classic-rummy.html" },
+            GAME_TITLES: { TileRummy: "Tile Rummy", ClassicRummy: "Classic Rummy" },
+        });
+        return [type, document.title, name.textContent, art.src];
+    };
+
+    assert.deepEqual(load("/tile-rummy.html"), ["TileRummy", "Tile Rummy - GamesLane", "Tile Rummy", "images/games/tile-rummy.svg"]);
+    assert.deepEqual(load("/classic-rummy.html"),
+        ["ClassicRummy", "Classic Rummy - GamesLane", "t:Classic Rummy", "images/games/classic-rummy.svg"]);
 });

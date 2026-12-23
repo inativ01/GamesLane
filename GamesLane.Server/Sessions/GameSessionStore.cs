@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using GamesLane.Server.Data;
+using GamesLane.Server.Games.Rummy;
 using GamesLane.Server.Stats;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -272,7 +273,8 @@ public class GameSessionStore(
         GameType.Hearts => new HeartsSession(id),
         GameType.Spades => new SpadesSession(id),
         GameType.Dominoes => new DominoesSession(id),
-        GameType.Rummy => new RummySession(id),
+        GameType.TileRummy => new RummySession(id, style: RummyStyle.Tile),
+        GameType.ClassicRummy => new RummySession(id, style: RummyStyle.Classic),
         GameType.Spit => new SpitSession(id),
         GameType.WolfAndSheep => new WolfAndSheepSession(id),
         GameType.Mancala => new MancalaSession(id),
@@ -297,7 +299,8 @@ public class GameSessionStore(
         GameType.Hearts => "/hearts.html",
         GameType.Spades => "/spades.html",
         GameType.Dominoes => "/dominoes.html",
-        GameType.Rummy => "/rummy.html",
+        GameType.TileRummy => "/tile-rummy.html",
+        GameType.ClassicRummy => "/classic-rummy.html",
         GameType.Spit => "/spit.html",
         GameType.WolfAndSheep => "/wolf-and-sheep.html",
         GameType.Mancala => "/mancala.html",

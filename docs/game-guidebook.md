@@ -29,7 +29,7 @@ The rules every GamesLane game follows: how it behaves and how it looks, on the 
 
 | Kind | Games |
 | --- | --- |
-| **Card games** (playing cards) | Poker Heist, Rich Man, Poor Man, Final Card, Yaniv, Hearts, Spades, Rummy, Canasta, Spit, Speed |
+| **Card games** (playing cards) | Poker Heist, Rich Man, Poor Man, Final Card, Yaniv, Hearts, Spades, Tile Rummy, Classic Rummy, Canasta, Spit, Speed |
 | **Tile games** | Dominoes |
 | **Turn-based card and tile games** | every card or tile game but Spit and Speed |
 | **Trick-taking games** | Hearts, Spades (`TrickTakingGame`, `TrickTakingSession`, `tricks.js`) |
@@ -38,7 +38,7 @@ The rules every GamesLane game follows: how it behaves and how it looks, on the 
 | **Dice games** | Backgammon, 5 Dice |
 | **Two-player games** | Tic-tac-toe, Wolf and Sheep, Mancala, Nine Men's Morris, Backgammon, Spit, Speed (and Canasta with 2 players) |
 | **Team games** | Spades, Canasta with 4 players, Dominoes with teams; Poker Heist is cooperative (the crew wins or loses together) |
-| **Round-based games** (several hands or rounds to a game) | Rich Man, Poor Man, Final Card, Yaniv, Hearts, Spades, Dominoes, Rummy, Canasta, Spit, 5 Dice, Poker Heist |
+| **Round-based games** (several hands or rounds to a game) | Rich Man, Poor Man, Final Card, Yaniv, Hearts, Spades, Dominoes, Tile Rummy, Classic Rummy, Canasta, Spit, 5 Dice, Poker Heist |
 | **Match games** (game after game, `Match`) | Tic-tac-toe, Wolf and Sheep, Nine Men's Morris, Speed; Backgammon has its own match to points |
 
 ## The list of games
@@ -66,7 +66,7 @@ All of this is in the shared framework (`GameSession`, `startSessionPage` in `co
 - **OPT-1** [All games with options] Options are declared once, in the game's rules (`GameOption` in `Games/GameOptions.cs` and the game's `…Options`), and listed in `GameOptions.For`. Pages never hard-code a game's options: the options dialog, the lobby button and the in-game list are built from `state.optionList`.
 - **OPT-2** [All] An option is a question (its label, such as "Game end") with choices; each choice has a label and, wherever it helps, a short hint shown under the chosen answer. A choice of cards may show the card's picture. See [D-18](#d-18).
 - **OPT-3** [All] The default is the most common way to play (for card games, the most widely played rules), and each choice's label says what it does, not a variant's name alone.
-- **OPT-4** [All] An option that only matters for some answers of an earlier option says so (`ShownWhen`), and is then hidden in the dialog and in the lists. An option's default can depend on an earlier option (`DefaultBy`, e.g. Rummy's turn timer, and its tiles or playing cards, by style).
+- **OPT-4** [All] An option that only matters for some answers of an earlier option says so (`ShownWhen`), and is then hidden in the dialog and in the lists. An option's default can depend on an earlier option (`DefaultBy`, e.g. Dominoes' spinner, by style). Variants different enough to need their own defaults and options are separate games sharing their code, as Tile Rummy and Classic Rummy.
 - **OPT-5** [All] A **set** option (several choices on at once, such as Poker Heist's cards) stores the choices turned off, so choices added later are on by default.
 - **OPT-6** [All] During a game, the chosen options are listed as "Game options:" with one line per option (`optionsList`, filled into `#game-options` by `startSessionPage`). The element is at the bottom of the players' table players can hide (`…-table-body`), or, in a game without that table, at the bottom of `#game-screen`.
 - **OPT-7** [Match games] The end of a two-player game played game after game is the shared `gameEnd` option (`MatchOptions.All`: one game, the first to 3, 5 or 10 wins, and where it fits, points or Endless), counted by `Match`. See [D-11](#d-11).
@@ -92,7 +92,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 
 ## Cards, tiles and fitting
 
-- **CARD-1** [Card games] Cards are drawn by `cardElement`, in the user's card style (GamesLane or Classic) and card colors (four colors or black and red), and redrawn when they change them (`SETTINGS_EVENT`). Exceptions by design: Final Card always uses the four-color GamesLane cards (its colors are part of the game), and Canasta uses the user's style in black and red. Rummy in Tile style can be played with tiles instead (its "Play with" option), which have colors of their own.
+- **CARD-1** [Card games] Cards are drawn by `cardElement`, in the user's card style (GamesLane or Classic) and card colors (four colors or black and red), and redrawn when they change them (`SETTINGS_EVENT`). Exceptions by design: Final Card always uses the four-color GamesLane cards (its colors are part of the game), and Canasta uses the user's style in black and red. Tile Rummy can be played with tiles instead (its "Play with" option), which have colors of their own.
 - **CARD-2** [Card games] Every size is in `em`, so a card scales with its font size (2.6 × 3.9 em). A page sizes cards by setting a font size, never a width and height.
 - **CARD-3** [Card and tile games] A card in the hand that cannot be played now looks greyed and darker but stays solid (`.card.unplayable`), and is not a button. A chosen card is raised with a gold outline (`.card.chosen`). A card just drawn, taken or given is starred (`.just-drawn`, from the hand's `drawn` with `drawnMarker`). See [D-10](#d-10).
 - **CARD-4** [Card and tile games] The hand's cards overlap, each showing its top-left corner, and the slots narrow further when the hand is wider than its panel; the last card keeps its full width (`.rp-cards`, `.rp-slot`). Rummy's tiles lie side by side instead, in as many lines as they need. A card is never cut off or hidden.
@@ -193,7 +193,7 @@ The web pages:
 | Yaniv | yes | yes | yes | own | — | yes | own |
 | Hearts, Spades | yes | yes (shared) | yes | `trickHand` | yes | yes | `trickResult` |
 | Dominoes | yes | yes (shared) | yes | own, shared foot | yes | — (tiles) | `trickResult` |
-| Rummy | yes | yes (shared) | yes | own, shared foot | — | **no** | `trickResult` |
+| Tile Rummy, Classic Rummy | yes | yes (shared) | yes | own, shared foot | — | **no** | `trickResult` |
 | Canasta | yes | yes (shared) | yes | own, shared foot | yes | **no** | `trickResult` |
 | Spit | one felt for all | **no** | — | own | — | yes | — |
 | Speed | yes | yes | yes | own | yes | yes | — |
@@ -212,7 +212,7 @@ The rest:
 | Speed | `gameEnd` with points | no | own | own |
 | Spit | none (one game) | no | pill panel | `TVPanels` |
 | Final Card, Yaniv | Game end, Score target | Yaniv only | pill panel | `TVPanels` |
-| Rummy | Game end, with the targets in it | no | panels | own code, same look |
+| Tile Rummy, Classic Rummy | Game end, with the targets in it | no | panels | own code, same look |
 | Dominoes | Score target | yes | panels | `TVPanels` |
 | Hearts, Spades | fixed (Spades: losing score) | no | panels | `TVPanels` |
 | Canasta | fixed by its rules | no | own | own |
@@ -254,7 +254,7 @@ The rest:
 
 <a id="d-16"></a>**D-16. Four games have their own TV layout** (TV-4). Canasta (three columns: the piles, then a column per team), Mancala (the names under the board, at each player's store), Poker Heist (everything on one table) and Speed (the piles in the middle, the players under them) do not use the two panels, on both TV apps alike. **Exception:** each layout is needed to fit its game. Rummy's Apple TV screen builds its players' column with its own code rather than `TVPanels`, with the same look: **Fix** (code only).
 
-<a id="d-17"></a>**D-17. The games' order differs from list to list** (LIST-3). The main screen and `GamePlayStats.UsualOrder` agree except for Canasta (after Rummy on the main screen, last in `UsualOrder`); the help pages and the user manual have orders of their own (Tic-tac-toe first; the manual puts the board games together). **Decide:** one order (the main screen's) for `UsualOrder`, the help and the manual.
+<a id="d-17"></a>**D-17. The games' order differs from list to list** (LIST-3). The main screen and `GamePlayStats.UsualOrder` agree except for Canasta (after Classic Rummy on the main screen, last in `UsualOrder`); the help pages and the user manual have orders of their own (Tic-tac-toe first; the manual puts the board games together). **Decide:** one order (the main screen's) for `UsualOrder`, the help and the manual.
 
 <a id="d-18"></a>**D-18. Some option choices have no hint** (OPT-2). Most choices explain themselves in a hint, but the score targets, Backgammon's match lengths and some of Yaniv's choices (e.g. "5 points or less") have none. **Exception** where the label says it all; **Fix** where it does not.
 

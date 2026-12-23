@@ -12,7 +12,8 @@ const requestedName = new URLSearchParams(location.search).get("name");
 const TV_GAME_PAGES = {
     TicTacToe: "/tictactoe.html", PokerHeist: "/poker-heist.html", Backgammon: "/backgammon.html",
     RichManPoorMan: "/rich-man-poor-man.html", FiveDice: "/five-dice.html", FinalCard: "/final-card.html", Yaniv: "/yaniv.html",
-    Hearts: "/hearts.html", Spades: "/spades.html", Dominoes: "/dominoes.html", Rummy: "/rummy.html", Spit: "/spit.html",
+    Hearts: "/hearts.html", Spades: "/spades.html", Dominoes: "/dominoes.html", TileRummy: "/tile-rummy.html",
+    ClassicRummy: "/classic-rummy.html", Spit: "/spit.html",
     WolfAndSheep: "/wolf-and-sheep.html", Mancala: "/mancala.html", NineMensMorris: "/nine-mens-morris.html",
     Canasta: "/canasta.html", Speed: "/speed.html",
 };

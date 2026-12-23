@@ -48,7 +48,7 @@ public partial class RummyGame
             return false;
         }
 
-        error = !Rules.HasDiscard && fromDiscard ? "There is no discard pile in Tile style"
+        error = !Rules.HasDiscard && fromDiscard ? "There is no discard pile in Tile Rummy"
             : Rules.HasDiscard && HasDrawn ? "You have already drawn this turn"
             : !Rules.HasDiscard && HasChanges ? "Undo your changes before drawing a card"
             : fromDiscard && _discards.Count == 0 ? "The discard pile is empty"
@@ -93,7 +93,7 @@ public partial class RummyGame
             return false;
         }
 
-        error = !Rules.HasDiscard ? "There is no discard pile in Tile style"
+        error = !Rules.HasDiscard ? "There is no discard pile in Tile Rummy"
             : !HasDrawn ? "Draw a card first"
             : !_hands[player].Contains(card) ? "You do not have that card"
             : _tookDiscard && card == _drawn && _hands[player].Count > 1 ? "You cannot discard the card you took from the discard pile"

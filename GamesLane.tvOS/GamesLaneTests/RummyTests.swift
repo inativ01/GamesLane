@@ -4,7 +4,7 @@ import XCTest
 final class RummyTextsTests: XCTestCase {
     private func session() throws -> SessionState {
         let value: [String: Any] = [
-            "sessionId": "ABC234", "gameType": "Rummy", "phase": "Playing", "minSeats": 2, "maxSeats": 4,
+            "sessionId": "ABC234", "gameType": "TileRummy", "phase": "Playing", "minSeats": 2, "maxSeats": 4,
             "seats": [seat("p1", "Ada"), seat("p2", "Ben"), NSNull(), NSNull()],
             "gameNumber": 1, "isPublic": false, "hostPlayerId": NSNull(), "notice": NSNull(), "observerCount": 1,
         ]
@@ -100,6 +100,21 @@ final class RummyTextsTests: XCTestCase {
         XCTAssertEqual(rummy.points(player), "-30 · -30 points")
         let winner = RummyState.ResultPlayer(seat: 0, cards: [], penalty: 0, points: 30, score: 30)
         XCTAssertEqual(rummy.points(winner), "+30 · 30 points")
+    }
+
+    func testTileRummyAndClassicRummyShowTheSameScreen() throws {
+        let classic: [String: Any] = ["style": "Classic", "opening": 0, "target": 100, "turnSeconds": 0, "roundNumber": 1,
+            "phase": "Playing", "turn": 0, "hasDrawn": false, "tookDiscard": NSNull(), "table": [], "changed": false, "canUndo": false,
+            "played": [], "draftValue": 0, "lastPlayed": [], "deck": 30, "discard": "9♦#1", "discardCount": 1,
+            "players": [["seat": 0, "cardCount": 10, "opened": false, "score": 0]], "lastAction": NSNull(), "actions": 1,
+            "turnEndsAt": NSNull(), "lastResult": NSNull(), "winners": []]
+        for gameType in ["TileRummy", "ClassicRummy"] {
+            guard case .rummy = try TestSession.game(gameType, classic) else {
+                return XCTFail("\(gameType) is not shown as Rummy")
+            }
+        }
+        XCTAssertEqual(Games.names["TileRummy"], "Tile Rummy")
+        XCTAssertEqual(Games.pictures["ClassicRummy"], "classic-rummy")
     }
 
     func testTilesShowNumbersAndLieSideBySide() throws {

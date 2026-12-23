@@ -60,7 +60,7 @@ Apple TV (see [Apple TV](#apple-tv)):
 
 **Promotional text** (170 characters; can be changed at any time without a new review):
 
-> Twelve classic board and card games to play together, in the same room or far apart. Free, no ads, and no account needed.
+> Thirteen classic board and card games to play together, in the same room or far apart. Free, no ads, and no account needed.
 
 **Description** (4000 characters):
 
@@ -68,7 +68,7 @@ Apple TV (see [Apple TV](#apple-tv)):
 >
 > Create a private game, send the invite link or the game code, and play together in real time. A favourite setup: an iPad or TV shows the table while each player plays on their own phone. No one nearby? Join a public game and play with others on GamesLane, or take several seats and play on one device.
 >
-> TWELVE GAMES
+> THIRTEEN GAMES
 > • Backgammon: matches with the doubling cube
 > • Hearts: passing cards, to 100 points
 > • Spades: two teams, bidding with Nil and Blind Nil
@@ -79,7 +79,7 @@ Apple TV (see [Apple TV](#apple-tv)):
 > • Poker Heist: a cooperative poker game
 > • 5 Dice: the classic five-dice game, alone or with up to 8 players
 > • Tic-tac-toe
-> • Rummy: Tile style or Classic, with an optional turn timer
+> • Tile Rummy and Classic Rummy, with an optional turn timer
 > • Speed: the fast two-player card game, played without turns
 >
 > MADE FOR PLAYING TOGETHER
@@ -138,7 +138,7 @@ The Apple TV app shows the games its paired user opens, as someone watching (the
 > • The game sounds, and confetti when the crew opens a vault
 > • Never anyone's hidden cards: the TV sees what someone watching sees
 >
-> All twelve games are available on Apple TV: Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich Man, Poor Man, Poker Heist, 5 Dice, Tic-tac-toe, Rummy and Speed.
+> All thirteen games are available on Apple TV: Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich Man, Poor Man, Poker Heist, 5 Dice, Tic-tac-toe, Tile Rummy, Classic Rummy and Speed.
 >
 > Free, with no ads, no in-app purchases and no tracking. In English, Hebrew, Spanish, French, Portuguese and Chinese.
 
@@ -233,7 +233,7 @@ The questionnaire decides the rating; with chat limited to invited players, expe
 Paste into **Notes** (4000 characters):
 
 ```
-GamesLane is a free app for playing twelve classic board and card games (Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich Man, Poor Man, Poker Heist, 5 Dice, Tic-tac-toe, Rummy and Speed) with family and friends in real time. No account is needed: the app starts as a guest. No ads, no purchases, no tracking.
+GamesLane is a free app for playing thirteen classic board and card games (Backgammon, Hearts, Spades, Dominoes, Yaniv, Final Card, Rich Man, Poor Man, Poker Heist, 5 Dice, Tic-tac-toe, Tile Rummy, Classic Rummy and Speed) with family and friends in real time. No account is needed: the app starts as a guest. No ads, no purchases, no tracking.
 
 TRYING A GAME ON ONE DEVICE
 A game can be played on one device by taking several seats:

@@ -57,47 +57,51 @@ public class RummyGameTests
         Assert.False(RummyCards.TryArrange(Cards(cards), RummyValues.Tile, true, out _, out _));
 
     [Fact]
-    public void Tile_style_shows_tiles_unless_chosen_otherwise_and_Classic_always_cards()
+    public void Tile_Rummy_shows_tiles_unless_chosen_otherwise_and_Classic_Rummy_always_cards()
     {
-        static bool ShowsTiles(params (string Key, string Value)[] chosen) =>
-            RummyOptions.ShowsTiles(GameOptions.Normalize(GameType.Rummy, chosen.ToDictionary(c => c.Key, c => c.Value)));
-
-        Assert.True(ShowsTiles());
-        Assert.False(ShowsTiles((RummyOptions.Style, "Classic")));
-        Assert.False(ShowsTiles((RummyOptions.Look, RummyOptions.PlayingCards)));
-        // The look is hidden in Classic, so tiles chosen before changing the style do not count.
-        Assert.False(ShowsTiles((RummyOptions.Style, "Classic"), (RummyOptions.Look, RummyOptions.Tiles)));
-        Assert.Contains(GameOptions.For(GameType.Rummy), o => o.Key == RummyOptions.Look && o.ShownWhen?.Key == RummyOptions.Style);
+        var tile = GameOptions.Defaults(GameType.TileRummy);
+        Assert.True(RummyOptions.ShowsTiles(RummyStyle.Tile, tile));
+        Assert.False(RummyOptions.ShowsTiles(RummyStyle.Tile, new Dictionary<string, string>(tile) { [RummyOptions.Look] = RummyOptions.PlayingCards }));
+        Assert.False(RummyOptions.ShowsTiles(RummyStyle.Classic, GameOptions.Defaults(GameType.ClassicRummy)));
+        Assert.DoesNotContain(GameOptions.For(GameType.ClassicRummy), o => o.Key == RummyOptions.Look);
 
         // A game saved before the option was added has no value for it.
-        Assert.True(RummyOptions.ShowsTiles(new Dictionary<string, string> { [RummyOptions.Style] = "Tile" }));
-        Assert.False(RummyOptions.ShowsTiles(new Dictionary<string, string> { [RummyOptions.Style] = "Classic" }));
+        Assert.True(RummyOptions.ShowsTiles(RummyStyle.Tile, new Dictionary<string, string>()));
     }
 
     [Fact]
-    public void Each_style_has_its_own_defaults_for_the_options_not_chosen()
+    public void Each_game_has_its_own_defaults_for_the_options_not_chosen()
     {
-        var tile = GameOptions.Defaults(GameType.Rummy);
+        var tile = GameOptions.Defaults(GameType.TileRummy);
         Assert.Equal(("14", "2", "30", "any", "Tile", "100", "120"),
             (tile[RummyOptions.Cards], tile[RummyOptions.Jokers], tile[RummyOptions.Opening], tile[RummyOptions.OpeningRun],
             tile[RummyOptions.Values], tile[RummyOptions.End], tile[RummyOptions.Timer]));
-        Assert.Equal(RummyRules.For(RummyStyle.Tile) with { HandSize = 14 }, RummyOptions.RulesFrom(tile));
+        Assert.Equal(RummyRules.For(RummyStyle.Tile) with { HandSize = 14 }, RummyOptions.RulesFrom(RummyStyle.Tile, tile));
 
-        Assert.True(GameOptions.TryValidate(GameType.Rummy, new Dictionary<string, string> { [RummyOptions.Style] = "Classic" }, out var classic, out var error), error);
+        var classic = GameOptions.Defaults(GameType.ClassicRummy);
         Assert.Equal((RummyOptions.PerPlayers, "0", "0", "any", "Classic", "100", "0"),
-            (classic![RummyOptions.Cards], classic[RummyOptions.Jokers], classic[RummyOptions.Opening], classic[RummyOptions.OpeningRun],
+            (classic[RummyOptions.Cards], classic[RummyOptions.Jokers], classic[RummyOptions.Opening], classic[RummyOptions.OpeningRun],
             classic[RummyOptions.Values], classic[RummyOptions.End], classic[RummyOptions.Timer]));
-        Assert.Equal(Classic, RummyOptions.RulesFrom(classic));
+        Assert.Equal(Classic, RummyOptions.RulesFrom(RummyStyle.Classic, classic));
         Assert.Equal((120, 0), (RummyRules.For(RummyStyle.Tile).TurnSeconds, Classic.TurnSeconds));
 
-        var chosen = new Dictionary<string, string>(classic) { [RummyOptions.Jokers] = "4", [RummyOptions.OpeningRun] = "run" };
-        chosen = new Dictionary<string, string>(GameOptions.Normalize(GameType.Rummy, chosen));
-        Assert.Equal(("4", "run", "0"), (chosen[RummyOptions.Jokers], chosen[RummyOptions.OpeningRun], chosen[RummyOptions.Timer]));
-        Assert.True(RummyOptions.RulesFrom(chosen).OpeningRequiresRun);
-        Assert.Equal(4, RummyOptions.RulesFrom(chosen).Jokers);
+        // Each game's options: the ones of its style only, and no style option.
+        Assert.Equal(["look", "cards", "jokers", "opening", "openingRun", "values", "ace", "tableJokers", "end", "timer"],
+            GameOptions.For(GameType.TileRummy).Select(o => o.Key));
+        Assert.Equal(["cards", "jokers", "opening", "openingRun", "values", "ace", "melds", "deck", "end", "timer"],
+            GameOptions.For(GameType.ClassicRummy).Select(o => o.Key));
+        Assert.All(GameOptions.For(GameType.TileRummy).Concat(GameOptions.For(GameType.ClassicRummy)), o => Assert.Null(o.ShownWhen));
+        Assert.False(GameOptions.TryValidate(GameType.ClassicRummy, new Dictionary<string, string> { ["style"] = "Tile" }, out _, out _));
 
-        var old = new Dictionary<string, string>(classic) { [RummyOptions.Cards] = "style", [RummyOptions.Timer] = "style", [RummyOptions.Values] = "style" };
-        Assert.Equal(Classic, RummyOptions.RulesFrom(old));
+        var chosen = new Dictionary<string, string>(classic) { [RummyOptions.Jokers] = "4", [RummyOptions.OpeningRun] = "run" };
+        chosen = new Dictionary<string, string>(GameOptions.Normalize(GameType.ClassicRummy, chosen));
+        Assert.Equal(("4", "run", "0"), (chosen[RummyOptions.Jokers], chosen[RummyOptions.OpeningRun], chosen[RummyOptions.Timer]));
+        Assert.True(RummyOptions.RulesFrom(RummyStyle.Classic, chosen).OpeningRequiresRun);
+        Assert.Equal(4, RummyOptions.RulesFrom(RummyStyle.Classic, chosen).Jokers);
+
+        // Saved preferences from before the split keep their values but lose the style.
+        var saved = GameOptions.Normalize(GameType.TileRummy, new Dictionary<string, string> { ["style"] = "Classic", [RummyOptions.Jokers] = "4" });
+        Assert.Equal(("4", false), (saved[RummyOptions.Jokers], saved.ContainsKey("style")));
 
         Assert.Equal((10, 7, 6, 6), (Classic.HandSizeFor(2), Classic.HandSizeFor(4), Classic.HandSizeFor(5), Classic.MaxPlayers));
         var tileRules = RummyRules.For(RummyStyle.Tile);
@@ -107,7 +111,7 @@ public class RummyGameTests
         {
             [RummyOptions.Jokers] = "2", [RummyOptions.End] = RummyOptions.OneRound, [RummyOptions.Cards] = "14",
         };
-        var rules = RummyOptions.RulesFrom(custom);
+        var rules = RummyOptions.RulesFrom(RummyStyle.Classic, custom);
         Assert.Equal((2, (int?)null, (int?)14, RummyValues.Classic, 3), (rules.Jokers, rules.Target, rules.HandSize, rules.Values, rules.MaxPlayers));
     }
 
@@ -201,7 +205,7 @@ public class RummyGameTests
         Assert.True(game.TryReset(0, out error), error);
         Assert.Equal((false, false), (game.HasChanges, game.CanUndo));
         AssertRefused(game.TryUndo(0, out error), error, "Nothing to undo");
-        AssertRefused(game.TryDraw(0, fromDiscard: true, out error), error, "There is no discard pile in Tile style");
+        AssertRefused(game.TryDraw(0, fromDiscard: true, out error), error, "There is no discard pile in Tile Rummy");
     }
 
     [Fact]
@@ -363,19 +367,16 @@ public class RummyGameTests
     [Fact]
     public void The_options_default_to_a_low_ace_one_meld_a_turn_an_unshuffled_deck_and_jokers_that_stay_in_their_set()
     {
-        var rules = RummyOptions.RulesFrom(GameOptions.Defaults(GameType.Rummy));
+        var rules = RummyOptions.RulesFrom(RummyStyle.Classic, GameOptions.Defaults(GameType.ClassicRummy));
         Assert.Equal((false, true, false, true), (rules.AceHigh, rules.OneMeldPerTurn, rules.ShuffleDiscards, rules.FixedJokers));
-        var chosen = new Dictionary<string, string>(GameOptions.Defaults(GameType.Rummy))
+        rules = RummyOptions.RulesFrom(RummyStyle.Tile, GameOptions.Defaults(GameType.TileRummy));
+        Assert.Equal((false, true, false, true), (rules.AceHigh, rules.OneMeldPerTurn, rules.ShuffleDiscards, rules.FixedJokers));
+        var chosen = new Dictionary<string, string>(GameOptions.Defaults(GameType.ClassicRummy))
         {
             [RummyOptions.Ace] = "High", [RummyOptions.Melds] = "Any", [RummyOptions.Deck] = "Shuffle", [RummyOptions.TableJokers] = "Free",
         };
-        rules = RummyOptions.RulesFrom(chosen);
+        rules = RummyOptions.RulesFrom(RummyStyle.Classic, chosen);
         Assert.Equal((true, false, true, false), (rules.AceHigh, rules.OneMeldPerTurn, rules.ShuffleDiscards, rules.FixedJokers));
-        var all = GameOptions.For(GameType.Rummy).ToDictionary(o => o.Key);
-        Assert.Equal(RummyOptions.Style, all[RummyOptions.Melds].ShownWhen!.Key);
-        Assert.Equal("Classic", Assert.Single(all[RummyOptions.Deck].ShownWhen!.Values));
-        Assert.Equal("Tile", Assert.Single(all[RummyOptions.TableJokers].ShownWhen!.Values));
-        Assert.Null(all[RummyOptions.Ace].ShownWhen);
     }
 
     [Fact]

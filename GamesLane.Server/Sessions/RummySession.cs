@@ -94,16 +94,19 @@ public record RummyHand(
 public record RummyPrivateState(IReadOnlyList<RummyHand> Hands);
 
 /// <summary>
-/// A Rummy game with the options' style, cards, jokers, first play and run requirement, card values, game end and turn
-/// timer: 2 to 4 seats in Tile style, 2 to 6 in Classic (fewer when the cards are not enough). The players are the
-/// game's seats in seat order.
+/// A game of Tile Rummy or Classic Rummy (its style, from the game type) with the options' cards, jokers, first play and
+/// run requirement, card values, game end and turn timer: 2 to 4 seats in Tile Rummy, 2 to 6 in Classic Rummy (fewer
+/// when the cards are not enough). The players are the game's seats in seat order.
 /// An absent player's turn cannot be skipped: the players wait for them or end the game. The turn timer starts when the
 /// session first sees a turn (see <see cref="GameSession.UpdateTimers"/>), pauses while the player to play is
 /// disconnected (from when they lost their connection) and goes on with the time left once they are back. It is not
 /// saved: after loading, the turn gets its full time.
 /// </summary>
-public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : GameSession(id), IRummySession
+public class RummySession(string id, Action<RummyCard[]>? shuffle = null, RummyStyle style = RummyStyle.Tile) : GameSession(id), IRummySession
 {
+    [NotSaved]
+    private readonly RummyStyle _style = style;
+
     private RummyGame? _game;
 
     [NotSaved]
@@ -119,16 +122,16 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
     private TimeSpan? _pausedLeft;
 
     /// <inheritdoc />
-    public override GameType Type => GameType.Rummy;
+    public override GameType Type => _style == RummyStyle.Tile ? GameType.TileRummy : GameType.ClassicRummy;
 
     /// <inheritdoc />
     protected override int MinSeats => RummyRules.MinPlayers;
 
     /// <inheritdoc />
-    protected override int MaxSeats => RummyRules.MostPlayers;
+    protected override int MaxSeats => RummyRules.For(_style).MaxPlayers;
 
     /// <inheritdoc />
-    protected override int SeatLimitFor(IReadOnlyDictionary<string, string> options) => RummyOptions.RulesFrom(options).MaxPlayers;
+    protected override int SeatLimitFor(IReadOnlyDictionary<string, string> options) => RummyOptions.RulesFrom(_style, options).MaxPlayers;
 
     /// <inheritdoc />
     protected override bool IsGameOver => _game?.IsOver ?? false;
@@ -181,7 +184,7 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
 
     /// <inheritdoc />
     protected override void StartNewGame(IReadOnlyList<int> seats) =>
-        _game = new RummyGame(seats.Count, RummyOptions.RulesFrom(Options), shuffle);
+        _game = new RummyGame(seats.Count, RummyOptions.RulesFrom(_style, Options), shuffle);
 
     /// <inheritdoc />
     protected override void OnRestored() => _game?.Reattach(shuffle);
@@ -277,7 +280,7 @@ public class RummySession(string id, Action<RummyCard[]>? shuffle = null) : Game
         var timed = _timedGame == game && _timedTurn == game.TurnNumber;
         return new RummyState(
             game.Rules.Style,
-            RummyOptions.ShowsTiles(Options),
+            RummyOptions.ShowsTiles(_style, Options),
             game.Rules.Values,
             game.Rules.Opening,
             game.Rules.OpeningRequiresRun,
