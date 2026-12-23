@@ -335,13 +335,22 @@ function renderPiles(game, view) {
         discardPile);
 }
 
-// The sets on the table, each a row of overlapping cards: cards played in the current draft are outlined in gold, and
+// The cards on the table to outline: those played in the current draft, or until the player to play does something (changes
+// the table, or draws), those the turn before played.
+function markedCards(game) {
+    if (game.changed) return game.played;
+    const acted = game.phase === "Playing" && game.hasDrawn;
+    const action = game.lastAction;
+    return !acted && action?.cards > 0 && action.kind !== "Drew" ? game.lastPlayed : [];
+}
+
+// The sets on the table, each a row of overlapping cards: the cards just played are outlined in gold (markedCards), and
 // unfinished sets in red. While the user may change the table, each card is a button to pick it up, and with a card
 // picked each set is a place to put it, with New set after them.
 function renderTable(game, state, view) {
     const hand = handToPlay(game, view);
     const changing = canChange(game, hand);
-    const marked = new Set(game.changed ? game.played : []);
+    const marked = new Set(markedCards(game));
     const drawn = new Set(myHands(game, view).flatMap((playerHand) => playerHand.drawn));
     const sets = game.table.map((set, index) => {
         const button = changing
