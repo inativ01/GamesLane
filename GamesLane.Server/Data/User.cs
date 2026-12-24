@@ -83,12 +83,18 @@ public class User
     public bool SoundOn { get; set; } = true;
 
     /// <summary>
-    /// How playing cards are drawn for the user: <see cref="UserSettings.NewCards"/> or <see cref="UserSettings.ClassicCards"/>.
+    /// The cards the user prefers: one of <see cref="UserSettings.CardStyles"/>.
     /// </summary>
-    public string CardStyle { get; set; } = UserSettings.NewCards;
+    public string CardStyle { get; set; } = UserSettings.DefaultCards;
 
     /// <summary>The user's preferred suit colors.</summary>
     public string CardColors { get; set; } = UserSettings.FourColors;
+
+    /// <summary>
+    /// The cards the user chose in single games, such as <c>TileRummy=New,Yaniv=Tiles</c> (see
+    /// <see cref="Users.CardPreferences"/>), or null when every game follows <see cref="CardStyle"/>.
+    /// </summary>
+    public string? GameCards { get; set; }
 
     /// <summary>
     /// How many saved games that can be opened the user may keep (see <see cref="SavedGame"/>). Changed only in the
@@ -104,16 +110,25 @@ public class User
 
 /// <summary>
 /// A user's settings from their profile: <see cref="Chat"/> shows the chat in game sessions, <see cref="Sound"/> lets
-/// the site play sounds, <see cref="Cards"/> chooses the card artwork, and <see cref="CardColors"/> chooses the suit
-/// colors. New users have chat and sound on, GamesLane cards, and four colors.
+/// the site play sounds, <see cref="Cards"/> is the cards they prefer, <see cref="CardColors"/> chooses the suit colors,
+/// and <see cref="GameCards"/> holds the cards they chose in single games, by game type, which go before
+/// <see cref="Cards"/> (null in a request leaves them as they are). New users have chat and sound on, each game's
+/// default cards, and four colors.
 /// </summary>
-public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.NewCards, string CardColors = UserSettings.FourColors)
+public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.DefaultCards, string CardColors = UserSettings.FourColors,
+    IReadOnlyDictionary<string, string>? GameCards = null)
 {
+    /// <summary>Each game's default cards (see <see cref="Users.CardPreferences"/>).</summary>
+    public const string DefaultCards = "Default";
+
     /// <summary>GamesLane cards: a large faint suit with the rank as a road in the middle.</summary>
     public const string NewCards = "New";
 
     /// <summary>Byron Knoll's classic cards, with pips and court figures.</summary>
     public const string ClassicCards = "Classic";
+
+    /// <summary>Tiles with a big number or letter over the suit, in colors of their own.</summary>
+    public const string TileCards = "Tiles";
 
     /// <summary>Four distinct suit colors.</summary>
     public const string FourColors = "Four";
@@ -121,8 +136,8 @@ public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.Ne
     /// <summary>Black clubs and spades, red hearts and diamonds.</summary>
     public const string BlackRed = "BlackRed";
 
-    /// <summary>The card styles a user can choose.</summary>
-    public static IReadOnlyList<string> CardStyles { get; } = [NewCards, ClassicCards];
+    /// <summary>The cards a user can prefer in their profile.</summary>
+    public static IReadOnlyList<string> CardStyles { get; } = [DefaultCards, NewCards, ClassicCards, TileCards];
 
     /// <summary>The suit color schemes a user can choose.</summary>
     public static IReadOnlyList<string> ColorSchemes { get; } = [FourColors, BlackRed];

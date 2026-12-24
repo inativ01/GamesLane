@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using GamesLane.Server.Data;
 using GamesLane.Server.Sessions;
+using GamesLane.Server.Users;
 
 namespace GamesLane.Server.Tv;
 
@@ -18,7 +19,7 @@ public enum TvAvailability
 
 /// <summary>
 /// The user whose games a TV shows (Watch on TV), in their language, and the session they have open, or null on the
-/// site's other pages, with their card style and card colors (see <see cref="UserSettings"/>).
+/// site's other pages, with the style of that game's cards and their card colors (see <see cref="CardPreferences"/>).
 /// </summary>
 public record TvLink(Guid UserId, string Name, string Icon, string Language, string? SessionId, GameType? GameType,
     string Cards = UserSettings.NewCards, string CardColors = UserSettings.FourColors);
@@ -242,10 +243,18 @@ public class TvLinks
     }
 
     /// <summary>
-    /// Shows the user's games on the TVs they linked, if any, with <paramref name="cards"/> and
-    /// <paramref name="cardColors"/>. Returns the TVs to send their new status to.
+    /// The card style and card colors a TV draws <paramref name="game"/>'s cards with, for a user with
+    /// <paramref name="settings"/> (see <see cref="CardPreferences.StyleFor"/>).
     /// </summary>
-    public TvChange SetCards(Guid userId, string cards, string cardColors)
+    public static (string Cards, string CardColors) Cards(UserSettings? settings, GameType? game) =>
+        (CardPreferences.StyleFor(settings, game),
+            UserRules.IsCardColors(settings?.CardColors) ? settings.CardColors : UserSettings.FourColors);
+
+    /// <summary>
+    /// Shows the user's games on the TVs they linked, if any, with the cards of their new <paramref name="settings"/>.
+    /// Returns the TVs to send their new status to.
+    /// </summary>
+    public TvChange SetCards(Guid userId, UserSettings settings)
     {
         lock (_sync)
         {
@@ -253,6 +262,7 @@ public class TvLinks
             foreach (var id in linked)
             {
                 var viewer = _tvs[id].Viewer!;
+                var (cards, cardColors) = Cards(settings, viewer.Link!.GameType);
                 viewer.Link = viewer.Link with { Cards = cards, CardColors = cardColors };
             }
 

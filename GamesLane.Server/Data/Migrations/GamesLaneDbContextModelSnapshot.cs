@@ -254,6 +254,10 @@ namespace GamesLane.Server.Data.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<string>("GameCards")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
                     b.Property<string>("Icon")
                         .IsRequired()
                         .HasMaxLength(100)

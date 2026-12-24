@@ -10,7 +10,7 @@ struct TvStatus: Decodable, Equatable {
 }
 
 /// The user whose games the TV shows: their name, icon (an emoji, or a picture's address starting with `/`), language,
-/// the session they have open and its game, or nil, and their card style (`New` or `Classic`) and card colors (`Four`
+/// the session they have open and its game, or nil, and the style of their cards in it (`New`, `Classic` or `Tiles`) and card colors (`Four`
 /// or `BlackRed`), which the TV draws the cards with (`CardLook`).
 struct TvViewer: Decodable, Equatable {
     let name: String

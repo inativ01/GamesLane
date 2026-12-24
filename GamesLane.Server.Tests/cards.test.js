@@ -34,6 +34,56 @@ test("Byron Knoll cards and jokers have assets for both color schemes", () => {
     assert.throws(() => bkCardImagePath("1♠", "Four"), /Unknown card face/);
 });
 
+// The code of common.js between two texts, run with `globals`; returns the value of `result`.
+function runPart(from, to, result, globals = {}) {
+    const start = commonSource.indexOf(from);
+    assert.notEqual(start, -1, `${from} is in common.js`);
+    return vm.runInNewContext(`${commonSource.slice(start, commonSource.indexOf(to, start))}\n${result}`, { ...globals });
+}
+
+const gameCardsTable = () => runPart("const GAME_CARDS = {", "\n\nconst help", "GAME_CARDS");
+const loadGameCards = (settings, page = null) => loadFunction("gameCards",
+    { GAME_CARDS: gameCardsTable(), PAGE_GAME: page, userSettings: () => settings });
+
+test("a game shows the cards chosen in it, then the preferred ones, then its default ones", () => {
+    const cards = (settings, game) => loadGameCards(settings, game)();
+    assert.equal(cards({ cards: "Default", gameCards: {} }, "TileRummy"), "Tiles");
+    assert.equal(cards({ cards: "Default", gameCards: {} }, "Yaniv"), "New");
+    assert.equal(cards({ cards: "Classic", gameCards: {} }, "TileRummy"), "Classic");
+    assert.equal(cards({ cards: "Classic", gameCards: { TileRummy: "Tiles" } }, "TileRummy"), "Tiles");
+    assert.equal(cards({ cards: "Classic", gameCards: { TileRummy: "Tiles" } }, "Yaniv"), "Classic");
+    // Games without tiles keep their default cards, and Final Card always has its own.
+    for (const game of ["Canasta", "Spit"]) {
+        assert.equal(cards({ cards: "Tiles", gameCards: {} }, game), "New");
+        assert.equal(cards({ cards: "Classic", gameCards: { [game]: "Tiles" } }, game), "Classic");
+    }
+    assert.equal(cards({ cards: "Classic", gameCards: {} }, "FinalCard"), "New");
+    // Settings saved before the choice existed, and a TV's, have no gameCards.
+    assert.equal(cards({ cards: "Tiles" }, "Hearts"), "Tiles");
+});
+
+test("the pages and the server have the same cards for each game", () => {
+    const server = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "Users", "CardPreferences.cs"), "utf8");
+    const rows = [...server.matchAll(/\[GameType\.(\w+)\] = (CardsOnly|CardsOrTiles)( with \{ Default = UserSettings\.TileCards \})?/g)];
+    const expected = Object.fromEntries(rows.map(([, game, styles, tiles]) => [game,
+        { standard: tiles ? "Tiles" : "New", styles: styles === "CardsOnly" ? ["New", "Classic"] : ["New", "Classic", "Tiles"] }]));
+    assert.equal(rows.length, 10);
+    assert.deepEqual(JSON.parse(JSON.stringify(gameCardsTable())), expected);
+});
+
+test("a tile shows its rank over its suit, a joker the logo, and without a card its back", () => {
+    const el = (tag, className, text) => ({ classes: className.split(" "), text, children: [], attributes: {},
+        get classList() { return { add: (name) => this.classes.push(name) }; },
+        append(...children) { this.children.push(...children); },
+        setAttribute(name, value) { this.attributes[name] = value; } });
+    const tileElement = loadFunction("tileElement", { el, t: (text) => text, suitShape: (suit) => suit, SUIT_CLASSES: { "♥": "hearts" } });
+    const tile = tileElement("K♥", "13");
+    assert.deepEqual([tile.children[0].text, tile.children[1], tile.attributes["aria-label"]], ["13", "♥", "13♥"]);
+    assert.ok(tile.classes.includes("card-tile") && tile.classes.includes("hearts"));
+    assert.equal(tileElement("JOKER", "").attributes["aria-label"], "Joker");
+    assert.ok(tileElement().classes.includes("empty"));
+});
+
 test("shared cards render the selected style and color scheme", () => {
     const makeElement = (tag, className, ...children) => {
         const classes = new Set(className ? className.split(" ") : []);
@@ -52,6 +102,8 @@ test("shared cards render the selected style and color scheme", () => {
         t: (text) => text,
         bkCardImagePath: loadFunction("bkCardImagePath", {}, commonSource),
         SUIT_CLASSES: { "♣": "clubs" },
+        tileRank: (card) => card.slice(0, -1),
+        tileElement: (text, rank) => `tile ${text} ${rank}`,
         RANK_LABELS: {},
         cardFace: () => ({}),
         suitShape: () => ({}),
@@ -67,6 +119,8 @@ test("shared cards render the selected style and color scheme", () => {
     assert.ok(gamesLane.classes.has("two-color"));
     assert.ok(gamesLane.classes.has("clubs"));
     assert.equal(render("7♣", "New", "Four").classes.has("two-color"), false);
+    assert.equal(render("Q♣", "Tiles", "Four"), "tile Q♣ Q");
+    assert.equal(render("Q♣", "Tiles", "Four", "12"), "tile Q♣ 12");
 });
 
 test("guest settings preserve a selected color scheme and default to four colors", () => {
@@ -81,6 +135,16 @@ test("guest settings preserve a selected color scheme and default to four colors
     stored = JSON.stringify({ cards: "Classic", cardColors: "BlackRed" });
     assert.equal(settings().cardColors, "BlackRed");
     assert.equal(settings().cards, "Classic");
+
+    // GamesLane cards saved before they could be told from each game's default ones count as the default.
+    const cards = (saved) => {
+        stored = saved && JSON.stringify(saved);
+        return settings().cards;
+    };
+    assert.equal(cards(null), "Default");
+    assert.equal(cards({ cards: "New" }), "Default");
+    assert.equal(cards({ cards: "New", gameCards: {} }), "New");
+    assert.equal(cards({ cards: "Tiles", gameCards: {} }), "Tiles");
 });
 
 test("a TV draws the cards with the style and colors of the user it shows", () => {
@@ -90,6 +154,7 @@ test("a TV draws the cards with the style and colors of the user it shows", () =
     }, commonSource)();
     assert.deepEqual({ ...tvSettings("display=tv&cards=Classic&colors=BlackRed") },
         { chat: false, sound: true, cards: "Classic", cardColors: "BlackRed" });
+    assert.equal(tvSettings("display=tv&cards=Tiles").cards, "Tiles");
     assert.deepEqual({ ...tvSettings("display=tv") }, { chat: false, sound: true, cards: "New", cardColors: "Four" });
     assert.deepEqual({ ...tvSettings("display=tv&cards=Other&colors=Other") }, { chat: false, sound: true, cards: "New", cardColors: "Four" });
 

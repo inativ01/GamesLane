@@ -142,15 +142,6 @@ public record RummyRules(
 /// </summary>
 public static class RummyOptions
 {
-    /// <summary>The key of the option for what the cards look like (Tile Rummy; Classic Rummy always has playing cards).</summary>
-    public const string Look = "look";
-
-    /// <summary>The look option's value for tiles, its default.</summary>
-    public const string Tiles = "Tiles";
-
-    /// <summary>The look option's value for playing cards.</summary>
-    public const string PlayingCards = "Cards";
-
     /// <summary>The key of the cards per player option.</summary>
     public const string Cards = "cards";
 
@@ -213,16 +204,6 @@ public static class RummyOptions
         var timerHint = ByStyle(TileTimerHint, ClassicTimerHint);
         return
         [
-            .. tile
-                ? [new GameOption(
-                    Look,
-                    "Play with",
-                    [
-                        new GameOptionChoice(Tiles, "Tiles", "Big numbers and letters in four colors"),
-                        new GameOptionChoice(PlayingCards, "Playing cards", "Cards in each player's own card style"),
-                    ],
-                    Tiles)]
-                : Array.Empty<GameOption>(),
             new GameOption(
                 Cards,
                 "Cards per player",
@@ -317,13 +298,6 @@ public static class RummyOptions
                 ByStyle("120", "0")),
         ];
     }
-
-    /// <summary>
-    /// Whether the cards are shown as tiles: in Tile Rummy, the look option (tiles in a game saved without it); never in
-    /// Classic Rummy.
-    /// </summary>
-    public static bool ShowsTiles(RummyStyle style, IReadOnlyDictionary<string, string> options) =>
-        style == RummyStyle.Tile && options.GetValueOrDefault(Look, Tiles) == Tiles;
 
     /// <summary>
     /// The rules of a style's game for the chosen options (as kept by the session, with every option present and valid):

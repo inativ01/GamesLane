@@ -349,6 +349,7 @@ test("shared cards render the selected style and color scheme", () => {
         t: (text) => text,
         bkCardImagePath: loadFunction("bkCardImagePath", {}, commonSource),
         SUIT_CLASSES: { "♣": "clubs" },
+        tileRank: (card) => card.slice(0, -1),
         RANK_LABELS: {},
         cardFace: () => ({}),
         suitShape: () => ({}),
@@ -385,7 +386,7 @@ test("Canasta respects the selected style but forces black and red", () => {
         const calls = [];
         const render = loadFunction("canastaCardElement", {
             canastaCardFace: (card) => card.split("#")[0],
-            userSettings: () => ({ cards: style, cardColors: "Four" }),
+            gameCards: () => style,
             cardElement: (...args) => { calls.push(args); return {}; },
         });
         render("JOKER#2");

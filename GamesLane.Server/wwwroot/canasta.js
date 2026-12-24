@@ -4,7 +4,7 @@ const canastaCardFace = (card) => card.split("#")[0];
 const canastaCardCopy = (card) => card.split("#")[1];
 
 function canastaCardElement(card) {
-    return cardElement(canastaCardFace(card), userSettings().cards, "BlackRed");
+    return cardElement(canastaCardFace(card), gameCards(), "BlackRed");
 }
 const rankName = (rank) => t(({ 2: "Wild cards", 11: "Jack", 12: "Queen", 13: "King", 14: "Ace" })[rank] ?? String(rank));
 const canastaIsModern = () => currentGame?.variant === "ModernAmerican";

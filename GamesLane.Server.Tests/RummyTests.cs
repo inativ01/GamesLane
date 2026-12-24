@@ -57,19 +57,6 @@ public class RummyGameTests
         Assert.False(RummyCards.TryArrange(Cards(cards), RummyValues.Tile, true, out _, out _));
 
     [Fact]
-    public void Tile_Rummy_shows_tiles_unless_chosen_otherwise_and_Classic_Rummy_always_cards()
-    {
-        var tile = GameOptions.Defaults(GameType.TileRummy);
-        Assert.True(RummyOptions.ShowsTiles(RummyStyle.Tile, tile));
-        Assert.False(RummyOptions.ShowsTiles(RummyStyle.Tile, new Dictionary<string, string>(tile) { [RummyOptions.Look] = RummyOptions.PlayingCards }));
-        Assert.False(RummyOptions.ShowsTiles(RummyStyle.Classic, GameOptions.Defaults(GameType.ClassicRummy)));
-        Assert.DoesNotContain(GameOptions.For(GameType.ClassicRummy), o => o.Key == RummyOptions.Look);
-
-        // A game saved before the option was added has no value for it.
-        Assert.True(RummyOptions.ShowsTiles(RummyStyle.Tile, new Dictionary<string, string>()));
-    }
-
-    [Fact]
     public void Each_game_has_its_own_defaults_for_the_options_not_chosen()
     {
         var tile = GameOptions.Defaults(GameType.TileRummy);
@@ -86,7 +73,7 @@ public class RummyGameTests
         Assert.Equal((120, 0), (RummyRules.For(RummyStyle.Tile).TurnSeconds, Classic.TurnSeconds));
 
         // Each game's options: the ones of its style only, and no style option.
-        Assert.Equal(["look", "cards", "jokers", "opening", "openingRun", "values", "ace", "tableJokers", "end", "timer"],
+        Assert.Equal(["cards", "jokers", "opening", "openingRun", "values", "ace", "tableJokers", "end", "timer"],
             GameOptions.For(GameType.TileRummy).Select(o => o.Key));
         Assert.Equal(["cards", "jokers", "opening", "openingRun", "values", "ace", "melds", "deck", "end", "timer"],
             GameOptions.For(GameType.ClassicRummy).Select(o => o.Key));

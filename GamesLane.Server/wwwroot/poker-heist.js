@@ -56,7 +56,7 @@ function slotElement(cards) {
     if (!cards || cards.length === 1) {
         return cardElement(cards?.[0]);
     }
-    const slot = el("span", "card-slot", ...cards.map(cardElement));
+    const slot = el("span", "card-slot", ...cards.map((card) => cardElement(card)));
     slot.title = t("These cards replaced a joker: each hand uses one of them");
     return slot;
 }

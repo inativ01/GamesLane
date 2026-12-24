@@ -252,8 +252,11 @@ public class UserService(
     }
 
     /// <inheritdoc />
-    public Task<UserSettings?> GetSettingsAsync(Guid userId) =>
-        db.Users.Where(u => u.Id == userId).Select(u => new UserSettings(u.ChatOn, u.SoundOn, u.CardStyle, u.CardColors)).FirstOrDefaultAsync();
+    public async Task<UserSettings?> GetSettingsAsync(Guid userId) =>
+        await db.Users.Where(u => u.Id == userId).Select(u => new { u.ChatOn, u.SoundOn, u.CardStyle, u.CardColors, u.GameCards })
+            .FirstOrDefaultAsync() is { } saved
+            ? new UserSettings(saved.ChatOn, saved.SoundOn, saved.CardStyle, saved.CardColors, CardPreferences.Parse(saved.GameCards))
+            : null;
 
     /// <inheritdoc />
     public async Task<string?> SetSettingsAsync(Guid userId, UserSettings settings)
@@ -268,6 +271,11 @@ public class UserService(
             return "Choose card colors";
         }
 
+        if (settings.GameCards is { } chosen && !CardPreferences.AreValid(chosen))
+        {
+            return "Choose a card style";
+        }
+
         if (await db.Users.FindAsync(userId) is not { } user)
         {
             return "Your account no longer exists. Log in again";
@@ -277,6 +285,11 @@ public class UserService(
         user.SoundOn = settings.Sound;
         user.CardStyle = settings.Cards;
         user.CardColors = settings.CardColors;
+        if (settings.GameCards is { } gameCards)
+        {
+            user.GameCards = CardPreferences.Format(gameCards);
+        }
+
         await db.SaveChangesAsync();
         return null;
     }

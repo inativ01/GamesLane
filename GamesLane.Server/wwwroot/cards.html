@@ -22,12 +22,13 @@
 <main class="admin cards-page">
     <section class="panel">
         <h2>All cards</h2>
-        <p class="hint">Every card drawn by <code>cardElement</code>, in the chosen style and colors. Linked from the profile for admins. Byron Knoll cards have no Final Card cards (colors, +4, +3, stars, crown and the like), so those are shown only in the GamesLane style.</p>
+        <p class="hint">Every card drawn by <code>cardElement</code>, in the chosen style and colors. Linked from the profile for admins. Byron Knoll cards and tiles have no Final Card cards (colors, +4, +3, stars, crown and the like), so those are shown only in the GamesLane style.</p>
         <form class="cards-options" id="card-options">
             <fieldset>
                 <legend>Card style</legend>
                 <label><input type="radio" name="style" value="New" checked> GamesLane</label>
                 <label><input type="radio" name="style" value="Classic"> Byron Knoll Classic</label>
+                <label><input type="radio" name="style" value="Tiles"> Tiles</label>
             </fieldset>
             <fieldset>
                 <legend>Card colors</legend>
@@ -53,7 +54,7 @@
     // A few cards from the four suits, large.
     const SELECTED = ["A♥", "7♣", "10♦", "Q♠", "K♥", "S♦", "R♣", "+2♠", "+♥", "STAR♣", "+♦", "STAR♠"];
 
-    // Byron Knoll's cards: the card back, a joker, and the ordinary ranks of each suit.
+    // Byron Knoll's cards and tiles: the card back, a joker, and the ordinary ranks of each suit.
     const BK_SPECIAL = [null, "JOKER"];
     const BK_RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
     const BK_SELECTED = ["A♥", "7♣", "10♦", "Q♠", "K♥", "J♦", "2♣", "9♠"];
@@ -72,7 +73,7 @@
         const form = $("card-options");
         const style = form.elements.style.value;
         const colors = form.elements.colors.value;
-        const classic = style === "Classic";
+        const classic = style !== "New";
         const special = classic ? BK_SPECIAL : SPECIAL;
         const ranks = classic ? BK_RANKS : RANKS;
         const selected = classic ? BK_SELECTED : SELECTED;

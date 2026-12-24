@@ -83,7 +83,7 @@ struct GameView: View {
         case .hearts(let game): HeartsView(game: game, state: state, texts: texts, server: server)
         case .spades(let game): SpadesView(game: game, state: state, texts: texts, server: server)
         case .dominoes(let game): DominoesView(game: game, state: state, texts: texts, server: server)
-        case .rummy(let game): RummyView(game: game, state: state, texts: texts, server: server)
+        case .rummy(let game): RummyView(game: game.shown(tiles: look.tiles), state: state, texts: texts, server: server)
         case .spit(let game): SpitView(game: game, state: state, texts: texts, server: server)
         case .speed(let game): SpeedView(game: game, state: state, texts: texts, server: server)
         case .canasta(let game): CanastaView(game: game, state: state, texts: texts, server: server)
