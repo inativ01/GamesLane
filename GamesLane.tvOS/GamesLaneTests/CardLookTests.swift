@@ -26,23 +26,6 @@ final class CardLookTests: XCTestCase {
         XCTAssertEqual(CardView.cornerInset, 0.11, accuracy: 0.0001)
     }
 
-    @MainActor
-    func testSharedCardsShrinkToFitTheirWidth() {
-        let slots: [[String]?] = [["9♥"], ["K♠", "2♦", "3♣"], ["4♥"], ["5♥", "6♠"], nil]
-        for tiles in [true, false] {
-            for width: CGFloat in [500, 1120] {
-                let size = CardSlotView.size(of: slots, tiles: tiles, largest: 200, width: width, spacing: 11)
-                let row = HStack(alignment: .top, spacing: 11) {
-                    ForEach(0..<5, id: \.self) { CardSlotView(cards: slots[$0], size: size) }
-                }
-                .environment(\.cardLook, CardLook(tiles: tiles))
-                let fitted = UIHostingController(rootView: row).sizeThatFits(in: CGSize(width: 5000, height: 5000))
-                XCTAssertEqual(fitted.width, width, accuracy: 2)
-            }
-        }
-        XCTAssertEqual(CardSlotView.size(of: slots, tiles: true, largest: 30, width: 1120, spacing: 11), 30)
-    }
-
     func testBlackAndRedCardsHaveRedHeartsAndDiamondsAndBlackClubsAndSpades() {
         XCTAssertEqual(CardView.twoColorSuit("♥"), CardLook.red)
         XCTAssertEqual(CardView.twoColorSuit("♦"), CardLook.red)

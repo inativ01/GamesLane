@@ -53,7 +53,7 @@ test("a game shows the cards chosen in it, then the preferred ones, then its def
     assert.equal(cards({ cards: "Classic", gameCards: { TileRummy: "Tiles" } }, "TileRummy"), "Tiles");
     assert.equal(cards({ cards: "Classic", gameCards: { TileRummy: "Tiles" } }, "Yaniv"), "Classic");
     // Games without tiles keep their default cards, and Final Card always has its own.
-    for (const game of ["Canasta", "Spit"]) {
+    for (const game of ["PokerHeist", "Canasta", "Spit"]) {
         assert.equal(cards({ cards: "Tiles", gameCards: {} }, game), "New");
         assert.equal(cards({ cards: "Classic", gameCards: { [game]: "Tiles" } }, game), "Classic");
     }

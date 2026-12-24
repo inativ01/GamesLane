@@ -21,12 +21,12 @@ public static class CardPreferences
         [UserSettings.NewCards, UserSettings.ClassicCards, UserSettings.TileCards]);
 
     /// <summary>
-    /// The games whose cards a user can choose. Canasta and Spit have no tiles, which never overlap; Final Card always
-    /// has its own cards.
+    /// The games whose cards a user can choose. Poker Heist, Canasta and Spit have no tiles, which never overlap; Final
+    /// Card always has its own cards.
     /// </summary>
     public static IReadOnlyDictionary<GameType, GameCardStyles> Games { get; } = new Dictionary<GameType, GameCardStyles>
     {
-        [GameType.PokerHeist] = CardsOrTiles,
+        [GameType.PokerHeist] = CardsOnly,
         [GameType.RichManPoorMan] = CardsOrTiles,
         [GameType.Yaniv] = CardsOrTiles,
         [GameType.Hearts] = CardsOrTiles,

@@ -251,6 +251,7 @@ public class IdentityTests
             CardPreferences.StyleFor(Prefers(UserSettings.ClassicCards, ("Yaniv", UserSettings.TileCards)), GameType.Hearts));
 
         // Games without tiles, without a choice of cards, and no game.
+        Assert.Equal(UserSettings.NewCards, CardPreferences.StyleFor(Prefers(UserSettings.TileCards), GameType.PokerHeist));
         Assert.Equal(UserSettings.NewCards, CardPreferences.StyleFor(Prefers(UserSettings.TileCards), GameType.Canasta));
         Assert.Equal(UserSettings.NewCards, CardPreferences.StyleFor(Prefers(UserSettings.TileCards), GameType.Spit));
         Assert.Equal(UserSettings.NewCards, CardPreferences.StyleFor(Prefers(UserSettings.ClassicCards), GameType.FinalCard));

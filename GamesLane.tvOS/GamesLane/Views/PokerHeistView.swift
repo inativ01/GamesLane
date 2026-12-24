@@ -31,7 +31,6 @@ struct PokerHeistTable: View {
     let heist: PokerHeistTexts
     let server: URL
     let f: CGFloat
-    @Environment(\.cardLook) private var look
 
     var body: some View {
         let game = heist.game
@@ -52,7 +51,7 @@ struct PokerHeistTable: View {
                 if !game.cards.isEmpty {
                     HStack(alignment: .top, spacing: 1.5 * f) {
                         VStack(spacing: 0.5 * f) {
-                            top(width: 2 * side)
+                            top
                             ChipTableView(heist: heist, server: server, f: f, width: 2 * side)
                             if !game.revealed.isEmpty {
                                 RevealedHandsView(heist: heist, server: server, f: f)
@@ -64,7 +63,7 @@ struct PokerHeistTable: View {
                     }
                 } else {
                     VStack(spacing: 0.5 * f) {
-                        top(width: inner)
+                        top
                         HStack(alignment: .top, spacing: 1.5 * f) {
                             ChipTableView(heist: heist, server: server, f: f,
                                           width: game.revealed.isEmpty ? inner : (inner - 1.5 * f) / 2)
@@ -87,13 +86,11 @@ struct PokerHeistTable: View {
 
     // The shared cards, and while betting, the chips not taken yet in the current stage.
     @ViewBuilder
-    private func top(width: CGFloat) -> some View {
+    private var top: some View {
         let game = heist.game
-        let slots = (0..<5).map { $0 < game.communityCards.count ? game.communityCards[$0] : nil }
-        let size = CardSlotView.size(of: slots, tiles: look.tiles, largest: 1.8 * f, width: width, spacing: 11)
         HStack(alignment: .top, spacing: 11) {
             ForEach(0..<5, id: \.self) { i in
-                CardSlotView(cards: slots[i], size: size)
+                CardSlotView(cards: i < game.communityCards.count ? game.communityCards[i] : nil, size: 1.8 * f)
             }
         }
         .environment(\.layoutDirection, .leftToRight)

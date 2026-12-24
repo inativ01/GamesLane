@@ -3061,17 +3061,6 @@ main.rummy,
     transform: rotate(-5deg);
 }
 
-.card-tiles .card-slot {
-    flex-direction: row;
-    gap: 0.15em;
-}
-
-.card-tiles .card-slot .card + .card,
-.card-tiles .card-slot .card + .card + .card {
-    margin-top: 0;
-    transform: none;
-}
-
 /* A joker in the player's hand, waiting to be replaced: faded, with a dashed outline. */
 .my-hand .card.joker.replacing {
     opacity: 0.55;
@@ -3147,16 +3136,6 @@ main.rummy,
 .my-hand .card.big + .card.big {
     margin-left: -0.5em;
     transform: rotate(5deg) translateY(0.1em);
-}
-
-.card-tiles .my-hand .card.big:first-child,
-.card-tiles .my-hand .card.big + .card.big {
-    margin-left: 0;
-    transform: none;
-}
-
-.card-tiles .my-hand .card-row {
-    gap: 0.3rem;
 }
 
 .chip {

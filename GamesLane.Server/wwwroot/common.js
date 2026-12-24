@@ -101,9 +101,9 @@ const GAME_TITLES = {
 const PAGE_GAME = Object.keys(GAME_PAGES).find((type) => GAME_PAGES[type] === location.pathname) ?? null;
 
 // The games whose cards a user can choose, with the styles each has and its default one (the same as CardPreferences on
-// the server, checked by a test). Canasta and Spit have no tiles, which never overlap; Final Card always has its own cards.
+// the server, checked by a test). Poker Heist, Canasta and Spit have no tiles, which never overlap; Final Card always has its own cards.
 const GAME_CARDS = {
-    PokerHeist: { standard: "New", styles: ["New", "Classic", "Tiles"] },
+    PokerHeist: { standard: "New", styles: ["New", "Classic"] },
     RichManPoorMan: { standard: "New", styles: ["New", "Classic", "Tiles"] },
     Yaniv: { standard: "New", styles: ["New", "Classic", "Tiles"] },
     Hearts: { standard: "New", styles: ["New", "Classic", "Tiles"] },

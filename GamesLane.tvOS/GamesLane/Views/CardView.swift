@@ -259,28 +259,16 @@ struct Octagon: View {
 }
 
 /// A shared slot: one card, or the 2 or 3 cards that replaced a joker, stacked in one column in a gold frame, each
-/// covering the one before it except its top, at a slight angle; tiles lie side by side instead.
+/// covering the one before it except its top, at a slight angle.
 struct CardSlotView: View {
     let cards: [String]?
     var size: CGFloat = 30
-    @Environment(\.cardLook) private var look
-
-    /// The size, at most `largest`, at which `slots` fit side by side in `width`, `spacing` apart.
-    static func size(of slots: [[String]?], tiles: Bool, largest: CGFloat, width: CGFloat, spacing: CGFloat) -> CGFloat {
-        let widths = slots.map { cards -> CGFloat in
-            let count = CGFloat(cards?.count ?? 1)
-            if count <= 1 { return 2.6 }
-            return (tiles ? 2.75 * count - 0.15 : 2.6) + 0.3
-        }
-        return min(largest, (width - spacing * CGFloat(slots.count - 1)) / widths.reduce(0, +))
-    }
 
     var body: some View {
         if let cards, cards.count > 1 {
-            let layout = look.tiles ? AnyLayout(HStackLayout(spacing: 0.15 * size)) : AnyLayout(VStackLayout(spacing: -2.4 * size))
-            layout {
+            VStack(spacing: -2.4 * size) {
                 ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
-                    CardView(text: card, size: size).rotationEffect(.degrees(look.tiles || index == 0 ? 0 : index == 1 ? 5 : -5))
+                    CardView(text: card, size: size).rotationEffect(.degrees(index == 0 ? 0 : index == 1 ? 5 : -5))
                 }
             }
             .padding(0.15 * size)
