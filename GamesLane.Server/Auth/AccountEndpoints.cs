@@ -225,7 +225,11 @@ public static class AccountEndpoints
                 return Error(error);
             }
 
-            await tvs.SetCardsAsync(id, settings);
+            if (await users.GetSettingsAsync(id) is { } saved)
+            {
+                await tvs.SetCardsAsync(id, saved);
+            }
+
             return Results.NoContent();
         });
 

@@ -271,7 +271,7 @@ public class UserService(
             return "Choose card colors";
         }
 
-        if (settings.GameCards is { } chosen && !CardPreferences.AreValid(chosen))
+        if (settings.GameCards is { } changes && !CardPreferences.AreValid(changes))
         {
             return "Choose a card style";
         }
@@ -287,7 +287,7 @@ public class UserService(
         user.CardColors = settings.CardColors;
         if (settings.GameCards is { } gameCards)
         {
-            user.GameCards = CardPreferences.Format(gameCards);
+            user.GameCards = CardPreferences.Format(CardPreferences.Merge(CardPreferences.Parse(user.GameCards), gameCards));
         }
 
         await db.SaveChangesAsync();

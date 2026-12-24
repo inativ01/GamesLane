@@ -273,6 +273,14 @@ public class IdentityTests
         Assert.False(CardPreferences.AreValid(new Dictionary<string, string> { ["FinalCard"] = UserSettings.NewCards }));
         Assert.False(CardPreferences.AreValid(new Dictionary<string, string> { ["Chess"] = UserSettings.NewCards }));
 
+        // A change is merged into the saved choices: "" removes a game's choice, and the other games keep theirs.
+        Assert.True(CardPreferences.AreValid(new Dictionary<string, string> { ["Yaniv"] = "" }));
+        Assert.False(CardPreferences.AreValid(new Dictionary<string, string> { ["Chess"] = "" }));
+        Assert.Equal("Hearts=Classic,TileRummy=New,Yaniv=Tiles", CardPreferences.Format(
+            CardPreferences.Merge(chosen, new Dictionary<string, string> { ["Hearts"] = UserSettings.ClassicCards })));
+        Assert.Equal("TileRummy=Classic", CardPreferences.Format(
+            CardPreferences.Merge(chosen, new Dictionary<string, string> { ["Yaniv"] = "", ["TileRummy"] = UserSettings.ClassicCards })));
+
         // Every choice at once fits in the column.
         Assert.True(CardPreferences.Format(CardPreferences.Games.ToDictionary(g => g.Key.ToString(), g => g.Value.Styles.MaxBy(s => s.Length)!))!.Length <= 400);
     }

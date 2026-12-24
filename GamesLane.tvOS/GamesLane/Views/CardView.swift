@@ -265,6 +265,16 @@ struct CardSlotView: View {
     var size: CGFloat = 30
     @Environment(\.cardLook) private var look
 
+    /// The size, at most `largest`, at which `slots` fit side by side in `width`, `spacing` apart.
+    static func size(of slots: [[String]?], tiles: Bool, largest: CGFloat, width: CGFloat, spacing: CGFloat) -> CGFloat {
+        let widths = slots.map { cards -> CGFloat in
+            let count = CGFloat(cards?.count ?? 1)
+            if count <= 1 { return 2.6 }
+            return (tiles ? 2.75 * count - 0.15 : 2.6) + 0.3
+        }
+        return min(largest, (width - spacing * CGFloat(slots.count - 1)) / widths.reduce(0, +))
+    }
+
     var body: some View {
         if let cards, cards.count > 1 {
             let layout = look.tiles ? AnyLayout(HStackLayout(spacing: 0.15 * size)) : AnyLayout(VStackLayout(spacing: -2.4 * size))

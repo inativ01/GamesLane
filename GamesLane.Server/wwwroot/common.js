@@ -242,13 +242,17 @@ function gameCards(type = PAGE_GAME, settings = userSettings()) {
 const showsTiles = () => gameCards() === "Tiles";
 addEventListener(SETTINGS_EVENT, () => document.documentElement.classList.toggle("card-tiles", showsTiles()));
 
-// Saves the settings (for a saved user, with their account). Returns false if they could not be saved.
-async function saveSettings(settings) {
+// Saves changes to the settings (for a saved user, with their account). gameCards holds only the games whose cards change,
+// "" for the preferred ones, so that choices made in other tabs are kept. Returns false if they could not be saved.
+async function saveSettings(changes) {
+    const previous = userSettings();
+    const chosen = Object.entries({ ...previous.gameCards, ...changes.gameCards }).filter(([, style]) => style);
+    const settings = { ...previous, ...changes, gameCards: Object.fromEntries(chosen) };
     if (account?.settings) {
         const response = await authFetch("/api/settings", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(settings),
+            body: JSON.stringify({ ...settings, gameCards: changes.gameCards }),
         }).catch(() => null);
         if (!response?.ok) {
             return false;
@@ -855,11 +859,9 @@ function openGameCardsDialog() {
     show();
     fieldset.addEventListener("change", async (event) => {
         const { value } = event.target;
-        const settings = userSettings();
-        const { [PAGE_GAME]: previous, ...others } = settings.gameCards ?? {};
         error.textContent = "";
         fieldset.disabled = true;
-        if (!(await saveSettings({ ...settings, gameCards: value ? { ...others, [PAGE_GAME]: value } : others }))) {
+        if (!(await saveSettings({ gameCards: { [PAGE_GAME]: value } }))) {
             show();
             error.textContent = t("Something went wrong");
         }
@@ -1091,7 +1093,7 @@ function openProfileDialog({ signUp = false } = {}) {
         const previous = userSettings();
         preferencesError.textContent = "";
         preferences.forEach((input) => { input.disabled = true; });
-        const saved = await saveSettings({ ...previous, chat: form.elements.chat.checked, sound: form.elements.sound.checked,
+        const saved = await saveSettings({ chat: form.elements.chat.checked, sound: form.elements.sound.checked,
             cards: form.elements.cards.value, cardColors: form.elements.cardColors.value });
         if (!saved) {
             form.elements.chat.checked = previous.chat;
@@ -2616,7 +2618,7 @@ function startChat(sessionId, view) {
         box.name = key;
         box.addEventListener("change", async () => {
             box.disabled = true;
-            if (!(await saveSettings({ ...userSettings(), [key]: box.checked }))) {
+            if (!(await saveSettings({ [key]: box.checked }))) {
                 box.checked = !box.checked;
                 showError(t("Something went wrong"));
             }

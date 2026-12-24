@@ -112,7 +112,7 @@ public class User
 /// A user's settings from their profile: <see cref="Chat"/> shows the chat in game sessions, <see cref="Sound"/> lets
 /// the site play sounds, <see cref="Cards"/> is the cards they prefer, <see cref="CardColors"/> chooses the suit colors,
 /// and <see cref="GameCards"/> holds the cards they chose in single games, by game type, which go before
-/// <see cref="Cards"/> (null in a request leaves them as they are). New users have chat and sound on, each game's
+/// <see cref="Cards"/> (a request holds only those that change, see <see cref="Users.CardPreferences.Merge"/>, or null). New users have chat and sound on, each game's
 /// default cards, and four colors.
 /// </summary>
 public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.DefaultCards, string CardColors = UserSettings.FourColors,

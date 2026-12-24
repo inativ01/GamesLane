@@ -601,7 +601,7 @@ function revealedHand(game, state, view, hand) {
     const item = el("li", hand.inOrder ? "revealed-hand right" : "revealed-hand wrong",
         chipElement(3, game.chips[3][hand.seat]),
         seatLabel(state, hand.seat, view),
-        el("span", "card-row", ...hand.cards.map(cardElement)),
+        el("span", "card-row", ...hand.cards.map((card) => cardElement(card))),
         name);
     if (!hand.inOrder) {
         item.title = t("Weaker than the hand before");

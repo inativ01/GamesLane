@@ -62,6 +62,48 @@ test("a game shows the cards chosen in it, then the preferred ones, then its def
     assert.equal(cards({ cards: "Tiles" }, "Hearts"), "Tiles");
 });
 
+// saveSettings of a page whose settings are `settings`, and what it sent and stored.
+function loadSaveSettings(settings, signedIn = true) {
+    const result = { account: signedIn ? { settings } : null };
+    const save = runPart("async function saveSettings(", "\n\n// The current user", "saveSettings", {
+        account: result.account,
+        userSettings: () => result.account?.settings ?? result.stored ?? settings,
+        authFetch: async (url, { body }) => { result.sent = JSON.parse(body); return { ok: true }; },
+        localStorage: { setItem: (key, text) => { result.stored = JSON.parse(text); } },
+        SETTINGS_KEY: "settings", SETTINGS_EVENT: "settingschange", dispatchEvent: () => {}, Event: class {},
+    });
+    return { save, result };
+}
+
+test("saving settings sends only the games whose cards change", async () => {
+    const settings = { chat: true, sound: true, cards: "New", cardColors: "Four", gameCards: { Yaniv: "Tiles" } };
+    const { save, result } = loadSaveSettings(settings);
+    await save({ chat: false });
+    assert.equal(result.sent.chat, false);
+    assert.equal("gameCards" in result.sent, false);
+    await save({ gameCards: { Hearts: "Classic" } });
+    assert.deepEqual(result.sent, { ...settings, chat: false, gameCards: { Hearts: "Classic" } });
+    assert.deepEqual({ ...result.account.settings.gameCards }, { Yaniv: "Tiles", Hearts: "Classic" });
+    await save({ gameCards: { Yaniv: "" } });
+    assert.deepEqual(result.sent.gameCards, { Yaniv: "" });
+    assert.deepEqual({ ...result.account.settings.gameCards }, { Hearts: "Classic" });
+
+    // A guest's are all kept in the browser.
+    const guest = loadSaveSettings(settings, false);
+    await guest.save({ sound: false });
+    assert.deepEqual(guest.result.stored, { ...settings, sound: false });
+});
+
+test("Poker Heist's revealed hands are drawn in the user's cards", () => {
+    const code = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "poker-heist.js"), "utf8").replace(/\r\n/g, "\n");
+    const drawn = [];
+    loadFunction("revealedHand", {
+        handName: () => ({}), hasMuscle: () => false, chipElement: () => ({}), seatLabel: () => ({}), el: () => ({}),
+        cardElement: (...args) => drawn.push(args),
+    }, code)({ chips: [[], [], [], [1]] }, {}, {}, { seat: 0, inOrder: true, cards: ["9♥", "K♠"] });
+    assert.deepEqual(drawn, [["9♥"], ["K♠"]]);
+});
+
 test("the pages and the server have the same cards for each game", () => {
     const server = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "Users", "CardPreferences.cs"), "utf8");
     const rows = [...server.matchAll(/\[GameType\.(\w+)\] = (CardsOnly|CardsOrTiles)( with \{ Default = UserSettings\.TileCards \})?/g)];

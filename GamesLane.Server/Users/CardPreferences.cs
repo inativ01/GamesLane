@@ -53,8 +53,16 @@ public static class CardPreferences
             .FirstOrDefault(style => style is not null && cards.Styles.Contains(style)) ?? cards.Default;
     }
 
-    /// <summary>Whether every choice is of a game with a choice of cards, and of a style that game has.</summary>
-    public static bool AreValid(IReadOnlyDictionary<string, string> chosen) => chosen.All(choice => IsValid(choice.Key, choice.Value));
+    /// <summary>
+    /// Whether every change is of a game with a choice of cards, and to a style that game has or to "" (see <see cref="Merge"/>).
+    /// </summary>
+    public static bool AreValid(IReadOnlyDictionary<string, string> changes) =>
+        changes.All(change => IsValid(change.Key, change.Value) || (change.Value == "" && Games.Any(entry => entry.Key.ToString() == change.Key)));
+
+    /// <summary>The choices with the changes made: "" removes a game's choice, and games without a change keep theirs.</summary>
+    public static IReadOnlyDictionary<string, string> Merge(IReadOnlyDictionary<string, string> chosen, IReadOnlyDictionary<string, string> changes) =>
+        chosen.Where(choice => !changes.ContainsKey(choice.Key)).Concat(changes.Where(change => change.Value != ""))
+            .ToDictionary(choice => choice.Key, choice => choice.Value);
 
     /// <summary>The choices as saved with the user, or null when there are none.</summary>
     public static string? Format(IReadOnlyDictionary<string, string> chosen) =>
