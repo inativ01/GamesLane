@@ -1,7 +1,7 @@
 "use strict";
 
-// Tile Rummy and Classic Rummy, which share this page, each at its own address (GAME_PAGES), with playing cards, or in
-// Tile Rummy with tiles (the "Play with" option, game.tiles), side by side. Sets of 3 or more cards (runs of one suit in
+// Tile Rummy and Classic Rummy, which share this page, each at its own address (GAME_PAGES), with playing cards or
+// tiles, as each user prefers (see gameCards), tiles side by side. Sets of 3 or more cards (runs of one suit in
 // a row, the ace low, or also high with the option; groups of one rank) lie on the table with the cards overlapping,
 // each showing its corner. Tile Rummy: each player in turn changes the table with cards from their hand, and may move
 // cards between sets once they have made their first play; or they draw a card. Classic Rummy: each player draws from
@@ -9,7 +9,7 @@
 // draft). Each player's own hand comes in view.private. On the user's turn, a card can be dragged from the hand to a
 // set, or from the table to another set (in Classic, from the hand onto the discard pile to discard it); tapping a card
 // and then its destination works too. Cards are text such as
-// "7♥#2" or "JOKER#1": the card (drawn by pieceElement) and its copy.
+// "7♥#2" or "JOKER#1": the card (drawn by cardElement) and its copy.
 
 const NEW_SET = -1;
 const TO_HAND = -2;
@@ -42,8 +42,8 @@ const isJoker = (card) => faceOf(card) === "JOKER";
 const rankOf = (card) => RANKS[faceOf(card).slice(0, -1)] ?? Number(faceOf(card).slice(0, -1));
 // What a tile shows for a card: J, Q, K and A as letters, or with the "Numbers 11, 12, 13" option (game.values "Tile") as 11, 12, 13
 // and 1.
-const tileRank = (card) => (currentGame?.values === "Tile" ? String(rankOf(card)) : faceOf(card).slice(0, -1));
-const cardName = (card) => (isJoker(card) ? t("Joker") : currentGame?.tiles ? `${tileRank(card)}${faceOf(card).slice(-1)}` : faceOf(card));
+tileRank = (card) => (currentGame?.values === "Tile" ? String(rankOf(card)) : faceOf(card).slice(0, -1));
+const cardName = (card) => (isJoker(card) ? t("Joker") : showsTiles() ? `${tileRank(card)}${faceOf(card).slice(-1)}` : faceOf(card));
 const isClassic = (game) => game.style === "Classic";
 
 function send(method, ...args) {
@@ -59,8 +59,8 @@ function tileText(text, values) {
     return t(table[`Tiles: ${text}`] ? `Tiles: ${text}` : text, values);
 }
 
-// A game text, in tiles when the game shows tiles.
-const words = (text, values) => (currentGame?.tiles ? tileText(text, values) : t(text, values));
+// A game text, in tiles when the user sees tiles.
+const words = (text, values) => (showsTiles() ? tileText(text, values) : t(text, values));
 
 // A text from the server (an error, or an option's) in tiles, e.g. "14 cards" as "14 tiles".
 function tileServerText(text) {
@@ -70,37 +70,15 @@ function tileServerText(text) {
     return !text || (table && !table[`Tiles: ${text}`]) ? translateServerText(text) : tileText(text);
 }
 
-serverMessageText = (text) => (currentGame?.tiles ? tileServerText(text) : translateServerText(text));
+serverMessageText = (text) => (showsTiles() ? tileServerText(text) : translateServerText(text));
 
-// The options follow the look chosen in them (Tile Rummy); the look's own choices always say what they are.
-optionText = (text, option, values) => (values.look === "Tiles" && option.key !== "look" ? tileServerText(text) : translateServerText(text));
-
-// A card as the game shows it: a playing card, or a tile with its number or letter (tileRank) over its suit, in the suit's
-// color. Without a face, a face-down one.
-function pieceElement(face) {
-    if (!currentGame?.tiles) return cardElement(face);
-    const tile = el("span", "card rummy-tile");
-    if (!face) {
-        tile.classList.add("empty");
-        return tile;
-    }
-    tile.setAttribute("role", "img");
-    tile.setAttribute("aria-label", cardName(face));
-    if (isJoker(face)) {
-        tile.append(el("span", "joker-logo"));
-        return tile;
-    }
-    const suit = face.slice(-1);
-    tile.classList.add(SUIT_CLASSES[suit]);
-    tile.append(el("span", "rummy-tile-number", tileRank(face)), suitShape(suit, "rummy-tile-suit"));
-    return tile;
-}
+optionText = (text) => (showsTiles() ? tileServerText(text) : translateServerText(text));
 
 // Cards overlapping in a row (tiles: side by side), each showing its corner and the last one in full; `button(card, face)` may make a card
 // a button.
 function cardRow(className, cards, { marked = new Set(), drawn = new Set(), button = null } = {}) {
-    return el("div", `rummy-cards ${className}${currentGame?.tiles ? " tiles" : ""}`, ...cards.map((card) => {
-        const face = pieceElement(faceOf(card));
+    return el("div", `rummy-cards ${className}${showsTiles() ? " tiles" : ""}`, ...cards.map((card) => {
+        const face = cardElement(faceOf(card));
         face.classList.toggle("rummy-new", marked.has(card));
         face.classList.toggle("just-drawn", drawn.has(card));
         face.classList.toggle("chosen", picked.card === card);
@@ -236,7 +214,7 @@ function statusText(game, state, view) {
             : words("Lay down sets or add to them, then discard a card"))
         : picked.card ? words("Tap a set, New set or your hand to put the card there")
         : game.changed ? t("Change the table, then end your turn")
-        : game.deck > 0 ? words("Play cards from your hand, or draw a card")
+        : game.deck > 0 ? words("Play cards if you can, or end turn & draw")
         : words("Play cards from your hand, or pass");
     return `👉 ${prefix}${action}`;
 }
@@ -336,13 +314,13 @@ function renderPiles(game, view) {
         return button;
     };
     const discarding = hand?.canDiscard && picked.card && hand.cards.includes(picked.card);
-    const top = game.discard ? pieceElement(faceOf(game.discard)) : el("span", "card yaniv-no-card");
+    const top = game.discard ? cardElement(faceOf(game.discard)) : el("span", "card yaniv-no-card");
     const discardPile = pile(top, discarding ? t("Discard {card}", { card: cardName(picked.card) }) : t("Discard pile"),
         Boolean(hand?.canTakeDiscard || discarding),
         () => (discarding ? send("DiscardRummyCard", hand.seat, picked.card) : send("DrawRummyCard", hand.seat, true)));
     if (hand?.canDiscard) discardPile.dataset.rummyTarget = DISCARD;
     piles.replaceChildren(
-        pile(pieceElement(), t("Deck: {n}", { n: game.deck }), Boolean(hand?.canDraw), () => send("DrawRummyCard", hand.seat, false)),
+        pile(cardElement(), t("Deck: {n}", { n: game.deck }), Boolean(hand?.canDraw), () => send("DrawRummyCard", hand.seat, false)),
         discardPile);
 }
 
@@ -410,7 +388,8 @@ function iconButton(icon, label, onClick, className = "secondary") {
 
 // One of the user's hands: its cards, overlapping (on its turn, buttons to pick up; tapping the hand with a table card
 // picked puts it back, if it came from the hand this turn), the sort button, and on its turn the turn's buttons. Sort
-// (↕♠ to sort by suit, ↕7 by rank), Undo (↶) and Reset (⟲) show their icons only when the names do not fit.
+// (↕♠ to sort by suit, ↕7 by rank), Undo (↶) and Reset (⟲) show their icons only when the names do not fit. The button that
+// ends the turn is at the end of the line, and stands out only once the user has played.
 function handPanel(game, state, view, hand) {
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
     const button = myTurn && (canChange(game, hand) || hand.canDiscard) ? (card, face) => cardButton(card, face, hand, (tapped) => pick(hand, tapped)) : null;
@@ -429,11 +408,12 @@ function handPanel(game, state, view, hand) {
     const panel = el("div", `my-hand rp-hand rummy-hand${myTurn ? " my-turn" : ""}`, cards);
     const foot = [sort];
     if (myTurn) {
+        const turnButton = (text, onClick, className = "") => trickButton(text, onClick, `${className} rummy-turn-button`);
         if (game.canUndo) foot.push(iconButton("↶", t("Undo"), () => send("UndoRummyMove", hand.seat)));
         if (game.canUndo) foot.push(iconButton("⟲", t("Reset"), () => send("ResetRummyTurn", hand.seat)));
-        if (!isClassic(game) && hand.canDraw) foot.push(trickButton(words("Draw a card"), () => send("DrawRummyCard", hand.seat, false)));
-        if (hand.canPass) foot.push(trickButton(t("Pass"), () => send("DrawRummyCard", hand.seat, false)));
-        if (hand.canEndTurn) foot.push(trickButton(t("End turn"), () => send("EndRummyTurn", hand.seat)));
+        if (!isClassic(game) && hand.canDraw) foot.push(turnButton(t("End turn & draw"), () => send("DrawRummyCard", hand.seat, false), "secondary"));
+        if (hand.canPass) foot.push(turnButton(t("Pass"), () => send("DrawRummyCard", hand.seat, false), "secondary"));
+        if (hand.canEndTurn) foot.push(turnButton(t("End turn"), () => send("EndRummyTurn", hand.seat)));
     }
     panel.append(el("div", "trick-hand-foot", ...foot));
     return panel;
@@ -446,7 +426,7 @@ function renderResult(game, state, view) {
     const shown = game.phase !== "Playing" && result && result.round === game.roundNumber;
     $("rummy-result").hidden = !shown;
     $("rummy-result").replaceChildren(...(shown ? trickResult(result.players.map((p) => ({
-        who: [seatLabel(state, p.seat, view), el("span", "card-row small", ...p.cards.map((c) => pieceElement(faceOf(c)))),
+        who: [seatLabel(state, p.seat, view), el("span", "card-row small", ...p.cards.map((c) => cardElement(faceOf(c)))),
             el("span", "rp-tag", t("Left: {n}", { n: p.penalty }))],
         tags: [
             ...(result.winnerSeat === p.seat ? [[t("Rummy!"), "finished"]] : []),
@@ -463,7 +443,7 @@ function renderScores(game, state, view) {
     const head = [t("Round {n}", { n: game.roundNumber }), game.target ? t("To {n} points", { n: game.target }) : t("One round")].join(" · ");
     renderTrickTable(view, TABLE_SHOWN_KEY, TABLE_IDS, head, game.players.map((p) => {
         const item = el("li", null, el("span", "rp-start", seatLabel(state, p.seat, view)),
-            el("span", "rp-end", el("span", "rp-count", tvDisplay ? words(p.cardCount === 1 ? "1 card" : "{n} cards", { n: p.cardCount }) : `${game.tiles ? "🁢" : "🂠"} ${p.cardCount}`), el("strong", "trick-player-score", t("{n} points", { n: p.score }))));
+            el("span", "rp-end", el("span", "rp-count", tvDisplay ? words(p.cardCount === 1 ? "1 card" : "{n} cards", { n: p.cardCount }) : `${showsTiles() ? "🁢" : "🂠"} ${p.cardCount}`), el("strong", "trick-player-score", t("{n} points", { n: p.score }))));
         item.classList.toggle("turn", game.phase === "Playing" && game.turn === p.seat);
         return item;
     }));

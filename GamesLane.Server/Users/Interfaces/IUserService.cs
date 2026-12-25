@@ -98,15 +98,15 @@ public interface IUserService
     Task<string?> SetLikedGamesAsync(Guid userId, IReadOnlyList<string>? games);
 
     /// <summary>
-    /// The user's chat, sound and card style settings, or null if the user does not exist.
+    /// The user's chat, sound and card settings, or null if the user does not exist.
     /// </summary>
     Task<UserSettings?> GetSettingsAsync(Guid userId);
 
     /// <summary>
-    /// Saves the user's chat, sound and card style settings (an unknown card style is refused). Returns an error
-    /// message, or null on success.
+    /// Changes the user's chat, sound and card settings (an unknown card style or color scheme is refused); those left out
+    /// stay as they are. Returns an error message, or null on success.
     /// </summary>
-    Task<string?> SetSettingsAsync(Guid userId, UserSettings settings);
+    Task<string?> SetSettingsAsync(Guid userId, UserSettingsChange change);
 
     /// <summary>
     /// Deletes users (with their external accounts and icons) last active before <paramref name="cutoff"/>, except Admin

@@ -729,57 +729,21 @@ label.switch input:checked::before {
     inset-inline-start: 1.25rem;
 }
 
-/* The card style: a choice per style, each showing two of its cards. */
-fieldset.card-style {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-    margin: 0.5rem 0 0;
-    padding: 0;
-    border: none;
+.profile-section > .option {
+    margin-top: 0.5rem;
 }
 
-fieldset.card-style legend {
-    margin-bottom: 0.4rem;
-    padding: 0;
-    font-size: 0.95rem;
-}
-
-label.card-style-choice {
-    position: relative;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.4rem;
-    border: 2px solid var(--line);
-    border-radius: var(--radius);
-    font-weight: 600;
-    cursor: pointer;
-}
-
-label.card-style-choice:has(input:checked) {
-    border-color: var(--primary);
-    background: var(--accent-soft);
-}
-
-label.card-style-choice:has(input:focus-visible) {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
-}
-
-label.card-style-choice input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-}
-
+/* The preferred cards: five cards in the chosen style, under the choice. */
 .card-style-preview {
     display: flex;
     gap: 0.25rem;
+    margin-top: 0.5rem;
+    direction: ltr;
     pointer-events: none;
 }
 
 .card-style-preview .card {
-    font-size: 1.15rem;
+    font-size: 1rem;
 }
 
 /* Delete account, at the bottom of the profile dialog; admins also get their pages on the left. */
@@ -2775,6 +2739,60 @@ svg.card-suit {
     font-size: 1.4em;
 }
 
+/* Tiles: a big number or letter over its suit, in the suit's color as on the cards. A tile fits in the place of a card (--tile times 1.7 x 2.3em, the size of Rummy's tiles). */
+.card.card-tile {
+    width: calc(1.7em * var(--tile, 1.5));
+    height: calc(2.3em * var(--tile, 1.5));
+    border-radius: calc(0.22em * var(--tile, 1.5));
+    background: linear-gradient(170deg, #fffdf6 55%, #efe4cc);
+    text-align: center;
+}
+
+.card.card-tile.empty {
+    background: url("images/card-back.png") center / cover no-repeat;
+}
+
+.card-tile-rank {
+    display: block;
+    margin-top: 0.1em;
+    font-size: calc(1.3em * var(--tile, 1.5));
+    font-weight: 900;
+    letter-spacing: -0.05em;
+}
+
+.card-tile-suit {
+    display: block;
+    width: calc(0.62em * var(--tile, 1.5));
+    height: calc(0.62em * var(--tile, 1.5));
+    margin: calc(0.06em * var(--tile, 1.5)) auto 0;
+    fill: currentColor;
+}
+
+.card-tile .joker-logo {
+    width: calc(1.55em * var(--tile, 1.5));
+    height: calc(1.55em * var(--tile, 1.5));
+}
+
+.card.card-tile.just-drawn::after {
+    bottom: 0.06em;
+    left: 0.06em;
+    font-size: max(0.8rem, 0.5em);
+}
+
+/* The places without a card are as large as a tile. */
+.card-tiles .card.yaniv-no-card,
+.card-tiles .card.trick-no-card,
+.card-tiles .card.speed-no-card,
+.card-tiles .card.spit-gap {
+    width: calc(1.7em * var(--tile, 1.5));
+    height: calc(2.3em * var(--tile, 1.5));
+}
+
+main.rummy,
+.rummy-drag-ghost {
+    --tile: 1;
+}
+
 /* A card in a hand that cannot be played (Final Card, Hearts, Spades, Canasta): greyed and darker, but solid so the overlapping
    cards do not show through it. On the GamesLane cards, the suit's large silhouette keeps its color, so the suit still
    shows. */
@@ -2793,6 +2811,11 @@ svg.card-suit {
 
 .card.unplayable:not(.bk-card) .card-face > .card-road {
     filter: grayscale(1) brightness(0.85) drop-shadow(0 0.03em 0.04em rgba(0, 0, 0, 0.4));
+}
+
+.card.card-tile.unplayable > .card-tile-suit {
+    filter: brightness(0.9);
+    opacity: 0.75;
 }
 
 .card.unplayable .card-silhouette {
@@ -3890,6 +3913,7 @@ button.lobby-options::after {
 }
 
 .option-list {
+    min-width: 0;
     margin: 0;
     padding: 0;
     border: none;
@@ -3941,6 +3965,13 @@ button.lobby-options::after {
 
 .option-hint:empty {
     display: none;
+}
+
+/* The user's own cards, under the game's options in the options window. */
+.own-cards {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
 }
 
 /* A game option with several choices on at once (e.g. Poker Heist's cards): its question and how many are on; it opens
@@ -5357,6 +5388,23 @@ button.rp-card:focus-visible {
 
 .card-row.small .card {
     font-size: 0.8rem;
+}
+
+/* Tiles in a hand never overlap: they lie side by side, in as many lines as they need. Seven fit in a line on a phone. */
+.card-tiles .rp-hand .rp-cards {
+    --rp-card: calc(clamp(0.95rem, min(4.4vw, 4.4vh), 1.65rem) * var(--card-fit, 1));
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(0.25 * var(--rp-card)) calc(0.12 * var(--rp-card));
+}
+
+.card-tiles .rp-hand .rp-slot,
+.card-tiles .rp-hand .rp-slot:last-child {
+    flex: none;
+}
+
+.card.card-tile.chosen {
+    transform: translateY(-0.15em);
 }
 
 .rp-join {
@@ -6952,52 +7000,7 @@ button.domino-button:not(:disabled):hover {
     min-height: calc(4.4 * var(--rummy-card));
 }
 
-/* Rummy's tiles: a big number over its suit, in tile colors that stay apart next to each other whatever the user's card
-   colors, side by side so none is covered. On a phone, a set wider than the table goes on in a second line. */
-.card.rummy-tile {
-    width: 1.7em;
-    height: 2.3em;
-    border-radius: 0.22em;
-    background: linear-gradient(170deg, #fffdf6 55%, #efe4cc);
-    text-align: center;
-}
-
-.card.rummy-tile.empty {
-    background: url("images/card-back.png") center / cover no-repeat;
-}
-
-.card.rummy-tile.hearts { color: #cf1f1f; }
-.card.rummy-tile.diamonds { color: #d06a00; }
-.card.rummy-tile.clubs { color: #1553c9; }
-.card.rummy-tile.spades { color: #1d1a17; }
-
-.rummy-tile-number {
-    display: block;
-    margin-top: 0.1em;
-    font-size: 1.3em;
-    font-weight: 900;
-    letter-spacing: -0.05em;
-}
-
-.rummy-tile-suit {
-    display: block;
-    width: 0.62em;
-    height: 0.62em;
-    margin: 0.06em auto 0;
-    fill: currentColor;
-}
-
-.rummy-tile .joker-logo {
-    width: 1.55em;
-    height: 1.55em;
-}
-
-.card.rummy-tile.just-drawn::after {
-    bottom: 0.06em;
-    left: 0.06em;
-    font-size: max(0.8rem, 0.5em);
-}
-
+/* Rummy's tiles are side by side, so none is covered. On a phone, a set wider than the table goes on in a second line. */
 .rummy-cards.tiles {
     flex-wrap: wrap;
     gap: calc(0.1 * var(--rummy-card));
@@ -7023,6 +7026,7 @@ button.domino-button:not(:disabled):hover {
 .rummy-hand .trick-hand-foot {
     --rummy-foot-room: calc(var(--rummy-foot-fit, 1) * var(--rummy-foot-fit, 1));
     flex-wrap: nowrap;
+    justify-content: flex-start;
     gap: calc(var(--rummy-foot-room) * 0.6rem);
 }
 
@@ -7031,6 +7035,10 @@ button.domino-button:not(:disabled):hover {
     white-space: nowrap;
     font-size: calc(var(--rummy-foot-fit, 1) * 1rem);
     padding: calc(var(--rummy-foot-fit, 1) * 0.65rem) calc(var(--rummy-foot-room) * 1.2rem);
+}
+
+.rummy-hand .trick-hand-foot > .rummy-turn-button {
+    margin-inline-start: auto;
 }
 
 .rummy-hand .trick-hand-foot > button.small {

@@ -113,7 +113,7 @@ public class TvService(
             return $"No game with code {session.Id} was found. It may have ended";
         }
 
-        var (cards, cardColors) = Cards(settings);
+        var (cards, cardColors) = TvLinks.Cards(settings, session?.Type);
         var link = new TvLink(userId, profile.Name, profile.Icon, texts.Language(language), session?.Id, session?.Type, cards, cardColors);
         if (!links.TryLink(tvId, link, connectionId, out var change, out var error))
         {
@@ -127,11 +127,7 @@ public class TvService(
     /// <summary>
     /// The user's settings changed: the TV showing their games, if any, draws the cards with their new ones.
     /// </summary>
-    public Task SetCardsAsync(Guid userId, UserSettings settings)
-    {
-        var (cards, cardColors) = Cards(settings);
-        return ApplyAsync(links.SetCards(userId, cards, cardColors));
-    }
+    public Task SetCardsAsync(Guid userId, UserSettings settings) => ApplyAsync(links.SetCards(userId, settings));
 
     /// <summary>
     /// Stops showing the user's games on the TV <paramref name="tvId"/>, or on every TV when it is null.
@@ -147,10 +143,6 @@ public class TvService(
     /// Ends the links whose TV or user has been gone too long (see <see cref="TvLinks.Expire"/>).
     /// </summary>
     public Task ExpireAsync() => ApplyAsync(links.Expire(timeProvider.GetUtcNow()));
-
-    private static (string Cards, string CardColors) Cards(UserSettings? settings) =>
-        (UserRules.IsCardStyle(settings?.Cards) ? settings.Cards : UserSettings.NewCards,
-            UserRules.IsCardColors(settings?.CardColors) ? settings.CardColors : UserSettings.FourColors);
 
     private async Task ApplyAsync(TvChange change)
     {

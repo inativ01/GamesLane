@@ -349,6 +349,7 @@ test("shared cards render the selected style and color scheme", () => {
         t: (text) => text,
         bkCardImagePath: loadFunction("bkCardImagePath", {}, commonSource),
         SUIT_CLASSES: { "♣": "clubs" },
+        tileRank: (card) => card.slice(0, -1),
         RANK_LABELS: {},
         cardFace: () => ({}),
         suitShape: () => ({}),
@@ -385,7 +386,7 @@ test("Canasta respects the selected style but forces black and red", () => {
         const calls = [];
         const render = loadFunction("canastaCardElement", {
             canastaCardFace: (card) => card.split("#")[0],
-            userSettings: () => ({ cards: style, cardColors: "Four" }),
+            gameCards: () => style,
             cardElement: (...args) => { calls.push(args); return {}; },
         });
         render("JOKER#2");
@@ -822,6 +823,17 @@ test("Final Card forces GamesLane cards and four colors", () => {
     }, finalCardSource);
     render("R7");
     assert.deepEqual(calls, [["7♥", "New", "Four"]]);
+});
+
+test("Final Card's Draw stands out only when the hand can draw and has no card to play", () => {
+    const playerOf = (game, seat) => game.players[seat];
+    const canDraw = loadFunction("canDraw", { playerOf }, finalCardSource);
+    const standsOut = loadFunction("drawStandsOut", { canDraw }, finalCardSource);
+    const game = { phase: "Playing", turn: 0, players: [{ penaltyCards: 0 }, { penaltyCards: 0 }] };
+    assert.equal(standsOut(game, { seat: 0, playable: ["R7"] }), false);
+    assert.equal(standsOut(game, { seat: 0, playable: [] }), true);
+    assert.equal(standsOut(game, { seat: 1, playable: [] }), false);
+    assert.equal(standsOut({ ...game, players: [game.players[0], { penaltyCards: 2 }] }, { seat: 1, playable: [] }), true);
 });
 
 test("the round's result is shown between rounds, in the top table, or on a TV in each team's column", () => {

@@ -252,20 +252,28 @@ public class UserService(
     }
 
     /// <inheritdoc />
-    public Task<UserSettings?> GetSettingsAsync(Guid userId) =>
-        db.Users.Where(u => u.Id == userId).Select(u => new UserSettings(u.ChatOn, u.SoundOn, u.CardStyle, u.CardColors)).FirstOrDefaultAsync();
+    public async Task<UserSettings?> GetSettingsAsync(Guid userId) =>
+        await db.Users.Where(u => u.Id == userId).Select(u => new { u.ChatOn, u.SoundOn, u.CardStyle, u.CardColors, u.GameCards })
+            .FirstOrDefaultAsync() is { } saved
+            ? new UserSettings(saved.ChatOn, saved.SoundOn, saved.CardStyle, saved.CardColors, CardPreferences.Parse(saved.GameCards))
+            : null;
 
     /// <inheritdoc />
-    public async Task<string?> SetSettingsAsync(Guid userId, UserSettings settings)
+    public async Task<string?> SetSettingsAsync(Guid userId, UserSettingsChange change)
     {
-        if (!UserRules.IsCardStyle(settings.Cards))
+        if (change.Cards is { } cards && !UserRules.IsCardStyle(cards))
         {
             return "Choose a card style";
         }
 
-        if (!UserRules.IsCardColors(settings.CardColors))
+        if (change.CardColors is { } colors && !UserRules.IsCardColors(colors))
         {
             return "Choose card colors";
+        }
+
+        if (change.GameCards is { } gameCards && !CardPreferences.AreValid(gameCards))
+        {
+            return "Choose a card style";
         }
 
         if (await db.Users.FindAsync(userId) is not { } user)
@@ -273,10 +281,13 @@ public class UserService(
             return "Your account no longer exists. Log in again";
         }
 
+        var settings = new UserSettings(user.ChatOn, user.SoundOn, user.CardStyle, user.CardColors, CardPreferences.Parse(user.GameCards))
+            .With(change);
         user.ChatOn = settings.Chat;
         user.SoundOn = settings.Sound;
         user.CardStyle = settings.Cards;
         user.CardColors = settings.CardColors;
+        user.GameCards = CardPreferences.Format(settings.GameCards!);
         await db.SaveChangesAsync();
         return null;
     }
