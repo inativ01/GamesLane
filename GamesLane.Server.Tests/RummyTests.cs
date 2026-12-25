@@ -73,7 +73,7 @@ public class RummyGameTests
         Assert.Equal((120, 0), (RummyRules.For(RummyStyle.Tile).TurnSeconds, Classic.TurnSeconds));
 
         // Each game's options: the ones of its style only, and no style option.
-        Assert.Equal(["cards", "jokers", "opening", "openingRun", "values", "ace", "tableJokers", "end", "timer"],
+        Assert.Equal(["cards", "jokers", "opening", "openingRun", "values", "ace", "end", "timer"],
             GameOptions.For(GameType.TileRummy).Select(o => o.Key));
         Assert.Equal(["cards", "jokers", "opening", "openingRun", "values", "ace", "melds", "deck", "end", "timer"],
             GameOptions.For(GameType.ClassicRummy).Select(o => o.Key));
@@ -352,18 +352,18 @@ public class RummyGameTests
     }
 
     [Fact]
-    public void The_options_default_to_a_low_ace_one_meld_a_turn_an_unshuffled_deck_and_jokers_that_stay_in_their_set()
+    public void The_options_default_to_a_low_ace_one_meld_a_turn_and_an_unshuffled_deck()
     {
         var rules = RummyOptions.RulesFrom(RummyStyle.Classic, GameOptions.Defaults(GameType.ClassicRummy));
-        Assert.Equal((false, true, false, true), (rules.AceHigh, rules.OneMeldPerTurn, rules.ShuffleDiscards, rules.FixedJokers));
+        Assert.Equal((false, true, false), (rules.AceHigh, rules.OneMeldPerTurn, rules.ShuffleDiscards));
         rules = RummyOptions.RulesFrom(RummyStyle.Tile, GameOptions.Defaults(GameType.TileRummy));
-        Assert.Equal((false, true, false, true), (rules.AceHigh, rules.OneMeldPerTurn, rules.ShuffleDiscards, rules.FixedJokers));
+        Assert.Equal((false, true, false), (rules.AceHigh, rules.OneMeldPerTurn, rules.ShuffleDiscards));
         var chosen = new Dictionary<string, string>(GameOptions.Defaults(GameType.ClassicRummy))
         {
-            [RummyOptions.Ace] = "High", [RummyOptions.Melds] = "Any", [RummyOptions.Deck] = "Shuffle", [RummyOptions.TableJokers] = "Free",
+            [RummyOptions.Ace] = "High", [RummyOptions.Melds] = "Any", [RummyOptions.Deck] = "Shuffle",
         };
         rules = RummyOptions.RulesFrom(RummyStyle.Classic, chosen);
-        Assert.Equal((true, false, true, false), (rules.AceHigh, rules.OneMeldPerTurn, rules.ShuffleDiscards, rules.FixedJokers));
+        Assert.Equal((true, false, true), (rules.AceHigh, rules.OneMeldPerTurn, rules.ShuffleDiscards));
     }
 
     [Fact]
@@ -438,7 +438,7 @@ public class RummyGameTests
     }
 
     [Fact]
-    public void In_tile_style_a_set_with_a_joker_takes_tiles_but_gives_none_and_a_joker_leaves_only_for_a_tile_from_the_hand()
+    public void In_tile_style_sets_with_a_joker_are_rearranged_like_any_other()
     {
         var rules = new RummyRules(Opening: 0);
         var swap = TableWithJoker(rules, "7H 7S 7C JOKER", "7D 5C 6C");
@@ -446,42 +446,24 @@ public class RummyGameTests
         Assert.True(swap.TryMove(1, C("7D"), 0, out var error), error);
         Assert.True(swap.TryEndTurn(1, out error), error);
 
-        var withoutTile = TableWithJoker(rules, "7H 7S 7C JOKER", "5C 6C");
-        Play(withoutTile, 1, "JOKER 5C 6C");
-        AssertRefused(withoutTile.TryEndTurn(1, out error), error, JokerSetError);
+        var spare = TableWithJoker(rules, "7H 7S 7C JOKER", "5C 6C");
+        Play(spare, 1, "JOKER 5C 6C");
+        Assert.True(spare.TryEndTurn(1, out error), error);
 
-        var split = TableWithJoker(rules, "5H 6H 7H JOKER", "5C 5S");
-        Assert.True(split.TryMove(1, C("5H"), RummyGame.NewSet, out error), error);
-        Assert.True(split.TryMove(1, C("5C"), 1, out error), error);
-        Assert.True(split.TryMove(1, C("5S"), 1, out error), error);
-        AssertRefused(split.TryEndTurn(1, out error), error, JokerSetError);
+        var group = TableWithJoker(rules, "5H 6H 7H JOKER", "5C 5S");
+        Play(group, 1, "5H 5C 5S");
+        Assert.True(group.TryEndTurn(1, out error), error);
 
-        var add = TableWithJoker(rules, "5H 6H 7H JOKER", "8H");
-        Assert.True(add.TryMove(1, C("8H"), 0, out error), error);
-        Assert.True(add.TryEndTurn(1, out error), error);
-
-        var freeRules = rules with { FixedJokers = false };
-        var freeWithout = TableWithJoker(freeRules, "7H 7S 7C JOKER", "5C 6C");
-        Play(freeWithout, 1, "JOKER 5C 6C");
-        Assert.True(freeWithout.TryEndTurn(1, out error), error);
-
-        var freeSplit = TableWithJoker(freeRules, "5H 6H 7H JOKER", "5C 5S");
-        Assert.True(freeSplit.TryMove(1, C("5H"), RummyGame.NewSet, out error), error);
-        Assert.True(freeSplit.TryMove(1, C("5C"), 1, out error), error);
-        Assert.True(freeSplit.TryMove(1, C("5S"), 1, out error), error);
-        Assert.True(freeSplit.TryEndTurn(1, out error), error);
+        var split = TableWithJoker(rules, "2H 3H JOKER 5H 6H", "AH 7H 9C 9D");
+        Play(split, 1, "5H 6H 7H", "JOKER 9C 9D");
+        AssertRefused(split.TryEndTurn(1, out error), error, "Every set needs 3 or more cards: a run of one suit in a row, or a group of one rank in different suits");
+        Assert.True(split.TryMove(1, C("AH"), 0, out error), error);
+        Assert.True(split.TryEndTurn(1, out error), error);
     }
 
     [Fact]
-    public void The_timer_keeps_only_a_play_that_follows_the_joker_and_new_set_rules()
+    public void The_timer_keeps_only_a_play_that_follows_the_new_set_rule()
     {
-        var joker = TableWithJoker(new RummyRules(Opening: 0), "7H 7S 7C JOKER", "5C 6C");
-        Play(joker, 1, "JOKER 5C 6C");
-        joker.TimeOut();
-        Assert.Equal(new RummyAction(1, RummyActionKind.TimedOut, Drawn: 1), joker.LastAction);
-        Assert.Contains(C("JOKER"), joker.Table[0]);
-        Assert.Equal(15, joker.Hand(1).Count);
-
         var classic = Game(Classic, "3C 4C 5C 7D 8D 9D 2S", "2D");
         Assert.True(classic.TryDraw(0, false, out var error), error);
         Play(classic, 0, "3C 4C 5C", "7D 8D 9D");
@@ -489,8 +471,6 @@ public class RummyGameTests
         AssertTable(classic, "3C 4C 5C");
         Assert.Equal((RummyActionKind.TimedOut, 3), (classic.LastAction!.Kind, classic.LastAction.Cards));
     }
-
-    private const string JokerSetError = "A set with a joker keeps its cards: add to it, or swap the joker for the card it stands for";
 
     // Player 0 has laid the set with the joker on the table, and player 1 is to play with the given cards.
     private static RummyGame TableWithJoker(RummyRules rules, string set, string hand)
