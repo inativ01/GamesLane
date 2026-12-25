@@ -329,7 +329,7 @@ public partial class TranslationsTests
         Assert.All(sources, source => Assert.True(File.Exists(Path.Combine(Wwwroot, source)), $"{source} is missing."));
     }
 
-    // There is no splash screen, and the GamesLane name in the top bar of every page goes to the main screen.
+    // There is no splash screen, and the GamesLane name in the top bar (🏠 Main screen on a game page) goes to the main screen.
     [Fact]
     public void There_is_no_splash_screen_and_the_gameslane_name_goes_to_the_main_screen()
     {
@@ -339,7 +339,7 @@ public partial class TranslationsTests
         foreach (var page in Directory.GetFiles(Wwwroot, "*.html"))
         {
             var html = File.ReadAllText(page);
-            Assert.All(Regex.Matches(html, @"<a href=""([^""]*)"" class=""brand""").Select(match => match.Groups[1].Value),
+            Assert.All(Regex.Matches(html, @"<a href=""([^""]*)"" class=""(?:brand|home-link)""").Select(match => match.Groups[1].Value),
                 href => Assert.Equal("/", href));
         }
     }

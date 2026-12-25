@@ -745,7 +745,19 @@ function renderAccount() {
     profile.title = t("Your profile");
     profile.replaceChildren(iconElement(account.icon), name);
     bar.replaceChildren(profile);
+    fitHomeLink();
 }
+
+// On a game page, the way back to the main screen shows only its house when its text would leave the user's name less
+// than 60 pixels (or cut a shorter name).
+function fitHomeLink() {
+    const link = document.querySelector(".home-link");
+    const name = document.querySelector(".account-name span:last-child");
+    if (!link || !name) return;
+    link.classList.remove("icon-only");
+    link.classList.toggle("icon-only", name.clientWidth < Math.min(name.scrollWidth, 60));
+}
+addEventListener("resize", fitHomeLink);
 
 // A row of icon buttons to choose from. Returns { get value() } with the chosen icon; `onChange` is called with it
 // whenever another one is chosen.
@@ -3200,6 +3212,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") showMenu(false);
     });
+    if (!tvDisplay) $("session-lobby").prepend(Object.assign(el("img", "lobby-logo"), { src: "images/name.png", alt: "GamesLane" }));
     $("session-code").closest(".code").after(menuButton);
     $("session-info").closest(".session-bar").append(menu);
     const chat = startChat(sessionId, view);
@@ -3216,6 +3229,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         mastheadToggle.title = shown ? t("Hide the top bars") : t("Show the top bars");
         mastheadToggle.setAttribute("aria-label", mastheadToggle.title);
         mastheadToggle.setAttribute("aria-expanded", String(shown));
+        fitHomeLink();
         fitSessionInfo();
     };
     mastheadToggle.addEventListener("click", () => showMasthead(!masthead.classList.contains("expanded")));
