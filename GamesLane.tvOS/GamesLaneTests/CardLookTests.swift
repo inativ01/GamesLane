@@ -17,6 +17,7 @@ final class CardLookTests: XCTestCase {
         XCTAssertEqual(CardLook(try viewer(["cards": "New", "cardColors": "Four"])), CardLook())
         XCTAssertEqual(CardLook(try viewer(["cards": "Classic", "cardColors": "BlackRed"])), CardLook(classic: true, twoColors: true))
         XCTAssertEqual(CardLook(try viewer(["cards": "Classic", "cardColors": "Four"])), CardLook(classic: true))
+        XCTAssertEqual(CardLook(try viewer(["cards": "Tiles", "cardColors": "BlackRed"])), CardLook(twoColors: true, tiles: true))
         XCTAssertEqual(CardLook(try viewer(["cards": "Other", "cardColors": "Other"])), CardLook())
         XCTAssertEqual(try viewer(["cards": "Classic"])?.cards, "Classic")
     }
@@ -30,6 +31,8 @@ final class CardLookTests: XCTestCase {
         XCTAssertEqual(CardView.twoColorSuit("♦"), CardLook.red)
         XCTAssertEqual(CardView.twoColorSuit("♣"), CardShapes.ink)
         XCTAssertEqual(CardView.twoColorSuit("♠"), CardShapes.ink)
+        XCTAssertEqual(CardView.suitColor("♠", twoColors: true), CardShapes.ink)
+        XCTAssertEqual(CardView.suitColor("♠", twoColors: false), CardShapes.suitColors["♠"])
         XCTAssertEqual(CardLook.blackAndRed, [CardLook.red, CardShapes.ink])
         XCTAssertEqual(CardView.jokerColors.count, 4)
     }

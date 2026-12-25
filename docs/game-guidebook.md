@@ -92,10 +92,11 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 
 ## Cards, tiles and fitting
 
-- **CARD-1** [Card games] Cards are drawn by `cardElement`, in the user's card style (GamesLane or Classic) and card colors (four colors or black and red), and redrawn when they change them (`SETTINGS_EVENT`). Exceptions by design: Final Card always uses the four-color GamesLane cards (its colors are part of the game), and Canasta uses the user's style in black and red. Tile Rummy can be played with tiles instead (its "Play with" option), which have colors of their own.
+- **CARD-1** [Card games] Cards are drawn by `cardElement`, in the user's cards (GamesLane, Classic or tiles) and card colors (four colors or black and red, on tiles too), and redrawn when they change them (`SETTINGS_EVENT`). Exceptions by design: Final Card always uses the four-color GamesLane cards (its colors are part of the game), and Canasta uses the user's style in black and red.
+- **CARD-8** [Card games] Which cards each user sees is their own choice, never a game option: the cards they chose in that game (**Your cards**, at the bottom of the options dialog in the lobby, apart from the game's options, and in the ☰ menu during the game, with "Use my profile preference" first), otherwise their profile's **Preferred cards**, otherwise the game's default. The lobby's options list them last, with "(profile preference)" or "(game default)" when they were not chosen in that game. A new game gets a row in `GAME_CARDS` (`common.js`) and `CardPreferences` (server) with its styles and default; with more than one style, the choice comes with the shared page. The choice in the game and the one in the profile look like a game option (OPT-2): a list showing only the chosen answer, with a few cards in that style under it. A game leaves tiles out when its layout needs overlapping: Poker Heist (the cards that replace a joker on the table), Canasta (large hands and melds) and Spit (stock piles).
 - **CARD-2** [Card games] Every size is in `em`, so a card scales with its font size (2.6 × 3.9 em). A page sizes cards by setting a font size, never a width and height.
 - **CARD-3** [Card and tile games] A card in the hand that cannot be played now looks greyed and darker but stays solid (`.card.unplayable`), and is not a button. A chosen card is raised with a gold outline (`.card.chosen`). A card just drawn, taken or given is starred (`.just-drawn`, from the hand's `drawn` with `drawnMarker`). See [D-10](#d-10).
-- **CARD-4** [Card and tile games] The hand's cards overlap, each showing its top-left corner, and the slots narrow further when the hand is wider than its panel; the last card keeps its full width (`.rp-cards`, `.rp-slot`). Rummy's tiles lie side by side instead, in as many lines as they need. A card is never cut off or hidden.
+- **CARD-4** [Card and tile games] The hand's cards overlap, each showing its top-left corner, and the slots narrow further when the hand is wider than its panel; the last card keeps its full width (`.rp-cards`, `.rp-slot`). Tiles never overlap, in a hand or on the table: they lie side by side, in as many lines as they need. A card is never cut off or hidden.
 - **CARD-5** [All] Everything fits the screen without sideways scrolling. A page registers what it sizes with `addFitter`; fitters run after every update and on resize, then `fitHandPanel`. On a short landscape screen (a phone held sideways), the cards on the table and in the hand shrink together (`--card-fit`, down to half) until the first hand panel fits, buttons included. Any card size in `styles.css` is multiplied by `var(--card-fit, 1)`.
 - **CARD-6** [All] When text does not fit, the less important part goes first, never the whole line: the session bar drops the user's role, then the code's key (`fitSessionInfo`); score chips drop the names and keep icons and scores (`fitScores`); the trick table drops the names and keeps the icons (`fitTrickTable`). Names are cut short with an ellipsis only as a last step.
 - **CARD-7** [Tile games] Dominoes are laid out by the shared `dominoes-layout.js`, which the Apple TV app runs too, so both draw the same board.
@@ -119,6 +120,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 - **TURN-5** [All] In a private game, a watcher is offered the seats of disconnected players (`SeatingDuringGameError` refuses seats a newcomer cannot take, e.g. in Rich Man, Poor Man).
 - **TURN-6** [All] A public game ends into the lobby when a player gives up their seat, unless the game goes on without them (`ContinuesWithAbsentPlayers`: Rich Man, Poor Man and Yaniv).
 - **TURN-7** [All] Sessions are saved after every change and come back after a restart; a game's fields are saved automatically (see the developer guide's "Saved sessions"). Changing them ends the saved games of that type.
+- **TURN-8** [All] A button that gives up the chance to play (drawing instead, passing, ending the turn without a play) never stands out while the user can still play, or when the game cannot tell: it is `secondary`, and stands out only when nothing else can be done. When it always ends the turn, its name says so ("End turn & draw"). See [D-21](#d-21).
 
 ## Animations and sounds
 
@@ -148,7 +150,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 - **TV-3** [All] Every Apple TV game screen uses the shared top (`ScreenTop`, with `GameHeader` and `StatusBar`; `GameScreen` puts the game under it and fits it to the screen), so every game shows the same things there: the picture and name, and a private game's code with its invite QR code (never a public game's).
 - **TV-4** [All] Under the status bar, a game is two panels of green felt, both as tall as the screen: the players in a quarter of the width, a bubble each, and the game beside them. On the web: `setUpTvPanels` (the players' table and the felt), `setUpTvScorePanels` (board games with score chips) or `setUpTvPillPanel` (card games without a players' table on a TV); on the Apple TV: `TVPanels` with `PlayersPanel`, `PlayerRow`, `TVPlayerPill` or `ScoreChip`. A new game uses these panels.
 - **TV-5** [All] The bubbles take the largest font, up to 20 pixels, at which they all fit their panel; names are cut short only below 14 pixels. What the game's panel cannot hold shrinks, down to half; a TV never scrolls (`fitToTvScreen`, `ScaledToFit`, `FitToScreen`).
-- **TV-6** [All] A TV shows the cards in the card style and colors of the user whose games it shows (CARD-1's exceptions apply), in their language.
+- **TV-6** [All] A TV shows the cards of the user whose games it shows, as they see them in that game (CARD-1 and CARD-8 apply), in their language.
 - **TV-7** [All] A TV's sound is always on. It hears the game's sounds, the moments' sounds meant for everyone, and the victory tune of the results; not the personal fanfare or oh-oh.
 - **TV-8** [All] The lobby on a TV is the shared one (`setUpTvLobby`, `LobbyView`): the game's picture and name, the players, and a private game's invite.
 - **TV-9** [All] The web TV lays out each page 960 pixels wide (as the Apple TV lays out 1920 points) and scales it to the screen, so a game looks the same on every TV and in every window.
@@ -169,7 +171,7 @@ Follow the developer guide's [Adding a game](developer-guide.md#adding-a-game) f
 4. Seats and lobby: named seats if seats have roles ([LOBBY-5](#creating-joining-and-the-lobby)), seat limits by options ([LOBBY-6](#creating-joining-and-the-lobby)).
 5. Options: [OPT-1](#game-options) to [OPT-8](#game-options), with hints and the most common defaults.
 6. Page: felt, piles, actions, hand, players' table, options and error, in that order ([PAGE-2](#the-game-page) to [PAGE-9](#the-game-page)), built from `tricks.js` and the shared styles.
-7. Cards and fitting: `cardElement`, `em` sizes, `--card-fit`, a fitter if needed ([CARD-1](#cards-tiles-and-fitting) to [CARD-6](#cards-tiles-and-fitting)).
+7. Cards and fitting: the game's cards in `GAME_CARDS` and `CardPreferences`, `cardElement`, `em` sizes, `--card-fit`, a fitter if needed ([CARD-1](#cards-tiles-and-fitting) to [CARD-6](#cards-tiles-and-fitting), [CARD-8](#cards-tiles-and-fitting)).
 8. Texts: `t()`, every translation, no full stops, "You" texts, several seats, Hebrew in the plural ([TEXT-1](#texts-and-languages) to [TEXT-7](#texts-and-languages)).
 9. Turns: 👉 and ⏳, `AwaitedSeats`, skipping if the game can ([TURN-1](#turns-waiting-and-absent-players) to [TURN-6](#turns-waiting-and-absent-players)).
 10. Sounds and animations: shuffle, card and move sounds, `view.changed`, reduced motion ([FX-1](#animations-and-sounds) to [FX-8](#animations-and-sounds)).
@@ -262,6 +264,8 @@ The rest:
 <a id="d-19"></a>**D-19. Canasta's partnerships have no named seats** (LOBBY-5). With 4 players, partners sit across (seats 1 and 3 against 2 and 4), but the seats are not named, so players cannot choose their partner in the lobby, unlike Spades and Dominoes with teams (North and South against East and West). **Fix:** `CompassSeats` for Canasta with 4 players.
 
 <a id="d-20"></a>**D-20. Rummy's game end is one option** (OPT-8). Its "Game end" offers One round, 50, 100 or 200 points, where Final Card and Yaniv ask "Game end" (One round or Score target) and then "Score target". **Decide:** split it as the others do, or keep one question where the targets are few.
+
+<a id="d-21"></a>**D-21. Final Card's Close Star always stands out** (TURN-8). During a Star, **Close Star** is gold also while the user has more cards of the color to play. **Decide:** make it `secondary` while they do, or accept that closing the Star is part of playing it.
 
 ### Recommendation
 

@@ -3,7 +3,7 @@ import Foundation
 /// Rummy's public state (`RummyState` in Sessions/RummySession.cs). Seats are session seats. Cards are short text such
 /// as "7♥#2" or "JOKER#1": the card (as `CardView` draws it) and its copy. `table` holds the sets with the changes of the
 /// player to play, of which `played` came from their hand this turn. `style` is "Tile" or "Classic" (with the discard
-/// pile), `tiles` whether the cards are shown as tiles, and `values` ("Tile" or "Classic") whether a tile shows J, Q, K and
+/// pile), `tiles` whether the viewer sees tiles (set by `GameView` from their `CardLook`, not by the server), and `values` ("Tile" or "Classic") whether a tile shows J, Q, K and
 /// an ace as numbers or letters; `target` is nil for a single round. While the turn timer is paused (the player to play is disconnected),
 /// `turnPausedSeconds` holds the seconds left and `turnEndsAt` is nil.
 struct RummyState: Decodable, Equatable {
@@ -44,7 +44,7 @@ struct RummyState: Decodable, Equatable {
     }
 
     let style: String
-    let tiles: Bool?
+    var tiles: Bool?
     let values: String?
     let opening: Int
     let target: Int?
@@ -74,6 +74,13 @@ struct RummyState: Decodable, Equatable {
     /// Whether a tile shows J, Q, K and an ace as 11, 12, 13 and 1 (the "Numbers 11, 12, 13" option), not as letters.
     var numbers: Bool { values != "Classic" }
 
+    /// The same game shown as tiles or as cards.
+    func shown(tiles: Bool) -> RummyState {
+        var game = self
+        game.tiles = tiles
+        return game
+    }
+
     func player(_ seat: Int) -> Player? {
         players.first { $0.seat == seat }
     }
@@ -85,7 +92,7 @@ struct RummyState: Decodable, Equatable {
 }
 
 /// How the cards are shown, with their measures in card sizes (a CardView's `size`): playing cards that overlap, or
-/// numbered tiles side by side (`.rummy-tile` in styles.css). `step` is from one card's start to the next one's in a set.
+/// numbered tiles side by side (`.card-tile` in styles.css). `step` is from one card's start to the next one's in a set.
 enum RummyPiece {
     case card, tile
 
@@ -117,7 +124,7 @@ struct RummyTexts {
         return game.piece == .tile ? RummyPiece.rank(face, numbers: game.numbers) + face.suffix(1) : face
     }
 
-    /// A text that says "card", in tiles when the game shows tiles (`tileText` in rummy.js): English swaps the word, and the
+    /// A text that says "card", in tiles when the viewer sees tiles (`tileText` in rummy.js): English swaps the word, and the
     /// other languages have the whole text again, under "Tiles: " and the text with cards.
     func words(_ text: String, _ values: [String: Any] = [:]) -> String {
         guard game.piece == .tile else {

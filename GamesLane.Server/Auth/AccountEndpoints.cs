@@ -213,19 +213,23 @@ public static class AccountEndpoints
 
         // Saved users' chat, sound, card style and card colors. Guests keep theirs in the browser. The TV showing the
         // user's games, if any, draws the cards with the new ones.
-        app.MapPut("/api/settings", async (UserSettings settings, HttpContext context, IUserService users, TvService tvs) =>
+        app.MapPut("/api/settings", async (UserSettingsChange change, HttpContext context, IUserService users, TvService tvs) =>
         {
             if (AuthSetup.GetSavedUserId(context.User) is not { } id)
             {
                 return Results.Unauthorized();
             }
 
-            if (await users.SetSettingsAsync(id, settings) is { } error)
+            if (await users.SetSettingsAsync(id, change) is { } error)
             {
                 return Error(error);
             }
 
-            await tvs.SetCardsAsync(id, settings);
+            if (await users.GetSettingsAsync(id) is { } saved)
+            {
+                await tvs.SetCardsAsync(id, saved);
+            }
+
             return Results.NoContent();
         });
 

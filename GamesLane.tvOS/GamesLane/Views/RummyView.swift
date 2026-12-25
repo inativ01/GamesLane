@@ -159,30 +159,39 @@ struct RummyView: View {
     }
 }
 
-/// A card as the game shows it: a playing card, or a tile (`pieceElement` in rummy.js) with its number or letter (see
-/// `RummyPiece.rank`) over its suit in the tile's color, whatever the viewer's card style; nil is face down.
+/// A card as the viewer sees it in Rummy: a playing card, or a tile with its number or letter (see `RummyPiece.rank`); nil
+/// is face down.
 struct RummyPieceView: View {
     let face: String?
     let size: CGFloat
     let piece: RummyPiece
     var numbers = true
 
-    private static let colors: [Character: Color] = ["♥": Color(hex: 0xCF1F1F), "♦": Color(hex: 0xD06A00), "♣": Color(hex: 0x1553C9),
-                                                     "♠": Color(hex: 0x1D1A17)]
-
     /// The corners' radius, in card sizes.
-    static func cornerRadius(_ piece: RummyPiece) -> CGFloat { piece == .tile ? 0.22 : 0.3 }
+    static func cornerRadius(_ piece: RummyPiece) -> CGFloat { piece == .tile ? TileView.cornerRadius : 0.3 }
 
     var body: some View {
         if piece == .tile {
-            tile
+            TileView(face: face, size: size, numbers: numbers)
         } else {
             CardView(text: face, size: size)
         }
     }
+}
 
-    private var tile: some View {
-        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius(.tile) * size)
+/// A card as a tile (`tileElement` in common.js): its rank, with `numbers` as `RummyPiece.rank` has it, over its suit in the
+/// suit's color, in the viewer's card colors; nil is face down. It is 1.7 × 2.3 of `size`.
+struct TileView: View {
+    let face: String?
+    let size: CGFloat
+    var numbers = false
+    @Environment(\.cardLook) private var look
+
+    /// The corners' radius, in tile sizes.
+    static let cornerRadius: CGFloat = 0.22
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius * size)
         return ZStack {
             if let face {
                 shape.fill(LinearGradient(stops: [.init(color: Color(hex: 0xFFFDF6), location: 0.55), .init(color: Color(hex: 0xEFE4CC), location: 1)],
@@ -199,13 +208,13 @@ struct RummyPieceView: View {
                             .frame(height: 1.3 * size)
                         SuitShape(suit: suit).frame(width: 0.62 * size, height: 0.62 * size)
                     }
-                    .foregroundStyle(Self.colors[suit] ?? CardShapes.ink)
+                    .foregroundStyle(CardView.suitColor(suit, twoColors: look.twoColors))
                 }
             } else {
                 Image("CardBack").resizable().scaledToFill()
             }
         }
-        .frame(width: piece.width * size, height: piece.height * size)
+        .frame(width: RummyPiece.tile.width * size, height: RummyPiece.tile.height * size)
         .clipShape(shape)
         .overlay(shape.stroke(.black.opacity(face == nil ? 0 : 0.1), lineWidth: 1))
         .shadow(color: .black.opacity(0.3), radius: 2.5, y: 2)

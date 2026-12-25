@@ -6,7 +6,8 @@ import SwiftUI
 /// (Skip), "R♥" (Reverse), "+2♥", "+♥", "STAR♥" (a star-shaped road), and like the joker "COLOR", "+4", "+3", "+3X"
 /// (crossed out), "STAR" (a transparent star-shaped road) and "CROWN". Everything is sized from `size`, the card's font size (the card
 /// is 2.6 × 3.9 of it). The cards follow the `cardLook` of the environment: in black and red, or Byron Knoll's classic
-/// cards, which have no pictures for Final Card's cards, so those stay GamesLane cards.
+/// cards, which have no pictures for Final Card's cards, so those stay GamesLane cards, or a tile (`TileView`) in the card's
+/// place.
 struct CardView: View {
     let text: String?
     var size: CGFloat = 30
@@ -21,8 +22,16 @@ struct CardView: View {
     static let jokerColors: [Color] = [Color(hex: 0xD62828), Color(hex: 0x23913A), Color(hex: 0xE5A400), Color(hex: 0x1D5BD6)]
 
     var body: some View {
+        if look.tiles {
+            TileView(face: text, size: 1.5 * size).frame(width: 2.6 * size, height: 3.9 * size)
+        } else {
+            card
+        }
+    }
+
+    private var card: some View {
         let shape = RoundedRectangle(cornerRadius: 0.3 * size)
-        ZStack {
+        return ZStack {
             if let text, let picture = look.classicPicture(text) {
                 Color.white
                 Image(picture).resizable().scaledToFit()
@@ -60,7 +69,7 @@ struct CardView: View {
     private func face(_ text: String) -> some View {
         let suit = text.last ?? " "
         let rank = String(text.dropLast())
-        let color = twoColors ? Self.twoColorSuit(suit) : (CardShapes.suitColors[suit] ?? CardShapes.ink)
+        let color = Self.suitColor(suit, twoColors: twoColors)
         return ZStack {
             if CardShapes.suit(suit) != nil {
                 SuitShape(suit: suit).fill(color.opacity(0.2)).frame(width: 2.5 * size, height: 2.5 * size)
@@ -78,6 +87,10 @@ struct CardView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(Self.cornerInset * size)
         }
+    }
+
+    static func suitColor(_ suit: Character, twoColors: Bool) -> Color {
+        twoColors ? twoColorSuit(suit) : (CardShapes.suitColors[suit] ?? CardShapes.ink)
     }
 
     static func twoColorSuit(_ suit: Character) -> Color {
@@ -179,25 +192,28 @@ struct CardView: View {
     }
 }
 
-/// How cards are drawn: the profile's card style and card colors of the user whose games the TV shows (`TvViewer`).
+/// How cards are drawn: the cards in this game and the card colors of the user whose games the TV shows (`TvViewer`).
 /// GamesLane cards in four colors by default.
 struct CardLook: Equatable {
     /// Byron Knoll's classic cards rather than GamesLane cards.
     var classic = false
     /// Black clubs and spades and red hearts and diamonds rather than four suit colors.
     var twoColors = false
+    /// Tiles rather than cards.
+    var tiles = false
 
     static let red = Color(hex: 0xC0281B)
     static let blackAndRed: [Color] = [red, CardShapes.ink]
 
-    init(classic: Bool = false, twoColors: Bool = false) {
+    init(classic: Bool = false, twoColors: Bool = false, tiles: Bool = false) {
         self.classic = classic
         self.twoColors = twoColors
+        self.tiles = tiles
     }
 
     /// The viewer's cards, or the default ones without a viewer or for unknown values.
     init(_ viewer: TvViewer?) {
-        self.init(classic: viewer?.cards == "Classic", twoColors: viewer?.cardColors == "BlackRed")
+        self.init(classic: viewer?.cards == "Classic", twoColors: viewer?.cardColors == "BlackRed", tiles: viewer?.cards == "Tiles")
     }
 
     private static let ranks: [String: String] = ["2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9",
