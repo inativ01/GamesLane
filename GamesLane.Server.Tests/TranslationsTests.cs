@@ -112,7 +112,7 @@ public partial class TranslationsTests
     public void Rummy_options_are_translated()
     {
         var texts = Games.GameOptions.For(GameType.TileRummy).Concat(Games.GameOptions.For(GameType.ClassicRummy))
-            .Where(option => option.Key is Games.Rummy.RummyOptions.Look or Games.Rummy.RummyOptions.Values)
+            .Where(option => option.Key == Games.Rummy.RummyOptions.Values)
             .SelectMany(option => new[] { option.Label }.Concat(option.Choices.SelectMany(c => new[] { c.Label, c.Hint! })));
         foreach (var code in Translated)
         {
@@ -444,7 +444,7 @@ public partial class TranslationsTests
         Assert.NotEmpty(profile);
         Assert.DoesNotContain("profile-actions", profile);
         Assert.Contains("class=\"profile-close\" data-close", profile);
-        Assert.Contains("preferences.forEach((input) => input.addEventListener(\"change\", savePreferences));", profile);
+        Assert.Contains("preferences.forEach((input) => input.addEventListener(\"change\", savePreference));", profile);
         Assert.True(profile.IndexOf("data-logout", StringComparison.Ordinal) < profile.IndexOf("data-icons", StringComparison.Ordinal));
         Assert.Contains("<details class=\"profile-fold\" data-preferences>", profile);
         Assert.Contains("<details class=\"profile-fold profile-tvs\" data-tvs>", profile);

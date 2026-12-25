@@ -78,9 +78,8 @@ public record RummyRoundResult(int Round, int? Winner, bool Blocked, RummyCard[]
 /// The rules of a game, from its options: the style; the cards dealt to each player (null for the style's); the jokers;
 /// the points a player's first play must be worth (0 for none), and whether it must include a run; what the cards count
 /// for; the score that ends the game (null for a single round); the seconds of a turn (0 for no timer); whether an ace
-/// can also be high (after a king); whether a turn lays down at most one new set (Classic); whether the discard pile is
-/// shuffled when the deck runs out (Classic); and whether a set holding a joker stays as it is, a joker leaving it only
-/// for the tile it stands for (Tile style).
+/// can also be high (after a king); whether a turn lays down at most one new set (Classic); and whether the discard pile
+/// is shuffled when the deck runs out (Classic).
 /// </summary>
 public record RummyRules(
     RummyStyle Style = RummyStyle.Tile,
@@ -93,8 +92,7 @@ public record RummyRules(
     bool OpeningRequiresRun = false,
     bool AceHigh = false,
     bool OneMeldPerTurn = true,
-    bool ShuffleDiscards = false,
-    bool FixedJokers = true)
+    bool ShuffleDiscards = false)
 {
     /// <summary>The fewest players.</summary>
     public const int MinPlayers = 2;
@@ -142,15 +140,6 @@ public record RummyRules(
 /// </summary>
 public static class RummyOptions
 {
-    /// <summary>The key of the option for what the cards look like (Tile Rummy; Classic Rummy always has playing cards).</summary>
-    public const string Look = "look";
-
-    /// <summary>The look option's value for tiles, its default.</summary>
-    public const string Tiles = "Tiles";
-
-    /// <summary>The look option's value for playing cards.</summary>
-    public const string PlayingCards = "Cards";
-
     /// <summary>The key of the cards per player option.</summary>
     public const string Cards = "cards";
 
@@ -184,9 +173,6 @@ public static class RummyOptions
     /// <summary>The key of the option for when the deck runs out (Classic Rummy).</summary>
     public const string Deck = "deck";
 
-    /// <summary>The key of the jokers on the table option (Tile Rummy).</summary>
-    public const string TableJokers = "tableJokers";
-
     /// <summary>The cards per player option's value for the number the style deals to that many players.</summary>
     public const string PerPlayers = "players";
 
@@ -213,16 +199,6 @@ public static class RummyOptions
         var timerHint = ByStyle(TileTimerHint, ClassicTimerHint);
         return
         [
-            .. tile
-                ? [new GameOption(
-                    Look,
-                    "Play with",
-                    [
-                        new GameOptionChoice(Tiles, "Tiles", "Big numbers and letters in four colors"),
-                        new GameOptionChoice(PlayingCards, "Playing cards", "Cards in each player's own card style"),
-                    ],
-                    Tiles)]
-                : Array.Empty<GameOption>(),
             new GameOption(
                 Cards,
                 "Cards per player",
@@ -270,14 +246,7 @@ public static class RummyOptions
                 ],
                 "Low"),
             .. tile
-                ? [new GameOption(
-                    TableJokers,
-                    "Jokers on the table",
-                    [
-                        new GameOptionChoice("Fixed", "Stay in their set", "Cards can be added to a set with a joker but not taken out; a joker leaves only for the card it stands for, from your hand"),
-                        new GameOptionChoice("Free", "Move freely", "Sets with a joker can be rearranged like any other"),
-                    ],
-                    "Fixed")]
+                ? Array.Empty<GameOption>()
                 : new[]
                 {
                     new GameOption(
@@ -319,13 +288,6 @@ public static class RummyOptions
     }
 
     /// <summary>
-    /// Whether the cards are shown as tiles: in Tile Rummy, the look option (tiles in a game saved without it); never in
-    /// Classic Rummy.
-    /// </summary>
-    public static bool ShowsTiles(RummyStyle style, IReadOnlyDictionary<string, string> options) =>
-        style == RummyStyle.Tile && options.GetValueOrDefault(Look, Tiles) == Tiles;
-
-    /// <summary>
     /// The rules of a style's game for the chosen options (as kept by the session, with every option present and valid):
     /// the style's rules, with each option chosen.
     /// </summary>
@@ -346,7 +308,6 @@ public static class RummyOptions
             AceHigh = options.GetValueOrDefault(Ace) == "High",
             OneMeldPerTurn = options.GetValueOrDefault(Melds) != "Any",
             ShuffleDiscards = options.GetValueOrDefault(Deck) == "Shuffle",
-            FixedJokers = options.GetValueOrDefault(TableJokers) != "Free",
         };
     }
 }

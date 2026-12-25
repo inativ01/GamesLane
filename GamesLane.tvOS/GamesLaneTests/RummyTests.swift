@@ -121,6 +121,7 @@ final class RummyTextsTests: XCTestCase {
         XCTAssertEqual(try game().piece, .card)
         XCTAssertEqual(try game(["tiles": false]).piece, .card)
         XCTAssertEqual(try game(["tiles": true]).piece, .tile)
+        XCTAssertEqual(try game().shown(tiles: true).piece, .tile)
         XCTAssertEqual(["A♥", "10♥", "J♥", "Q♥", "K♥"].map { RummyPiece.rank($0, numbers: true) }, ["1", "10", "11", "12", "13"])
         XCTAssertEqual(["A♥", "10♥", "J♥", "Q♥", "K♥"].map { RummyPiece.rank($0, numbers: false) }, ["A", "10", "J", "Q", "K"])
         XCTAssertTrue(try game(["tiles": true]).numbers)

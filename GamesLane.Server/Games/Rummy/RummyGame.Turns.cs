@@ -203,7 +203,6 @@ public partial class RummyGame
         return _table.Any(set => !RummyCards.TryArrange(set, Rules.Values, Rules.AceHigh, out _, out _))
             ? "Every set needs 3 or more cards: a run of one suit in a row, or a group of one rank in different suits"
         : Rules.HasDiscard && Rules.OneMeldPerTurn && NewSets() > 1 ? "You can lay down only one new set a turn"
-        : !Rules.HasDiscard && Rules.FixedJokers && BrokenJokerSet() ? "A set with a joker keeps its cards: add to it, or swap the joker for the card it stands for"
         : !_opened[player] && played.Count > 0 && DraftValue < Rules.Opening ? $"Your first play must add up to at least {Rules.Opening} points"
         : !_opened[player] && played.Count > 0 && Rules.OpeningRequiresRun
             && !_table.Any(set => set.All(played.Contains) && RummyCards.IsRun(set, Rules.AceHigh)) ? "Your first play must include a run"
@@ -215,32 +214,6 @@ public partial class RummyGame
     {
         var before = _turnTable.SelectMany(set => set).ToHashSet();
         return _table.Count(set => set.Count > 0 && !set.Any(before.Contains));
-    }
-
-    /// <summary>
-    /// Whether a set that held a joker when the turn started was changed other than by adding cards: its tiles must stay
-    /// together in one set, and a joker may leave it only replaced by as many cards from the player's hand.
-    /// </summary>
-    private bool BrokenJokerSet()
-    {
-        foreach (var start in _turnTable.Where(set => set.Any(c => c.IsJoker)))
-        {
-            var kept = start.Where(c => !c.IsJoker).ToList();
-            var now = _table.FirstOrDefault(set => kept.All(set.Contains));
-            if (now is null)
-            {
-                return true;
-            }
-
-            var left = start.Count(c => c.IsJoker && !now.Contains(c));
-            var added = now.Where(c => !start.Contains(c)).ToList();
-            if (left > 0 && (added.Count < left || added.Any(c => !_turnHand.Contains(c))))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>

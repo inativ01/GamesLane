@@ -2144,7 +2144,7 @@ public class GameSessionTests
         var hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
         Assert.Equal((0, 14, true, false, false), (hand.Seat, hand.Cards.Count, hand.CanDraw, hand.CanTakeDiscard, hand.CanDiscard));
         var state = Rummy(session);
-        Assert.Equal((true, RummyValues.Tile), (state.Tiles, state.Values));
+        Assert.Equal(RummyValues.Tile, state.Values);
         Assert.Equal((RummyStyle.Tile, 0, 78, 30, 120, (int?)100), (state.Style, state.Turn, state.Deck, state.Opening, state.TurnSeconds, state.Target));
         Assert.False(session.TryMoveCard(Bob, 1, "3♦#1", -1, out var error));
         Assert.Equal("It is not your turn", error);
@@ -2210,7 +2210,7 @@ public class GameSessionTests
         session.TryNewGame(Alice, 0, out _);
 
         var state = Rummy(session);
-        Assert.Equal((false, RummyValues.Classic), (state.Tiles, state.Values));
+        Assert.Equal(RummyValues.Classic, state.Values);
         Assert.Equal((RummyStyle.Classic, 0, "9♦#1", 1, false), (state.Style, state.Opening, state.Discard, state.DiscardCount, state.HasDrawn));
         var hand = Assert.IsType<RummyPrivateState>(session.GetPrivateState(Alice)).Hands.Single();
         Assert.Equal((10, true, true, false), (hand.Cards.Count, hand.CanDraw, hand.CanTakeDiscard, hand.CanDiscard));

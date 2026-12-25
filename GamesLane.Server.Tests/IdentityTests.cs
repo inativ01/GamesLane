@@ -201,12 +201,14 @@ public class IdentityTests
     }
 
     [Theory]
+    [InlineData("Default", true)]
     [InlineData("New", true)]
     [InlineData("Classic", true)]
+    [InlineData("Tiles", true)]
     [InlineData("classic", false)]
     [InlineData("", false)]
     [InlineData(null, false)]
-    public void Only_the_new_and_classic_card_styles_can_be_chosen(string? style, bool valid)
+    public void Only_a_games_default_cards_and_the_card_styles_can_be_preferred(string? style, bool valid)
     {
         Assert.Equal(valid, UserRules.IsCardStyle(style));
     }
@@ -222,15 +224,82 @@ public class IdentityTests
     }
 
     [Fact]
-    public void Settings_saved_without_a_card_style_get_the_new_cards()
+    public void Settings_saved_without_a_card_style_get_each_games_default_cards()
     {
         var settings = System.Text.Json.JsonSerializer.Deserialize<UserSettings>("""{"chat":true,"sound":false}""",
             new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
 
-        Assert.Equal(new UserSettings(true, false, UserSettings.NewCards), settings);
-        Assert.Equal(UserSettings.NewCards, new User { DisplayName = "Ada", Icon = UserRules.DefaultIcon }.CardStyle);
+        Assert.Equal(new UserSettings(true, false, UserSettings.DefaultCards), settings);
+        Assert.Equal(UserSettings.DefaultCards, new User { DisplayName = "Ada", Icon = UserRules.DefaultIcon }.CardStyle);
         Assert.Equal(UserSettings.FourColors, settings.CardColors);
         Assert.Equal(UserSettings.FourColors, new User { DisplayName = "Ada", Icon = UserRules.DefaultIcon }.CardColors);
+    }
+
+    [Fact]
+    public void A_game_shows_the_cards_chosen_in_it_then_the_preferred_ones_then_its_default_ones()
+    {
+        static UserSettings Prefers(string cards, params (string Game, string Cards)[] chosen) =>
+            new(true, true, cards, GameCards: chosen.ToDictionary(c => c.Game, c => c.Cards));
+
+        Assert.Equal(UserSettings.TileCards, CardPreferences.StyleFor(null, GameType.TileRummy));
+        Assert.Equal(UserSettings.NewCards, CardPreferences.StyleFor(null, GameType.ClassicRummy));
+        Assert.Equal(UserSettings.TileCards, CardPreferences.StyleFor(Prefers(UserSettings.DefaultCards), GameType.TileRummy));
+        Assert.Equal(UserSettings.ClassicCards, CardPreferences.StyleFor(Prefers(UserSettings.ClassicCards), GameType.TileRummy));
+        Assert.Equal(UserSettings.TileCards,
+            CardPreferences.StyleFor(Prefers(UserSettings.ClassicCards, ("Yaniv", UserSettings.TileCards)), GameType.Yaniv));
+        Assert.Equal(UserSettings.ClassicCards,
+            CardPreferences.StyleFor(Prefers(UserSettings.ClassicCards, ("Yaniv", UserSettings.TileCards)), GameType.Hearts));
+
+        // Games without tiles, without a choice of cards, and no game.
+        Assert.Equal(UserSettings.NewCards, CardPreferences.StyleFor(Prefers(UserSettings.TileCards), GameType.PokerHeist));
+        Assert.Equal(UserSettings.NewCards, CardPreferences.StyleFor(Prefers(UserSettings.TileCards), GameType.Canasta));
+        Assert.Equal(UserSettings.NewCards, CardPreferences.StyleFor(Prefers(UserSettings.TileCards), GameType.Spit));
+        Assert.Equal(UserSettings.NewCards, CardPreferences.StyleFor(Prefers(UserSettings.ClassicCards), GameType.FinalCard));
+        Assert.Equal(UserSettings.NewCards, CardPreferences.StyleFor(Prefers(UserSettings.ClassicCards), null));
+    }
+
+    [Fact]
+    public void Cards_chosen_in_single_games_are_checked_and_saved_as_text()
+    {
+        var chosen = new Dictionary<string, string> { ["Yaniv"] = UserSettings.TileCards, ["TileRummy"] = UserSettings.NewCards };
+        Assert.True(CardPreferences.AreValid(chosen));
+        Assert.Equal("TileRummy=New,Yaniv=Tiles", CardPreferences.Format(chosen));
+        Assert.Equivalent(chosen, CardPreferences.Parse("TileRummy=New,Yaniv=Tiles"), strict: true);
+        Assert.Null(CardPreferences.Format(new Dictionary<string, string>()));
+        Assert.Empty(CardPreferences.Parse(null));
+        Assert.Empty(CardPreferences.Parse("Canasta=Tiles,Chess=New,Yaniv"));
+
+        Assert.False(CardPreferences.AreValid(new Dictionary<string, string> { ["Canasta"] = UserSettings.TileCards }));
+        Assert.False(CardPreferences.AreValid(new Dictionary<string, string> { ["Yaniv"] = UserSettings.DefaultCards }));
+        Assert.False(CardPreferences.AreValid(new Dictionary<string, string> { ["FinalCard"] = UserSettings.NewCards }));
+        Assert.False(CardPreferences.AreValid(new Dictionary<string, string> { ["Chess"] = UserSettings.NewCards }));
+
+        // A change is merged into the saved choices: "" removes a game's choice, and the other games keep theirs.
+        Assert.True(CardPreferences.AreValid(new Dictionary<string, string> { ["Yaniv"] = "" }));
+        Assert.False(CardPreferences.AreValid(new Dictionary<string, string> { ["Chess"] = "" }));
+        Assert.Equal("Hearts=Classic,TileRummy=New,Yaniv=Tiles", CardPreferences.Format(
+            CardPreferences.Merge(chosen, new Dictionary<string, string> { ["Hearts"] = UserSettings.ClassicCards })));
+        Assert.Equal("TileRummy=Classic", CardPreferences.Format(
+            CardPreferences.Merge(chosen, new Dictionary<string, string> { ["Yaniv"] = "", ["TileRummy"] = UserSettings.ClassicCards })));
+
+        // Every choice at once fits in the column.
+        Assert.True(CardPreferences.Format(CardPreferences.Games.ToDictionary(g => g.Key.ToString(), g => g.Value.Styles.MaxBy(s => s.Length)!))!.Length <= 400);
+    }
+
+    [Fact]
+    public void A_settings_change_keeps_the_settings_left_out()
+    {
+        var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+        var saved = new UserSettings(false, true, UserSettings.ClassicCards, UserSettings.BlackRed,
+            new Dictionary<string, string> { ["Hearts"] = UserSettings.NewCards });
+        UserSettings After(string json) => saved.With(System.Text.Json.JsonSerializer.Deserialize<UserSettingsChange>(json, options)!);
+
+        Assert.Equivalent(saved, After("{}"), strict: true);
+        Assert.Equivalent(saved with { Sound = false }, After("""{"sound":false}"""), strict: true);
+        Assert.Equivalent(saved with { GameCards = new Dictionary<string, string> { ["Hearts"] = "New", ["Yaniv"] = "Tiles" } },
+            After("""{"gameCards":{"Yaniv":"Tiles"}}"""), strict: true);
+        Assert.Equivalent(new UserSettings(true, true, UserSettings.TileCards, UserSettings.FourColors, new Dictionary<string, string>()),
+            After("""{"chat":true,"cards":"Tiles","cardColors":"Four","gameCards":{"Hearts":""}}"""), strict: true);
     }
 
     [Fact]
@@ -523,8 +592,8 @@ public class IdentityTests
         Assert.Same(TvChange.None, links.Unlink(SavedId, "tv:1"));
 
         Assert.True(links.TryLink("tv:1", Viewer(SavedId), "ada-tab2", out _, out error), error);
-        Assert.Equal(["tv:1", "tv:2"], links.SetCards(SavedId, UserSettings.ClassicCards, UserSettings.BlackRed).TvIds.Order());
-        Assert.Equal(UserSettings.ClassicCards, links.Find("tv:2")!.Link!.Cards);
+        Assert.Equal(["tv:1", "tv:2"], links.SetCards(SavedId, new UserSettings(true, true, UserSettings.ClassicCards, UserSettings.BlackRed)).TvIds.Order());
+        Assert.Equal((UserSettings.NewCards, UserSettings.BlackRed), (links.Find("tv:2")!.Link!.Cards, links.Find("tv:2")!.Link!.CardColors));
         change = links.Unlink(SavedId);
         Assert.Equal(["tv:1", "tv:2"], change.TvIds.Order());
         Assert.Equivalent(new[] { new TvEnd("tv:1", "ada-tab2"), new TvEnd("tv:2", "ada") }, change.Ended);
@@ -652,17 +721,17 @@ public class IdentityTests
         var hub = new RecordingHub();
         var texts = new NotificationTexts(new Dictionary<string, IReadOnlyDictionary<string, string>>());
         var links = new TvLinks(time);
-        var tvs = new TvService(links, pairings, new OneSessionStore(new TicTacToeSession("ABC123")), hub, texts, time);
+        var tvs = new TvService(links, pairings, new OneSessionStore(new YanivSession("ABC123")), hub, texts, time);
         await tvs.ConnectAsync("tv:1", "Living Room", "tv1");
         var ada = new PlayerProfile("Ada", "🦊");
         TvViewer? Shown() => ((TvStatus)hub.Sent[^1].Args[0]!).Viewer;
 
-        Assert.Null(await tvs.WatchAsync(SavedId, ada, "en", "tv:1", null, "ada"));
+        Assert.Null(await tvs.WatchAsync(SavedId, ada, "en", "tv:1", "ABC123", "ada"));
         Assert.Equal((UserSettings.NewCards, UserSettings.FourColors), (Shown()!.Cards, Shown()!.CardColors));
 
-        Assert.Null(await tvs.WatchAsync(SavedId, ada, "en", "tv:1", null, "ada",
+        Assert.Null(await tvs.WatchAsync(SavedId, ada, "en", "tv:1", "ABC123", "ada",
             new UserSettings(true, true, UserSettings.ClassicCards, UserSettings.BlackRed)));
-        Assert.Equal(new TvViewer("Ada", "🦊", "en", null, null, UserSettings.ClassicCards, UserSettings.BlackRed), Shown());
+        Assert.Equal(new TvViewer("Ada", "🦊", "en", "ABC123", GameType.Yaniv, UserSettings.ClassicCards, UserSettings.BlackRed), Shown());
 
         // Changing the profile's cards changes them on the TV straight away; unknown values give the default cards.
         await tvs.SetCardsAsync(SavedId, new UserSettings(true, true, UserSettings.NewCards, UserSettings.BlackRed));
@@ -671,8 +740,13 @@ public class IdentityTests
         await tvs.SetCardsAsync(SavedId, new UserSettings(true, true, "Other", "Other"));
         Assert.Equal((UserSettings.NewCards, UserSettings.FourColors), (Shown()!.Cards, Shown()!.CardColors));
 
+        // The cards chosen in the game on the TV go before the preferred ones.
+        await tvs.SetCardsAsync(SavedId, new UserSettings(true, true, UserSettings.ClassicCards,
+            GameCards: new Dictionary<string, string> { ["Yaniv"] = UserSettings.TileCards }));
+        Assert.Equal(UserSettings.TileCards, Shown()!.Cards);
+
         // Without a linked TV, nothing is sent.
-        Assert.Same(TvChange.None, links.SetCards(OtherId, UserSettings.ClassicCards, UserSettings.BlackRed));
+        Assert.Same(TvChange.None, links.SetCards(OtherId, new UserSettings(true, true, UserSettings.ClassicCards, UserSettings.BlackRed)));
         await tvs.StopAsync(SavedId);
         var sent = hub.Sent.Count;
         await tvs.SetCardsAsync(SavedId, new UserSettings(true, true, UserSettings.ClassicCards, UserSettings.BlackRed));

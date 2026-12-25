@@ -56,7 +56,7 @@ function slotElement(cards) {
     if (!cards || cards.length === 1) {
         return cardElement(cards?.[0]);
     }
-    const slot = el("span", "card-slot", ...cards.map(cardElement));
+    const slot = el("span", "card-slot", ...cards.map((card) => cardElement(card)));
     slot.title = t("These cards replaced a joker: each hand uses one of them");
     return slot;
 }
@@ -601,7 +601,7 @@ function revealedHand(game, state, view, hand) {
     const item = el("li", hand.inOrder ? "revealed-hand right" : "revealed-hand wrong",
         chipElement(3, game.chips[3][hand.seat]),
         seatLabel(state, hand.seat, view),
-        el("span", "card-row", ...hand.cards.map(cardElement)),
+        el("span", "card-row", ...hand.cards.map((card) => cardElement(card))),
         name);
     if (!hand.inOrder) {
         item.title = t("Weaker than the hand before");
