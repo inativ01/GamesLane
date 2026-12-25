@@ -153,6 +153,22 @@ test("when players draw by hand, the hand has a draw pile beside its cards, and 
     assert.equal(automatic.children.length, 1);
 });
 
+test("the draw pile shows the back of a card in every phase, not greyed like the hand", () => {
+    const drawPile = loadFunction("drawPile", {
+        playerOf: (g, seat) => g.players.find((p) => p.seat === seat),
+        drawPileText: (n) => `Draw pile: ${n}`,
+        cardElement: (card) => ({ card, classList: { add(name) { this.names.push(name); }, names: [] } }),
+        el: (tag, className, ...children) => ({ tag, className, children, setAttribute() {}, addEventListener() {} }),
+        drawCard() {},
+    });
+
+    for (const phase of ["Ready", "Countdown", "Playing", "Over"]) {
+        const [face] = drawPile(game(phase, { drawByHand: true }), { seat: 0, cards: ["2♣"] }).children;
+        assert.equal(face.card, undefined, phase);
+        assert.deepEqual(face.classList.names, [], phase);
+    }
+});
+
 test("tapping the draw pile asks the server for a card, or only shows a note when the hand is full or the pile is empty", () => {
     const invoked = [];
     const notes = [];
