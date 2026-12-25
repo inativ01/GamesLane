@@ -746,11 +746,6 @@ label.switch input:checked::before {
     font-size: 1rem;
 }
 
-.game-cards-button {
-    display: block;
-    margin: 0.5rem auto 0;
-}
-
 /* Delete account, at the bottom of the profile dialog; admins also get their pages on the left. */
 .profile-footer {
     display: flex;
@@ -3918,6 +3913,7 @@ button.lobby-options::after {
 }
 
 .option-list {
+    min-width: 0;
     margin: 0;
     padding: 0;
     border: none;
@@ -3969,6 +3965,13 @@ button.lobby-options::after {
 
 .option-hint:empty {
     display: none;
+}
+
+/* The user's own cards, under the game's options in the options window. */
+.own-cards {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
 }
 
 /* A game option with several choices on at once (e.g. Poker Heist's cards): its question and how many are on; it opens

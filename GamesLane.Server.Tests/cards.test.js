@@ -216,3 +216,24 @@ test("the cards a player drew are starred, identical cards as many times as they
     assert.deepEqual(["B2", "R7", "R7", "G1"].map(isDrawn), [true, true, false, false]);
     assert.deepEqual(["R7"].map(drawnMarker(undefined)), [false]);
 });
+
+test("the lobby's options list ends with the user's own cards, also in a game without options", () => {
+    const el = (tag, className, ...children) => ({ tag, children });
+    const lines = (options, ...more) => loadFunction("optionsList", { el, t: (text) => text, optionLines: () => options })({}, ...more)[1]
+        ?.children.map((item) => item.children[0]);
+    assert.deepEqual([...lines(["Jokers: 2"], "Your cards: Tiles")], ["Jokers: 2", "Your cards: Tiles"]);
+    assert.deepEqual([...lines(["Jokers: 2"])], ["Jokers: 2"]);
+    assert.deepEqual([...lines([], "Your cards: Tiles")], ["Your cards: Tiles"]);
+    assert.equal(lines([]), undefined);
+});
+
+test("the user's cards say when they are the profile's preference or the game's default", () => {
+    const GAME_CARDS = { TileRummy: { standard: "Tiles", styles: ["New", "Classic", "Tiles"] }, Spit: { standard: "New", styles: ["New", "Classic"] } };
+    const gameCards = loadFunction("gameCards", { GAME_CARDS });
+    const text = loadFunction("gameCardsText", { GAME_CARDS, gameCards, cardStyleName: (style) => style,
+        t: (words, values) => words.replace("{cards}", values.cards) });
+    assert.equal(text("TileRummy", { cards: "Default", gameCards: {} }), "Tiles (game default)");
+    assert.equal(text("TileRummy", { cards: "New", gameCards: {} }), "New (profile preference)");
+    assert.equal(text("TileRummy", { cards: "New", gameCards: { TileRummy: "Tiles" } }), "Tiles");
+    assert.equal(text("Spit", { cards: "Tiles", gameCards: {} }), "New (game default)");
+});

@@ -177,6 +177,8 @@ TRANSLATIONS.pt = {
     "Use game default": "As de cada jogo",
     "Some games use tiles or their own cards": "Alguns jogos usam pedras ou suas próprias cartas",
     "Your cards": "Suas cartas",
+    "{cards} (profile preference)": "{cards} (preferência do perfil)",
+    "{cards} (game default)": "{cards} (padrão do jogo)",
     "Only you see this choice": "Só você vê esta escolha",
     "Use my profile preference": "Usar a preferência do meu perfil",
     "This game does not have tiles": "Este jogo não tem pedras",

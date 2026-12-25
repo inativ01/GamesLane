@@ -832,12 +832,12 @@ function fillChoice(item, question, name, choices, chosen) {
     item.replaceChildren(el("label", "option-question", el("span", "option-label", question), select), hint);
 }
 
-// Fills an element with a choice of preferred cards (see fillChoice; each choice also has its `style`), with 10, J, Q, K and
+// Fills an element with a `question` about cards (see fillChoice; each choice also has its `style`), with 10, J, Q, K and
 // A in the chosen style and `colors()` under it. `rank` gives what a tile shows for a card, by default its letter. After the
 // choice or the colors change in code, showChoice() draws them again.
 const PREVIEW_CARDS = ["10♠", "J♥", "Q♣", "K♦", "A♠"];
-function fillCardChoice(item, choices, chosen, colors, rank = letterRank) {
-    fillChoice(item, t("Preferred cards"), "cards", choices, chosen);
+function fillCardChoice(item, question, choices, chosen, colors, rank = letterRank) {
+    fillChoice(item, question, "cards", choices, chosen);
     const select = item.querySelector("select");
     const preview = el("span", "card-style-preview");
     preview.setAttribute("aria-hidden", "true");
@@ -852,10 +852,35 @@ function fillCardChoice(item, choices, chosen, colors, rank = letterRank) {
     item.append(preview);
 }
 
-// The user's own choice of cards in this page's game, which nobody else sees: their profile's, or one of the game's styles.
-// It is saved as soon as it changes, and put back if it could not be.
-function openGameCardsDialog() {
+// Whether the user chooses their own cards in this page's game: in the options dialog in the lobby, and from the game menu
+// during a game. A TV and games without a choice have none.
+const choosesCards = () => !tvDisplay && Boolean(GAME_CARDS[PAGE_GAME]);
+
+// The name of the user's cards in a game, and where they come from unless they chose them for that game: their profile, or,
+// without a preference there that the game has, the game's default.
+function gameCardsText(type = PAGE_GAME, settings = userSettings()) {
+    const { styles } = GAME_CARDS[type];
+    const cards = cardStyleName(gameCards(type, settings));
+    if (styles.includes(settings.gameCards?.[type])) return cards;
+    return t(styles.includes(settings.cards) ? "{cards} (profile preference)" : "{cards} (game default)", { cards });
+}
+
+// Fills an element with the user's own choice of cards in this page's game, which nobody else sees: their profile's (""), or
+// one of the game's styles (see fillCardChoice).
+function fillGameCards(item, question) {
     const { standard, styles } = GAME_CARDS[PAGE_GAME];
+    const settings = userSettings();
+    const profile = { ...settings, gameCards: {} };
+    const missing = settings.cards !== "Default" && !styles.includes(settings.cards);
+    fillCardChoice(item, question, [
+        { value: "", text: t("Use my profile preference"), style: gameCards(PAGE_GAME, profile),
+            note: missing ? t("This game does not have tiles") : gameCardsText(PAGE_GAME, profile) },
+        ...styles.map((style) => ({ value: style, text: cardStyleName(style), style, note: style === standard ? t("This game's default") : "" })),
+    ], settings.gameCards?.[PAGE_GAME] ?? "", () => (PAGE_GAME === "Canasta" ? "BlackRed" : settings.cardColors), tileRank);
+}
+
+// The user's own cards during a game. The choice is saved as soon as it changes, and put back if it could not be.
+function openGameCardsDialog() {
     const dialog = createDialog(`
         <form method="dialog">
             <h2 tabindex="-1" autofocus>${t("Your cards")}</h2>
@@ -865,15 +890,8 @@ function openGameCardsDialog() {
             <div class="actions"><button type="submit">${t("Close")}</button></div>
         </form>`);
     const error = dialog.querySelector(".error");
-    const settings = userSettings();
-    const preferred = gameCards(PAGE_GAME, { ...settings, gameCards: {} });
-    const missing = settings.cards !== "Default" && !styles.includes(settings.cards);
     const item = dialog.querySelector(".option");
-    fillCardChoice(item, [
-        { value: "", text: t("Use my profile preference"), style: preferred,
-            note: missing ? t("This game does not have tiles") : cardStyleName(preferred) },
-        ...styles.map((style) => ({ value: style, text: cardStyleName(style), style, note: style === standard ? t("This game's default") : "" })),
-    ], settings.gameCards?.[PAGE_GAME] ?? "", () => (PAGE_GAME === "Canasta" ? "BlackRed" : settings.cardColors), tileRank);
+    fillGameCards(item, t("Preferred cards"));
     const select = item.querySelector("select");
     select.addEventListener("change", async () => {
         error.textContent = "";
@@ -888,18 +906,6 @@ function openGameCardsDialog() {
     });
     dialog.addEventListener("close", () => dialog.remove());
     dialog.showModal();
-}
-
-// A button with the user's own cards in this page's game, which opens their choice. A TV and games without one have none.
-function gameCardsButton() {
-    if (tvDisplay || !GAME_CARDS[PAGE_GAME]) return null;
-    const button = el("button", "secondary small game-cards-button");
-    button.type = "button";
-    const show = () => { button.textContent = `${t("Your cards")}: ${cardStyleName(gameCards())}`; };
-    show();
-    addEventListener(SETTINGS_EVENT, show);
-    button.addEventListener("click", openGameCardsDialog);
-    return button;
 }
 
 // How the user logged in, shown under their name in the profile.
@@ -1038,7 +1044,7 @@ function openProfileDialog({ signUp = false } = {}) {
         { value: "BlackRed", text: t("Black / Red") },
     ], settings.cardColors);
     const preferredCards = form.querySelector("[data-preferred-cards]");
-    fillCardChoice(preferredCards, [
+    fillCardChoice(preferredCards, t("Preferred cards"), [
         { value: "Default", text: t("Use game default"), note: t("Some games use tiles or their own cards"), style: "New" },
         ...["New", "Classic", "Tiles"].map((style) => ({ value: style, text: cardStyleName(style), style })),
     ], settings.cards, () => form.elements.cardColors.value);
@@ -2860,13 +2866,14 @@ function optionLines(state) {
 let optionText = (text, option, values) => translateServerText(text);
 
 // The chosen options as "Game options:" and a bulleted list, one option per line, aligned to the start (shown on the
-// session lobby's options button, and during a game in #game-options, see startSessionPage). Nothing for a game
-// without options.
-function optionsList(state) {
-    if (state.optionList.length === 0) {
+// session lobby's options button, and during a game in #game-options, see startSessionPage), then `more` lines. Nothing
+// without any line.
+function optionsList(state, ...more) {
+    const lines = [...optionLines(state), ...more];
+    if (lines.length === 0) {
         return [];
     }
-    return [el("strong", "options-title", t("Game options:")), el("ul", "options-lines", ...optionLines(state).map((line) => el("li", null, line)))];
+    return [el("strong", "options-title", t("Game options:")), el("ul", "options-lines", ...lines.map((line) => el("li", null, line)))];
 }
 
 /**
@@ -2913,9 +2920,6 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         location.replace("/");
         return view;
     }
-
-    // The user's own cards, under the game's options in the lobby and during a game.
-    for (const options of [$("lobby-options"), $("game-options")]) options?.after(gameCardsButton() ?? "");
 
     // Cards are drawn in the user's card style, known only once the user is.
     addEventListener(SETTINGS_EVENT, () => view.refresh());
@@ -3133,7 +3137,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         if (!offer.open) offer.showModal();
     }
 
-    // The session bar's menu (☰): how many players are seated and how many watch, for players, Leave my seat and (during
+    // The session bar's menu (☰): how many players are seated and how many watch, during a game, Your cards, for players, Leave my seat and (during
     // a game) End game for everyone, for saved users in a private game, Save game (or Remove from saved games), and Send
     // feedback when the server can post comments.
     const menuButton = el("button", "session-menu-button", "☰");
@@ -3152,6 +3156,11 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     const observerCount = el("span");
     const standUp = menuAction(t("Leave my seat (watch)"), "secondary");
     const endGame = menuAction(t("End game for everyone"), "danger");
+    const yourCards = menuAction(t("Your cards"), "secondary");
+    yourCards.addEventListener("click", () => {
+        showMenu(false);
+        openGameCardsDialog();
+    });
     const feedback = menuAction(t("Send feedback"), "secondary");
     accountReady.then(() => { feedback.hidden = !account.feedback; });
     // Whether this game is in the user's Saved games, or null until known (and for guests).
@@ -3177,7 +3186,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     });
     const menu = el("div", "session-menu",
         el("div", "session-menu-row", playerCount, observerCount),
-        el("div", "session-menu-actions", standUp, endGame, saveGame, feedback));
+        el("div", "session-menu-actions", yourCards, standUp, endGame, saveGame, feedback));
     menu.hidden = true;
     menu.setAttribute("role", "menu");
     const showMenu = (open) => {
@@ -3340,6 +3349,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     // Anyone in the session chooses the options for the next game; in a public game, only its creator (others only see
     // them). The server saves a saved user's changes in a game they created, and games they create start with them. In
     // someone else's game, or applied without a change, the options replace the user's saved ones only if they agree.
+    // Under them, everyone chooses their own cards, which are not an option of the game (see fillGameCards).
     function openOptionsDialog() {
         const state = lastState;
         const canChange = !state.isPublic || isHost(state);
@@ -3349,6 +3359,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                 <h2 tabindex="-1" autofocus>${t("Game options")}</h2>
                 <fieldset class="option-list"></fieldset>
                 <p class="hint" data-note role="status"></p>
+                <div class="own-cards" hidden><div class="option"></div><p class="hint">${t("Only you see this choice")}</p></div>
                 <p class="error" role="alert"></p>
                 <div class="actions"><button type="submit">${t("Apply")}</button><button type="button" class="secondary" data-close>${t("Cancel")}</button></div>
             </form>`);
@@ -3356,7 +3367,12 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         const note = form.querySelector("[data-note]");
         const error = form.querySelector(".error");
         form.querySelector(".option-list").disabled = !canChange;
-        form.querySelector('[type="submit"]').hidden = !canChange;
+        form.querySelector('[type="submit"]').hidden = !canChange && !choosesCards();
+        const ownCards = form.querySelector(".own-cards");
+        ownCards.hidden = !choosesCards();
+        if (choosesCards()) fillGameCards(ownCards.querySelector(".option"), t("Your cards"));
+        const chosenCards = () => ownCards.querySelector("select")?.value;
+        const openedCards = chosenCards();
         if (!canChange) {
             note.textContent = t("The game's creator chooses the options");
         }
@@ -3494,7 +3510,13 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
                         return;
                     }
                 }
-                error.textContent = (hasSaved && (!changed || !isHost(state)) && await offerToSave(values)) || "";
+                const cardsChanged = chosenCards() !== openedCards;
+                if (cardsChanged && !(await saveSettings({ gameCards: { [PAGE_GAME]: chosenCards() } }))) {
+                    error.textContent = t("Something went wrong");
+                    return;
+                }
+                const offers = hasSaved && canChange && (changed ? !isHost(state) : !cardsChanged);
+                error.textContent = (offers && await offerToSave(values)) || "";
                 if (!error.textContent) dialog.close();
             });
         });
@@ -3553,6 +3575,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         updateSessionInfo(state);
         standUp.textContent = state.isPublic ? t("Exit to main lobby") : t("Leave my seat (watch)");
         standUp.hidden = !view.isPlayer;
+        yourCards.hidden = inLobby || !choosesCards();
         endGame.hidden = inLobby || !view.isPlayer || state.phase === "Over";
         updateSaveGame();
 
@@ -3565,8 +3588,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             const next = state.isPublic ? -1 : nextSeat(state);
             const shown = (info, seat) => info || seat === next || (namedSeats(state) && seat < state.maxSeats);
             $("seats").replaceChildren(...state.seats.flatMap((info, seat) => (shown(info, seat) ? [seatItem(state, seat)] : [])));
-            $("lobby-options").hidden = state.optionList.length === 0;
-            $("options-summary").replaceChildren(...optionsList(state));
+            $("options-summary").replaceChildren(...optionsList(state, ...(choosesCards() ? [`${t("Your cards")}: ${gameCardsText()}`] : [])));
+            $("lobby-options").hidden = $("options-summary").childElementCount === 0;
             $("start-game").hidden = !(view.isPlayer && taken >= state.minSeats && (!state.isPublic || isHost(state)));
             $("start-game").textContent = t(state.gameNumber > 0 ? "New game" : "Start");
             seen.clear();

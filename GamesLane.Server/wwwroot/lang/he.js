@@ -177,6 +177,8 @@ TRANSLATIONS.he = {
     "Use game default": "ברירת המחדל של המשחק",
     "Some games use tiles or their own cards": "בחלק מהמשחקים יש אבנים או קלפים מיוחדים",
     "Your cards": "הקלפים שלכם",
+    "{cards} (profile preference)": "{cards} (העדפת הפרופיל)",
+    "{cards} (game default)": "{cards} (ברירת המחדל של המשחק)",
     "Only you see this choice": "הבחירה מוצגת רק לכם",
     "Use my profile preference": "לפי ההעדפה בפרופיל שלי",
     "This game does not have tiles": "אין אבנים במשחק הזה",

@@ -40,7 +40,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   - **Chat in games:** turn it off to hide the chat.
   - **Sounds:** turn it off to silence GamesLane. Browsers play sounds only once you have tapped the page. On an iPhone, GamesLane's sounds play alongside your music or podcast without stopping it, and the silent switch mutes them.
   - <a id="card-style"></a>**Preferred cards:** **Use game default** (each game's own: tiles in Tile Rummy, GamesLane cards in the others), **GamesLane**, **Byron Knoll Classic** or **Tiles** (a big number or letter over the suit). They apply to every card game that has them: Poker Heist, Canasta and Spit have no tiles, and Final Card always has its own cards.
-  - **Your cards**, under the game's options in the lobby and during a game (tap **Show table** if the table is hidden), chooses the cards for that game only. It is remembered, and the other players do not see it.
+  - **Your cards**, at the bottom of the game's options in the lobby and in the ☰ menu during a game, chooses the cards for that game only. The options also say when your cards come from your profile or are the game's default. The choice is remembered, and the other players do not see it.
   - **Card colors:** **4 colors** or **Black / Red**. Canasta always uses black and red; Final Card always uses four colors.
 - **TVs** (with an account): tap **TVs** to unfold it. Its title shows the TV your games are on, or how many TVs are paired. Pair a TV showing its GamesLane pairing code, and watch your games on it; see [Watching on a TV](#watching-on-a-tv).
 - **Log out** is next to your account type, under your name; **Delete account** is at the bottom. Logging in or out during a game keeps your seats.
@@ -93,7 +93,7 @@ Play with other people on GamesLane.
 - **The status bar** says what is happening. It turns gold when it is your turn or a button is waiting for you, with a chime, and the phone vibrates where it can.
 - **Notifications (iPhone and Android apps):** the first time you sit in a game, the app asks to send notifications. Allow them, and when your turn comes while the game is not on your screen (the phone is locked, another app is open, the app is closed or on another page), a notification says "Your turn" with the game's name. Tap it to go back to the game. To stop them, turn off notifications for GamesLane in the phone's Settings.
 - **Screen stays on (iPhone and Android apps):** while a game is being played, and for 5 minutes after it ends, the screen does not dim or lock, so a phone or tablet showing the table stays on. Elsewhere it dims as usual.
-- **The ☰ menu:** how many play and watch, **Leave my seat (watch)**, **End game for everyone**, **Save game** or **Remove from saved games** (private games, with an account; see [Saved games](#saved-games)), and **Send feedback**.
+- **The ☰ menu:** how many play and watch, [**Your cards**](#card-style) (during a card game), **Leave my seat (watch)**, **End game for everyone**, **Save game** or **Remove from saved games** (private games, with an account; see [Saved games](#saved-games)), and **Send feedback**.
 - <a id="chat"></a>**Chat:** 💬 opens the chat, for everyone in the game. Public games have no chat. New messages show on 💬 and in a short pop-up. In the chat, untick **Chat** to hide it, or **Sound** to turn off all sounds.
 - **Watching:** anyone without a seat watches. Watchers never see the players' hidden cards.
 - **The table:** in most card and tile games, **Hide table** hides the players' table (for example when a shared screen shows it), and **Show table** shows it again.
@@ -109,7 +109,7 @@ Play with other people on GamesLane.
 
 ## Game options
 
-- In the lobby, the **Game options:** button shows the chosen options. Tap it to change them: anyone in a private game, only the creator in a public game.
+- In the lobby, the **Game options:** button shows the chosen options. Tap it to change them: anyone in a private game, only the creator in a public game. In card games, everyone also chooses [**Your cards**](#card-style) there, for themselves only.
 - Each option is a question with its chosen answer: tap the answer to choose another. Under it, a short line explains the answer. An option shows only when it matters for the answers chosen (e.g. Spades' card exchange only with Blind Nil). Options where several choices can be on at once, such as Poker Heist's cards, show how many are on: tap them to open the list.
 - The options apply to the next game. During a game, they are listed at the bottom of the screen.
 - **Game end** (Tic-tac-toe, Wolf and Sheep, Nine Men's Morris and Speed): **One game**, a match to **3**, **5** or **10** wins, or (Tic-tac-toe only) **Endless**; Speed also offers a match to **15**, **25** or **50** points. In a match, **Next round** starts the next game, and the score shows each player's wins (in Speed, wins or points).

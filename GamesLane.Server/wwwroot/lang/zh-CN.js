@@ -176,6 +176,8 @@ TRANSLATIONS["zh-CN"] = {
     "Use game default": "使用各游戏的默认纸牌",
     "Some games use tiles or their own cards": "有些游戏使用数字牌或自己的纸牌",
     "Your cards": "您的纸牌",
+    "{cards} (profile preference)": "{cards}（个人资料首选）",
+    "{cards} (game default)": "{cards}（游戏默认）",
     "Only you see this choice": "此选择只有您能看到",
     "Use my profile preference": "使用我的个人资料偏好",
     "This game does not have tiles": "此游戏没有数字牌",
