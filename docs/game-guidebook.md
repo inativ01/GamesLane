@@ -120,6 +120,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 - **TURN-5** [All] In a private game, a watcher is offered the seats of disconnected players (`SeatingDuringGameError` refuses seats a newcomer cannot take, e.g. in Rich Man, Poor Man).
 - **TURN-6** [All] A public game ends into the lobby when a player gives up their seat, unless the game goes on without them (`ContinuesWithAbsentPlayers`: Rich Man, Poor Man and Yaniv).
 - **TURN-7** [All] Sessions are saved after every change and come back after a restart; a game's fields are saved automatically (see the developer guide's "Saved sessions"). Changing them ends the saved games of that type.
+- **TURN-8** [All] A button that gives up the chance to play (drawing instead, passing, ending the turn without a play) never stands out while the user can still play, or when the game cannot tell: it is `secondary`, and stands out only when nothing else can be done. When it always ends the turn, its name says so ("End turn & draw"). See [D-21](#d-21).
 
 ## Animations and sounds
 
@@ -263,6 +264,8 @@ The rest:
 <a id="d-19"></a>**D-19. Canasta's partnerships have no named seats** (LOBBY-5). With 4 players, partners sit across (seats 1 and 3 against 2 and 4), but the seats are not named, so players cannot choose their partner in the lobby, unlike Spades and Dominoes with teams (North and South against East and West). **Fix:** `CompassSeats` for Canasta with 4 players.
 
 <a id="d-20"></a>**D-20. Rummy's game end is one option** (OPT-8). Its "Game end" offers One round, 50, 100 or 200 points, where Final Card and Yaniv ask "Game end" (One round or Score target) and then "Score target". **Decide:** split it as the others do, or keep one question where the targets are few.
+
+<a id="d-21"></a>**D-21. Final Card's Close Star always stands out** (TURN-8). During a Star, **Close Star** is gold also while the user has more cards of the color to play. **Decide:** make it `secondary` while they do, or accept that closing the Star is part of playing it.
 
 ### Recommendation
 

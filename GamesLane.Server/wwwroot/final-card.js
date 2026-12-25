@@ -193,6 +193,11 @@ function canDraw(game, seat) {
         || (game.turn === seat && !game.hasDrawn && !game.waitingForPenalty && !game.starColor));
 }
 
+// Whether Draw stands out: when the hand can draw and has no card to play instead (none can be while penalty cards wait).
+function drawStandsOut(game, hand) {
+    return canDraw(game, hand.seat) && hand.playable.length === 0;
+}
+
 // Beside the piles, the other players (not the user's own seats): each one's icon and name, 🛡 while protected and the
 // cards they hold (their place once finished in a pyramid), the player to play outlined. Up to 5 go on the right; with
 // more, they are split evenly between the right and the left.
@@ -349,8 +354,8 @@ let currentGame = null;
 
 // One of the user's hands, in a box that glows on its turn, with penalty cards to draw, or with a +3 Breaker to answer a
 // +3 out of turn: its cards (those that can be played are buttons), the colors to choose for a Change Color, and under
-// them Draw (always shown, enabled when it can draw, with the number of cards to draw), Keep the card and Close Star on
-// the left, and Final Card! on the right (always shown during a hand).
+// them Draw (always shown, enabled when it can draw, with the number of cards to draw; see drawStandsOut), Keep the card
+// and Close Star on the left, and Final Card! on the right (always shown during a hand).
 function handPanel(game, state, view, hand) {
     const me = playerOf(game, hand.seat);
     const myTurn = game.phase === "Playing" && game.turn === hand.seat && !game.waitingForPenalty;
@@ -430,9 +435,8 @@ function handPanel(game, state, view, hand) {
         panel.append(el("p", "hint", t("You finished in place {n}!", { n: me.finished })));
     }
     const toDraw = me.penaltyCards > 0 ? me.penaltyCards : !myTurn ? 1 : game.threeBy !== null ? 3 : game.pendingDraw;
-    const drawable = canDraw(game, hand.seat);
-    const draw = button(drawText(toDraw), () => send("DrawCard", hand.seat), drawable ? "" : "secondary");
-    draw.disabled = !drawable;
+    const draw = button(drawText(toDraw), () => send("DrawCard", hand.seat), drawStandsOut(game, hand) ? "" : "secondary");
+    draw.disabled = !canDraw(game, hand.seat);
     if (drawn) {
         button(t("Keep the card"), () => send("PassAfterDraw", hand.seat), "secondary");
     }
