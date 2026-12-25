@@ -10,12 +10,12 @@ const wwwroot = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
 const common = fs.readFileSync(path.join(wwwroot, "common.js"), "utf8").replace(/\r\n/g, "\n");
 const read = (name) => fs.readFileSync(path.join(wwwroot, name), "utf8");
 
-test("every game page has the house with Main screen in its top bar instead of the GamesLane name", () => {
+test("every game page has the house with Main Lobby in its top bar instead of the GamesLane name", () => {
     const gamePages = fs.readdirSync(wwwroot).filter((name) => name.endsWith(".html") && read(name).includes('id="game-screen"'));
     assert.ok(gamePages.length >= 17, "every game page is checked");
     for (const name of gamePages) {
         const html = read(name);
-        assert.match(html, /<a href="\/" class="home-link" data-leave title="Main screen" data-i18n-attr="title"><span aria-hidden="true">🏠<\/span><span class="home-link-text" data-i18n>Main screen<\/span><\/a>/, name);
+        assert.match(html, /<a href="\/" class="home-link" data-leave title="Main Lobby" data-i18n-attr="title"><span aria-hidden="true">🏠<\/span><span class="home-link-text" data-i18n>Main Lobby<\/span><\/a>/, name);
         assert.doesNotMatch(html, /class="brand"/, name);
     }
     assert.match(read("index.html"), /class="brand"/);

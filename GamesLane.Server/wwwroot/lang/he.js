@@ -7,7 +7,7 @@ var TRANSLATIONS = window.TRANSLATIONS ?? {};
 TRANSLATIONS.he = {
     // Shared: header, connection, account and dialogs
     "Language": "שפה",
-    "Main screen": "מסך ראשי",
+    "Main Lobby": "לובי ראשי",
     "Help": "עזרה",
     "Close the help": "סגירת העזרה",
     "New here? Tap ? for help": "חדשים כאן? הקישו על ? לעזרה",

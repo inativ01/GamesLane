@@ -7,7 +7,7 @@ var TRANSLATIONS = window.TRANSLATIONS ?? {};
 TRANSLATIONS["zh-CN"] = {
     // Shared: header, connection, account and dialogs
     "Language": "语言",
-    "Main screen": "主界面",
+    "Main Lobby": "主大厅",
     "Help": "帮助",
     "Close the help": "关闭帮助",
     "New here? Tap ? for help": "第一次来？请点击 ? 查看帮助",

@@ -7,7 +7,7 @@ var TRANSLATIONS = window.TRANSLATIONS ?? {};
 TRANSLATIONS.es = {
     // Shared: header, connection, account and dialogs
     "Language": "Idioma",
-    "Main screen": "Pantalla principal",
+    "Main Lobby": "Lobby principal",
     "Help": "Ayuda",
     "Close the help": "Cerrar la ayuda",
     "New here? Tap ? for help": "¿Eres nuevo? Toca ? para ver la ayuda",

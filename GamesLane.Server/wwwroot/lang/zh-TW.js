@@ -7,7 +7,7 @@ var TRANSLATIONS = window.TRANSLATIONS ?? {};
 TRANSLATIONS["zh-TW"] = {
     // Shared: header, connection, account and dialogs
     "Language": "語言",
-    "Main screen": "主畫面",
+    "Main Lobby": "主大廳",
     "Help": "說明",
     "Close the help": "關閉說明",
     "New here? Tap ? for help": "第一次來嗎？請點選 ? 查看說明",

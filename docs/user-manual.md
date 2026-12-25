@@ -22,9 +22,9 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 3. Send the others the invite link, or tell them the game code.
 4. Once enough players are seated, any player taps **Start**.
 
-To play with people you don't know, use the [Public games](#public-games) tab instead. The main screen opens on the tab you used last.
+To play with people you don't know, use the [Public games](#public-games) tab instead. The main lobby opens on the tab you used last.
 
-The top bar of every page has the way back to the main screen (🏠 **Main screen** in a game, the GamesLane name elsewhere), **?** for help, the language flag, and your icon and name, which open your profile.
+The top bar of every page has a link to the main lobby (🏠 **Main Lobby** in a game, the GamesLane name elsewhere), **?** for help, the language flag, and your icon and name, which open your profile.
 
 GamesLane follows your device's light or dark mode setting. In dark mode, the game tables, boards, cards and scorecards keep their usual colors.
 
@@ -51,7 +51,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 - **Create:** on the **Private games** tab, tap **Create a game** and choose a game. You are seated at once.
 - **The list of games:** with an account, tap a game's ♡ to like it (♥), and tap again to unlike it. The games you like come first, then the others; in each, the games you play most often and most recently come first.
 - **Invite:** the game code is the button in the bar under the top bar (🔑). Tap it to open **Invite friends**: a QR code the others can scan to join, the game code, and **Share…** for the invite link (**Copy link** where the device cannot share). On a phone with the GamesLane app (iPhone or Android), the link opens in the app.
-- **Join:** open the link, or enter the code on the main screen and tap **Join**. You are seated at once if a seat is free; otherwise you watch.
+- **Join:** open the link, or enter the code in the main lobby and tap **Join**. You are seated at once if a seat is free; otherwise you watch.
 - **Seats:** tap **Sit here** to take a seat, and tap your seat to leave it and watch. You can take more than one seat, to play for several players on one device.
 - **Start:** once enough players are seated, any player taps **Start**.
 
@@ -69,11 +69,11 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   | Classic Rummy | 2–6 |
   | Canasta | 2, or 4 in partnerships |
 
-- **Coming back:** a game that has started is saved, and you can come back to it up to 6 hours after everyone has left. The main screen offers your games in progress, with **Return** and **Leave**.
-- <a id="saved-games"></a>**Saved games** (with an account): to keep a private game longer, tap **Save game** in its ☰ menu, in the lobby, during a game or after it, whether you have a seat or watch. It then appears on the main screen, under **Saved games**, with its game, code, state (**In the lobby**, **Game in progress**, **Game over**, or **Waiting for you** when it is in progress and you still have a seat in it), players, **Open game** and **Remove**. A saved game in progress that waits for you appears only there, not among the games in progress.
+- **Coming back:** a game that has started is saved, and you can come back to it up to 6 hours after everyone has left. The main lobby offers your games in progress, with **Return** and **Leave**.
+- <a id="saved-games"></a>**Saved games** (with an account): to keep a private game longer, tap **Save game** in its ☰ menu, in the lobby, during a game or after it, whether you have a seat or watch. It then appears in the main lobby, under **Saved games**, with its game, code, state (**In the lobby**, **Game in progress**, **Game over**, or **Waiting for you** when it is in progress and you still have a seat in it), players, **Open game** and **Remove**. A saved game in progress that waits for you appears only there, not among the games in progress.
   - You can keep 2 saved games; the panel shows how many you use (for example "1 of 2"). Saving a third says "You reached your saved games limit. Please delete one of your existing saved games to save a new one"
   - A saved game is kept until 90 days pass without play in it. In its last 30 days, the panel says in how many days it will be deleted.
-  - Saving keeps the game, not your seat: going back to the main screen still gives up your seats, as usual. Open the game to sit again or watch.
+  - Saving keeps the game, not your seat: going back to the main lobby still gives up your seats, as usual. Open the game to sit again or watch.
   - **Remove** (or **Remove from saved games** in the game's ☰ menu) takes it off your list. Once nobody keeps it saved, it is deleted as usual, 6 hours after its last activity.
   - Public games cannot be saved. After an update of GamesLane, a saved game may no longer open; it then says so, and can only be removed.
 ## Public games
@@ -99,7 +99,7 @@ Play with other people on GamesLane.
 - **The table:** in most card and tile games, **Hide table** hides the players' table (for example when a shared screen shows it), and **Show table** shows it again.
 - **Celebrations:** a short banner marks each round won (and other highlights, such as an Assaf in Yaniv or the vault opening in Poker Heist), with a short fanfare for the winners. In a game of two players or two teams, the losing side hears a sad oh-oh. Watchers and TVs see the banners without sounds; in Poker Heist, everyone hears whether the crew succeeded.
 - **After a game:** the results screen shows every player's place, with confetti and a victory tune for the winner, a medal and a short fanfare for second and third place, a sad falling tune for the loser in a game of two players or two teams, and the final scores. Then **Play again**, or **Back to the lobby** (in Rich Man, Poor Man, **Next round** starts the next game). **See the board** shows the game as it ended, with the same buttons in a bar at the bottom of the screen; **Results** there shows the results again. Guests also see what a free account gives, with **Create a free account**.
-- **Leaving:** 🏠 **Main screen** in the top bar takes you back to the main screen and gives up your seats. During a game, you may be asked to confirm or save before leaving. From the lobby or after a game, you leave directly; to save it, use the menu first.
+- **Leaving:** tap 🏠 **Main Lobby** in the top bar. This gives up your seats. During a game, you may be asked to confirm or save before leaving. From the game's lobby or after a game, you leave directly; to keep the game, save it from the ☰ menu first.
 
 ### If you lose the connection
 
@@ -252,7 +252,7 @@ The two games share one screen.
 
 ## Installing the app
 
-GamesLane can be added to your home screen, and then opens like an app. The main screen offers **Install app**; the browser's menu works too:
+GamesLane can be added to your home screen, and then opens like an app. The main lobby offers **Install app**; the browser's menu works too:
 
 - **Android (Chrome):** the ⋮ menu, then **Install app** (or **Add to Home screen**).
 - **iPhone and iPad (Safari):** the Share button, then **Add to Home Screen**, then **Add**.
@@ -266,7 +266,7 @@ With the GamesLane app on a TV, the TV shows the games you open, as someone watc
 
 - **Google TV and Android TV** (the GamesLane app from Google Play; coming soon), and any TV or computer with a browser at `gameslane.onrender.com/tv.html`: every game, as it shows on the website to someone watching. LG and Samsung TVs are planned.
 - **Apple TV** (not in the App Store yet): every game's lobby (the players), and every game during the game, as it shows on the website to someone watching: the board, the dice or the table with the cards or tiles that everyone can see, the players and their scores, what just happened, and each round's results, with the game's sounds, banners and countdown.
-- **Run as a TV** (tablets and computers): on the main screen, under the private and public games, tap **Run as a TV** to turn the screen you are on into a TV, in the browser or the GamesLane app. The TV is named from its device type and, when available, model; otherwise, its platform. It is shown on screens wider than 600 pixels, so a phone held sideways counts too, and it is not remembered: tap it again the next time. There is no way back in the TV screen except the browser's Back button, or closing and reopening the app.
+- **Run as a TV** (tablets and computers): in the main lobby, under the private and public games, tap **Run as a TV** to turn the screen you are on into a TV, in the browser or the GamesLane app. The TV is named from its device type and, when available, model; otherwise, its platform. It is shown on screens wider than 600 pixels, so a phone held sideways counts too, and it is not remembered: tap it again the next time. There is no way back in the TV screen except the browser's Back button, or closing and reopening the app.
 
 - **Pairing** (with an account): open GamesLane on the TV. It shows the GamesLane name above a QR code and a code (a new one every 10 minutes, and after each use), with the names of the accounts already paired with it. Scan the QR code with your phone (it opens the GamesLane app if the phone has it, otherwise the website), or open your profile, unfold **TVs**, tap **+ Pair a TV** (once you have a TV paired), enter the code, then tap **Pair TV**. As a guest, you are first asked to log in or create an account. You can pair several TVs, and a TV can be paired with several accounts.
 - **Watch on TV:** in your profile, under **TVs**, turn on **Watch on TV** for a TV that is open (**Ready**). From then on, the games you open in this tab show on the TV too, in your language and with your cards and card colors, until you close the tab or turn Watch on TV off. Between games, the TV says it is waiting for you.
@@ -281,8 +281,8 @@ Tap the flag in the top bar to choose English, Hebrew, Spanish, French, Portugue
 ## Help and feedback
 
 - **?** in the top bar opens the help about the page you are on. Every game's rules are in it too.
-- <a id="feedback"></a>**Send feedback** (at the bottom of the main screen, and in the ☰ menu): report a problem or share an idea. Comments are posted publicly on GitHub, so do not include personal details.
-- The **Privacy policy** is linked at the bottom of the main screen.
+- <a id="feedback"></a>**Send feedback** (at the bottom of the main lobby, and in the ☰ menu): report a problem or share an idea. Comments are posted publicly on GitHub, so do not include personal details.
+- The **Privacy policy** is linked at the bottom of the main lobby.
 
 ## Appendix: game rules
 
