@@ -46,13 +46,13 @@ function loadTexts(code, tiles) {
 
 test("Rummy says tile instead of card when it shows tiles, in its own texts, the server's errors and the options", () => {
     const english = loadTexts("en", true);
-    assert.equal(english.words("Play cards from your hand, or draw a card"), "Play tiles from your hand, or draw a tile");
+    assert.equal(english.words("Play cards if you can, or end turn & draw"), "Play tiles if you can, or end turn & draw");
     assert.equal(english.words("{name} played 1 card and discarded {card}", { name: "Ada", card: "13♠" }), "Ada played 1 tile and discarded 13♠");
     assert.equal(english.serverMessageText("You do not have that card"), "You do not have that tile");
     assert.equal(english.optionText("Cards per player"), "Tiles per player");
     assert.equal(english.optionText("14 cards"), "14 tiles");
     assert.equal(english.optionText("J, Q, K"), "J, Q, K");
-    assert.equal(loadTexts("en", false).words("Draw a card"), "Draw a card");
+    assert.equal(loadTexts("en", false).words("Play cards if you can, or end turn & draw"), "Play cards if you can, or end turn & draw");
     assert.equal(loadTexts("en", false).optionText("14 cards"), "14 cards");
 
     const hebrew = loadTexts("he", true);

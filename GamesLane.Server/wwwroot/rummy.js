@@ -214,7 +214,7 @@ function statusText(game, state, view) {
             : words("Lay down sets or add to them, then discard a card"))
         : picked.card ? words("Tap a set, New set or your hand to put the card there")
         : game.changed ? t("Change the table, then end your turn")
-        : game.deck > 0 ? words("Play cards from your hand, or draw a card")
+        : game.deck > 0 ? words("Play cards if you can, or end turn & draw")
         : words("Play cards from your hand, or pass");
     return `👉 ${prefix}${action}`;
 }
@@ -388,7 +388,8 @@ function iconButton(icon, label, onClick, className = "secondary") {
 
 // One of the user's hands: its cards, overlapping (on its turn, buttons to pick up; tapping the hand with a table card
 // picked puts it back, if it came from the hand this turn), the sort button, and on its turn the turn's buttons. Sort
-// (↕♠ to sort by suit, ↕7 by rank), Undo (↶) and Reset (⟲) show their icons only when the names do not fit.
+// (↕♠ to sort by suit, ↕7 by rank), Undo (↶) and Reset (⟲) show their icons only when the names do not fit. The button that
+// ends the turn is at the end of the line, and stands out only once the user has played.
 function handPanel(game, state, view, hand) {
     const myTurn = game.phase === "Playing" && game.turn === hand.seat;
     const button = myTurn && (canChange(game, hand) || hand.canDiscard) ? (card, face) => cardButton(card, face, hand, (tapped) => pick(hand, tapped)) : null;
@@ -407,11 +408,12 @@ function handPanel(game, state, view, hand) {
     const panel = el("div", `my-hand rp-hand rummy-hand${myTurn ? " my-turn" : ""}`, cards);
     const foot = [sort];
     if (myTurn) {
+        const turnButton = (text, onClick, className = "") => trickButton(text, onClick, `${className} rummy-turn-button`);
         if (game.canUndo) foot.push(iconButton("↶", t("Undo"), () => send("UndoRummyMove", hand.seat)));
         if (game.canUndo) foot.push(iconButton("⟲", t("Reset"), () => send("ResetRummyTurn", hand.seat)));
-        if (!isClassic(game) && hand.canDraw) foot.push(trickButton(words("Draw a card"), () => send("DrawRummyCard", hand.seat, false)));
-        if (hand.canPass) foot.push(trickButton(t("Pass"), () => send("DrawRummyCard", hand.seat, false)));
-        if (hand.canEndTurn) foot.push(trickButton(t("End turn"), () => send("EndRummyTurn", hand.seat)));
+        if (!isClassic(game) && hand.canDraw) foot.push(turnButton(t("End turn & draw"), () => send("DrawRummyCard", hand.seat, false), "secondary"));
+        if (hand.canPass) foot.push(turnButton(t("Pass"), () => send("DrawRummyCard", hand.seat, false), "secondary"));
+        if (hand.canEndTurn) foot.push(turnButton(t("End turn"), () => send("EndRummyTurn", hand.seat)));
     }
     panel.append(el("div", "trick-hand-foot", ...foot));
     return panel;
