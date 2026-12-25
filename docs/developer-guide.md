@@ -181,21 +181,21 @@ The Byron Knoll Classic card faces, including the joker (on the website, and cop
 
 ### Source size
 
-Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-24. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
+Tracked implementation and test files, including HTML, CSS and build scripts, as of 2026-12-25. **All lines** includes blank and comment lines; **true LOC** excludes blank lines and lines containing only comments. Inline comments on code lines are counted. Documentation, data files, declarative project configuration, generated files, build output, dependencies and binary assets are excluded.
 
 | Language | All lines | True LOC |
 | --- | ---: | ---: |
 | Bash | 10 | 6 |
 | Batch | 94 | 41 |
-| C# | 45,763 | 31,238 |
-| CSS | 8,648 | 7,013 |
+| C# | 45,738 | 31,223 |
+| CSS | 8,627 | 6,996 |
 | Groovy (Gradle) | 154 | 123 |
 | HTML | 6,667 | 6,347 |
 | Java | 446 | 341 |
-| JavaScript | 25,331 | 22,406 |
-| Swift | 10,650 | 9,050 |
+| JavaScript | 25,375 | 22,443 |
+| Swift | 10,648 | 9,048 |
 | TypeScript | 40 | 27 |
-| **Total** | **97,803** | **76,592** |
+| **Total** | **97,799** | **76,595** |
 
 ## Sessions and seats
 
