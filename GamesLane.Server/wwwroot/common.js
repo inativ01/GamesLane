@@ -1477,7 +1477,7 @@ function openInviteDialog(sessionId, joinUrl) {
         <h2>${t("Invite friends")}</h2>
         <img class="invite-qr" src="/api/tv/qr?text=${encodeURIComponent(joinUrl)}" alt="">
         <p class="invite-code"></p>
-        <p class="hint">${t("Scan the QR code to join, or enter the code on the GamesLane main screen")}</p>
+        <p class="hint">${t("Scan the QR code to join, or enter the code in the GamesLane main lobby")}</p>
         <div class="actions"><button type="button" class="secondary" data-close>${t("Close")}</button></div>`);
     dialog.classList.add("invite-dialog");
     dialog.querySelector(".invite-code").textContent = sessionId;
@@ -1508,7 +1508,7 @@ function setUpTvInvite(sessionId, joinUrl) {
     const src = `/api/tv/qr?text=${encodeURIComponent(joinUrl)}`;
     $("session-code").closest(".code").prepend(Object.assign(el("img", "tv-code-qr"), { src, alt: "" }));
     const invite = el("div", "tv-invite", Object.assign(el("img", "tv-invite-qr"), { src, alt: "" }),
-        el("p", "invite-code", sessionId), el("p", "hint", t("Scan the QR code to join, or enter the code on the GamesLane main screen")));
+        el("p", "invite-code", sessionId), el("p", "hint", t("Scan the QR code to join, or enter the code in the GamesLane main lobby")));
     invite.id = "tv-invite";
     invite.hidden = true;
     setUpTvLobby(invite);
