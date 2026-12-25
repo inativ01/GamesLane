@@ -24,7 +24,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 
 To play with people you don't know, use the [Public games](#public-games) tab instead. The main lobby opens on the tab you used last.
 
-The top bar of every page has a link to the main lobby (🏠 **Main Lobby** in a game, the GamesLane name elsewhere), **?** for help, the language flag, and your icon and name, which open your profile.
+In the main lobby and in games, the top bar has **?** for help, the language flag, and your icon and name, which open your profile. Everywhere else than in the main lobby itself, 🏠 **Main Lobby** in the top bar takes you back to it.
 
 GamesLane follows your device's light or dark mode setting. In dark mode, the game tables, boards, cards and scorecards keep their usual colors.
 

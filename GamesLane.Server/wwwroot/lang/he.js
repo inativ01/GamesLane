@@ -208,7 +208,6 @@ TRANSLATIONS.he = {
     "Create a public game": "יצירת משחק ציבורי",
     "Join a public game": "הצטרפות למשחק ציבורי",
     "Create a private game": "יצירת משחק פרטי",
-    "Back to the main menu": "חזרה לתפריט הראשי",
     "Finding a game…": "מחפשים משחק…",
     "No game to join": "אין משחק להצטרף אליו",
     "No public {game} game is waiting for players right now": "כרגע אין משחק {game} ציבורי שממתין לשחקנים",

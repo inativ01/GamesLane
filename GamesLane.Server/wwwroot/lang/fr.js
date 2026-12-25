@@ -208,7 +208,6 @@ TRANSLATIONS.fr = {
     "Create a public game": "Créer une partie publique",
     "Join a public game": "Rejoindre une partie publique",
     "Create a private game": "Créer une partie privée",
-    "Back to the main menu": "Retour au menu principal",
     "Finding a game…": "Recherche d'une partie…",
     "No game to join": "Aucune partie à rejoindre",
     "No public {game} game is waiting for players right now": "Aucune partie publique de {game} n'attend de joueurs pour le moment",

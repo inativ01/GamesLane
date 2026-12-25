@@ -748,7 +748,7 @@ function renderAccount() {
     fitHomeLink();
 }
 
-// On a game page, the way back to the main screen shows only its house when its text would leave the user's name less
+// The way back to the main screen in the top bar shows only its house when its text would leave the user's name less
 // than 60 pixels (or cut a shorter name).
 function fitHomeLink() {
     const link = document.querySelector(".home-link");
@@ -3212,7 +3212,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") showMenu(false);
     });
-    if (!tvDisplay) $("session-lobby").prepend(Object.assign(el("img", "lobby-logo"), { src: "images/name.png", alt: "GamesLane" }));
+    if (!tvDisplay) $("session-lobby").prepend(Object.assign(el("img", "page-logo"), { src: "images/name.png", alt: "GamesLane" }));
     $("session-code").closest(".code").after(menuButton);
     $("session-info").closest(".session-bar").append(menu);
     const chat = startChat(sessionId, view);

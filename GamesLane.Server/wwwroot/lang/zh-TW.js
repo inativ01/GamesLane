@@ -207,7 +207,6 @@ TRANSLATIONS["zh-TW"] = {
     "Create a public game": "建立公開遊戲",
     "Join a public game": "加入公開遊戲",
     "Create a private game": "建立私人遊戲",
-    "Back to the main menu": "返回主選單",
     "Finding a game…": "正在尋找遊戲…",
     "No game to join": "沒有可加入的遊戲",
     "No public {game} game is waiting for players right now": "目前沒有正在等待玩家的公開{game}遊戲",

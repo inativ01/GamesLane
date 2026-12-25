@@ -16,13 +16,22 @@ test("every game page has the house with Main Lobby in its top bar instead of th
     for (const name of gamePages) {
         const html = read(name);
         assert.match(html, /<a href="\/" class="home-link" data-leave title="Main Lobby" data-i18n-attr="title"><span aria-hidden="true">🏠<\/span><span class="home-link-text" data-i18n>Main Lobby<\/span><\/a>/, name);
-        assert.doesNotMatch(html, /class="brand"/, name);
     }
-    assert.match(read("index.html"), /class="brand"/);
+});
+
+test("the other pages have the house too, and the GamesLane name is never a link", () => {
+    const pages = fs.readdirSync(wwwroot).filter((name) => name.endsWith(".html") && name !== "tv.html");
+    for (const name of pages) {
+        const html = read(name);
+        assert.equal(html.match(/class="home-link"/g)?.length, 1, name);
+        assert.doesNotMatch(html, /<a [^>]*>\s*<img[^>]*images\/name\.png/, name);
+        assert.equal(/class="page-logo"/.test(html), /^(help|privacy)\b/.test(name), name);
+    }
+    assert.match(read("index.html"), /<img id="home-logo"[^>]*>\s*<a id="home-link"[^>]* hidden>/);
 });
 
 test("the lobby shows the GamesLane name, except on a TV", () => {
-    assert.match(common, /if \(!tvDisplay\) \$\("session-lobby"\)\.prepend\(Object\.assign\(el\("img", "lobby-logo"\)/);
+    assert.match(common, /if \(!tvDisplay\) \$\("session-lobby"\)\.prepend\(Object\.assign\(el\("img", "page-logo"\)/);
 });
 
 test("the house loses its text only when the user's name would get too little room", () => {
