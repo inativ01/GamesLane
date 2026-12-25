@@ -41,7 +41,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   - **Sounds:** turn it off to silence GamesLane. Browsers play sounds only once you have tapped the page. On an iPhone, GamesLane's sounds play alongside your music or podcast without stopping it, and the silent switch mutes them.
   - <a id="card-style"></a>**Preferred cards:** **Use game default** (each game's own: tiles in Tile Rummy, GamesLane cards in the others), **GamesLane**, **Byron Knoll Classic** or **Tiles** (a big number or letter over the suit). They apply to every card game that has them: Poker Heist, Canasta and Spit have no tiles, and Final Card always has its own cards.
   - **Your cards**, under the game's options in the lobby and during a game (tap **Show table** if the table is hidden), chooses the cards for that game only. It is remembered, and the other players do not see it.
-  - **Card colors:** **4 colors** or **Black / Red**. Canasta always uses black and red; Final Card always uses four colors; tiles have their own colors.
+  - **Card colors:** **4 colors** or **Black / Red**. Canasta always uses black and red; Final Card always uses four colors.
 - **TVs** (with an account): tap **TVs** to unfold it. Its title shows the TV your games are on, or how many TVs are paired. Pair a TV showing its GamesLane pairing code, and watch your games on it; see [Watching on a TV](#watching-on-a-tv).
 - **Log out** is next to your account type, under your name; **Delete account** is at the bottom. Logging in or out during a game keeps your seats.
 - You stay logged in for 30 days after your last visit. An account not used for 30 days is deleted.

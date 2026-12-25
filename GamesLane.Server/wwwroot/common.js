@@ -242,21 +242,24 @@ function gameCards(type = PAGE_GAME, settings = userSettings()) {
 const showsTiles = () => gameCards() === "Tiles";
 addEventListener(SETTINGS_EVENT, () => document.documentElement.classList.toggle("card-tiles", showsTiles()));
 
-// Saves changes to the settings (for a saved user, with their account). gameCards holds only the games whose cards change,
-// "" for the preferred ones, so that choices made in other tabs are kept. Returns false if they could not be saved.
+// Saves changes to the settings (for a saved user, with their account): only the settings that change, so that those changed
+// in other tabs are kept. gameCards holds only the games whose cards change, "" for the preferred ones. Returns false if
+// they could not be saved.
 async function saveSettings(changes) {
-    const previous = userSettings();
-    const chosen = Object.entries({ ...previous.gameCards, ...changes.gameCards }).filter(([, style]) => style);
-    const settings = { ...previous, ...changes, gameCards: Object.fromEntries(chosen) };
     if (account?.settings) {
         const response = await authFetch("/api/settings", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...settings, gameCards: changes.gameCards }),
+            body: JSON.stringify(changes),
         }).catch(() => null);
         if (!response?.ok) {
             return false;
         }
+    }
+    const previous = userSettings();
+    const chosen = Object.entries({ ...previous.gameCards, ...changes.gameCards }).filter(([, style]) => style);
+    const settings = { ...previous, ...changes, gameCards: Object.fromEntries(chosen) };
+    if (account?.settings) {
         account.settings = settings;
     } else {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -815,21 +818,38 @@ function createDialog(html) {
 
 const cardStyleName = (style) => (style === "New" ? "GamesLane" : style === "Classic" ? t("Byron Knoll Classic") : t("Tiles"));
 
-// Fills a fieldset with a choice of cards: under its `legend`, a radio button (named cards) per choice { value, name, note,
-// style }, showing its name, its note if any, and 10, J, Q, K and A in its style and `colors`. `rank` gives what a tile
-// shows for a card, by default its letter. Each choice's showPreview(colors) draws its cards again.
+// Fills an element with a question answered as a game option is (see openOptionsDialog): a list named `name` that shows only
+// the chosen one of `choices` { value, text, note }, with its note, if any, under it.
+function fillChoice(item, question, name, choices, chosen) {
+    const select = Object.assign(el("select"), { name });
+    select.append(...choices.map(({ value, text }) => Object.assign(el("option", null, text), { value })));
+    select.value = chosen;
+    const hint = el("small", "option-hint");
+    const showNote = () => { hint.textContent = choices.find((choice) => choice.value === select.value)?.note ?? ""; };
+    item.showChoice = showNote;
+    showNote();
+    select.addEventListener("change", showNote);
+    item.replaceChildren(el("label", "option-question", el("span", "option-label", question), select), hint);
+}
+
+// Fills an element with a choice of preferred cards (see fillChoice; each choice also has its `style`), with 10, J, Q, K and
+// A in the chosen style and `colors()` under it. `rank` gives what a tile shows for a card, by default its letter. After the
+// choice or the colors change in code, showChoice() draws them again.
 const PREVIEW_CARDS = ["10♠", "J♥", "Q♣", "K♦", "A♠"];
-function fillCardChoices(fieldset, legend, choices, chosen, colors, rank = letterRank) {
-    fieldset.replaceChildren(el("legend", null, legend), ...choices.map(({ value, name, note, style }) => {
-        const input = Object.assign(el("input"), { type: "radio", name: "cards", value, checked: value === chosen });
-        const preview = el("span", "card-style-preview");
-        preview.setAttribute("aria-hidden", "true");
-        const choice = el("label", "card-style-choice", input,
-            el("span", "card-style-text", el("span", null, name), ...(note ? [el("small", null, note)] : [])), preview);
-        choice.showPreview = (shown) => preview.replaceChildren(...PREVIEW_CARDS.map((card) => cardElement(card, style, shown, rank(card))));
-        choice.showPreview(colors);
-        return choice;
-    }));
+function fillCardChoice(item, choices, chosen, colors, rank = letterRank) {
+    fillChoice(item, t("Preferred cards"), "cards", choices, chosen);
+    const select = item.querySelector("select");
+    const preview = el("span", "card-style-preview");
+    preview.setAttribute("aria-hidden", "true");
+    const showNote = item.showChoice;
+    item.showChoice = () => {
+        showNote();
+        const { style } = choices.find((choice) => choice.value === select.value);
+        preview.replaceChildren(...PREVIEW_CARDS.map((card) => cardElement(card, style, colors(), rank(card))));
+    };
+    item.showChoice();
+    select.addEventListener("change", item.showChoice);
+    item.append(preview);
 }
 
 // The user's own choice of cards in this page's game, which nobody else sees: their profile's, or one of the game's styles.
@@ -840,33 +860,31 @@ function openGameCardsDialog() {
         <form method="dialog">
             <h2 tabindex="-1" autofocus>${t("Your cards")}</h2>
             <p class="hint">${t("Only you see this choice")}</p>
-            <fieldset class="card-style"></fieldset>
+            <div class="option"></div>
             <p class="error" role="alert"></p>
             <div class="actions"><button type="submit">${t("Close")}</button></div>
         </form>`);
-    const fieldset = dialog.querySelector("fieldset");
     const error = dialog.querySelector(".error");
-    const show = () => {
-        const settings = userSettings();
-        const preferred = gameCards(PAGE_GAME, { ...settings, gameCards: {} });
-        const missing = settings.cards !== "Default" && !styles.includes(settings.cards);
-        fillCardChoices(fieldset, t("Preferred cards"), [
-            { value: "", name: t("Use my profile preference"), style: preferred,
-                note: missing ? t("This game does not have tiles") : cardStyleName(preferred) },
-            ...styles.map((style) => ({ value: style, name: cardStyleName(style), style, note: style === standard ? t("This game's default") : "" })),
-        ], settings.gameCards?.[PAGE_GAME] ?? "", PAGE_GAME === "Canasta" ? "BlackRed" : settings.cardColors, tileRank);
-    };
-    show();
-    fieldset.addEventListener("change", async (event) => {
-        const { value } = event.target;
+    const settings = userSettings();
+    const preferred = gameCards(PAGE_GAME, { ...settings, gameCards: {} });
+    const missing = settings.cards !== "Default" && !styles.includes(settings.cards);
+    const item = dialog.querySelector(".option");
+    fillCardChoice(item, [
+        { value: "", text: t("Use my profile preference"), style: preferred,
+            note: missing ? t("This game does not have tiles") : cardStyleName(preferred) },
+        ...styles.map((style) => ({ value: style, text: cardStyleName(style), style, note: style === standard ? t("This game's default") : "" })),
+    ], settings.gameCards?.[PAGE_GAME] ?? "", () => (PAGE_GAME === "Canasta" ? "BlackRed" : settings.cardColors), tileRank);
+    const select = item.querySelector("select");
+    select.addEventListener("change", async () => {
         error.textContent = "";
-        fieldset.disabled = true;
-        if (!(await saveSettings({ gameCards: { [PAGE_GAME]: value } }))) {
-            show();
+        select.disabled = true;
+        if (!(await saveSettings({ gameCards: { [PAGE_GAME]: select.value } }))) {
+            select.value = userSettings().gameCards?.[PAGE_GAME] ?? "";
+            item.showChoice();
             error.textContent = t("Something went wrong");
         }
-        fieldset.disabled = false;
-        fieldset.querySelector("input:checked")?.focus();
+        select.disabled = false;
+        select.focus();
     });
     dialog.addEventListener("close", () => dialog.remove());
     dialog.showModal();
@@ -982,12 +1000,8 @@ function openProfileDialog({ signUp = false } = {}) {
                 <div class="profile-section">
                     <label class="switch"><span>${t("Chat in games")}</span><input type="checkbox" role="switch" name="chat"></label>
                     <label class="switch"><span>${t("Sounds (chat, games and reading aloud)")}</span><input type="checkbox" role="switch" name="sound"></label>
-                    <fieldset class="card-style" data-preferred-cards></fieldset>
-                    <fieldset class="card-style card-colors">
-                        <legend>${t("Card colors")}</legend>
-                        <label><input type="radio" name="cardColors" value="Four"> ${t("4 colors")}</label>
-                        <label><input type="radio" name="cardColors" value="BlackRed"> ${t("Black / Red")}</label>
-                    </fieldset>
+                    <div class="option" data-preferred-cards></div>
+                    <div class="option" data-card-colors></div>
                     <p class="error" role="alert" data-preferences-error></p>
                 </div>
             </details>
@@ -1019,12 +1033,15 @@ function openProfileDialog({ signUp = false } = {}) {
     form.elements.name.value = account.name;
     form.elements.chat.checked = settings.chat;
     form.elements.sound.checked = settings.sound;
-    form.elements.cardColors.value = settings.cardColors;
-    const showCards = (chosen) => fillCardChoices(form.querySelector("[data-preferred-cards]"), t("Preferred cards"), [
-        { value: "Default", name: t("Use game default"), note: t("Some games use tiles or their own cards"), style: "New" },
-        ...["New", "Classic", "Tiles"].map((style) => ({ value: style, name: cardStyleName(style), style })),
-    ], chosen, form.elements.cardColors.value);
-    showCards(settings.cards);
+    fillChoice(form.querySelector("[data-card-colors]"), t("Card colors"), "cardColors", [
+        { value: "Four", text: t("4 colors") },
+        { value: "BlackRed", text: t("Black / Red") },
+    ], settings.cardColors);
+    const preferredCards = form.querySelector("[data-preferred-cards]");
+    fillCardChoice(preferredCards, [
+        { value: "Default", text: t("Use game default"), note: t("Some games use tiles or their own cards"), style: "New" },
+        ...["New", "Classic", "Tiles"].map((style) => ({ value: style, text: cardStyleName(style), style })),
+    ], settings.cards, () => form.elements.cardColors.value);
     form.querySelector("[data-welcome]").hidden = !isNewExternalUser;
     form.querySelector("[data-name-text]").textContent = account.name;
 
@@ -1088,24 +1105,20 @@ function openProfileDialog({ signUp = false } = {}) {
     });
 
     // Each preference is saved as soon as it changes, and put back if it could not be.
-    const preferences = [form.elements.chat, form.elements.sound, ...form.elements.cards, ...form.elements.cardColors];
-    const savePreferences = async () => {
-        const previous = userSettings();
+    const preferences = [form.elements.chat, form.elements.sound, form.elements.cards, form.elements.cardColors];
+    const savePreference = async ({ target }) => {
+        const property = target.type === "checkbox" ? "checked" : "value";
         preferencesError.textContent = "";
         preferences.forEach((input) => { input.disabled = true; });
-        const saved = await saveSettings({ chat: form.elements.chat.checked, sound: form.elements.sound.checked,
-            cards: form.elements.cards.value, cardColors: form.elements.cardColors.value });
-        if (!saved) {
-            form.elements.chat.checked = previous.chat;
-            form.elements.sound.checked = previous.sound;
-            form.elements.cards.value = previous.cards;
-            form.elements.cardColors.value = previous.cardColors;
+        if (!(await saveSettings({ [target.name]: target[property] }))) {
+            target[property] = userSettings()[target.name];
             preferencesError.textContent = t("Something went wrong");
         }
-        form.querySelectorAll("[data-preferred-cards] .card-style-choice").forEach((choice) => choice.showPreview(form.elements.cardColors.value));
+        preferredCards.showChoice();
         preferences.forEach((input) => { input.disabled = false; });
+        target.focus();
     };
-    preferences.forEach((input) => input.addEventListener("change", savePreferences));
+    preferences.forEach((input) => input.addEventListener("change", savePreference));
     if (isGuest) {
         const showLogin = dialog.querySelector("[data-show-login]");
         showLogin.addEventListener("click", () => {
@@ -2338,8 +2351,9 @@ let tileRank = letterRank;
 
 // A card as a tile: `rank` over its suit, in tile colors that stay apart next to each other whatever the user's card
 // colors; a joker with the GamesLane logo; without text, a face-down tile.
-function tileElement(text, rank) {
+function tileElement(text, rank, colors) {
     const tile = el("span", "card card-tile");
+    tile.classList.toggle("two-color", colors === "BlackRed");
     if (!text) {
         tile.classList.add("empty");
         return tile;
@@ -2368,7 +2382,7 @@ function tileElement(text, rank) {
 // "CROWN" like the joker with a crown rimmed in gold in the middle and a gold ♛ in the corners. Without text, a
 // face-down card.
 function cardElement(text, style = gameCards(), colors = userSettings().cardColors ?? "Four", onTile = text && tileRank(text)) {
-    if (style === "Tiles") return tileElement(text, onTile);
+    if (style === "Tiles") return tileElement(text, onTile, colors);
     const card = el("span", "card");
     if (!text) {
         card.classList.add("empty");

@@ -180,14 +180,12 @@ struct RummyPieceView: View {
 }
 
 /// A card as a tile (`tileElement` in common.js): its rank, with `numbers` as `RummyPiece.rank` has it, over its suit in the
-/// tile's color, whatever the viewer's card colors; nil is face down. It is 1.7 × 2.3 of `size`.
+/// suit's color, in the viewer's card colors; nil is face down. It is 1.7 × 2.3 of `size`.
 struct TileView: View {
     let face: String?
     let size: CGFloat
     var numbers = false
-
-    private static let colors: [Character: Color] = ["♥": Color(hex: 0xCF1F1F), "♦": Color(hex: 0xD06A00), "♣": Color(hex: 0x1553C9),
-                                                     "♠": Color(hex: 0x1D1A17)]
+    @Environment(\.cardLook) private var look
 
     /// The corners' radius, in tile sizes.
     static let cornerRadius: CGFloat = 0.22
@@ -210,7 +208,7 @@ struct TileView: View {
                             .frame(height: 1.3 * size)
                         SuitShape(suit: suit).frame(width: 0.62 * size, height: 0.62 * size)
                     }
-                    .foregroundStyle(Self.colors[suit] ?? CardShapes.ink)
+                    .foregroundStyle(CardView.suitColor(suit, twoColors: look.twoColors))
                 }
             } else {
                 Image("CardBack").resizable().scaledToFill()

@@ -75,14 +75,14 @@ function loadSaveSettings(settings, signedIn = true) {
     return { save, result };
 }
 
-test("saving settings sends only the games whose cards change", async () => {
+test("saving settings sends only those that change", async () => {
     const settings = { chat: true, sound: true, cards: "New", cardColors: "Four", gameCards: { Yaniv: "Tiles" } };
     const { save, result } = loadSaveSettings(settings);
     await save({ chat: false });
-    assert.equal(result.sent.chat, false);
-    assert.equal("gameCards" in result.sent, false);
+    assert.deepEqual({ ...result.sent }, { chat: false });
     await save({ gameCards: { Hearts: "Classic" } });
-    assert.deepEqual(result.sent, { ...settings, chat: false, gameCards: { Hearts: "Classic" } });
+    assert.deepEqual(result.sent, { gameCards: { Hearts: "Classic" } });
+    assert.equal(result.account.settings.chat, false);
     assert.deepEqual({ ...result.account.settings.gameCards }, { Yaniv: "Tiles", Hearts: "Classic" });
     await save({ gameCards: { Yaniv: "" } });
     assert.deepEqual(result.sent.gameCards, { Yaniv: "" });
@@ -115,13 +115,15 @@ test("the pages and the server have the same cards for each game", () => {
 
 test("a tile shows its rank over its suit, a joker the logo, and without a card its back", () => {
     const el = (tag, className, text) => ({ classes: className.split(" "), text, children: [], attributes: {},
-        get classList() { return { add: (name) => this.classes.push(name) }; },
+        get classList() { return { add: (name) => this.classes.push(name), toggle: (name, on) => on && this.classes.push(name) }; },
         append(...children) { this.children.push(...children); },
         setAttribute(name, value) { this.attributes[name] = value; } });
     const tileElement = loadFunction("tileElement", { el, t: (text) => text, suitShape: (suit) => suit, SUIT_CLASSES: { "♥": "hearts" } });
     const tile = tileElement("K♥", "13");
     assert.deepEqual([tile.children[0].text, tile.children[1], tile.attributes["aria-label"]], ["13", "♥", "13♥"]);
     assert.ok(tile.classes.includes("card-tile") && tile.classes.includes("hearts"));
+    assert.equal(tile.classes.includes("two-color"), false);
+    assert.ok(tileElement("K♥", "K", "BlackRed").classes.includes("two-color"));
     assert.equal(tileElement("JOKER", "").attributes["aria-label"], "Joker");
     assert.ok(tileElement().classes.includes("empty"));
 });
@@ -145,7 +147,7 @@ test("shared cards render the selected style and color scheme", () => {
         bkCardImagePath: loadFunction("bkCardImagePath", {}, commonSource),
         SUIT_CLASSES: { "♣": "clubs" },
         tileRank: (card) => card.slice(0, -1),
-        tileElement: (text, rank) => `tile ${text} ${rank}`,
+        tileElement: (text, rank, colors) => `tile ${text} ${rank} ${colors}`,
         RANK_LABELS: {},
         cardFace: () => ({}),
         suitShape: () => ({}),
@@ -161,8 +163,8 @@ test("shared cards render the selected style and color scheme", () => {
     assert.ok(gamesLane.classes.has("two-color"));
     assert.ok(gamesLane.classes.has("clubs"));
     assert.equal(render("7♣", "New", "Four").classes.has("two-color"), false);
-    assert.equal(render("Q♣", "Tiles", "Four"), "tile Q♣ Q");
-    assert.equal(render("Q♣", "Tiles", "Four", "12"), "tile Q♣ 12");
+    assert.equal(render("Q♣", "Tiles", "Four"), "tile Q♣ Q Four");
+    assert.equal(render("Q♣", "Tiles", "Four", "12"), "tile Q♣ 12 Four");
 });
 
 test("guest settings preserve a selected color scheme and default to four colors", () => {

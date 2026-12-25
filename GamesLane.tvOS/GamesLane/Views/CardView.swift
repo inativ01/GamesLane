@@ -69,7 +69,7 @@ struct CardView: View {
     private func face(_ text: String) -> some View {
         let suit = text.last ?? " "
         let rank = String(text.dropLast())
-        let color = twoColors ? Self.twoColorSuit(suit) : (CardShapes.suitColors[suit] ?? CardShapes.ink)
+        let color = Self.suitColor(suit, twoColors: twoColors)
         return ZStack {
             if CardShapes.suit(suit) != nil {
                 SuitShape(suit: suit).fill(color.opacity(0.2)).frame(width: 2.5 * size, height: 2.5 * size)
@@ -87,6 +87,10 @@ struct CardView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(Self.cornerInset * size)
         }
+    }
+
+    static func suitColor(_ suit: Character, twoColors: Bool) -> Color {
+        twoColors ? twoColorSuit(suit) : (CardShapes.suitColors[suit] ?? CardShapes.ink)
     }
 
     static func twoColorSuit(_ suit: Character) -> Color {
@@ -195,7 +199,7 @@ struct CardLook: Equatable {
     var classic = false
     /// Black clubs and spades and red hearts and diamonds rather than four suit colors.
     var twoColors = false
-    /// Tiles, in colors of their own, rather than cards.
+    /// Tiles rather than cards.
     var tiles = false
 
     static let red = Color(hex: 0xC0281B)

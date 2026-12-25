@@ -729,69 +729,15 @@ label.switch input:checked::before {
     inset-inline-start: 1.25rem;
 }
 
-/* The preferred cards: a choice per style, one under the other, each showing five of its cards. The card colors are side
-   by side. */
-fieldset.card-style {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0.5rem 0 0;
-    padding: 0;
-    border: none;
+.profile-section > .option {
+    margin-top: 0.5rem;
 }
 
-fieldset.card-colors {
-    grid-template-columns: 1fr 1fr;
-}
-
-fieldset.card-style legend {
-    margin-bottom: 0.4rem;
-    padding: 0;
-    font-size: 0.95rem;
-}
-
-label.card-style-choice {
-    position: relative;
-    display: flex;
-    flex-flow: row wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem 0.6rem;
-    padding: 0.4rem;
-    border: 2px solid var(--line);
-    border-radius: var(--radius);
-    font-weight: 600;
-    cursor: pointer;
-}
-
-label.card-style-choice:has(input:checked) {
-    border-color: var(--primary);
-    background: var(--accent-soft);
-}
-
-label.card-style-choice:has(input:focus-visible) {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
-}
-
-label.card-style-choice input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.card-style-text {
-    display: grid;
-    flex: 1 1 8rem;
-}
-
-.card-style-text small {
-    color: var(--muted);
-    font-weight: 400;
-}
-
+/* The preferred cards: five cards in the chosen style, under the choice. */
 .card-style-preview {
     display: flex;
     gap: 0.25rem;
+    margin-top: 0.5rem;
     direction: ltr;
     pointer-events: none;
 }
@@ -2798,8 +2744,7 @@ svg.card-suit {
     font-size: 1.4em;
 }
 
-/* Tiles: a big number or letter over its suit, in tile colors that stay apart next to each other whatever the user's card
-   colors. A tile fits in the place of a card (--tile times 1.7 x 2.3em, the size of Rummy's tiles). */
+/* Tiles: a big number or letter over its suit, in the suit's color as on the cards. A tile fits in the place of a card (--tile times 1.7 x 2.3em, the size of Rummy's tiles). */
 .card.card-tile {
     width: calc(1.7em * var(--tile, 1.5));
     height: calc(2.3em * var(--tile, 1.5));
@@ -2811,11 +2756,6 @@ svg.card-suit {
 .card.card-tile.empty {
     background: url("images/card-back.png") center / cover no-repeat;
 }
-
-.card.card-tile.hearts { color: #cf1f1f; }
-.card.card-tile.diamonds { color: #d06a00; }
-.card.card-tile.clubs { color: #1553c9; }
-.card.card-tile.spades { color: #1d1a17; }
 
 .card-tile-rank {
     display: block;

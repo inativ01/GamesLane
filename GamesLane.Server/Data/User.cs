@@ -1,3 +1,5 @@
+using GamesLane.Server.Users;
+
 namespace GamesLane.Server.Data;
 
 /// <summary>
@@ -112,12 +114,16 @@ public class User
 /// A user's settings from their profile: <see cref="Chat"/> shows the chat in game sessions, <see cref="Sound"/> lets
 /// the site play sounds, <see cref="Cards"/> is the cards they prefer, <see cref="CardColors"/> chooses the suit colors,
 /// and <see cref="GameCards"/> holds the cards they chose in single games, by game type, which go before
-/// <see cref="Cards"/> (a request holds only those that change, see <see cref="Users.CardPreferences.Merge"/>, or null). New users have chat and sound on, each game's
-/// default cards, and four colors.
+/// <see cref="Cards"/>. New users have chat and sound on, each game's default cards, and four colors.
 /// </summary>
 public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.DefaultCards, string CardColors = UserSettings.FourColors,
     IReadOnlyDictionary<string, string>? GameCards = null)
 {
+    /// <summary>The settings after <paramref name="change"/>.</summary>
+    public UserSettings With(UserSettingsChange change) => new(change.Chat ?? Chat, change.Sound ?? Sound, change.Cards ?? Cards,
+        change.CardColors ?? CardColors,
+        CardPreferences.Merge(GameCards ?? new Dictionary<string, string>(), change.GameCards ?? new Dictionary<string, string>()));
+
     /// <summary>Each game's default cards (see <see cref="Users.CardPreferences"/>).</summary>
     public const string DefaultCards = "Default";
 
@@ -127,7 +133,7 @@ public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.De
     /// <summary>Byron Knoll's classic cards, with pips and court figures.</summary>
     public const string ClassicCards = "Classic";
 
-    /// <summary>Tiles with a big number or letter over the suit, in colors of their own.</summary>
+    /// <summary>Tiles with a big number or letter over the suit.</summary>
     public const string TileCards = "Tiles";
 
     /// <summary>Four distinct suit colors.</summary>
@@ -142,6 +148,13 @@ public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.De
     /// <summary>The suit color schemes a user can choose.</summary>
     public static IReadOnlyList<string> ColorSchemes { get; } = [FourColors, BlackRed];
 }
+
+/// <summary>
+/// A change to a user's settings (<see cref="UserSettings"/>): those left out (null) stay as they are, and
+/// <see cref="GameCards"/> holds only the games whose cards change (see <see cref="Users.CardPreferences.Merge"/>).
+/// </summary>
+public record UserSettingsChange(bool? Chat = null, bool? Sound = null, string? Cards = null, string? CardColors = null,
+    IReadOnlyDictionary<string, string>? GameCards = null);
 
 /// <summary>
 /// Links an external account (a provider such as Google, and the account's ID there) to a user.

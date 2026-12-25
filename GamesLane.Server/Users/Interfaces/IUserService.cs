@@ -103,11 +103,10 @@ public interface IUserService
     Task<UserSettings?> GetSettingsAsync(Guid userId);
 
     /// <summary>
-    /// Saves the user's chat, sound and card settings (an unknown card style or color scheme is refused). Of the cards
-    /// chosen in single games, only the given games' change (see <see cref="CardPreferences.Merge"/>). Returns an error
-    /// message, or null on success.
+    /// Changes the user's chat, sound and card settings (an unknown card style or color scheme is refused); those left out
+    /// stay as they are. Returns an error message, or null on success.
     /// </summary>
-    Task<string?> SetSettingsAsync(Guid userId, UserSettings settings);
+    Task<string?> SetSettingsAsync(Guid userId, UserSettingsChange change);
 
     /// <summary>
     /// Deletes users (with their external accounts and icons) last active before <paramref name="cutoff"/>, except Admin

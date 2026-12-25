@@ -31,6 +31,8 @@ final class CardLookTests: XCTestCase {
         XCTAssertEqual(CardView.twoColorSuit("♦"), CardLook.red)
         XCTAssertEqual(CardView.twoColorSuit("♣"), CardShapes.ink)
         XCTAssertEqual(CardView.twoColorSuit("♠"), CardShapes.ink)
+        XCTAssertEqual(CardView.suitColor("♠", twoColors: true), CardShapes.ink)
+        XCTAssertEqual(CardView.suitColor("♠", twoColors: false), CardShapes.suitColors["♠"])
         XCTAssertEqual(CardLook.blackAndRed, [CardLook.red, CardShapes.ink])
         XCTAssertEqual(CardView.jokerColors.count, 4)
     }

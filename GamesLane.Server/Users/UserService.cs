@@ -259,19 +259,19 @@ public class UserService(
             : null;
 
     /// <inheritdoc />
-    public async Task<string?> SetSettingsAsync(Guid userId, UserSettings settings)
+    public async Task<string?> SetSettingsAsync(Guid userId, UserSettingsChange change)
     {
-        if (!UserRules.IsCardStyle(settings.Cards))
+        if (change.Cards is { } cards && !UserRules.IsCardStyle(cards))
         {
             return "Choose a card style";
         }
 
-        if (!UserRules.IsCardColors(settings.CardColors))
+        if (change.CardColors is { } colors && !UserRules.IsCardColors(colors))
         {
             return "Choose card colors";
         }
 
-        if (settings.GameCards is { } changes && !CardPreferences.AreValid(changes))
+        if (change.GameCards is { } gameCards && !CardPreferences.AreValid(gameCards))
         {
             return "Choose a card style";
         }
@@ -281,15 +281,13 @@ public class UserService(
             return "Your account no longer exists. Log in again";
         }
 
+        var settings = new UserSettings(user.ChatOn, user.SoundOn, user.CardStyle, user.CardColors, CardPreferences.Parse(user.GameCards))
+            .With(change);
         user.ChatOn = settings.Chat;
         user.SoundOn = settings.Sound;
         user.CardStyle = settings.Cards;
         user.CardColors = settings.CardColors;
-        if (settings.GameCards is { } gameCards)
-        {
-            user.GameCards = CardPreferences.Format(CardPreferences.Merge(CardPreferences.Parse(user.GameCards), gameCards));
-        }
-
+        user.GameCards = CardPreferences.Format(settings.GameCards!);
         await db.SaveChangesAsync();
         return null;
     }
