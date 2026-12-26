@@ -38,7 +38,7 @@ function openLobby(navigator) {
     lobby.append(options, seats, start);
     const opened = [];
     const context = {
-        navigator, encodeURIComponent, t: (text) => text,
+        navigator, appPlugin: null, encodeURIComponent, t: (text) => text,
         // As in a page, an element that is not in it (its parent was taken out) is not found.
         $: (id) => (id === "session-lobby" ? lobby : id === "lobby-options" && options.parent === lobby ? options : null),
         document: { createElement: (tag) => new FakeElement(tag) },

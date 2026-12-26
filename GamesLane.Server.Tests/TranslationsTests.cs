@@ -496,7 +496,8 @@ public partial class TranslationsTests
         var common = File.ReadAllText(Path.Combine(Wwwroot, "common.js"));
         Assert.Contains("code.addEventListener(\"click\", () => openInviteDialog(sessionId, joinUrl));", common);
         Assert.Contains("src=\"/api/tv/qr?text=${encodeURIComponent(joinUrl)}\"", common);
-        Assert.Contains("if (navigator.share) {", common);
+        Assert.Contains("typeof appPlugin?.share === \"function\" ? (data) => appPlugin.share(data)", common);
+        Assert.Contains(": navigator.share ? (data) => navigator.share(data) : null;", common);
         Assert.Contains("copyButton(joinUrl, t(\"Copy link\")", common);
         Assert.DoesNotContain("inviteRow", common);
         Assert.DoesNotContain("$(\"invite\")", common);

@@ -1486,12 +1486,15 @@ function openInviteDialog(sessionId, joinUrl) {
     dialog.showModal();
 }
 
-// The button that sends the invite link: Share… or, where the device cannot share, Copy link.
+// The button that sends the invite link: Share… or, where the device cannot share, Copy link. The Android app opens the
+// share sheet itself, as its web view has no navigator.share.
 function inviteLinkButton(joinUrl) {
-    if (navigator.share) {
+    const share = typeof appPlugin?.share === "function" ? (data) => appPlugin.share(data)
+        : navigator.share ? (data) => navigator.share(data) : null;
+    if (share) {
         const send = el("button", null, t("Share…"));
         send.type = "button";
-        send.addEventListener("click", () => navigator.share({ title: t("Join my GamesLane game"), url: joinUrl }).catch(() => {}));
+        send.addEventListener("click", () => share({ title: t("Join my GamesLane game"), url: joinUrl }).catch(() => {}));
         return send;
     }
     return copyButton(joinUrl, t("Copy link"), t("Could not copy. Select the link and copy it manually"));
