@@ -329,9 +329,9 @@ public partial class TranslationsTests
         Assert.All(sources, source => Assert.True(File.Exists(Path.Combine(Wwwroot, source)), $"{source} is missing."));
     }
 
-    // There is no splash screen, and the GamesLane name in the top bar of every page goes to the main screen.
+    // There is no splash screen, and the way back to the main screen in the top bar is always 🏠 Main Lobby, never the GamesLane name.
     [Fact]
-    public void There_is_no_splash_screen_and_the_gameslane_name_goes_to_the_main_screen()
+    public void There_is_no_splash_screen_and_the_house_goes_to_the_main_screen()
     {
         Assert.DoesNotContain("splash", File.ReadAllText(Path.Combine(Wwwroot, "index.html")));
         Assert.DoesNotContain("splash", File.ReadAllText(Path.Combine(Wwwroot, "styles.css")));
@@ -339,8 +339,9 @@ public partial class TranslationsTests
         foreach (var page in Directory.GetFiles(Wwwroot, "*.html"))
         {
             var html = File.ReadAllText(page);
-            Assert.All(Regex.Matches(html, @"<a href=""([^""]*)"" class=""brand""").Select(match => match.Groups[1].Value),
-                href => Assert.Equal("/", href));
+            Assert.All(Regex.Matches(html, @"<a [^>]*class=""home-link""[^>]*>").Select(match => match.Value),
+                link => Assert.Contains(@"href=""/""", link));
+            Assert.DoesNotMatch(@"<a [^>]*>\s*<img[^>]*images/name\.png", html);
         }
     }
 
@@ -378,7 +379,7 @@ public partial class TranslationsTests
     }
 
     // A game page that gets no answer in time when the user leaves for the main screen passes the game's code as ?leave,
-    // and the main screen gives up the seats itself; on the main screen, the GamesLane name closes the list of games.
+    // and the main screen gives up the seats itself; on the main screen, 🏠 Main Lobby closes the list of games.
     [Fact]
     public void Leaving_for_the_main_screen_always_gets_there()
     {
@@ -388,7 +389,7 @@ public partial class TranslationsTests
         Assert.Contains("url.searchParams.set(\"leave\", sessionId);", common);
         Assert.Contains("params.get(\"leave\")", home);
         Assert.Contains("connection.invoke(\"LeaveSession\", leftSessionId)", home);
-        Assert.Contains("document.querySelector(\".brand\").addEventListener(\"click\"", home);
+        Assert.Contains("$(\"home-link\").addEventListener(\"click\"", home);
     }
 
     [Fact]

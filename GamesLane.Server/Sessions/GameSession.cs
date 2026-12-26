@@ -906,7 +906,7 @@ public abstract class GameSession : IGameSession
     {
         lock (Sync)
         {
-            error = _isPublic ? "Public games are joined from the main screen"
+            error = _isPublic ? "Public games are joined from the main lobby"
                 : _onGameScreen ? "Seats can be changed only in the lobby"
                 : SeatNames.Count == 0 ? "This game has no seats to choose"
                 : from < 0 || from >= MaxSeats || _seats[from]?.UserKey != userKey ? "That is not your seat"

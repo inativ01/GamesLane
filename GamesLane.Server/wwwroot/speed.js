@@ -168,7 +168,6 @@ function drawPile(game, hand) {
     const count = playerOf(game, hand.seat).draw;
     const title = drawPileText(count);
     const face = count > 0 ? cardElement() : el("span", "card speed-no-card");
-    if (game.phase !== "Playing") face.classList.add("unplayable");
     const button = el("button", "speed-pile speed-draw", face, el("span", "speed-pile-label", String(count)));
     button.type = "button";
     button.title = title;
