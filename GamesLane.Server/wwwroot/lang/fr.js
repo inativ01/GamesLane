@@ -70,7 +70,6 @@ TRANSLATIONS.fr = {
     // Shared: game pages (game code, invitation, lobby, options)
     "Game code": "Code de partie",
     "Copied!": "Copié !",
-    "You: {seats}": "Toi : {seats}",
     "Watching": "Spectateur",
     "Game menu": "Menu de la partie",
     "Show the top bars": "Afficher les barres du haut",

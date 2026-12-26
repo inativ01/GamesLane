@@ -173,7 +173,7 @@ function renderCard(game, state, view, canAct, rolling, players) {
     const head = () => el("thead", null, el("tr", null, el("th"), ...players.map((player) => {
         const th = el("th", turnClass(player), seatLabel(state, player.seat, view));
         th.scope = "col";
-        th.title = seatName(state, player.seat, view);
+        th.title = seatName(state, player.seat);
         th.classList.toggle("winner", game.winners.includes(player.seat));
         return th;
     })));

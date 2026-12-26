@@ -70,7 +70,6 @@ TRANSLATIONS.he = {
     // Shared: game pages (game code, invitation, lobby, options)
     "Game code": "קוד משחק",
     "Copied!": "הועתק!",
-    "You: {seats}": "אני: {seats}",
     "Watching": "צפייה",
     "Game menu": "תפריט המשחק",
     "Show the top bars": "הצגת הפסים העליונים",

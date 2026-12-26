@@ -70,7 +70,6 @@ TRANSLATIONS.pt = {
     // Shared: game pages (game code, invitation, lobby, options)
     "Game code": "Código da partida",
     "Copied!": "Copiado!",
-    "You: {seats}": "Você: {seats}",
     "Watching": "Assistindo",
     "Game menu": "Menu da partida",
     "Show the top bars": "Mostrar as barras de cima",
