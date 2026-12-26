@@ -208,7 +208,7 @@ public class GameSessionTests
         var hearts = Public(new HeartsSession("ABC123", _ => { }));
         hearts.TryTakeNextSeat(Alice, AliceProfile, "conn-a", out _);
         Assert.False(hearts.TryMoveSeat(Alice, 0, 1, out error));
-        Assert.Equal("Public games are joined from the main screen", error);
+        Assert.Equal("Public games are joined from the main lobby", error);
     }
 
     [Fact]

@@ -39,14 +39,18 @@ test("switching between the menu and game list starts at the top of the content 
         "saved-games": { hidden: false },
         picker: { hidden: true },
         "picker-title": { textContent: "" },
+        "home-logo": { hidden: false },
+        "home-link": { hidden: true },
     };
     const scrolls = [];
+    const shown = [];
     const context = {
         PICKS: { "private-create": { title: "Create a private game" } },
         pick: null,
         hasSavedGames: true,
         $: (id) => elements[id],
         t: (text) => text,
+        fitHomeLink: () => shown.push([elements["home-logo"].hidden, elements["home-link"].hidden]),
         document: { querySelector: () => ({ scrollTo: (x, y) => scrolls.push([x, y]) }) },
     };
     const start = source.indexOf("function showView(");
@@ -54,6 +58,7 @@ test("switching between the menu and game list starts at the top of the content 
     assert.ok(start >= 0 && end > start);
     vm.runInNewContext(`${source.slice(start, end + 2)}\nshowView("private-create"); showView(null);`, context);
     assert.deepEqual(scrolls, [[0, 0], [0, 0]]);
+    assert.deepEqual(shown, [[true, false], [false, true]], "the house takes the GamesLane name's place over the list");
     assert.equal(elements.menu.hidden, false);
     assert.equal(elements["saved-games"].hidden, false);
     assert.equal(elements.picker.hidden, true);
