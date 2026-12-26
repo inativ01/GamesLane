@@ -130,6 +130,21 @@ namespace GamesLane.Server.Data.Migrations
                     b.ToTable("Games");
                 });
 
+            modelBuilder.Entity("GamesLane.Server.Data.GameKeyword", b =>
+                {
+                    b.Property<string>("GameType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Keyword")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("GameType", "Keyword");
+
+                    b.ToTable("GameKeywords");
+                });
+
             modelBuilder.Entity("GamesLane.Server.Data.GamePlay", b =>
                 {
                     b.Property<DateOnly>("Day")

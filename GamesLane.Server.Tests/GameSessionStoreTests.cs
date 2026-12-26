@@ -435,10 +435,18 @@ public class GameSessionStoreTests
             new Game { GameType = "Chess", SortPriority = 1, IsPremium = true },
             new Game { GameType = "spades", SortPriority = 2, IsPremium = true },
             new Game { GameType = "2", SortPriority = 3 },
+        ],
+        [
+            new GameKeyword { GameType = "Spades", Keyword = "tiles" },
+            new GameKeyword { GameType = "Spades", Keyword = " cards " },
+            new GameKeyword { GameType = "Spades", Keyword = " " },
+            new GameKeyword { GameType = "Chess", Keyword = "boards" },
         ]);
 
         Assert.Equal(new Dictionary<GameType, int> { [GameType.Spades] = 70, [GameType.Yaniv] = 50 }, catalog.SortPriorities);
         Assert.Equal([GameType.Spades], catalog.Premium.Order());
+        Assert.Equal([GameType.Spades], catalog.Keywords.Keys);
+        Assert.Equal(["cards", "tiles"], catalog.Keywords[GameType.Spades]);
     }
 
     [Fact]

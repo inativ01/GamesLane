@@ -220,14 +220,114 @@ function addHeart(item) {
     item.append(heart);
 }
 
+// The search of the list of games (see game-search.js): the button beside the title opens it, and each letter typed
+// filters the list. It finds the games by their names, in the chosen language and in English, by their keywords, which
+// the server sends when the search is first opened, and by their numbers of players. The suggested keywords are added
+// to the text, or removed from it, with a tap; only those that still find games are shown. Closing the search, or
+// leaving the list, shows every game again.
+const SEARCH_CATEGORIES = { cards: t("Cards"), tiles: t("Tiles"), boards: t("Board"), dice: t("Dice") };
+const SEARCH_SUGGESTIONS = [...Object.values(SEARCH_CATEGORIES), t("2 players")];
+const PLAYERS_WORDS = [...searchWords("players"), ...searchWords(t("2 players")).filter((word) => !/^\p{N}+$/u.test(word))];
+const searchText = $("search-text");
+const hiddenGames = new Set();
+let gameKeywords = null;
+
+function searchEntries() {
+    return gameItems.map((item) => item.firstChild).filter((tile) => !hiddenGames.has(tile.dataset.create)).map((tile) => {
+        const gameType = tile.dataset.create;
+        const keywords = gameKeywords?.[gameType] ?? [];
+        return searchEntry(gameType, [gameTitle(gameType), GAME_TITLES[gameType]],
+            [...keywords, ...keywords.map((keyword) => SEARCH_CATEGORIES[keyword.toLowerCase()] ?? "")],
+            tile.querySelector(".game-players").dataset.i18n);
+    });
+}
+
+function searchGames() {
+    const entries = searchEntries();
+    const find = (text) => findGames(entries, text, PLAYERS_WORDS);
+    const found = new Set(find(searchText.value));
+    gameItems.forEach((item) => {
+        item.hidden = !found.has(item.firstChild.dataset.create);
+    });
+
+    $("search-keywords").replaceChildren(...SEARCH_SUGGESTIONS
+        .map((suggestion) => ({ suggestion, chosen: hasPhrase(searchText.value, suggestion), text: togglePhrase(searchText.value, suggestion) }))
+        .filter(({ chosen, text }) => chosen || find(text).length > 0)
+        .map(({ suggestion, chosen, text }) => {
+            const button = el("button", "secondary small", suggestion);
+            button.type = "button";
+            button.setAttribute("aria-pressed", String(chosen));
+            button.addEventListener("click", () => {
+                setSearch(text);
+                [...$("search-keywords").children].find((other) => other.textContent === suggestion)?.focus();
+            });
+            return button;
+        }));
+
+    if (found.size > 0) {
+        $("search-none").replaceChildren();
+    } else if (!$("search-none").hasChildNodes()) {
+        const clear = el("button", "secondary small", t("Clear the search"));
+        clear.type = "button";
+        clear.addEventListener("click", () => {
+            setSearch("");
+            searchText.focus();
+        });
+        $("search-none").append(el("span", null, t("No games match your search")), clear);
+    }
+}
+
+function setSearch(text) {
+    searchText.value = text;
+    searchGames();
+}
+
+async function loadGameKeywords() {
+    if (gameKeywords) return;
+    await accountReady;
+    const response = await authFetch("/api/game-keywords").catch(() => null);
+    const keywords = response?.ok ? await response.json().catch(() => null) : null;
+    if (keywords) {
+        gameKeywords = keywords;
+        searchGames();
+    }
+}
+
+function showSearch(open) {
+    $("game-search").hidden = !open;
+    $("search-button").setAttribute("aria-expanded", String(open));
+    setSearch("");
+    if (open) {
+        searchText.focus();
+        loadGameKeywords();
+    }
+}
+
+$("search-button").addEventListener("click", () => showSearch($("game-search").hidden));
+searchText.addEventListener("input", searchGames);
+searchText.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+        event.preventDefault();
+        showSearch(false);
+        $("search-button").focus();
+    }
+});
+addEventListener("popstate", () => {
+    if (!pick) showSearch(false);
+});
+
 // The premium games (account.premiumGames, from the server) show in the list only to Premium and Admin users (the list
 // is hidden in index.html until the user is known); others can still join one by its code or invite link. The server
 // also enforces this rule.
 accountReady.then(() => {
     const canSeePremiumGames = account.userLevel === "Premium" || account.userLevel === "Admin";
     gameItems.forEach((item) => {
-        item.hidden = !canSeePremiumGames && (account.premiumGames ?? []).includes(item.firstChild.dataset.create);
+        const gameType = item.firstChild.dataset.create;
+        if (!canSeePremiumGames && (account.premiumGames ?? []).includes(gameType)) {
+            hiddenGames.add(gameType);
+        }
     });
+    searchGames();
     gameList.hidden = false;
     applyGameOrder(Array.isArray(account.gameOrder) ? account.gameOrder : []);
     if (isSavedUser()) {
