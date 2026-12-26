@@ -1481,17 +1481,20 @@ function openInviteDialog(sessionId, joinUrl) {
         <div class="actions"><button type="button" class="secondary" data-close>${t("Close")}</button></div>`);
     dialog.classList.add("invite-dialog");
     dialog.querySelector(".invite-code").textContent = sessionId;
-    let send;
-    if (navigator.share) {
-        send = el("button", null, t("Share…"));
-        send.type = "button";
-        send.addEventListener("click", () => navigator.share({ title: t("Join my GamesLane game"), url: joinUrl }).catch(() => {}));
-    } else {
-        send = copyButton(joinUrl, t("Copy link"), t("Could not copy. Select the link and copy it manually"));
-    }
-    dialog.querySelector(".actions").prepend(send);
+    dialog.querySelector(".actions").prepend(inviteLinkButton(joinUrl));
     dialog.addEventListener("close", () => dialog.remove());
     dialog.showModal();
+}
+
+// The button that sends the invite link: Share… or, where the device cannot share, Copy link.
+function inviteLinkButton(joinUrl) {
+    if (navigator.share) {
+        const send = el("button", null, t("Share…"));
+        send.type = "button";
+        send.addEventListener("click", () => navigator.share({ title: t("Join my GamesLane game"), url: joinUrl }).catch(() => {}));
+        return send;
+    }
+    return copyButton(joinUrl, t("Copy link"), t("Could not copy. Select the link and copy it manually"));
 }
 
 // The game code in the session bar is a button that opens the invite dialog.
@@ -1500,6 +1503,32 @@ function setUpInviteButton(sessionId, joinUrl) {
     code.setAttribute("aria-label", `${t("Invite friends")}: ${sessionId}`);
     code.setAttribute("aria-haspopup", "dialog");
     code.addEventListener("click", () => openInviteDialog(sessionId, joinUrl));
+}
+
+// The lobby, except on a TV: the invite (in a private game) first, or beside the players on a wide screen, and the game's
+// options under Start. The invite has the QR code, the game code, which opens the invite dialog, and Share… or Copy link.
+// Returns a function that shows it for the state: once the game can start, Start is the main button instead of Share…,
+// and once all the seats are taken, the invite is one line without the QR code, since others can still come to watch.
+function setUpLobby(sessionId, joinUrl) {
+    const lobby = $("session-lobby");
+    const code = el("button", "lobby-code", Object.assign(el("span", null, "🔑"), { ariaHidden: "true" }), " ", el("strong", null, sessionId));
+    code.type = "button";
+    code.setAttribute("aria-label", `${t("Invite friends")}: ${sessionId}`);
+    code.setAttribute("aria-haspopup", "dialog");
+    code.addEventListener("click", () => openInviteDialog(sessionId, joinUrl));
+    const send = inviteLinkButton(joinUrl);
+    const invite = el("div", "lobby-invite",
+        Object.assign(el("img", "lobby-qr"), { src: `/api/tv/qr?text=${encodeURIComponent(joinUrl)}`, alt: "" }),
+        el("div", "lobby-invite-text", el("h3", null, t("Invite friends")), code, send));
+    const options = $("lobby-options");
+    const players = el("div", "lobby-players", ...lobby.childNodes);
+    players.append(options);
+    lobby.append(invite, players);
+    return (isPublic, canStart, isFull) => {
+        invite.hidden = isPublic;
+        send.classList.toggle("secondary", canStart);
+        lobby.classList.toggle("full", isFull);
+    };
 }
 
 // On a TV, a private game's code is shown with the QR code of its invite link, small beside the code in the session
@@ -3212,8 +3241,10 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") showMenu(false);
     });
-    if (!tvDisplay) $("session-lobby").prepend(Object.assign(el("img", "page-logo"), { src: "images/name.png", alt: "GamesLane" }));
-    $("session-code").closest(".code").after(menuButton);
+    const showInvite = tvDisplay ? null : setUpLobby(sessionId, joinUrl);
+    // In the lobby, the GamesLane name is in the session bar in the code's place, as the code is in the invite.
+    const sessionLogo = Object.assign(el("img", "session-logo"), { src: "images/name.png", alt: "GamesLane", hidden: true });
+    $("session-code").closest(".code").after(sessionLogo, menuButton);
     $("session-info").closest(".session-bar").append(menu);
     const chat = startChat(sessionId, view);
     menuButton.before(chat.button);
@@ -3248,16 +3279,17 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         observerCount.textContent = t("Observers: {count}", { count: state.observerCount });
     }
 
-    // Keep the game name in full when possible: leave out the role first, then the key on a non-TV page. On a TV,
-    // shrink the name and the code together, down to half their size.
+    // Keep the game name in full when possible: leave out the role first, then on a non-TV page the key, or in the lobby
+    // the GamesLane name. On a TV, shrink the name and the code together, down to half their size.
     function fitSessionInfo() {
         const info = $("session-info");
         const name = info.closest(".session-bar").querySelector(".session-name");
         const key = $("session-code").closest(".code").querySelector("span");
         info.style.display = "";
         key.style.display = "";
+        sessionLogo.style.display = "";
         if (name.scrollWidth > name.clientWidth) info.style.display = "none";
-        if (!tvDisplay && name.scrollWidth > name.clientWidth) key.style.display = "none";
+        if (!tvDisplay && name.scrollWidth > name.clientWidth) key.style.display = sessionLogo.style.display = "none";
         if (tvDisplay) fitTvTitle(name, [name, key, $("session-code")]);
     }
     addEventListener("resize", fitSessionInfo);
@@ -3584,7 +3616,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         help.setLobby(inLobby);
         $("status-bar").hidden = inLobby;
         document.documentElement.classList.toggle("tv-lobby", tvDisplay && inLobby);
-        $("session-code").closest(".code").hidden = state.isPublic;
+        $("session-code").closest(".code").hidden = state.isPublic || (inLobby && !tvDisplay);
+        sessionLogo.hidden = !inLobby || tvDisplay;
         if ($("tv-invite")) $("tv-invite").hidden = state.isPublic;
         updateSessionInfo(state);
         standUp.textContent = state.isPublic ? t("Exit to main lobby") : t("Leave my seat (watch)");
@@ -3606,6 +3639,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
             $("lobby-options").hidden = $("options-summary").childElementCount === 0;
             $("start-game").hidden = !(view.isPlayer && taken >= state.minSeats && (!state.isPublic || isHost(state)));
             $("start-game").textContent = t(state.gameNumber > 0 ? "New game" : "Start");
+            showInvite?.(state.isPublic, !$("start-game").hidden, taken >= state.maxSeats);
             seen.clear();
             afterLobby = true;
             wasActing = false;

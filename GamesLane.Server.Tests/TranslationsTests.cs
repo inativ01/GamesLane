@@ -461,7 +461,7 @@ public partial class TranslationsTests
     }
 
     // On every game page, the game code is a button that opens the invite dialog (the QR code of the invite link, the
-    // code, and Share… or Copy link); the lobby and the ☰ menu have no invite box.
+    // code, and Share… or Copy link); the lobby shows the invite itself, made by common.js; the ☰ menu has none.
     [Fact]
     public void The_game_code_button_opens_the_invite_dialog()
     {
