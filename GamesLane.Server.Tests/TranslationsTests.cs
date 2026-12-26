@@ -22,6 +22,9 @@ public partial class TranslationsTests
     [GeneratedRegex(@"""((?:[^""\\]|\\.)*)""\s*:\s*""((?:[^""\\]|\\.)*)""")]
     private static partial Regex Entry();
 
+    [GeneratedRegex(@"(?<![\w.$])t\(""((?:[^""\\]|\\.)*)""")]
+    private static partial Regex TranslatedText();
+
     [GeneratedRegex(@"\{(\w+)\}")]
     private static partial Regex Placeholder();
 
@@ -55,6 +58,22 @@ public partial class TranslationsTests
 
         Assert.Empty(hebrew.Except(other));
         Assert.Empty(other.Except(hebrew));
+    }
+
+    // Every text the pages give to t() as it is, e.g. t("Log in").
+    [Fact]
+    public void Every_text_of_the_page_scripts_is_translated()
+    {
+        var texts = Directory.GetFiles(Wwwroot, "*.js")
+            .SelectMany(file => TranslatedText().Matches(File.ReadAllText(file)).Select(match => match.Groups[1].Value))
+            .Distinct()
+            .ToArray();
+        Assert.True(texts.Length > 100, $"Only {texts.Length} texts were found.");
+        foreach (var code in Translated)
+        {
+            var translations = Translations(code);
+            Assert.All(texts, text => Assert.True(translations.ContainsKey(text), $"{code}: \"{text}\" is not translated."));
+        }
     }
 
     [Fact]
