@@ -1297,6 +1297,66 @@ main.home > footer {
     margin-inline: auto;
 }
 
+/* The title of the list of games with the search button at its end, and the search below: its text, the suggested
+   keywords, and a message when no game matches. */
+.picker-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.picker-head h2 {
+    margin: 0;
+}
+
+.search-button {
+    flex: none;
+    padding: 0.4rem 0.7rem;
+}
+
+.search-button[aria-expanded="true"] {
+    background: var(--accent-soft);
+}
+
+.game-search {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+}
+
+.game-search[hidden] {
+    display: none;
+}
+
+.game-search input {
+    width: 100%;
+    font-size: 1rem;
+}
+
+.search-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.search-keywords button[aria-pressed="true"] {
+    background: var(--primary);
+    color: #fff;
+}
+
+.search-none:empty {
+    display: none;
+}
+
+.search-none {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
 /* Games in progress that wait for the user, each with Return and Leave. */
 .waiting-games {
     display: grid;

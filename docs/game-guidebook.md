@@ -48,6 +48,7 @@ The rules every GamesLane game follows: how it behaves and how it looks, on the 
 - **LIST-3** [All] The list's order is the user's: liked games first, then by how often and how recently they played them, then by `SortPriority` (see the developer guide's architecture). A new game gets a `Games` row and a place in `GamePlayStats.UsualOrder` matching its tile's place. See [D-17](#d-17).
 - **LIST-4** [All] A game can be made premium in the database (`Games.IsPremium`) without code changes; nothing in the game assumes it is or is not premium.
 - **LIST-5** [All] The game page's session bar shows the same picture and name as the tile (`session-art`, `session-name`).
+- **LIST-6** [All] Every game is found by the search of the list of games. Its name and number of players are found without further work; its migration adds its other keywords to `GameKeywords`: each of its kinds (`cards`, `tiles`, `boards`, `dice`; a card game that can be shown with tiles has both `cards` and `tiles`), and other names it is known by, but no trademarks.
 
 ## Creating, joining and the lobby
 
@@ -169,7 +170,7 @@ Follow the developer guide's [Adding a game](developer-guide.md#adding-a-game) f
 
 1. Decide its [kinds](#kinds-of-games) and add it to the table; read every rule in their scope.
 2. Read the closest game's page and script in full (Rummy, Final Card or Yaniv for a card game; Hearts for tricks; Spit or Speed for real time; Tic-tac-toe or Wolf and Sheep for a board game) and its Apple TV view.
-3. Main screen: [LIST-1](#the-list-of-games) to [LIST-5](#the-list-of-games).
+3. Main screen: [LIST-1](#the-list-of-games) to [LIST-6](#the-list-of-games).
 4. Seats and lobby: named seats if seats have roles ([LOBBY-5](#creating-joining-and-the-lobby)), seat limits by options ([LOBBY-6](#creating-joining-and-the-lobby)).
 5. Options: [OPT-1](#game-options) to [OPT-8](#game-options), with hints and the most common defaults.
 6. Page: felt, piles, actions, hand, players' table, options and error, in that order ([PAGE-2](#the-game-page) to [PAGE-9](#the-game-page)), built from `tricks.js` and the shared styles.

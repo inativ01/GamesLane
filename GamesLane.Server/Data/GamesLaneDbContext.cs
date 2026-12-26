@@ -6,7 +6,8 @@ namespace GamesLane.Server.Data;
 /// <summary>
 /// The GamesLane database: saved users, their external accounts, icons, game options, saved games and games played,
 /// saved game sessions, the number of games started per day, the anonymous daily activity counts, the iPhones that get
-/// turn notifications, the TVs paired with users, the games' settings, and the keys that sign login tokens.
+/// turn notifications, the TVs paired with users, the games' settings and search
+/// keywords, and the keys that sign login tokens.
 /// </summary>
 public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : DbContext(options), IDataProtectionKeyContext
 {
@@ -69,6 +70,11 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
     /// The games' settings: their sort priority, and whether only Premium and Admin users can find and start them.
     /// </summary>
     public DbSet<Game> Games => Set<Game>();
+
+    /// <summary>
+    /// The words that find each game in the search of the list of games, besides its name.
+    /// </summary>
+    public DbSet<GameKeyword> GameKeywords => Set<GameKeyword>();
 
     /// <summary>
     /// The keys ASP.NET Core uses to encrypt and sign login tokens, so tokens stay valid after a restart.
@@ -184,6 +190,13 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
         {
             game.HasKey(g => g.GameType);
             game.Property(g => g.GameType).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<GameKeyword>(keyword =>
+        {
+            keyword.HasKey(k => new { k.GameType, k.Keyword });
+            keyword.Property(k => k.GameType).HasMaxLength(50);
+            keyword.Property(k => k.Keyword).HasMaxLength(50);
         });
     }
 }
