@@ -73,7 +73,6 @@ TRANSLATIONS.es = {
     // Shared: game pages (game code, invitation, lobby, options)
     "Game code": "Código de partida",
     "Copied!": "¡Copiado!",
-    "You: {seats}": "Tú: {seats}",
     "Watching": "Viendo",
     "Game menu": "Menú de la partida",
     "Show the top bars": "Mostrar las barras de arriba",
@@ -211,6 +210,7 @@ TRANSLATIONS.es = {
     "Create a public game": "Crear una partida pública",
     "Join a public game": "Unirme a una partida pública",
     "Create a private game": "Crear una partida privada",
+    "Back to the main menu": "Volver al menú principal",
     "Finding a game…": "Buscando partida…",
     "No game to join": "No hay partidas disponibles",
     "No public {game} game is waiting for players right now": "Ahora mismo no hay ninguna partida pública de {game} esperando jugadores",

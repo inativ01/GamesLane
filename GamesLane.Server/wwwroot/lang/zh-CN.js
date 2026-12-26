@@ -73,7 +73,6 @@ TRANSLATIONS["zh-CN"] = {
     // Shared: game pages (game code, invitation, lobby, options)
     "Game code": "游戏代码",
     "Copied!": "已复制！",
-    "You: {seats}": "您：{seats}",
     "Watching": "观战中",
     "Game menu": "游戏菜单",
     "Show the top bars": "显示顶部栏",
@@ -210,6 +209,7 @@ TRANSLATIONS["zh-CN"] = {
     "Create a public game": "创建公开游戏",
     "Join a public game": "加入公开游戏",
     "Create a private game": "创建私人游戏",
+    "Back to the main menu": "返回主菜单",
     "Finding a game…": "正在寻找游戏…",
     "No game to join": "没有可加入的游戏",
     "No public {game} game is waiting for players right now": "目前没有正在等待玩家的公开{game}游戏",
