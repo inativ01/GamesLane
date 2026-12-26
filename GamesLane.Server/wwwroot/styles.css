@@ -3882,6 +3882,12 @@ body:not(.observer) main.poker-heist .table-body .heist-card-new {
     flex: none;
     width: 106px;
     height: 30px;
+    margin-inline: auto;
+}
+
+/* While the logo shows, the name does not fill the line, so the logo is in the middle of the room between it and 💬. */
+.session-bar:has(.session-logo:not([hidden], [style*="none"])) .session-name {
+    flex-grow: 0;
 }
 
 .session-logo[hidden],
