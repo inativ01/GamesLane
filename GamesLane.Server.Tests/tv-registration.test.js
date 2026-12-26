@@ -254,7 +254,7 @@ test("TV game headers space the key between the QR code and game code, in the la
     }
 });
 
-test("the session header hides the role then the key only when needed, and restores them", () => {
+test("the session header hides the role, then the key and the GamesLane name, only when needed, and restores them", () => {
     const root = path.join(__dirname, "..", "GamesLane.Server", "wwwroot");
     const common = fs.readFileSync(path.join(root, "common.js"), "utf8").replace(/\r\n/g, "\n");
     const start = common.indexOf("    function fitSessionInfo() {");
@@ -262,6 +262,7 @@ test("the session header hides the role then the key only when needed, and resto
     assert.ok(start >= 0 && end >= 0);
     let available = 200;
     const key = { style: {} };
+    const sessionLogo = { style: {} };
     const info = { style: {} };
     const name = {
         scrollWidth: 100,
@@ -270,7 +271,7 @@ test("the session header hides the role then the key only when needed, and resto
     info.closest = () => ({ querySelector: () => name });
     const code = { closest: () => ({ querySelector: () => key }) };
     let titleFits = 0;
-    const context = { $: (id) => id === "session-info" ? info : code, tvDisplay: false, fitTvTitle: () => titleFits++ };
+    const context = { $: (id) => id === "session-info" ? info : code, tvDisplay: false, sessionLogo, fitTvTitle: () => titleFits++ };
     vm.runInNewContext(`${common.slice(start, end + 6)}\nthis.fit = fitSessionInfo;`, context);
 
     context.fit();
@@ -280,10 +281,12 @@ test("the session header hides the role then the key only when needed, and resto
     context.fit();
     assert.equal(info.style.display, "none");
     assert.equal(key.style.display, "");
+    assert.equal(sessionLogo.style.display, "");
     available = 110;
     context.fit();
     assert.equal(info.style.display, "none");
     assert.equal(key.style.display, "none");
+    assert.equal(sessionLogo.style.display, "none");
     assert.equal(titleFits, 0);
     context.tvDisplay = true;
     context.fit();
@@ -294,6 +297,7 @@ test("the session header hides the role then the key only when needed, and resto
     context.fit();
     assert.equal(info.style.display, "");
     assert.equal(key.style.display, "");
+    assert.equal(sessionLogo.style.display, "");
 });
 
 test("the GamesLane link exits the lobby or finished game directly, but prompts during play", () => {

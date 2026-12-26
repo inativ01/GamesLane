@@ -30,8 +30,8 @@ test("the other pages have the house too, and the GamesLane name is never a link
     assert.match(read("index.html"), /<img id="home-logo"[^>]*>\s*<a id="home-link"[^>]* hidden>/);
 });
 
-test("the lobby shows the GamesLane name, except on a TV", () => {
-    assert.match(common, /if \(!tvDisplay\) \$\("session-lobby"\)\.prepend\(Object\.assign\(el\("img", "page-logo"\)/);
+test("the session bar has the GamesLane name in the code's place in the lobby, except on a TV", () => {
+    assert.match(common, /\.closest\("\.code"\)\.hidden = state\.isPublic \|\| \(inLobby && !tvDisplay\);\n\s*sessionLogo\.hidden = !inLobby \|\| tvDisplay;/);
 });
 
 test("the house loses its text only when the user's name would get too little room", () => {

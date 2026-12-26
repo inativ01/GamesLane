@@ -7,8 +7,12 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "common.js"), "utf8").replace(/\r\n/g, "\n");
-const start = source.indexOf("function openInviteDialog(");
-const openInviteDialog = source.slice(start, source.indexOf("\n}\n", start) + 2);
+const functionSource = (name) => {
+    const start = source.indexOf(`function ${name}(`);
+    assert.ok(start >= 0, name);
+    return source.slice(start, source.indexOf("\n}\n", start) + 2);
+};
+const inviteSource = ["openInviteDialog", "inviteLinkButton"].map(functionSource).join("\n");
 
 const JOIN_URL = "https://gameslane.example/join/ABC123";
 const INVITE = { title: "Join my GamesLane game", url: JOIN_URL };
@@ -23,7 +27,7 @@ function inviteButton({ appPlugin = null, navigator = {} }) {
         querySelector: (selector) => selector === ".actions" ? { prepend: (added) => { button = added; } } : {},
         showModal() {},
     };
-    vm.runInNewContext(`${openInviteDialog}\nopenInviteDialog("ABC123", ${JSON.stringify(JOIN_URL)});`, {
+    vm.runInNewContext(`${inviteSource}\nopenInviteDialog("ABC123", ${JSON.stringify(JOIN_URL)});`, {
         appPlugin, navigator, t: (text) => text, createDialog: () => dialog,
         el: (tag, className, text) => element(text), copyButton: (text, label) => element(label),
     });
