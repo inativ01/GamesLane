@@ -45,8 +45,8 @@ public interface IGameHub
     Task StopWatchOnTv(string tvId);
 
     /// <summary>
-    /// Logged-in users only. Creates a session and returns its code. The session starts with the creator's saved options
-    /// for the game, if they have any. The creator is seated.
+    /// Saved users only: guests are refused. Creates a session and returns its code. The session starts with the
+    /// creator's saved options for the game, if they have any. The creator is seated.
     /// </summary>
     Task<string> CreateSession(GameType gameType, bool isPublic);
 
@@ -136,9 +136,9 @@ public interface IGameHub
     Task NewGame(string sessionId, int gameNumber);
 
     /// <summary>
-    /// Anyone in the session (in a public game, its creator), in the lobby. Sets the game's options for the next new game;
-    /// options left out get their default. They are also saved for a saved user, whose new games of this type start with
-    /// them.
+    /// Saved users in the session (in a public game, its creator; guests are refused), in the lobby. Sets the game's options for the next new game;
+    /// options left out get their default. In a game the user created, they are also saved as the user's options, which
+    /// their new games of this type start with.
     /// </summary>
     Task SetOptions(string sessionId, Dictionary<string, string>? options);
 

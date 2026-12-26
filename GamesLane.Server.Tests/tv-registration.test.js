@@ -162,6 +162,7 @@ test("profile reopening is consumed once after the account is ready", async () =
             PENDING_TV_KEY: "tv",
             SIGN_UP_CARD_TAPPED_KEY: "tapped",
             ACCOUNT_CREATED_KEY: "created",
+            CREATE_AFTER_LOGIN_KEY: "create",
             SETTINGS_EVENT: "settings",
             reportSignUpCard() {},
             sessionStorage: {
@@ -190,6 +191,46 @@ test("profile reopening is consumed once after the account is ready", async () =
     assert.equal(opened, 1);
 });
 
+test("the profile does not reopen after a guest who tapped Start a new game logs in", async () => {
+    const start = common.indexOf("const accountReady = (async () => {");
+    const end = common.indexOf("\n})();", start);
+    const run = async (stored, kind) => {
+        let opened = 0;
+        const context = {
+            account: null,
+            tvDisplay: false,
+            isNewExternalUser: false,
+            PROFILE_AFTER_RELOAD_KEY: "profile",
+            PENDING_TV_KEY: "tv",
+            SIGN_UP_CARD_TAPPED_KEY: "tapped",
+            ACCOUNT_CREATED_KEY: "created",
+            CREATE_AFTER_LOGIN_KEY: "create",
+            SETTINGS_EVENT: "settings",
+            reportSignUpCard() {},
+            sessionStorage: {
+                getItem: (key) => stored.get(key) ?? null,
+                removeItem: (key) => stored.delete(key),
+            },
+            completeExternalSignIn: async () => {},
+            fetchAccount: async () => ({ signedIn: true, kind }),
+            becomeGuest: async () => false,
+            saveToken() {},
+            renderAccount() {},
+            dispatchEvent() {},
+            setUpFeedbackLink() {},
+            openProfileDialog: () => { opened++; },
+            Event: class {},
+        };
+        vm.runInNewContext(`${common.slice(start, end + 6)}\nthis.ready = accountReady;`, context);
+        await context.ready;
+        return opened;
+    };
+
+    assert.equal(await run(new Map([["profile", "1"], ["create", "private-create"]]), "Registered"), 0);
+    assert.equal(await run(new Map([["profile", "1"], ["create", "private-create"]]), "Guest"), 1);
+    assert.equal(await run(new Map([["profile", "1"]]), "Registered"), 1);
+});
+
 test("an account created after tapping the sign-up card is counted once", async () => {
     const start = common.indexOf("const accountReady = (async () => {");
     const end = common.indexOf("\n})();", start);
@@ -203,6 +244,7 @@ test("an account created after tapping the sign-up card is counted once", async 
             PENDING_TV_KEY: "tv",
             SIGN_UP_CARD_TAPPED_KEY: "tapped",
             ACCOUNT_CREATED_KEY: "created",
+            CREATE_AFTER_LOGIN_KEY: "create",
             SETTINGS_EVENT: "settings",
             sessionStorage: {
                 getItem: (key) => stored.get(key) ?? null,

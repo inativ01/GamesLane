@@ -64,6 +64,39 @@ public class IdentityTests
         Assert.Null(AuthSetup.GetKind(anonymous));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Guests_cannot_create_a_game(bool isPublic)
+    {
+        var guest = AuthSetup.CreateUser("guest:0123456789abcdef", "Bob", "🐼", AuthSetup.GuestKind);
+        var hub = new GameHub(null!, TimeProvider.System, null!, null!, null!, null!, null!, null!, null!, null!,
+            NullLogger<GameHub>.Instance)
+        {
+            Context = new TestHubCallerContext("guest", guest),
+        };
+
+        var error = await Assert.ThrowsAsync<HubException>(() => hub.CreateSession(GameType.TicTacToe, isPublic));
+
+        Assert.Equal("Log in or create an account to start a new game", error.Message);
+    }
+
+    [Fact]
+    public async Task Guests_cannot_change_the_options()
+    {
+        var session = new TicTacToeSession("ABC123");
+        var guest = AuthSetup.CreateUser("guest:0123456789abcdef", "Bob", "🐼", AuthSetup.GuestKind);
+        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, null!, null!, null!, null!, null!, null!, null!, null!,
+            NullLogger<GameHub>.Instance)
+        {
+            Context = new TestHubCallerContext("guest", guest),
+        };
+
+        var error = await Assert.ThrowsAsync<HubException>(() => hub.SetOptions(session.Id, new Dictionary<string, string>()));
+
+        Assert.Equal("Log in or create an account to change the options", error.Message);
+    }
+
     [Fact]
     public async Task A_non_player_cannot_enter_a_public_session_by_code()
     {
@@ -108,18 +141,6 @@ public class IdentityTests
         var saved = new RecordingOptions();
         var user = AuthSetup.CreateUser(SavedId.ToString(), "Ada", "🦊", AuthSetup.RegisteredKind);
         var (hub, session) = OptionsHub(user, saved, creator: AuthSetup.CreateUser("guest:0123456789abcdef", "Bob", "🐼", AuthSetup.GuestKind));
-
-        await hub.SetOptions(session.Id, new() { ["gameEnd"] = "3" });
-
-        Assert.Equal("3", session.GetPublicState().Options["gameEnd"]);
-        Assert.Empty(saved.Saved);
-    }
-
-    [Fact]
-    public async Task Options_a_guest_sets_are_not_saved()
-    {
-        var saved = new RecordingOptions();
-        var (hub, session) = OptionsHub(AuthSetup.CreateUser("guest:0123456789abcdef", "Bob", "🐼", AuthSetup.GuestKind), saved);
 
         await hub.SetOptions(session.Id, new() { ["gameEnd"] = "3" });
 

@@ -550,6 +550,13 @@ button.profile-close:not(:disabled):hover {
     margin: 0;
 }
 
+/* Logging in takes the whole profile dialog, without the guest box around it. */
+.profile-guest.is-login {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
+
 .profile-account {
     padding-top: 0.25rem;
 }
@@ -984,7 +991,7 @@ a.provider-button:not(.provider-discord, .provider-apple).is-busy::before {
     font-size: 0.9rem;
 }
 
-.tabs button:not(:disabled):hover {
+.tabs button:not(:disabled):not([aria-selected="true"]):hover {
     background: var(--tint);
 }
 

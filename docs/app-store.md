@@ -237,7 +237,7 @@ GamesLane is a free app for playing classic board and card games (such as Backga
 
 TRYING A GAME ON ONE DEVICE
 A game can be played on one device by taking several seats:
-1. On the main screen, under Private games, tap Create a game and choose a game (for example Backgammon or Hearts). You are seated at once.
+1. On the main screen, under Private games, tap Start a new game and choose a game (for example Backgammon or Hearts). You are seated at once.
 2. In the lobby, tap Sit here on the other seats until enough players are seated.
 3. Tap Start. You now play for every seat you hold.
 5 Dice can also be played by a single player.
@@ -275,7 +275,7 @@ TRYING IT (needs a second device: an iPhone, iPad or computer)
 2. On the second device, open https://gameslane.onrender.com (or the GamesLane iPhone app), tap the name at the top right, and log in with the review account above.
 3. In the profile, under TVs, enter the code shown on the TV and tap Pair TV (or scan the TV's QR code with the iPhone's camera). The TV now says it is waiting for the account's player.
 4. In the profile, turn on Watch on TV for this TV.
-5. Back on the main screen, under Private games, tap Create a game and choose Poker Heist. The TV shows the lobby with the seated player.
+5. Back on the main screen, under Private games, tap Start a new game and choose Poker Heist. The TV shows the lobby with the seated player.
 6. In the lobby, tap Sit here on two more seats (Poker Heist needs 3 players), then Start. The TV shows the game: the shared cards, the chips and the chip table, then the hands as they are revealed, with the game's sounds.
 Every other game shows on the TV in the same way, as someone watching it sees it: for example Tic-tac-toe (2 players) or Backgammon (2 players) with the board, Hearts (4 players) with the cards played around the table, or 5 Dice (1 player is enough) with the dice and the scorecard.
 

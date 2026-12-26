@@ -158,23 +158,25 @@ public class GameHub(
     public async Task<string> CreateSession(GameType gameType, bool isPublic)
     {
         var profile = RequireProfile("Log in to start a game");
+        if (AuthSetup.GetSavedUserId(Context.User) is not { } userId)
+        {
+            throw new HubException("Log in or create an account to start a new game");
+        }
+
         if (!Enum.IsDefined(gameType) || !await CanStart(gameType))
         {
             throw new HubException("Unknown game type");
         }
 
         IReadOnlyDictionary<string, string>? options = null;
-        if (AuthSetup.GetSavedUserId(Context.User) is { } userId)
+        try
         {
-            try
-            {
-                options = await savedOptions.GetAsync(userId, gameType);
-            }
-            catch (Exception ex)
-            {
-                // The game still starts, with the default options.
-                logger.LogWarning(ex, "Could not load the saved options for {GameType}.", gameType);
-            }
+            options = await savedOptions.GetAsync(userId, gameType);
+        }
+        catch (Exception ex)
+        {
+            // The game still starts, with the default options.
+            logger.LogWarning(ex, "Could not load the saved options for {GameType}.", gameType);
         }
 
         var session = await store.CreateAsync(gameType, s =>
@@ -367,6 +369,11 @@ public class GameHub(
     /// <inheritdoc />
     public async Task SetOptions(string sessionId, Dictionary<string, string>? options)
     {
+        if (AuthSetup.GetSavedUserId(Context.User) is not { } userId)
+        {
+            throw new HubException("Log in or create an account to change the options");
+        }
+
         GameType? ownGame = null;
         await Act(sessionId, (IGameSession s, out string? error) =>
         {
@@ -380,7 +387,7 @@ public class GameHub(
         });
 
         // In someone else's game, the page asks before the options replace the user's saved ones.
-        if (AuthSetup.GetSavedUserId(Context.User) is { } userId && ownGame is { } type)
+        if (ownGame is { } type)
         {
             try
             {
