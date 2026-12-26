@@ -18,6 +18,9 @@ const searchWords = (text) => normalizeSearch(text).replace(/游戏|遊戲/g, " 
 // Words that say nothing about which game is meant, as in "card games" or "juegos de cartas".
 const FILLER_WORDS = searchWords("game games for juego juegos de para jeu jeux pour jogo jogos משחק משחקי משחקים");
 
+// An English text with its translation in each language the page has.
+const inEveryLanguage = (text) => [text, ...Object.values(TRANSLATIONS).map((table) => table[text]).filter(Boolean)];
+
 function matchesWord(word, typed) {
     if (NUMBER.test(typed)) return word === typed;
     if (HAN.test(typed)) return word.includes(typed);
@@ -39,22 +42,26 @@ function searchEntry(gameType, names, keywords, players) {
 }
 
 // The types of the games that match every word of the text. A number followed by "players" (one of playersWords, or its
-// beginning) is a number of players, and so is a number alone that is not in any game's words.
+// beginning) is a number of players, and so is a number alone that is not in any game's words. The beginning of a filler
+// word ("card gam") counts only when it finds a game with the other words.
 function findGames(entries, text, playersWords) {
     const typed = searchWords(text).filter((word) => !FILLER_WORDS.includes(word));
     const hasWord = (word) => (entry) => entry.words.some((own) => matchesWord(own, word));
     const conditions = [];
+    const unfinished = [];
     for (let i = 0; i < typed.length; i++) {
         const word = typed[i];
         const beforePlayers = NUMBER.test(word) && i + 1 < typed.length && playersWords.some((own) => matchesWord(own, typed[i + 1]));
         if (beforePlayers || (NUMBER.test(word) && !entries.some(hasWord(word)))) {
             conditions.push((entry) => entry.players.has(Number(word)));
             if (beforePlayers) i++;
-        } else if (entries.some(hasWord(word)) || !FILLER_WORDS.some((filler) => filler.startsWith(word))) {
-            conditions.push(hasWord(word));
+        } else {
+            (FILLER_WORDS.some((filler) => filler.startsWith(word)) ? unfinished : conditions).push(hasWord(word));
         }
     }
-    return entries.filter((entry) => conditions.every((matches) => matches(entry))).map((entry) => entry.gameType);
+    const matching = (all) => entries.filter((entry) => all.every((matches) => matches(entry)));
+    const found = matching([...conditions, ...unfinished]);
+    return (found.length > 0 ? found : matching(conditions)).map((entry) => entry.gameType);
 }
 
 const splitText = (text) => text.split(/\s+/).filter(Boolean);

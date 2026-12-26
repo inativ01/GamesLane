@@ -221,13 +221,13 @@ function addHeart(item) {
 }
 
 // The search of the list of games (see game-search.js): the button beside the title opens it, and each letter typed
-// filters the list. It finds the games by their names, in the chosen language and in English, by their keywords, which
-// the server sends when the search is first opened, and by their numbers of players. The suggested keywords are added
+// filters the list. It finds the games by their names and kinds, in every language whichever is chosen, by
+// their other keywords, which the server sends when the search is first opened, and by their numbers of players. The suggested keywords are added
 // to the text, or removed from it, with a tap; only those that still find games are shown. Closing the search, or
 // leaving the list, shows every game again.
-const SEARCH_CATEGORIES = { cards: t("Cards"), tiles: t("Tiles"), boards: t("Board"), dice: t("Dice") };
-const SEARCH_SUGGESTIONS = [...Object.values(SEARCH_CATEGORIES), t("2 players")];
-const PLAYERS_WORDS = [...searchWords("players"), ...searchWords(t("2 players")).filter((word) => !/^\p{N}+$/u.test(word))];
+const SEARCH_CATEGORIES = { cards: "Cards", tiles: "Tiles", boards: "Board", dice: "Dice" };
+const SEARCH_SUGGESTIONS = [t("Cards"), t("Tiles"), t("Board"), t("Dice"), t("2 players")];
+const PLAYERS_WORDS = inEveryLanguage("2 players").flatMap(searchWords).filter((word) => !/^\p{N}+$/u.test(word));
 const searchText = $("search-text");
 const hiddenGames = new Set();
 let gameKeywords = null;
@@ -236,8 +236,8 @@ function searchEntries() {
     return gameItems.map((item) => item.firstChild).filter((tile) => !hiddenGames.has(tile.dataset.create)).map((tile) => {
         const gameType = tile.dataset.create;
         const keywords = gameKeywords?.[gameType] ?? [];
-        return searchEntry(gameType, [gameTitle(gameType), GAME_TITLES[gameType]],
-            [...keywords, ...keywords.map((keyword) => SEARCH_CATEGORIES[keyword.toLowerCase()] ?? "")],
+        return searchEntry(gameType, inEveryLanguage(GAME_TITLES[gameType]),
+            [...keywords, ...keywords.flatMap((keyword) => inEveryLanguage(SEARCH_CATEGORIES[keyword.toLowerCase()] ?? ""))],
             tile.querySelector(".game-players").dataset.i18n);
     });
 }

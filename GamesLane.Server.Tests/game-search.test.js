@@ -21,20 +21,24 @@ for (const name of fs.readdirSync(migrations).sort()) {
 const tiles = [...index.matchAll(/data-create="(\w+)"[\s\S]*?game-title" data-i18n>([^<]+)<[\s\S]*?game-players" data-i18n>([^<]+)</g)]
     .map(([, type, title, players]) => ({ type, title, players }));
 
-function search(language) {
-    const context = vm.createContext({ window: {}, TRANSLATIONS: {} });
-    if (language) vm.runInContext(read("wwwroot", "lang", `${language}.js`), context);
+const languages = fs.readdirSync(path.join(root, "wwwroot", "lang")).map((name) => name.replace(".js", ""));
+
+// The page loads every language, whichever is chosen.
+function search() {
+    const context = vm.createContext({});
+    context.window = context;
+    for (const language of languages) vm.runInContext(read("wwwroot", "lang", `${language}.js`), context);
     vm.runInContext(`${read("wwwroot", "game-search.js")}
-        Object.assign(globalThis, { searchWords, searchEntry, findGames, hasPhrase, togglePhrase });`, context);
-    const t = (text) => context.TRANSLATIONS[language]?.[text] ?? text;
-    const categories = { cards: t("Cards"), tiles: t("Tiles"), boards: t("Board"), dice: t("Dice") };
-    const entries = tiles.map(({ type, title, players }) => context.searchEntry(type, [t(title), title],
-        [...keywords[type], ...keywords[type].map((keyword) => categories[keyword] ?? "")], players));
-    const playersWords = ["players", ...context.searchWords(t("2 players")).filter((word) => !/^\d+$/.test(word))];
-    return { ...context, t, find: (text) => [...context.findGames(entries, text, playersWords)].sort() };
+        Object.assign(globalThis, { searchWords, searchEntry, inEveryLanguage, findGames, hasPhrase, togglePhrase });`, context);
+    const every = context.inEveryLanguage;
+    const categories = { cards: "Cards", tiles: "Tiles", boards: "Board", dice: "Dice" };
+    const entries = tiles.map(({ type, title, players }) => context.searchEntry(type, every(title),
+        [...keywords[type], ...keywords[type].flatMap((keyword) => every(categories[keyword] ?? ""))], players));
+    const playersWords = every("2 players").flatMap(context.searchWords).filter((word) => !/^\d+$/.test(word));
+    return { ...context, find: (text) => [...context.findGames(entries, text, playersWords)].sort() };
 }
 
-const { find, hasPhrase, togglePhrase } = search();
+const { find, hasPhrase, togglePhrase, TRANSLATIONS } = search();
 
 test("every game is in the list and nothing typed finds them all", () => {
     assert.ok(tiles.length >= 18);
@@ -71,8 +75,10 @@ test("the kinds of games are found in the singular, in the plural and with the w
     for (const kind of ["card", "tile", "board"]) {
         assert.deepEqual(find(`${kind}s`), find(kind));
         assert.deepEqual(find(`${kind} games`), find(kind));
-        assert.deepEqual(find(`${kind} gam`), find(kind));
     }
+    // "gam" also begins Backgammon's Portuguese name, Gamão.
+    assert.deepEqual(find("card gam"), find("card"));
+    assert.deepEqual(find("board gam"), ["Backgammon"]);
     assert.deepEqual(find("dice"), ["Backgammon", "FiveDice"]);
 });
 
@@ -94,28 +100,33 @@ test("games are found by other names", () => {
     assert.deepEqual(find("crazy eights"), ["FinalCard"]);
 });
 
-test("games are found in the chosen language and in English", () => {
-    const he = search("he");
-    assert.deepEqual(he.find("שש"), ["Backgammon"]);
-    assert.deepEqual(he.find("זאב"), ["WolfAndSheep"]);
-    assert.deepEqual(he.find("כבשים"), ["WolfAndSheep"]);
-    assert.deepEqual(he.find("קלף"), find("card"));
-    assert.deepEqual(he.find("משחקי קלפים"), find("card"));
-    assert.deepEqual(he.find("poker"), ["PokerHeist"]);
-    assert.deepEqual(search("es").find("ultima"), ["FinalCard"]);
-    assert.deepEqual(search("es").find("juegos de cartas"), find("card"));
-    assert.deepEqual(search("fr").find("des"), find("dice"));
-    assert.deepEqual(search("zh-CN").find("拉米"), ["ClassicRummy", "TileRummy"]);
-    assert.deepEqual(search("zh-CN").find("棋盘游戏"), find("board"));
-    assert.deepEqual(search("zh-TW").find("5顆"), ["FiveDice"]);
+test("games are found in every language, whichever is chosen", () => {
+    assert.deepEqual(find("רמי"), ["ClassicRummy", "TileRummy"]);
+    assert.deepEqual(find("שש"), ["Backgammon"]);
+    assert.deepEqual(find("זאב"), ["WolfAndSheep"]);
+    assert.deepEqual(find("כבשים"), ["WolfAndSheep"]);
+    assert.deepEqual(find("קלף"), find("card"));
+    assert.deepEqual(find("משחקי קלפים"), find("card"));
+    assert.deepEqual(find("ultima"), ["FinalCard"]);
+    assert.deepEqual(find("juegos de cartas"), find("card"));
+    assert.deepEqual(find("拉米"), ["ClassicRummy", "TileRummy"]);
+    assert.deepEqual(find("棋盘游戏"), find("board"));
+    assert.deepEqual(find("5顆"), ["FiveDice"]);
+});
+
+test("every game is found by its full name in every language", () => {
+    for (const { type, title } of tiles) {
+        for (const language of languages) {
+            const name = TRANSLATIONS[language][title];
+            assert.ok(find(name).includes(type), `${language}: ${name}`);
+        }
+    }
 });
 
 test("every suggested keyword finds the same games in every language", () => {
-    const languages = fs.readdirSync(path.join(root, "wwwroot", "lang")).map((name) => name.replace(".js", ""));
     for (const language of languages) {
-        const other = search(language);
         for (const text of ["Cards", "Tiles", "Board", "Dice", "2 players"]) {
-            assert.deepEqual(other.find(other.t(text)), find(text), `${language}: ${text}`);
+            assert.deepEqual(find(TRANSLATIONS[language][text]), find(text), `${language}: ${text}`);
         }
     }
 });
