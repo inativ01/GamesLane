@@ -1017,6 +1017,25 @@ a.provider-button:not(.provider-discord, .provider-apple).is-busy::before {
     white-space: nowrap;
 }
 
+/* Only the user's own name is bold (a TV has no user of its own). */
+html:not(.tv-display) .seat-label-name {
+    font-weight: 400;
+}
+
+html:not(.tv-display) .seat-label.mine .seat-label-name {
+    font-weight: 800;
+}
+
+/* Read aloud by screen readers, but not seen. */
+.screen-reader-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .icon-picker {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
@@ -1651,7 +1670,7 @@ label.check {
 }
 
 /* As tall as the main screen's header (the GamesLane name's height and padding), always on one line. When everything does
-   not fit, the user's role is left out (see fitSessionInfo in common.js), and if the rest still does not fit, the game's
+   not fit, "Watching" is left out (see fitSessionInfo in common.js), and if the rest still does not fit, the game's
    name is cut short with "…". The picture and name keep to the start (left, or right in Hebrew) and the name grows to
    fill the line, so the other items keep to the end. */
 .session-bar {
@@ -1690,6 +1709,10 @@ label.check {
     display: flex;
     flex: none;
     gap: 0.4rem;
+}
+
+.session-info:empty {
+    display: none;
 }
 
 .session-fact {

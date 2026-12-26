@@ -2490,12 +2490,12 @@ function listItem(...content) {
 
 // A seat's name as shown on the game screen. An Away holder is marked "(away)"; any disconnected holder gets a spinner
 // (see seatLabel).
-function seatName(state, seat, view) {
+function seatName(state, seat) {
     const info = state.seats[seat];
     if (!info) {
         return t("Empty seat");
     }
-    return info.name + (view.isMe(seat) ? ` ${t("(you)")}` : "") + (info.status === "Away" ? ` ${t("(away)")}` : "");
+    return info.name + (info.status === "Away" ? ` ${t("(away)")}` : "");
 }
 
 // Messages one after the other: a full stop between them, none after the last.
@@ -2518,7 +2518,12 @@ function reconnectingSpinner(label = t("Reconnecting…")) {
     return spinner;
 }
 
-// A seat's icon and name, optionally after a prefix such as "X: ".
+// "(you)" for screen readers, for what the page shows only by its look, such as the user's own name in bold.
+function youText() {
+    return el("span", "screen-reader-only", ` ${t("(you)")}`);
+}
+
+// A seat's icon and name, the user's own in bold, optionally after a prefix such as "X: ".
 function seatLabel(state, seat, view, prefix = "") {
     const label = document.createElement("span");
     label.className = "seat-label";
@@ -2527,7 +2532,11 @@ function seatLabel(state, seat, view, prefix = "") {
     if (info) {
         label.append(iconElement(info.icon));
     }
-    label.append(el("span", "seat-label-name", seatName(state, seat, view)));
+    label.append(el("span", "seat-label-name", seatName(state, seat)));
+    if (info && view.isMe(seat)) {
+        label.classList.add("mine");
+        label.append(youText());
+    }
     if (info && info.status !== "Present") {
         label.append(reconnectingSpinner(t(info.status === "Away" ? "Away" : "Reconnecting…")));
     }
@@ -2923,10 +2932,10 @@ function optionsList(state, ...more) {
  * played, the game screen (#game-screen) is shown and render(game, state, view) is called on every update.
  * view.mySeats lists the seats this tab's user holds; view.isMe(seat) tells whether they hold a seat.
  * view.private is this user's private game information (e.g. their cards), for games that have it, or null.
- * The session bar shows the user's role ("You: …"): seatRole(seat, state) gives a seat's name (by default its name in
- * state.seatNames, such as "North", or "Seat 2"), or "Watching" for an observer. While a game is on, the status bar under it shows #status; while the game waits for
- * disconnected players, its players see a "Waiting for …" pop-up (see updateWaiting), and a user watching it without a
- * seat is offered their seats as soon as there are any (see updateSeatOffer).
+ * The session bar shows "Watching" to an observer. While a game is on, the status bar under it shows #status; while the
+ * game waits for disconnected players, its players see a "Waiting for …" pop-up (see updateWaiting), and a user watching
+ * it without a seat is offered their seats as soon as there are any (see updateSeatOffer), each with its name from
+ * seatRole(seat, state) (by default its name in state.seatNames, such as "North", or "Seat 2").
  * view.changed(name, value) tells a page whether something it shows with a sound or an animation (e.g. the cards on
  * the pile) changed since the last update: never on the first update when the page opens during a game, but always on
  * the first one after the lobby (the start of a game). When the status bar turns gold for the user, a short chime
@@ -3267,19 +3276,16 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     masthead.append(mastheadToggle);
     showMasthead(false);
 
-    // The session bar's role ("You: ⚪ White", or "👁 Watching") and, in its menu, how many players are seated and how
-    // many connections watch.
+    // The session bar's "👁 Watching", for a user without a seat, and in its menu, how many players are seated and how many
+    // connections watch.
     function updateSessionInfo(state) {
-        const role = view.isPlayer
-            ? t("You: {seats}", { seats: view.mySeats.map((seat) => seatRole(seat, state)).join(", ") })
-            : `👁 ${t("Watching")}`;
-        $("session-info").replaceChildren(el("span", "session-fact", role));
+        $("session-info").replaceChildren(...(view.isPlayer ? [] : [el("span", "session-fact", `👁 ${t("Watching")}`)]));
         fitSessionInfo();
         playerCount.textContent = t("Players: {count}", { count: state.seats.filter(Boolean).length });
         observerCount.textContent = t("Observers: {count}", { count: state.observerCount });
     }
 
-    // Keep the game name in full when possible: leave out the role first, then on a non-TV page the key, or in the lobby
+    // Keep the game name in full when possible: leave out "Watching" first, then on a non-TV page the key, or in the lobby
     // the GamesLane name. On a TV, shrink the name and the code together, down to half their size.
     function fitSessionInfo() {
         const info = $("session-info");
@@ -3361,7 +3367,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         name.textContent = info ? info.name : t("Empty seat");
         const note = document.createElement("span");
         note.className = "seat-note";
-        note.textContent = [seatTitle(state, seat), view.isMe(seat) && t("You"),
+        note.textContent = [seatTitle(state, seat),
             state.isPublic && info && info.playerId === state.hostPlayerId && t("Creator"), info?.status === "Away" && t("Away"),
             info?.status === "Reconnecting" && t("Reconnecting…")]
             .filter(Boolean)
@@ -3369,7 +3375,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         if (info?.status === "Reconnecting") {
             note.append(reconnectingSpinner());
         }
-        tile.append(avatar, name, note);
+        tile.append(avatar, name, ...(view.isMe(seat) ? [youText()] : []), note);
 
         if (action) {
             tile.type = "button";

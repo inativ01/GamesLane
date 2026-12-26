@@ -89,7 +89,7 @@ Play with other people on GamesLane.
 
 ## During a game
 
-- **The game bar**, under the top bar, shows the game, your seat, the game code (🔑; in the lobby, it is with the invitation instead), the chat (💬) and the menu (☰). On a phone held sideways, the top bars are hidden to leave room for the game: tap the small ▾ tab to show them.
+- **The game bar**, under the top bar, shows the game, 👁 **Watching** if you have no seat, the game code (🔑; in the lobby, it is with the invitation instead), the chat (💬) and the menu (☰). On a phone held sideways, the top bars are hidden to leave room for the game: tap the small ▾ tab to show them.
 - **The status bar** says what is happening. It turns gold when it is your turn or a button is waiting for you, with a chime, and the phone vibrates where it can.
 - **Notifications (iPhone and Android apps):** the first time you sit in a game, the app asks to send notifications. Allow them, and when your turn comes while the game is not on your screen (the phone is locked, another app is open, the app is closed or on another page), a notification says "Your turn" with the game's name. Tap it to go back to the game. To stop them, turn off notifications for GamesLane in the phone's Settings.
 - **Screen stays on (iPhone and Android apps):** while a game is being played, and for 5 minutes after it ends, the screen does not dim or lock, so a phone or tablet showing the table stays on. Elsewhere it dims as usual.

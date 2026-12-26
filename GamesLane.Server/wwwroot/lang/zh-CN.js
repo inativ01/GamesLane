@@ -70,7 +70,6 @@ TRANSLATIONS["zh-CN"] = {
     // Shared: game pages (game code, invitation, lobby, options)
     "Game code": "游戏代码",
     "Copied!": "已复制！",
-    "You: {seats}": "您：{seats}",
     "Watching": "观战中",
     "Game menu": "游戏菜单",
     "Show the top bars": "显示顶部栏",

@@ -77,7 +77,7 @@ All of this is in the shared framework (`GameSession`, `startSessionPage` in `co
 
 The page's structure, from the top. Rummy (`rummy.html`) is the reference for a card or tile game; Tic-tac-toe or Wolf and Sheep for a board game. Copy its structure and class names rather than designing new ones.
 
-- **PAGE-1** [All] The top is shared: the top bar ([PAGE-13](#the-game-page)), the session bar (picture, name, the user's seat or Watching, the code, 💬 and ☰; in the lobby, the GamesLane name takes the code's place when there is room, as the code is in the invitation) and the status bar (`#status`). On a phone held sideways, the bars hide behind the ▾ tab.
+- **PAGE-1** [All] The top is shared: the top bar ([PAGE-13](#the-game-page)), the session bar (picture, name, Watching for a user without a seat, the code, 💬 and ☰; in the lobby, the GamesLane name takes the code's place when there is room, as the code is in the invitation) and the status bar (`#status`). On a phone held sideways, the bars hide behind the ▾ tab.
 - **PAGE-2** [Card and tile games] **On top, the felt** (`section.rp-top`, the green felt `radial-gradient(circle at 50% 30%, #2f6b45, #173f27)`): everything every player needs, such as the piles, the trick, the sets or melds on the table, the last move's message (`.trick-message`) and, between rounds, the round's result (`.trick-result`). See [D-1](#d-1) and [D-2](#d-2).
 - **PAGE-3** [Card and tile games] **Piles** are buttons showing a card (face down for a closed pile), with their count under them, and a `title` and `aria-label` that say what tapping them does. An empty pile shows an empty card place. See [D-7](#d-7).
 - **PAGE-4** [All] **Under the felt, the buttons between rounds** in `.game-actions`: `#next-round` and the game's own turn buttons. Play again and Back to the lobby are never on the game screen: they are only in the results screen and the results bar ([END-2](#rounds-matches-and-results)). A primary button shown in `.game-actions` turns the status bar gold ([TURN-1](#turns-waiting-and-absent-players)), so buttons that are only offers are `secondary`.
@@ -90,6 +90,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 - **PAGE-11** [All] Dark mode follows the device. Game pieces, boards, scorecards and the white player lines on the felt keep their light colors: their classes are listed with `:root` in the palette rule of `styles.css` (`TranslationsTests` checks they exist).
 - **PAGE-12** [All] Watchers see the same page without the controls: no hand, no buttons, the players' table always shown.
 - **PAGE-13** [All] On a game page, the top bar starts with 🏠 **Main Lobby** (`a.home-link` with `data-leave`), which leaves the game for the main screen (players see it called the main lobby). The GamesLane name is not in the top bar there, but in the lobby's session bar, as a picture only. When space is short, the link shows only the house (`fitHomeLink`). TVs have neither.
+- **PAGE-14** [All] Wherever the players are listed, the user's own name is in bold and the others' are not, instead of a "(you)" after it, which only screen readers get (`seatLabel` does both). In the lobby, where every name is bold, the user's seat has its own background and outline instead. The TVs, which have no user of their own, mark nobody.
 
 ## Cards, tiles and fitting
 
