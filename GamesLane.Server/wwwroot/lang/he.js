@@ -7,7 +7,7 @@ var TRANSLATIONS = window.TRANSLATIONS ?? {};
 TRANSLATIONS.he = {
     // Shared: header, connection, account and dialogs
     "Language": "שפה",
-    "Main screen": "מסך ראשי",
+    "Main Lobby": "לובי ראשי",
     "Help": "עזרה",
     "Close the help": "סגירת העזרה",
     "New here? Tap ? for help": "חדשים כאן? הקישו על ? לעזרה",
@@ -87,7 +87,9 @@ TRANSLATIONS.he = {
     "Share…": "שיתוף…",
     "Could not copy. Select the link and copy it manually": "לא ניתן היה להעתיק. סמנו את הקישור והעתיקו אותו ידנית",
     "Join my GamesLane game": "הצטרפו למשחק שלי ב־GamesLane",
-    "Scan the QR code to join, or enter the code on the GamesLane main screen": "סרקו את קוד ה־QR כדי להצטרף, או הזינו את הקוד במסך הראשי של GamesLane",
+    "Scan the QR code to join, or enter the code in the GamesLane main lobby": "סרקו את קוד ה־QR כדי להצטרף, או הזינו את הקוד בלובי הראשי של GamesLane",
+    // The same text in Apple TV app versions that still say "main screen".
+    "Scan the QR code to join, or enter the code on the GamesLane main screen": "סרקו את קוד ה־QR כדי להצטרף, או הזינו את הקוד בלובי הראשי של GamesLane",
     "Players": "שחקנים",
     "Game options": "אפשרויות משחק",
     "Game options:": "אפשרויות משחק:",
@@ -209,7 +211,6 @@ TRANSLATIONS.he = {
     "Create a public game": "יצירת משחק ציבורי",
     "Join a public game": "הצטרפות למשחק ציבורי",
     "Create a private game": "יצירת משחק פרטי",
-    "Back to the main menu": "חזרה לתפריט הראשי",
     "Finding a game…": "מחפשים משחק…",
     "No game to join": "אין משחק להצטרף אליו",
     "No public {game} game is waiting for players right now": "כרגע אין משחק {game} ציבורי שממתין לשחקנים",
@@ -1172,7 +1173,7 @@ TRANSLATIONS.he = {
     "Only the game's creator can change the options": "רק יוצר המשחק יכול לשנות את האפשרויות",
     "Only the game's creator can start the game": "רק יוצר המשחק יכול להתחיל את המשחק",
     "A public game cannot be joined once it has started": "אי אפשר להצטרף למשחק ציבורי אחרי שהתחיל",
-    "Public games are joined from the main screen": "מצטרפים למשחקים ציבוריים מהמסך הראשי",
+    "Public games are joined from the main lobby": "מצטרפים למשחקים ציבוריים מהלובי הראשי",
     "{name} left the game": "{name} יצא מהמשחק",
     "Unknown game type": "סוג משחק לא מוכר",
     "That action is not available in this game": "הפעולה הזו לא זמינה במשחק הזה",

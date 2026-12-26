@@ -7,7 +7,7 @@ var TRANSLATIONS = window.TRANSLATIONS ?? {};
 TRANSLATIONS["zh-CN"] = {
     // Shared: header, connection, account and dialogs
     "Language": "语言",
-    "Main screen": "主界面",
+    "Main Lobby": "主大厅",
     "Help": "帮助",
     "Close the help": "关闭帮助",
     "New here? Tap ? for help": "第一次来？请点击 ? 查看帮助",
@@ -87,7 +87,9 @@ TRANSLATIONS["zh-CN"] = {
     "Share…": "分享…",
     "Could not copy. Select the link and copy it manually": "无法复制。请选中链接后手动复制",
     "Join my GamesLane game": "加入我在 GamesLane 的游戏",
-    "Scan the QR code to join, or enter the code on the GamesLane main screen": "扫描二维码加入，或在 GamesLane 主屏幕输入代码",
+    "Scan the QR code to join, or enter the code in the GamesLane main lobby": "扫描二维码加入，或在 GamesLane 主大厅输入代码",
+    // The same text in Apple TV app versions that still say "main screen".
+    "Scan the QR code to join, or enter the code on the GamesLane main screen": "扫描二维码加入，或在 GamesLane 主大厅输入代码",
     "Players": "玩家",
     "Game options": "游戏选项",
     "Game options:": "游戏选项：",
@@ -208,7 +210,6 @@ TRANSLATIONS["zh-CN"] = {
     "Create a public game": "创建公开游戏",
     "Join a public game": "加入公开游戏",
     "Create a private game": "创建私人游戏",
-    "Back to the main menu": "返回主菜单",
     "Finding a game…": "正在寻找游戏…",
     "No game to join": "没有可加入的游戏",
     "No public {game} game is waiting for players right now": "目前没有正在等待玩家的公开{game}游戏",
@@ -1172,7 +1173,7 @@ TRANSLATIONS["zh-CN"] = {
     "Only the game's creator can change the options": "只有游戏创建者才能更改选项",
     "Only the game's creator can start the game": "只有游戏创建者才能开始游戏",
     "A public game cannot be joined once it has started": "公开游戏开始后无法加入",
-    "Public games are joined from the main screen": "请从主界面加入公开游戏",
+    "Public games are joined from the main lobby": "请从主大厅加入公开游戏",
     "{name} left the game": "{name} 离开了游戏",
     "Unknown game type": "未知的游戏类型",
     "That action is not available in this game": "这局游戏中无法进行该操作",

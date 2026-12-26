@@ -748,7 +748,19 @@ function renderAccount() {
     profile.title = t("Your profile");
     profile.replaceChildren(iconElement(account.icon), name);
     bar.replaceChildren(profile);
+    fitHomeLink();
 }
+
+// The way back to the main screen in the top bar shows only its house when its text would leave the user's name less
+// than 60 pixels (or cut a shorter name).
+function fitHomeLink() {
+    const link = document.querySelector(".home-link");
+    const name = document.querySelector(".account-name span:last-child");
+    if (!link || !name) return;
+    link.classList.remove("icon-only");
+    link.classList.toggle("icon-only", name.clientWidth < Math.min(name.scrollWidth, 60));
+}
+addEventListener("resize", fitHomeLink);
 
 // A row of icon buttons to choose from. Returns { get value() } with the chosen icon; `onChange` is called with it
 // whenever another one is chosen.
@@ -1495,7 +1507,7 @@ function openInviteDialog(sessionId, joinUrl) {
         <h2>${t("Invite friends")}</h2>
         <img class="invite-qr" src="/api/tv/qr?text=${encodeURIComponent(joinUrl)}" alt="">
         <p class="invite-code"></p>
-        <p class="hint">${t("Scan the QR code to join, or enter the code on the GamesLane main screen")}</p>
+        <p class="hint">${t("Scan the QR code to join, or enter the code in the GamesLane main lobby")}</p>
         <div class="actions"><button type="button" class="secondary" data-close>${t("Close")}</button></div>`);
     dialog.classList.add("invite-dialog");
     dialog.querySelector(".invite-code").textContent = sessionId;
@@ -1526,7 +1538,7 @@ function setUpTvInvite(sessionId, joinUrl) {
     const src = `/api/tv/qr?text=${encodeURIComponent(joinUrl)}`;
     $("session-code").closest(".code").prepend(Object.assign(el("img", "tv-code-qr"), { src, alt: "" }));
     const invite = el("div", "tv-invite", Object.assign(el("img", "tv-invite-qr"), { src, alt: "" }),
-        el("p", "invite-code", sessionId), el("p", "hint", t("Scan the QR code to join, or enter the code on the GamesLane main screen")));
+        el("p", "invite-code", sessionId), el("p", "hint", t("Scan the QR code to join, or enter the code in the GamesLane main lobby")));
     invite.id = "tv-invite";
     invite.hidden = true;
     setUpTvLobby(invite);
@@ -3231,6 +3243,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") showMenu(false);
     });
+    if (!tvDisplay) $("session-lobby").prepend(Object.assign(el("img", "page-logo"), { src: "images/name.png", alt: "GamesLane" }));
     $("session-code").closest(".code").after(menuButton);
     $("session-info").closest(".session-bar").append(menu);
     const chat = startChat(sessionId, view);
@@ -3247,6 +3260,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         mastheadToggle.title = shown ? t("Hide the top bars") : t("Show the top bars");
         mastheadToggle.setAttribute("aria-label", mastheadToggle.title);
         mastheadToggle.setAttribute("aria-expanded", String(shown));
+        fitHomeLink();
         fitSessionInfo();
     };
     mastheadToggle.addEventListener("click", () => showMasthead(!masthead.classList.contains("expanded")));

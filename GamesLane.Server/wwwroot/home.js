@@ -92,12 +92,15 @@ let pick = null;
 let hasSavedGames = false;
 
 // Shows the main menu, or the list of games for one of PICKS. The list is a step in the browser's history, so the
-// Back button returns to the menu.
+// Back button returns to the menu. Over the list, 🏠 Main Lobby takes the place of the GamesLane name in the top bar.
 function showView(name) {
     pick = PICKS[name] ?? null;
     $("menu").hidden = Boolean(pick);
     $("saved-games").hidden = Boolean(pick) || !hasSavedGames;
     $("picker").hidden = !pick;
+    $("home-logo").hidden = Boolean(pick);
+    $("home-link").hidden = !pick;
+    fitHomeLink();
     document.querySelector("main.home").scrollTo(0, 0);
     if (pick) {
         $("picker-title").textContent = t(pick.title);
@@ -130,7 +133,6 @@ accountReady.then(() => {
     sessionStorage.removeItem(CREATE_AFTER_LOGIN_KEY);
     if (createPick in PICKS && account?.kind !== "Guest") openPicker(createPick);
 });
-$("picker-back").addEventListener("click", backToMenu);
 
 // The menu's two tabs, private games and public games. The tab last chosen in this browser is shown (private games at
 // first). The arrow keys move between the tabs.
@@ -161,12 +163,11 @@ menuTabs.forEach((tab, index) => {
 });
 showTab(menuTabs.some((tab) => tab.dataset.tab === localStorage.getItem(MENU_TAB_KEY)) ? localStorage.getItem(MENU_TAB_KEY) : "private");
 
-// The GamesLane name in the top bar shows the main menu. Here it does not reload the page, since a reload keeps the
+// 🏠 Main Lobby goes from the list of games back to the main menu. It does not reload the page, since a reload keeps the
 // history step of the list of games, which would show the list again.
-document.querySelector(".brand").addEventListener("click", (event) => {
+$("home-link").addEventListener("click", (event) => {
     event.preventDefault();
     backToMenu();
-    document.querySelector("main.home").scrollTo(0, 0);
 });
 
 // The background picture starts under the top bar (see styles.css), whose height changes with the screen.

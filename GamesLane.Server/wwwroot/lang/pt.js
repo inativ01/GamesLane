@@ -7,7 +7,7 @@ var TRANSLATIONS = window.TRANSLATIONS ?? {};
 TRANSLATIONS.pt = {
     // Shared: header, connection, account and dialogs
     "Language": "Idioma",
-    "Main screen": "Tela inicial",
+    "Main Lobby": "Lobby principal",
     "Help": "Ajuda",
     "Close the help": "Fechar a ajuda",
     "New here? Tap ? for help": "É novo aqui? Toque em ? para ver a ajuda",
@@ -87,7 +87,9 @@ TRANSLATIONS.pt = {
     "Share…": "Compartilhar…",
     "Could not copy. Select the link and copy it manually": "Não foi possível copiar. Selecione o link e copie manualmente",
     "Join my GamesLane game": "Entre na minha partida no GamesLane",
-    "Scan the QR code to join, or enter the code on the GamesLane main screen": "Escaneie o código QR para entrar, ou digite o código na tela inicial do GamesLane",
+    "Scan the QR code to join, or enter the code in the GamesLane main lobby": "Escaneie o código QR para entrar, ou digite o código no lobby principal do GamesLane",
+    // The same text in Apple TV app versions that still say "main screen".
+    "Scan the QR code to join, or enter the code on the GamesLane main screen": "Escaneie o código QR para entrar, ou digite o código no lobby principal do GamesLane",
     "Players": "Jogadores",
     "Game options": "Opções da partida",
     "Game options:": "Opções da partida:",
@@ -209,7 +211,6 @@ TRANSLATIONS.pt = {
     "Create a public game": "Criar uma partida pública",
     "Join a public game": "Entrar numa partida pública",
     "Create a private game": "Criar uma partida privada",
-    "Back to the main menu": "Voltar ao menu principal",
     "Finding a game…": "Procurando uma partida…",
     "No game to join": "Nenhuma partida disponível",
     "No public {game} game is waiting for players right now": "No momento, nenhuma partida pública de {game} está esperando jogadores",
@@ -1173,7 +1174,7 @@ TRANSLATIONS.pt = {
     "Only the game's creator can change the options": "Só quem criou a partida pode alterar as opções",
     "Only the game's creator can start the game": "Só quem criou a partida pode começá-la",
     "A public game cannot be joined once it has started": "Não é possível entrar numa partida pública que já começou",
-    "Public games are joined from the main screen": "Para entrar em partidas públicas, use a tela inicial",
+    "Public games are joined from the main lobby": "Para entrar em partidas públicas, use o lobby principal",
     "{name} left the game": "{name} saiu da partida",
     "Unknown game type": "Tipo de jogo desconhecido",
     "That action is not available in this game": "Essa ação não está disponível neste jogo",

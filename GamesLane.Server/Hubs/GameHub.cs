@@ -305,7 +305,7 @@ public class GameHub(
         var session = await GetSession(sessionId);
         if (session.IsPublic)
         {
-            throw new HubException("Public games are joined from the main screen");
+            throw new HubException("Public games are joined from the main lobby");
         }
 
         var joinsOthers = session.HasSeatedPlayers && !session.IsSeated(UserKey);

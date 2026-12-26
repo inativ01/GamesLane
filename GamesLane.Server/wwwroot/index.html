@@ -22,7 +22,8 @@
 </head>
 <body>
 <header class="top">
-    <a href="/" class="brand" title="Main screen" data-i18n-attr="title"><img class="brand-name" src="images/name.png" alt="GamesLane"></a>
+    <img id="home-logo" class="brand-name" src="images/name.png" alt="GamesLane">
+    <a id="home-link" href="/" class="home-link" title="Main Lobby" data-i18n-attr="title" hidden><span aria-hidden="true">🏠</span><span class="home-link-text" data-i18n>Main Lobby</span></a>
     <div id="account" class="account"></div>
 </header>
 <main class="home">
@@ -234,9 +235,6 @@
                     </span>
                     <span class="game-go" aria-hidden="true">›</span>
                 </button>
-            </div>
-            <div class="actions picker-actions">
-                <button id="picker-back" type="button" class="secondary" data-i18n>Back to the main menu</button>
             </div>
         </div>
     </section>
