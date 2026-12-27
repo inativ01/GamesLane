@@ -11,10 +11,12 @@ public class ApiDocsTests
 {
     private const string SwaggerPage = "/swagger/index.html";
 
-    [Fact]
-    public async Task Development_has_the_Swagger_page_and_its_document_with_the_login_token()
+    [Theory]
+    [InlineData("Development")]
+    [InlineData("Staging")]
+    public async Task Development_and_Staging_have_the_Swagger_page_and_its_document_with_the_login_token(string environment)
     {
-        await using var app = await StartAsync("Development");
+        await using var app = await StartAsync(environment);
         using var client = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
 
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(SwaggerPage)).StatusCode);
@@ -26,12 +28,10 @@ public class ApiDocsTests
         Assert.True(document.RootElement.GetProperty("security")[0].TryGetProperty("Bearer", out _));
     }
 
-    [Theory]
-    [InlineData("Production")]
-    [InlineData("Staging")]
-    public async Task Other_environments_have_neither(string environment)
+    [Fact]
+    public async Task Production_has_neither()
     {
-        await using var app = await StartAsync(environment);
+        await using var app = await StartAsync("Production");
         using var client = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
 
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/health")).StatusCode);

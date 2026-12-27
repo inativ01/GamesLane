@@ -4,7 +4,8 @@ namespace GamesLane.Server.ApiDocs;
 
 /// <summary>
 /// The Swagger page of the HTTP endpoints (<c>/swagger</c>) and the OpenAPI document it shows
-/// (<c>/openapi/v1.json</c>). Both exist only in the Development environment. The game hub's methods are not in them.
+/// (<c>/openapi/v1.json</c>). Both exist only in the Development environment and in Staging (Render's pull request
+/// previews). The game hub's methods are not in them.
 /// </summary>
 public static class ApiDocsSetup
 {
@@ -16,11 +17,11 @@ public static class ApiDocsSetup
     private const string TokenScheme = "Bearer";
 
     /// <summary>
-    /// Registers the OpenAPI document, in Development only.
+    /// Registers the OpenAPI document, in Development and Staging only.
     /// </summary>
     public static void AddGamesLaneApiDocs(this WebApplicationBuilder builder)
     {
-        if (!builder.Environment.IsDevelopment())
+        if (!IsShown(builder.Environment))
         {
             return;
         }
@@ -33,11 +34,11 @@ public static class ApiDocsSetup
     }
 
     /// <summary>
-    /// Maps the OpenAPI document and the Swagger page, in Development only.
+    /// Maps the OpenAPI document and the Swagger page, in Development and Staging only.
     /// </summary>
     public static void MapGamesLaneApiDocs(this WebApplication app)
     {
-        if (!app.Environment.IsDevelopment())
+        if (!IsShown(app.Environment))
         {
             return;
         }
@@ -45,6 +46,8 @@ public static class ApiDocsSetup
         app.MapOpenApi();
         app.UseSwaggerUI(options => options.SwaggerEndpoint(DocumentPath, "GamesLane"));
     }
+
+    private static bool IsShown(IHostEnvironment environment) => environment.IsDevelopment() || environment.IsStaging();
 
     // Gives the Swagger page its Authorize button, whose login token is then sent with every request.
     private static void AddLoginToken(OpenApiDocument document)

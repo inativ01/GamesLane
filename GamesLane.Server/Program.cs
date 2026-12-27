@@ -3,6 +3,7 @@ using GamesLane.Server.ApiDocs;
 using GamesLane.Server.Auth;
 using GamesLane.Server.Data;
 using GamesLane.Server.Feedback;
+using GamesLane.Server.Hosting;
 using GamesLane.Server.Hubs;
 using GamesLane.Server.Notifications;
 using GamesLane.Server.Sessions;
@@ -10,7 +11,11 @@ using GamesLane.Server.Stats;
 using GamesLane.Server.Tv;
 using GamesLane.Server.Users;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    EnvironmentName = PullRequestPreview.EnvironmentName(Environment.GetEnvironmentVariable(PullRequestPreview.Variable)),
+});
 
 // Hosting platforms such as Render provide the port to listen on in the PORT environment variable.
 if (builder.Configuration["PORT"] is { Length: > 0 } port)
