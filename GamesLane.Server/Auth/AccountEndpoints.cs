@@ -222,7 +222,7 @@ public static class AccountEndpoints
                 .ToDictionary(game => game.Key.ToString(), game => game.Value));
         });
 
-        // Saved users' chat, sound, card style and card colors. Guests keep theirs in the browser. The TV showing the
+        // Saved users' chat, sound, card style, card colors and fast play. Guests keep theirs in the browser. The TV showing the
         // user's games, if any, draws the cards with the new ones.
         app.MapPut("/api/settings", async (UserSettingsChange change, HttpContext context, IUserService users, TvService tvs) =>
         {

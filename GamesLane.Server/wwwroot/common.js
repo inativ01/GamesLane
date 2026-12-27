@@ -195,7 +195,7 @@ let busyTimer = null;
 // { signedIn, kind, name, icon, uploadedIcon, likedGames, gameOrder, settings, providers, icons, feedback, userLevel,
 // isAdmin, premiumGames }. premiumGames lists the games only Premium and Admin users can find and start. kind
 // is "Guest", "Registered" or a provider such as "Google"; likedGames is the games a saved user likes (empty for
-// guests); gameOrder is every game in the order of the list of games; settings is a saved user's { chat, sound, cards, cardColors, gameCards }
+// guests); gameOrder is every game in the order of the list of games; settings is a saved user's { chat, sound, cards, cardColors, gameCards, fastPlay }
 // (see userSettings), or null. Everyone is logged in, as a guest at least; signedIn is false only if the server could
 // not be reached.
 let account = null;
@@ -228,7 +228,8 @@ function userSettings() {
     // GamesLane cards saved without gameCards were the default then, not a choice.
     const cards = ["Classic", "Tiles"].includes(saved?.cards) || (saved?.cards === "New" && saved.gameCards) ? saved.cards : "Default";
     return { chat: saved?.chat !== false, sound: saved?.sound !== false, cards,
-        cardColors: saved?.cardColors === "BlackRed" ? "BlackRed" : "Four", gameCards: saved?.gameCards ?? {} };
+        cardColors: saved?.cardColors === "BlackRed" ? "BlackRed" : "Four", gameCards: saved?.gameCards ?? {},
+        fastPlay: saved?.fastPlay === true };
 }
 
 // The style a game's cards are drawn in ("New", "Classic" or "Tiles"): the user's choice in that game, otherwise the cards
@@ -890,6 +891,9 @@ function fillGameCards(item, question) {
         ...styles.map((style) => ({ value: style, text: cardStyleName(style), style, note: style === standard ? t("This game's default") : "" })),
     ], settings.gameCards?.[PAGE_GAME] ?? "", () => (PAGE_GAME === "Canasta" ? "BlackRed" : settings.cardColors), tileRank);
 }
+
+// Whether the user can turn on fast play in this page's game: a tap on a piece then moves it at once.
+const choosesFastPlay = () => !tvDisplay && PAGE_GAME === "Backgammon";
 
 // The user's own cards during a game. The choice is saved as soon as it changes, and put back if it could not be.
 function openGameCardsDialog() {
@@ -3187,7 +3191,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         if (!offer.open) offer.showModal();
     }
 
-    // The session bar's menu (☰): how many players are seated and how many watch, during a game, Your cards, for players, Leave my seat and (during
+    // The session bar's menu (☰): how many players are seated and how many watch, during a game, Your cards, for players, Fast play, Leave my seat and (during
     // a game) End game for everyone, for saved users in a private game, Save game (or Remove from saved games), and Send
     // feedback when the server can post comments.
     const menuButton = el("button", "session-menu-button", "☰");
@@ -3210,6 +3214,19 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     yourCards.addEventListener("click", () => {
         showMenu(false);
         openGameCardsDialog();
+    });
+    const fastPlaySwitch = el("input");
+    fastPlaySwitch.type = "checkbox";
+    fastPlaySwitch.setAttribute("role", "switch");
+    const fastPlay = el("label", "switch", el("span", "", t("Fast play"),
+        el("small", "hint", t("A tap moves a checker at once, by the outlined die. Tap the dice to switch"))), fastPlaySwitch);
+    fastPlay.hidden = true;
+    fastPlaySwitch.addEventListener("change", async () => {
+        fastPlaySwitch.disabled = true;
+        const saved = await saveSettings({ fastPlay: fastPlaySwitch.checked });
+        fastPlaySwitch.disabled = false;
+        fastPlaySwitch.checked = Boolean(userSettings().fastPlay);
+        showError(saved ? "" : t("Something went wrong"));
     });
     const feedback = menuAction(t("Send feedback"), "secondary");
     accountReady.then(() => { feedback.hidden = !account.feedback; });
@@ -3236,7 +3253,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     });
     const menu = el("div", "session-menu",
         el("div", "session-menu-row", playerCount, observerCount),
-        el("div", "session-menu-actions", yourCards, standUp, endGame, saveGame, feedback));
+        el("div", "session-menu-actions", yourCards, fastPlay, standUp, endGame, saveGame, feedback));
     menu.hidden = true;
     menu.setAttribute("role", "menu");
     const showMenu = (open) => {
@@ -3629,6 +3646,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         standUp.textContent = state.isPublic ? t("Exit to main lobby") : t("Leave my seat (watch)");
         standUp.hidden = !view.isPlayer;
         yourCards.hidden = inLobby || !choosesCards();
+        fastPlay.hidden = inLobby || !view.isPlayer || !choosesFastPlay();
+        if (!fastPlaySwitch.disabled) fastPlaySwitch.checked = Boolean(userSettings().fastPlay);
         endGame.hidden = inLobby || !view.isPlayer || state.phase === "Over";
         updateSaveGame();
 
