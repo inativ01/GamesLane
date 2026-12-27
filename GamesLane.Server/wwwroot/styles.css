@@ -6251,7 +6251,17 @@ button.yz-roll span {
     font-size: 1.15em;
 }
 
-/* What the dice would score in an open box: an outlined button on the player's turn, a faint number for everyone else. */
+/* A box already used, with any score (0 too): shaded, with a bold number. */
+.yz-card td.used {
+    background: #e6dccb;
+    font-weight: 700;
+}
+
+.yz-card td.used.turn {
+    background: #e3cfa6;
+}
+
+/* What the dice would score in an open box: an outlined button on the player's turn, a dashed outline for everyone else. */
 .yz-option {
     min-width: 2.6em;
     padding: 0.05em 0.45em;
@@ -6268,9 +6278,8 @@ button.yz-option:not(:disabled):hover {
 .yz-option.preview {
     display: inline-block;
     box-shadow: none;
-    background: none;
-    color: var(--muted);
-    font-style: italic;
+    outline: 1.5px dashed var(--primary);
+    outline-offset: -1.5px;
 }
 
 .yz-option.zero {

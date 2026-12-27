@@ -174,6 +174,7 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 
 - Tap 🎲 **Roll**, up to three times. Between rolls, tap dice to keep them; tap again to let them go.
 - Your open boxes show what the dice would score there: tap one to score. The game asks before scoring 0.
+- Boxes already used are shaded, also those with 0. While others play, and on a TV, the scores the player to play can choose from have a dashed outline.
 - The scorecard shows your column and the player to play's. Tap a player in the table under it to see their scorecard instead, until the turn passes.
 
 ### Final Card
