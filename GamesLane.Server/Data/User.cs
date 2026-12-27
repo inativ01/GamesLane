@@ -99,6 +99,11 @@ public class User
     public string? GameCards { get; set; }
 
     /// <summary>
+    /// Whether a tap on a checker moves it at once in Backgammon (see <see cref="UserSettings"/>).
+    /// </summary>
+    public bool FastPlay { get; set; }
+
+    /// <summary>
     /// How many saved games that can be opened the user may keep (see <see cref="SavedGame"/>). Changed only in the
     /// database for now.
     /// </summary>
@@ -114,15 +119,17 @@ public class User
 /// A user's settings from their profile: <see cref="Chat"/> shows the chat in game sessions, <see cref="Sound"/> lets
 /// the site play sounds, <see cref="Cards"/> is the cards they prefer, <see cref="CardColors"/> chooses the suit colors,
 /// and <see cref="GameCards"/> holds the cards they chose in single games, by game type, which go before
-/// <see cref="Cards"/>. New users have chat and sound on, each game's default cards, and four colors.
+/// <see cref="Cards"/>. <see cref="FastPlay"/> moves a tapped checker at once in Backgammon. New users have chat and sound
+/// on, each game's default cards, four colors, and fast play off.
 /// </summary>
 public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.DefaultCards, string CardColors = UserSettings.FourColors,
-    IReadOnlyDictionary<string, string>? GameCards = null)
+    IReadOnlyDictionary<string, string>? GameCards = null, bool FastPlay = false)
 {
     /// <summary>The settings after <paramref name="change"/>.</summary>
     public UserSettings With(UserSettingsChange change) => new(change.Chat ?? Chat, change.Sound ?? Sound, change.Cards ?? Cards,
         change.CardColors ?? CardColors,
-        CardPreferences.Merge(GameCards ?? new Dictionary<string, string>(), change.GameCards ?? new Dictionary<string, string>()));
+        CardPreferences.Merge(GameCards ?? new Dictionary<string, string>(), change.GameCards ?? new Dictionary<string, string>()),
+        change.FastPlay ?? FastPlay);
 
     /// <summary>Each game's default cards (see <see cref="Users.CardPreferences"/>).</summary>
     public const string DefaultCards = "Default";
@@ -154,7 +161,7 @@ public record UserSettings(bool Chat, bool Sound, string Cards = UserSettings.De
 /// <see cref="GameCards"/> holds only the games whose cards change (see <see cref="Users.CardPreferences.Merge"/>).
 /// </summary>
 public record UserSettingsChange(bool? Chat = null, bool? Sound = null, string? Cards = null, string? CardColors = null,
-    IReadOnlyDictionary<string, string>? GameCards = null);
+    IReadOnlyDictionary<string, string>? GameCards = null, bool? FastPlay = null);
 
 /// <summary>
 /// Links an external account (a provider such as Google, and the account's ID there) to a user.
