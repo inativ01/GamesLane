@@ -254,6 +254,8 @@ public class IdentityTests
         Assert.Equal(UserSettings.DefaultCards, new User { DisplayName = "Ada", Icon = UserRules.DefaultIcon }.CardStyle);
         Assert.Equal(UserSettings.FourColors, settings.CardColors);
         Assert.Equal(UserSettings.FourColors, new User { DisplayName = "Ada", Icon = UserRules.DefaultIcon }.CardColors);
+        Assert.False(settings.FastPlay);
+        Assert.False(new User { DisplayName = "Ada", Icon = UserRules.DefaultIcon }.FastPlay);
     }
 
     [Fact]
@@ -312,14 +314,15 @@ public class IdentityTests
     {
         var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
         var saved = new UserSettings(false, true, UserSettings.ClassicCards, UserSettings.BlackRed,
-            new Dictionary<string, string> { ["Hearts"] = UserSettings.NewCards });
+            new Dictionary<string, string> { ["Hearts"] = UserSettings.NewCards }, FastPlay: true);
         UserSettings After(string json) => saved.With(System.Text.Json.JsonSerializer.Deserialize<UserSettingsChange>(json, options)!);
 
         Assert.Equivalent(saved, After("{}"), strict: true);
         Assert.Equivalent(saved with { Sound = false }, After("""{"sound":false}"""), strict: true);
+        Assert.Equivalent(saved with { FastPlay = false }, After("""{"fastPlay":false}"""), strict: true);
         Assert.Equivalent(saved with { GameCards = new Dictionary<string, string> { ["Hearts"] = "New", ["Yaniv"] = "Tiles" } },
             After("""{"gameCards":{"Yaniv":"Tiles"}}"""), strict: true);
-        Assert.Equivalent(new UserSettings(true, true, UserSettings.TileCards, UserSettings.FourColors, new Dictionary<string, string>()),
+        Assert.Equivalent(new UserSettings(true, true, UserSettings.TileCards, UserSettings.FourColors, new Dictionary<string, string>(), true),
             After("""{"chat":true,"cards":"Tiles","cardColors":"Four","gameCards":{"Hearts":""}}"""), strict: true);
     }
 

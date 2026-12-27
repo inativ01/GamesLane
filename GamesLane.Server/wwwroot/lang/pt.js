@@ -304,6 +304,8 @@ TRANSLATIONS.pt = {
     "Done": "Concluir",
     "Next game": "Próximo jogo",
     "Last move": "Última jogada",
+    "Fast play": "Jogo rápido",
+    "A tap moves a checker at once, by the outlined die. Tap the dice to switch": "Ao tocar numa pedra, ela anda na hora, com o dado destacado. Toque nos dados para trocar",
     "The higher die starts": "O dado mais alto começa",
     "Your turn": "Sua vez",
     "You double to {n}": "Você dobrou para {n}",

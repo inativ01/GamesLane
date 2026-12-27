@@ -269,6 +269,9 @@ namespace GamesLane.Server.Data.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<bool>("FastPlay")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("GameCards")
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");

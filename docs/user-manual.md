@@ -94,7 +94,7 @@ Play with other people on GamesLane.
 - **The status bar** says what is happening. It turns gold when it is your turn or a button is waiting for you, with a chime, and the phone vibrates where it can.
 - **Notifications (iPhone and Android apps):** the first time you sit in a game, the app asks to send notifications. Allow them, and when your turn comes while the game is not on your screen (the phone is locked, another app is open, the app is closed or on another page), a notification says "Your turn" with the game's name. Tap it to go back to the game. To stop them, turn off notifications for GamesLane in the phone's Settings.
 - **Screen stays on (iPhone and Android apps):** while a game is being played, and for 5 minutes after it ends, the screen does not dim or lock, so a phone or tablet showing the table stays on. Elsewhere it dims as usual.
-- **The ☰ menu:** how many play and watch, [**Your cards**](#card-style) (during a card game), **Leave my seat (watch)**, **End game for everyone**, **Save game** or **Remove from saved games** (private games, with an account; see [Saved games](#saved-games)), and **Send feedback**.
+- **The ☰ menu:** how many play and watch, [**Your cards**](#card-style) (during a card game), [**Fast play**](#fast-play) (for players, during Backgammon), **Leave my seat (watch)**, **End game for everyone**, **Save game** or **Remove from saved games** (private games, with an account; see [Saved games](#saved-games)), and **Send feedback**.
 - <a id="chat"></a>**Chat:** 💬 opens the chat, for everyone in the game. Public games have no chat. New messages show on 💬 and in a short pop-up. In the chat, untick **Chat** to hide it, or **Sound** to turn off all sounds.
 - **Watching:** anyone without a seat watches. Watchers never see the players' hidden cards.
 - **The table:** in most card and tile games, **Hide table** hides the players' table (for example when a shared screen shows it), and **Show table** shows it again.
@@ -146,7 +146,8 @@ How to play each game on GamesLane. For the rules, see the [appendix](#appendix-
 ### Backgammon
 
 - Tap the board, or 🎲 **Roll**, to roll (for the opening roll too).
-- Tap a checker, then one of its highlighted points. A checker that can go to only one place moves at once. Where both dice can move one checker with the same result, that point is offered too.
+- Tap a checker, then one of its highlighted points, or drag it there. A checker that can go to only one place moves at once. Where both dice can move one checker with the same result, that point is offered too.
+- <a id="fast-play"></a>**Fast play**, in the ☰ menu during a game, is off until you turn it on. The choice is remembered, and is for you only. A tap then moves a checker at once by the outlined die, the larger one first, or by the other die if it cannot. Tap the dice to switch them. To choose the place yourself, drag the checker. **Undo** takes back a move.
 - **Undo** takes back the last checker moved; **Done** ends your turn.
 - When no checker can move, or there is only one way to play, the game plays your turn for you.
 - Before rolling, **Double** (or tap the cube) offers a double; the other player answers **Take** or **Drop**.

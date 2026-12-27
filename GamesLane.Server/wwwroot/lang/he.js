@@ -304,6 +304,8 @@ TRANSLATIONS.he = {
     "Done": "סיום תור",
     "Next game": "המשחק הבא",
     "Last move": "המהלך הקודם",
+    "Fast play": "משחק מהיר",
+    "A tap moves a checker at once, by the outlined die. Tap the dice to switch": "הקשה על אבן מזיזה אותה מיד, לפי הקובייה המסומנת. הקישו על הקוביות כדי להחליף",
     "The higher die starts": "הקובייה הגבוהה מתחילה",
     "Your turn": "התור שלכם",
     "You double to {n}": "הכפלת ל־{n}",

@@ -304,6 +304,8 @@ TRANSLATIONS.fr = {
     "Done": "Terminer",
     "Next game": "Partie suivante",
     "Last move": "Dernier coup",
+    "Fast play": "Jeu rapide",
+    "A tap moves a checker at once, by the outlined die. Tap the dice to switch": "Une dame touchée avance aussitôt, avec le dé encadré. Touche les dés pour en changer",
     "The higher die starts": "Le dé le plus fort commence",
     "Your turn": "À toi de jouer",
     "You double to {n}": "Tu doubles à {n}",
