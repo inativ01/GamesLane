@@ -40,6 +40,10 @@ let dropped = null;
 // Fast play: whether the smaller die goes first in this turn (see fastMove).
 let smallerFirst = false;
 
+// Whether a tapped move waits for the server's answer, and the points tapped meanwhile, in order (see sendTapped).
+let moving = false;
+let heldTaps = [];
+
 function svg(tag, attributes = {}, ...children) {
     const element = document.createElementNS(SVG_NS, tag);
     Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, String(value)));
@@ -596,24 +600,37 @@ function fastMove(game, from) {
 
 const sendMove = (game, m) => call("MoveChecker", backgammon.sessionId, game.turn, m.from, m.to);
 
+// Sends a tapped move. Points tapped before the server's answer are held, and picked on the board it leads to; if the
+// move is refused, they are dropped. The new state comes before the answer.
+async function sendTapped(game, m) {
+    moving = true;
+    const done = await sendMove(game, m).then(() => true, () => false);
+    moving = false;
+    if (!done) heldTaps = [];
+    while (!moving && heldTaps.length) pick(heldTaps.shift());
+}
+
 // Tapping the board: a checker that can go to only one place moves there; otherwise it is selected and its
 // destinations are marked, or with fast play, it moves by one die (see fastMove). Tapping a marked destination moves the
 // selected checker there.
 function pick(p) {
     if (!current?.canMove || dropped) return;
+    if (moving) {
+        heldTaps.push(p);
+        return;
+    }
     const { game } = current;
-    const send = (m) => sendMove(game, m).catch(() => {});
     const chosen = selected !== null && game.legalMoves.find((m) => m.from === selected && m.to === p);
     if (chosen) {
         selected = null;
-        send(chosen);
+        sendTapped(game, chosen);
         return;
     }
     const from = game.legalMoves.filter((m) => m.from === p);
     const only = from.length === 1 ? from[0] : userSettings().fastPlay ? fastMove(game, p) : null;
     if (only) {
         selected = null;
-        send(only);
+        sendTapped(game, only);
         return;
     }
     selected = from.length ? p : null;
@@ -636,7 +653,7 @@ function checkerPlace(game, p) {
 // it moves there; anywhere else, it slides back. The board may be redrawn meanwhile, so the pointer is followed on the
 // window.
 function startDrag(event) {
-    if (event.button !== 0 || !event.isPrimary || !current?.canMove || lifted !== null) return;
+    if (event.button !== 0 || !event.isPrimary || !current?.canMove || lifted !== null || heldTaps.length) return;
     const target = event.target.closest("[data-target]");
     const from = target ? Number(target.dataset.target) : null;
     if (!current.game.legalMoves.some((m) => m.from === from)) return;
