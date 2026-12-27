@@ -4,7 +4,7 @@
 // times, tapping dice to keep them between rolls, then taps an open box of their scorecard to score the dice there.
 // Everyone sees the dice; the scorecard shows the user's column and the player to play's (or the player tapped in the
 // players' table, until the turn passes), and the players' table every player's total. The open boxes of the player to
-// play show what the dice would score.
+// play show, outlined, what the dice would score; the boxes already used are shaded.
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ROUNDS = 13;
@@ -185,6 +185,7 @@ function renderCard(game, state, view, canAct, rolling, players) {
         const option = player.seat === game.turn && !rolling ? game.possibleScores[i] : null;
         if (score !== null) {
             td.textContent = String(score);
+            td.classList.add("used");
         } else if (option !== null && canAct) {
             const button = el("button", option === 0 ? "yz-option zero" : "yz-option", String(option));
             button.type = "button";
