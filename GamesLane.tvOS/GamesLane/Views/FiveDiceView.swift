@@ -183,7 +183,7 @@ struct FiveDiceCard: View {
             } else if let option {
                 Text(String(option))
                     .foregroundStyle(Theme.primaryDark)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 4)
                     .frame(minWidth: 40, minHeight: 36)
                     .background(.white, in: RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.primary, style: StrokeStyle(lineWidth: 2.5, dash: [6, 4])))
