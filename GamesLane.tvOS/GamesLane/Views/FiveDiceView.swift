@@ -2,8 +2,8 @@ import SwiftUI
 
 /// FiveDice as observers see it on the page on a TV (fiveDice.js): in a column at the screen's start the players'
 /// table; beside it the five dice (kept ones lifted and outlined in gold), the last turn and the scorecard of every
-/// player (the upper section beside the lower one; the player to play highlighted, their open boxes showing what the
-/// dice would score). Dice just rolled tumble, and a box just scored flashes.
+/// player (the upper section beside the lower one; the boxes already used shaded, the player to play highlighted, their
+/// open boxes showing, outlined, what the dice would score). Dice just rolled tumble, and a box just scored flashes.
 struct FiveDiceView: View {
     let game: FiveDiceState
     let state: SessionState
@@ -99,8 +99,8 @@ struct FiveDiceDice: View {
 
 /// Half of the scorecard (`renderCard` in fiveDice.js): a column per player (the player to play highlighted, 🏆 by the
 /// winners), a row per box in `boxes`, then the upper section's total and bonus, or the FiveDice bonus and the total. The
-/// player to play's open boxes show, faintly, what the dice would score there once they have stopped. With more than two
-/// players, the columns show only the players' icons.
+/// boxes already used are shaded; the player to play's open boxes show, in a dashed outline, what the dice would score
+/// there once they have stopped. With more than two players, the columns show only the players' icons.
 struct FiveDiceCard: View {
     let fiveDice: FiveDiceTexts
     let server: URL
@@ -179,13 +179,20 @@ struct FiveDiceCard: View {
         let flash = scored == "\(player.seat):\(box.key)"
         return ZStack {
             if let score {
-                Text(String(score)).fontWeight(.semibold).scaleEffect(flash ? 1.4 : 1)
+                Text(String(score)).fontWeight(.bold).scaleEffect(flash ? 1.4 : 1)
             } else if let option {
-                Text(String(option)).foregroundStyle(option == 0 ? Theme.muted.opacity(0.6) : Theme.primaryDark.opacity(0.7))
+                Text(String(option))
+                    .foregroundStyle(Theme.primaryDark)
+                    .padding(.horizontal, 8)
+                    .frame(minWidth: 40, minHeight: 36)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.primary, style: StrokeStyle(lineWidth: 2.5, dash: [6, 4])))
+                    .opacity(option == 0 ? 0.6 : 1)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 46)
-        .background(flash ? Color(hex: 0xFFE2A1) : turn(player) ? Theme.gold.opacity(0.16) : .clear)
+        .background(flash ? Color(hex: 0xFFE2A1) : score != nil ? Color(hex: turn(player) ? 0xE3CFA6 : 0xE6DCCB)
+            : turn(player) ? Theme.gold.opacity(0.16) : .clear)
         .overlay(alignment: .leading) { Rectangle().fill(Color(hex: 0xC9AE86)).frame(width: 2) }
     }
 
