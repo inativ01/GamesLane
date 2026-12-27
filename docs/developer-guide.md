@@ -78,6 +78,7 @@ GamesLane.slnx                 Solution file
 Dockerfile                     Build for Render
 GamesLane.Server/              ASP.NET Core backend
   Program.cs                   Services, endpoints and the hub
+  ApiDocs/ApiDocsSetup.cs      The Swagger page and OpenAPI document of the HTTP endpoints, in Development only
   Auth/AuthSetup.cs            Login tokens, rate limiting, Apple/Google/Microsoft/Discord sign-in, the apps' sign-in
   Auth/AppleSignIn.cs          Apple settings and the site's apple-app-site-association; checking Sign in with Apple's identity tokens from the iPhone app
   Auth/AndroidSettings.cs      The Android app's package and signing certificates, and the site's assetlinks.json
@@ -609,6 +610,7 @@ The HTTP profile listens on `http://localhost:5171`. To check it from another te
 - Health check: `GET /health`
 - Cards page: `/cards.html`
 - SignalR hub: `/hubs/game`
+- Swagger page: `/swagger`, with the HTTP endpoints (not the hub methods), from the OpenAPI document at `/openapi/v1.json`. Both exist only in the Development environment, which the launch profiles set. To call endpoints as a user, paste the `accessToken` from `POST /auth/guest` or `POST /auth/login` into **Authorize**. Requests change the database the server is connected to, so check that `ConnectionStrings:GamesLane` is not the `production` branch
 
 To try several players on one computer, use a separate tab for each user. To play from phones on the same Wi-Fi, run the server with `--urls http://0.0.0.0:5000` and open `http://<computer's IP address>:5000`.
 

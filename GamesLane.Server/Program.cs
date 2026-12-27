@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using GamesLane.Server.ApiDocs;
 using GamesLane.Server.Auth;
 using GamesLane.Server.Data;
 using GamesLane.Server.Feedback;
@@ -23,6 +24,7 @@ builder.AddGamesLaneFeedback();
 builder.AddGamesLaneStats();
 builder.AddGamesLaneNotifications();
 builder.AddGamesLaneTv();
+builder.AddGamesLaneApiDocs();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IGameOptionsService, GameOptionsService>();
@@ -64,6 +66,7 @@ app.MapFeedbackEndpoints();
 app.MapStatsEndpoints();
 app.MapNotificationEndpoints();
 app.MapTvEndpoints();
+app.MapGamesLaneApiDocs();
 
 // Public games cannot be joined by code, so they are not found here.
 app.MapGet("/api/sessions/{code}", async (string code, IGameSessionStore store) =>
