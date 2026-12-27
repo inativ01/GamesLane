@@ -301,6 +301,8 @@ TRANSLATIONS["zh-CN"] = {
     "Done": "完成",
     "Next game": "下一局",
     "Last move": "上一步",
+    "Fast play": "快速走棋",
+    "A tap moves a checker at once, by the outlined die. Tap the dice to switch": "点击棋子会立即按标出的骰子移动。点击骰子可切换",
     "The higher die starts": "点数大的一方先走",
     "Your turn": "轮到您了",
     "You double to {n}": "您加倍到 {n}",

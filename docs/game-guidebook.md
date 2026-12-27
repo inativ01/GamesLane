@@ -92,6 +92,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 - **PAGE-12** [All] Watchers see the same page without the controls: no hand, no buttons, the players' table always shown.
 - **PAGE-13** [All] On a game page, the top bar starts with 🏠 **Main Lobby** (`a.home-link` with `data-leave`), which leaves the game for the main screen (players see it called the main lobby). The GamesLane name is not in the top bar there, but in the lobby's session bar, as a picture only. When space is short, the link shows only the house (`fitHomeLink`). TVs have neither.
 - **PAGE-14** [All] Wherever the players are listed, the user's own name is in bold and the others' are not, instead of a "(you)" after it, which only screen readers get (`seatLabel` does both). In the lobby, where every name is bold, the user's seat has its own background and outline instead. The TVs, which have no user of their own, mark nobody.
+- **PAGE-15** [All] A personal way of playing, such as Backgammon's **Fast play**, is each user's own setting, never a game option: it is off by default, changes nothing for the other players, and is a switch in the ☰ menu during the game, for players only (`saveSettings`). [CARD-8](#cards-tiles-and-fitting) is the same rule for cards.
 
 ## Cards, tiles and fitting
 

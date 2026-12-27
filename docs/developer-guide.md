@@ -130,7 +130,7 @@ GamesLane.Server/              ASP.NET Core backend
     help.html                  Help in English: one section for the main screen, the lobby and each game; help.he.html, .es.html, .fr.html, .pt.html, .zh-CN.html, .zh-TW.html: the help in each language, shown in the help panel (common.js)
     tictactoe.html/.js         Tic-tac-toe page
     poker-heist.html/.js       Poker Heist page
-    backgammon.html/.js        Backgammon page, with an SVG board
+    backgammon.html/.js        Backgammon page, with an SVG board; checkers are tapped or dragged, or with the user's fast play (`fastMove`), move at a tap
     rich-man-poor-man.html/.js Rich Man, Poor Man page
     five-dice.html/.js         5 Dice page and scorecard
     final-card.html/.js        Final Card page
@@ -466,7 +466,7 @@ PostgreSQL on Neon, accessed with EF Core. Tables (created and updated automatic
 
 | Table | Contents |
 | --- | --- |
-| `Users` | `Id`, `Username` / `NormalizedUsername` (registered users; unique regardless of case), `PasswordHash`, `DisplayName`, `Icon`, `CreatedAt`, `LastActiveAt`, `LikedGames` (the games the user likes, e.g. `Backgammon,PokerHeist`, or null), `ChatOn`, `SoundOn`, `CardStyle` (`New` or `Classic`; `New` for existing and new users) |
+| `Users` | `Id`, `Username` / `NormalizedUsername` (registered users; unique regardless of case), `PasswordHash`, `DisplayName`, `Icon`, `CreatedAt`, `LastActiveAt`, `LikedGames` (the games the user likes, e.g. `Backgammon,PokerHeist`, or null), `ChatOn`, `SoundOn`, `CardStyle` (`New` or `Classic`; `New` for existing and new users), `FastPlay` (Backgammon's **Fast play**, off for existing and new users) |
 | `ExternalLogins` | `Provider` + `ProviderKey` (unique), `UserId`, `TokenClientId` and `RefreshToken` (Apple's refresh token, encrypted, kept only to revoke it when the account is deleted; null for other providers) |
 | `UserIcons` | Uploaded pictures: `Id`, `UserId`, `ContentType`, `Data`, `CreatedAt`. Served at `/api/icons/{id}`; a new upload gets a new ID |
 | `UserGameOptions` | Saved game options: `UserId` + `GameType` (key), `Options` (JSON, e.g. `{"mode":"Advanced"}`), `UpdatedAt` |
@@ -544,7 +544,7 @@ Every game marks its rounds the same way, with a quick banner, and its end with 
 | `DELETE /api/tv/{tvId}` | Saved users only (others: 401). Unpairs the TV from the user, ending Watch on TV on it (204) |
 | `GET /api/game-keywords` | The search keywords of each game that has any, e.g. `{ "Spades": ["cards", "tiles"] }`. Premium games are left out for users who cannot start them |
 | `PUT /api/liked-games` | Saved users only (others: 401). Body: the games the user likes, e.g. `["Backgammon", "PokerHeist"]`, each existing and listed once. Saves them and returns `{ gameOrder }`, every game in the new order of the list of games, or `{ error }` (400) |
-| `PUT /api/settings` | Saved users only. Body `{ chat, sound, cards, cardColors, gameCards }`, where settings left out stay as they are: **Chat in games** and **Sounds** (both `true` for new users), **Preferred cards** (`"Default"` by default, `"New"`, `"Classic"` or `"Tiles"`), the cards chosen in single games (`gameCards`, by game type, e.g. `{ "Yaniv": "Tiles" }`: only the games that change, `""` to follow **Preferred cards** again) and **Card colors** (`"Four"` by default, or `"BlackRed"`). Saves them (204), or `{ error }` (400) for an unknown style or color scheme, or a style that game does not have. The TV showing the user's games, if any, gets them at once (`TvUpdated`) |
+| `PUT /api/settings` | Saved users only. Body `{ chat, sound, cards, cardColors, gameCards, fastPlay }`, where settings left out stay as they are: **Chat in games** and **Sounds** (both `true` for new users), **Preferred cards** (`"Default"` by default, `"New"`, `"Classic"` or `"Tiles"`), the cards chosen in single games (`gameCards`, by game type, e.g. `{ "Yaniv": "Tiles" }`: only the games that change, `""` to follow **Preferred cards** again) and **Card colors** (`"Four"` by default, or `"BlackRed"`), and Backgammon's **Fast play** (`false` by default). Saves them (204), or `{ error }` (400) for an unknown style or color scheme, or a style that game does not have. The TV showing the user's games, if any, gets them at once (`TvUpdated`) |
 | `POST /api/feedback` | Body `{ type, text, includeName, page, language }`, logged-in users only (guests too). `type` is `"Problem"`, `"Idea"` or `"Other"`; `text` has 1 to 2000 characters. Posts the comment as a GitHub issue and returns `{ url }`, its address. `{ error }` (400) for an invalid comment, 404 when feedback is not configured, 429 after 5 comments in an hour from the same user, `{ error }` (502) if GitHub refused or could not be reached |
 | `GET /health` | Health check |
 
