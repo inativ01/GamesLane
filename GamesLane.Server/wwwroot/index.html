@@ -71,7 +71,15 @@
         </div>
 
         <div id="picker" class="panel" hidden>
-            <h2 id="picker-title"></h2>
+            <div class="picker-head">
+                <h2 id="picker-title"></h2>
+                <button type="button" id="search-button" class="secondary search-button" aria-expanded="false" aria-controls="game-search" title="Search for a game" aria-label="Search for a game" data-i18n-attr="title,aria-label"><span aria-hidden="true">🔍</span></button>
+            </div>
+            <div id="game-search" class="game-search" role="search" hidden>
+                <input id="search-text" type="search" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Search for a game" aria-label="Search for a game" data-i18n-attr="placeholder,aria-label">
+                <div id="search-keywords" class="search-keywords"></div>
+                <div id="search-none" class="search-none" role="status"></div>
+            </div>
             <div id="game-list" class="game-list" hidden>
                 <button type="button" class="game-tile" data-create="PokerHeist">
                     <img src="images/games/poker-heist.svg" alt="">
@@ -243,6 +251,7 @@
     <footer class="hint"><a id="privacy-link" href="/privacy.html" data-i18n>Privacy policy</a><a id="feedback-link" href="#" hidden data-i18n>Send feedback</a></footer>
 </main>
 <script src="common.js"></script>
+<script src="game-search.js"></script>
 <script src="home.js"></script>
 </body>
 </html>

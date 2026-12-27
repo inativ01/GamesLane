@@ -43,7 +43,7 @@ public static class AccountEndpoints
     /// <summary>
     /// Maps <c>/auth/me</c>, <c>/auth/guest</c>, <c>/auth/register</c>, <c>/auth/login</c>, <c>/auth/transfer</c>,
     /// <c>/auth/delete</c>, <c>/auth/profile</c>, <c>/auth/icon</c>, <c>/api/icons/{id}</c>, <c>/api/liked-games</c>,
-    /// <c>/api/settings</c> and <c>/api/options/{gameType}</c>.
+    /// <c>/api/game-keywords</c>, <c>/api/settings</c> and <c>/api/options/{gameType}</c>.
     /// </summary>
     public static void MapAccountEndpoints(this WebApplication app)
     {
@@ -209,6 +209,17 @@ public static class AccountEndpoints
 
             var gameOrder = await GameOrderAsync(id, await users.GetLikedGamesAsync(id), await games.GetAsync(), plays, timeProvider);
             return Results.Ok(new { gameOrder });
+        });
+
+        // The keywords that find each game in the search of the list of games, e.g. { "Spades": ["cards", "tiles"] }.
+        // Premium games are left out for users who cannot start them.
+        app.MapGet("/api/game-keywords", async (HttpContext context, IUserService users, IGameCatalog games) =>
+        {
+            var catalog = await games.GetAsync();
+            var level = AuthSetup.GetSavedUserId(context.User) is { } id ? await users.GetUserLevelAsync(id) : null;
+            return Results.Ok(catalog.Keywords
+                .Where(game => UserLevelRules.CanStart(level, game.Key, catalog.Premium))
+                .ToDictionary(game => game.Key.ToString(), game => game.Value));
         });
 
         // Saved users' chat, sound, card style and card colors. Guests keep theirs in the browser. The TV showing the
