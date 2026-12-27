@@ -31,6 +31,15 @@ const MID_Y = HEIGHT / 2;
 // Whether the board being drawn is turned around (for white).
 let turned = false;
 
+// Dragging a checker: the point it was lifted from (in the mover's numbering), whose top checker is not drawn meanwhile;
+// when the last drag ended, as a click follows it; and the drop sent to the server, { game, to, ghost }, until its answer.
+let lifted = null;
+let lastDragEnd = -Infinity;
+let dropped = null;
+
+// Fast play: whether the smaller die goes first in this turn (see fastMove).
+let smallerFirst = false;
+
 function svg(tag, attributes = {}, ...children) {
     const element = document.createElementNS(SVG_NS, tag);
     Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, String(value)));
@@ -220,6 +229,7 @@ let seenOpening = [null, null];
 // state shows a new roll (not when the page first opens).
 function noticeRoll(game) {
     const opening = game.phase === "Opening" || Boolean(game.openingRoll);
+    if (game.rolls !== seenRolls) smallerFirst = false;
     if (seenRolls !== null && game.rolls !== seenRolls) {
         playGameSound(opening && game.dice.length === 0 ? "die" : "dice");
         // After a tie, any opening die shown is a new roll; otherwise, the one that was not there before.
@@ -241,8 +251,8 @@ function noticeRoll(game) {
 
 // The dice on the board: each seat's dice on its own half (black's on the right before the board is turned). During the
 // opening roll, until the starting player rolls, each player's one die; then the mover's dice, with used ones faded;
-// between turns, the last roll, faded. Rolling dice show random faces and tumble.
-function drawDice(game) {
+// between turns, the last roll, faded. Rolling dice show random faces and tumble. The die `first`, if any, is outlined.
+function drawDice(game, first = null) {
     const parts = [];
     const rolling = Date.now() < rollingUntil;
     const sideX = (seat) => (seat === 1 ? RIGHT + HALF / 2 : LEFT + HALF / 2);
@@ -253,6 +263,7 @@ function drawDice(game) {
             tumbling ? 1 + Math.floor(Math.random() * 6) : value,
             sideX(seat) + (i - (values.length - 1) / 2) * (size + 10), MID_Y, size, seat,
             !tumbling && used[i], tumbling ? Math.random() * 50 - 25 : 0)));
+        if (!tumbling && first !== null) parts[parts.length - values.length + values.indexOf(first)].classList.add("first");
     };
     const usedOf = (values) => {
         const left = [...game.diceLeft];
@@ -275,10 +286,11 @@ function drawDice(game) {
 
 // The whole board for the current state, laid out from black's side and turned around for white. When canMove, the
 // viewer is the seat to move: its movable checkers, and the destinations of the selected one, are marked. Points tapped
-// are reported in the viewer's numbering. When mayDouble, the viewer may double with the cube.
-function drawGame(game, viewer, canMove, mayDouble) {
+// are reported in the viewer's numbering. When mayDouble, the viewer may double with the cube. With fast play, the die
+// that goes first is outlined, and tapping the dice switches it.
+function drawGame(game, viewer, canMove, mayDouble, fastPlay = false) {
     turned = viewer === 0;
-    const root = svg("svg", { viewBox: `0 0 ${WIDTH} ${HEIGHT}`, class: "bg-svg", role: "img", "aria-label": t("Backgammon board") });
+    const root = svg("svg", { viewBox: `0 0 ${WIDTH} ${HEIGHT}`, class: `bg-svg${canMove ? " can-move" : ""}`, role: "img", "aria-label": t("Backgammon board") });
     const board = svg("g", turned ? { transform: `rotate(180 ${WIDTH / 2} ${HEIGHT / 2})` } : {});
     root.append(board);
     board.append(...drawBoard());
@@ -296,15 +308,19 @@ function drawGame(game, viewer, canMove, mayDouble) {
     // lands (no click when the page first opens).
     const arrival = lastMove(game);
     const arrivalKey = arrival ? JSON.stringify([game.gameNumber, game.played.length, game.lastTurn, arrival]) : "";
-    const arrivalPoint = arrival && arrivalKey !== lastArrival ? toBlack(arrival.move.to, arrival.seat) : null;
-    if (arrivalPoint !== null && lastArrival !== null) playGameSound("checker");
+    const arrived = arrival && arrivalKey !== lastArrival;
+    if (arrived && lastArrival !== null) playGameSound("checker");
     lastArrival = arrivalKey;
+    // A checker dropped by hand is already in its place.
+    const arrivalPoint = arrived && dropped?.to !== arrival.move.to ? toBlack(arrival.move.to, arrival.seat) : null;
     const departure = arrivalPoint === null ? null : toBlack(arrival.move.from, arrival.seat);
     const [fromX, fromY] = departure === null ? [0, 0]
         : departure === BAR ? [BAR_X, MID_Y] : [pointX(departure), checkerY(departure, Math.min(checkersAt(game, departure)?.count ?? 0, 4))];
+    const liftedPoint = lifted === null ? null : mover(lifted);
     for (let p = 1; p <= 24; p++) {
         const stack = checkersAt(game, p);
         if (!stack) continue;
+        if (p === liftedPoint) stack.count--;
         const shown = Math.min(stack.count, 5);
         for (let k = 0; k < shown; k++) {
             const top = k === shown - 1;
@@ -321,7 +337,7 @@ function drawGame(game, viewer, canMove, mayDouble) {
 
     // The bar: black's checkers below the middle, white's above it.
     [0, 1].forEach((seat) => {
-        const count = game.bar[seat];
+        const count = game.bar[seat] - (liftedPoint === BAR && seat === game.turn ? 1 : 0);
         const direction = seat === 1 ? 1 : -1;
         for (let k = 0; k < Math.min(count, 3); k++) {
             const label = k === Math.min(count, 3) - 1 && count > 3 ? String(count) : "";
@@ -348,12 +364,13 @@ function drawGame(game, viewer, canMove, mayDouble) {
         }
     });
 
-    board.append(...drawDice(game));
+    const switchable = fastPlay && canMove && new Set(game.diceLeft).size === 2;
+    board.append(...drawDice(game, switchable ? fastDice(game)[0] : null));
     if (showLast && game.lastTurn?.moves.length && !game.played.length) {
         board.append(...lastTurnArrows(game));
     }
 
-    // Tap areas: each point's half of the board, the bar and the tray; then the cube on top.
+    // Tap areas: each point's half of the board, the bar and the tray; then the dice (with fast play) and the cube on top.
     const tapped = (p) => (viewer === 1 || p === BAR || p === OFF ? p : 25 - p);
     for (let p = 1; p <= 24; p++) {
         board.append(svg("rect", {
@@ -362,6 +379,12 @@ function drawGame(game, viewer, canMove, mayDouble) {
     }
     board.append(svg("rect", { x: BAR_X - BAR_W / 2, y: FRAME, width: BAR_W, height: HEIGHT - 2 * FRAME, class: "bg-hit", "data-target": BAR }));
     board.append(svg("rect", { x: BOARD_W, y: FRAME, width: TRAY_W - FRAME, height: HEIGHT - 2 * FRAME, class: "bg-hit", "data-target": OFF }));
+    if (switchable) {
+        const x = game.turn === 1 ? RIGHT : LEFT;
+        board.append(svg("rect", {
+            x: x + HALF / 2 - 70, y: MID_Y - GAP / 2, width: 140, height: GAP, class: "bg-hit", "data-action": "switch-dice",
+        }));
+    }
     if (game.cubeEnabled) {
         board.append(cube(game, mayDouble));
     }
@@ -514,16 +537,25 @@ if (tvDisplay) setUpTvScorePanels($("bg-board"), $("bg-message"));
 
 const backgammon = startSessionPage("Backgammon", (game, state, view) => {
     noticeRoll(game);
+    // The server's answer to a drop: the board now shows the checker in its place.
+    const landed = dropped !== null && dropped.game !== game;
+    if (landed) {
+        dropped.ghost.remove();
+        lifted = null;
+    }
     const viewer = viewerSeat(game, view);
     const canMove = game.phase === "Moving" && view.isMe(game.turn);
     if (!canMove || !game.legalMoves.some((m) => m.from === selected)) {
         selected = null;
+        if (!dropped) lifted = null;
     }
     current = { game, view, viewer, canMove };
 
     placeScores($("bg-side"));
     showScoreboard(game, state, view);
-    $("bg-board").replaceChildren(drawGame(game, viewer, canMove, game.canDouble && view.isMe(game.turn)));
+    $("bg-board").replaceChildren(drawGame(game, viewer, canMove, game.canDouble && view.isMe(game.turn),
+        Boolean(userSettings().fastPlay)));
+    if (landed) dropped = null;
     const { status, message } = backgammonTexts(game, state, view);
     $("status").textContent = status;
     $("bg-message").textContent = message;
@@ -549,12 +581,28 @@ addEventListener("resize", () => requestAnimationFrame(() => {
     fitBoard();
 }));
 
+// With fast play, the dice left in the order they are tried: the larger first, or the smaller after tapping the dice.
+function fastDice(game) {
+    const dice = [...new Set(game.diceLeft)].sort((a, b) => b - a);
+    return smallerFirst ? dice.reverse() : dice;
+}
+
+// With fast play, where a tapped checker goes at once: by the first of the dice that can move it, or null.
+function fastMove(game, from) {
+    return fastDice(game)
+        .map((die) => game.legalMoves.find((m) => m.from === from && m.to === Math.max(from - die, OFF)))
+        .find(Boolean) ?? null;
+}
+
+const sendMove = (game, m) => call("MoveChecker", backgammon.sessionId, game.turn, m.from, m.to);
+
 // Tapping the board: a checker that can go to only one place moves there; otherwise it is selected and its
-// destinations are marked. Tapping a marked destination moves the selected checker there.
+// destinations are marked, or with fast play, it moves by one die (see fastMove). Tapping a marked destination moves the
+// selected checker there.
 function pick(p) {
-    if (!current?.canMove) return;
+    if (!current?.canMove || dropped) return;
     const { game } = current;
-    const send = (m) => call("MoveChecker", backgammon.sessionId, game.turn, m.from, m.to).catch(() => {});
+    const send = (m) => sendMove(game, m).catch(() => {});
     const chosen = selected !== null && game.legalMoves.find((m) => m.from === selected && m.to === p);
     if (chosen) {
         selected = null;
@@ -562,14 +610,101 @@ function pick(p) {
         return;
     }
     const from = game.legalMoves.filter((m) => m.from === p);
-    if (from.length === 1) {
+    const only = from.length === 1 ? from[0] : userSettings().fastPlay ? fastMove(game, p) : null;
+    if (only) {
         selected = null;
-        send(from[0]);
+        send(only);
         return;
     }
     selected = from.length ? p : null;
     backgammon.refresh();
 }
+
+// Where the top checker of the mover's point p is on the screen, and the size of a board unit there.
+function checkerPlace(game, p) {
+    const matrix = document.querySelector("#bg-board .bg-svg").getScreenCTM();
+    const point = toBlack(p, game.turn);
+    let [x, y] = [BAR_X, MID_Y + (game.turn === 1 ? 1 : -1) * (58 + (Math.min(game.bar[game.turn], 3) - 1) * 2 * R)];
+    if (point !== BAR) {
+        [x, y] = [pointX(point), checkerY(point, Math.min(checkersAt(game, point)?.count ?? 1, 5) - 1)];
+    }
+    if (turned) [x, y] = [WIDTH - x, HEIGHT - y];
+    return { x: matrix.e + x * matrix.a, y: matrix.f + y * matrix.d, unit: matrix.a };
+}
+
+// Dragging a checker that can move: a copy follows the pointer, and its destinations are marked. Dropped on one of them,
+// it moves there; anywhere else, it slides back. The board may be redrawn meanwhile, so the pointer is followed on the
+// window.
+function startDrag(event) {
+    if (event.button !== 0 || !event.isPrimary || !current?.canMove || lifted !== null) return;
+    const target = event.target.closest("[data-target]");
+    const from = target ? Number(target.dataset.target) : null;
+    if (!current.game.legalMoves.some((m) => m.from === from)) return;
+    let ghost = null;
+    const move = (e) => {
+        if (e.pointerId !== event.pointerId) return;
+        if (!ghost && Math.hypot(e.clientX - event.clientX, e.clientY - event.clientY) > 8) {
+            if (!current.canMove || !current.game.legalMoves.some((m) => m.from === from)) return;
+            const size = 2 * R * checkerPlace(current.game, from).unit;
+            ghost = svg("svg", { viewBox: `0 0 ${2 * R} ${2 * R}`, width: size, height: size, class: "bg-ghost" },
+                checker(current.game.turn, R, R));
+            document.body.append(ghost);
+            $("bg-board").setPointerCapture(event.pointerId);
+            selected = lifted = from;
+            backgammon.refresh();
+        }
+        if (ghost) Object.assign(ghost.style, { left: `${e.clientX}px`, top: `${e.clientY}px` });
+    };
+    const up = (e) => {
+        if (e.pointerId !== event.pointerId) return;
+        removeEventListener("pointermove", move);
+        removeEventListener("pointerup", up);
+        removeEventListener("pointercancel", up);
+        if (!ghost) return;
+        lastDragEnd = performance.now();
+        const { game, canMove } = current;
+        const place = e.type === "pointerup" ? document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-target]") : null;
+        const chosen = place && canMove && lifted === from
+            && game.legalMoves.find((m) => m.from === from && m.to === Number(place.dataset.target));
+        selected = null;
+        if (!chosen) {
+            returnChecker(ghost, from);
+            return;
+        }
+        const drop = dropped = { game, to: chosen.to, ghost };
+        backgammon.refresh();
+        sendMove(game, chosen).catch(() => {}).then(() => {
+            if (dropped !== drop) return;
+            dropped = null;
+            returnChecker(ghost, from);
+        });
+    };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", up);
+}
+
+// A dragged checker that did not move slides back to the point it was lifted from, which then shows it again.
+function returnChecker(ghost, from) {
+    const settle = () => {
+        ghost.remove();
+        lifted = null;
+        backgammon.refresh();
+    };
+    if (lifted !== from || reducedMotion()) {
+        settle();
+        return;
+    }
+    backgammon.refresh();
+    const home = checkerPlace(current.game, from);
+    const slide = ghost.animate([
+        { left: ghost.style.left, top: ghost.style.top },
+        { left: `${home.x}px`, top: `${home.y}px` },
+    ], { duration: 250, easing: "ease-out", fill: "forwards" });
+    slide.onfinish = slide.oncancel = settle;
+}
+
+$("bg-board").addEventListener("pointerdown", startDrag);
 
 // The seat for a roll now: the viewer's seat that may roll its opening die, or the seat to move if it is the viewer's
 // turn to roll; otherwise null.
@@ -585,10 +720,10 @@ const roll = () => {
     if (seat !== null) call("Roll", backgammon.sessionId, seat).catch(() => {});
 };
 
-// Tapping the cube offers to double; tapping the board when it is the viewer's roll rolls the dice; otherwise taps on
-// the points move checkers.
+// Tapping the cube offers to double; tapping the board when it is the viewer's roll rolls the dice; with fast play,
+// tapping the dice switches the one that goes first; otherwise taps on the points move checkers.
 $("bg-board").addEventListener("click", (event) => {
-    if (!current) return;
+    if (!current || performance.now() - lastDragEnd < 300) return;
     const { game, view } = current;
     if (event.target.closest("[data-action='cube']") && game.canDouble && view.isMe(game.turn)) {
         call("OfferDouble", backgammon.sessionId, game.turn).catch(() => {});
@@ -596,6 +731,11 @@ $("bg-board").addEventListener("click", (event) => {
     }
     if (rollerSeat() !== null) {
         roll();
+        return;
+    }
+    if (event.target.closest("[data-action='switch-dice']")) {
+        smallerFirst = !smallerFirst;
+        backgammon.refresh();
         return;
     }
     const target = event.target.closest("[data-target]");

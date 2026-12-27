@@ -253,9 +253,10 @@ public class UserService(
 
     /// <inheritdoc />
     public async Task<UserSettings?> GetSettingsAsync(Guid userId) =>
-        await db.Users.Where(u => u.Id == userId).Select(u => new { u.ChatOn, u.SoundOn, u.CardStyle, u.CardColors, u.GameCards })
+        await db.Users.Where(u => u.Id == userId).Select(u => new { u.ChatOn, u.SoundOn, u.CardStyle, u.CardColors, u.GameCards, u.FastPlay })
             .FirstOrDefaultAsync() is { } saved
-            ? new UserSettings(saved.ChatOn, saved.SoundOn, saved.CardStyle, saved.CardColors, CardPreferences.Parse(saved.GameCards))
+            ? new UserSettings(saved.ChatOn, saved.SoundOn, saved.CardStyle, saved.CardColors, CardPreferences.Parse(saved.GameCards),
+                saved.FastPlay)
             : null;
 
     /// <inheritdoc />
@@ -281,13 +282,15 @@ public class UserService(
             return "Your account no longer exists. Log in again";
         }
 
-        var settings = new UserSettings(user.ChatOn, user.SoundOn, user.CardStyle, user.CardColors, CardPreferences.Parse(user.GameCards))
+        var settings = new UserSettings(user.ChatOn, user.SoundOn, user.CardStyle, user.CardColors, CardPreferences.Parse(user.GameCards),
+                user.FastPlay)
             .With(change);
         user.ChatOn = settings.Chat;
         user.SoundOn = settings.Sound;
         user.CardStyle = settings.Cards;
         user.CardColors = settings.CardColors;
         user.GameCards = CardPreferences.Format(settings.GameCards!);
+        user.FastPlay = settings.FastPlay;
         await db.SaveChangesAsync();
         return null;
     }
