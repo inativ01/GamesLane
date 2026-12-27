@@ -21,6 +21,11 @@ const FILLER_WORDS = searchWords("game games for juego juegos de para jeu jeux p
 // An English text with its translation in each language the page has.
 const inEveryLanguage = (text) => [text, ...Object.values(TRANSLATIONS).map((table) => table[text]).filter(Boolean)];
 
+// The words that make the number before them a number of players, in every language. Chinese has other usual ways to
+// say it than the translations', e.g. "2人" and "2个玩家".
+const PLAYERS_WORDS = [...inEveryLanguage("2 players"), "人", "个人", "個人", "个玩家", "個玩家"].flatMap(searchWords)
+    .filter((word) => !NUMBER.test(word));
+
 function matchesWord(word, typed) {
     if (NUMBER.test(typed)) return word === typed;
     if (HAN.test(typed)) return word.includes(typed);
@@ -41,17 +46,17 @@ function searchEntry(gameType, names, keywords, players) {
     return { gameType, words: [...new Set([...words.flat(), ...words.map((parts) => parts.join(""))])], players: playerCounts(players) };
 }
 
-// The types of the games that match every word of the text. A number followed by "players" (one of playersWords, or its
+// The types of the games that match every word of the text. A number followed by "players" (one of PLAYERS_WORDS, or its
 // beginning) is a number of players, and so is a number alone that is not in any game's words. The beginning of a filler
 // word ("card gam") counts only when it finds a game with the other words.
-function findGames(entries, text, playersWords) {
+function findGames(entries, text) {
     const typed = searchWords(text).filter((word) => !FILLER_WORDS.includes(word));
     const hasWord = (word) => (entry) => entry.words.some((own) => matchesWord(own, word));
     const conditions = [];
     const unfinished = [];
     for (let i = 0; i < typed.length; i++) {
         const word = typed[i];
-        const beforePlayers = NUMBER.test(word) && i + 1 < typed.length && playersWords.some((own) => matchesWord(own, typed[i + 1]));
+        const beforePlayers = NUMBER.test(word) && i + 1 < typed.length && PLAYERS_WORDS.some((own) => matchesWord(own, typed[i + 1]));
         if (beforePlayers || (NUMBER.test(word) && !entries.some(hasWord(word)))) {
             conditions.push((entry) => entry.players.has(Number(word)));
             if (beforePlayers) i++;

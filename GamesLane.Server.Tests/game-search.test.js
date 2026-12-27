@@ -34,8 +34,7 @@ function search() {
     const categories = { cards: "Cards", tiles: "Tiles", boards: "Board", dice: "Dice" };
     const entries = tiles.map(({ type, title, players }) => context.searchEntry(type, every(title),
         [...keywords[type], ...keywords[type].flatMap((keyword) => every(categories[keyword] ?? ""))], players));
-    const playersWords = every("2 players").flatMap(context.searchWords).filter((word) => !/^\d+$/.test(word));
-    return { ...context, find: (text) => [...context.findGames(entries, text, playersWords)].sort() };
+    return { ...context, find: (text) => [...context.findGames(entries, text)].sort() };
 }
 
 const { find, hasPhrase, togglePhrase, TRANSLATIONS } = search();
@@ -94,6 +93,14 @@ test("numbers find the games with that number in their name, or for that many pl
     assert.deepEqual(find("board 2 p"), find("board"));
 });
 
+test("the usual Chinese ways to write a number of players are understood", () => {
+    for (const count of [2, 3, 12]) {
+        for (const players of ["人", " 人", "个人", "個人", "个玩家", " 個玩家", "名玩家", "位玩家", "人游戏"]) {
+            assert.deepEqual(find(`${count}${players}`), find(`${count} players`), `${count}${players}`);
+        }
+    }
+});
+
 test("games are found by other names", () => {
     assert.deepEqual(find("president"), ["RichManPoorMan"]);
     assert.deepEqual(find("shesh"), ["Backgammon"]);
@@ -139,4 +146,76 @@ test("a suggested keyword is added to the text, completes an unfinished word, an
     assert.equal(togglePhrase("cards ", "Cards"), "");
     assert.equal(hasPhrase("rummy CARDS", "Cards"), true);
     assert.equal(hasPhrase("2 cards", "2 players"), false);
+});
+
+// The page's search with a list of one game, Backgammon, and the given answers to the requests for the keywords.
+function pageSearch(answers) {
+    const home = read("wwwroot", "home.js");
+    const element = (textContent = "") => ({
+        textContent, children: [], listeners: {},
+        get firstChild() { return this.children[0]; },
+        hasChildNodes() { return this.children.length > 0; },
+        replaceChildren(...children) { this.children = children; },
+        append(...children) { this.children.push(...children); },
+        setAttribute() {},
+        addEventListener(name, listener) { this.listeners[name] = listener; },
+    });
+    const elements = { "search-text": Object.assign(element(), { value: "" }), "search-keywords": element(), "search-none": element() };
+    const item = { firstChild: { dataset: { create: "Backgammon" }, querySelector: () => ({ dataset: { i18n: "2 players" } }) } };
+    const requests = [];
+    const context = vm.createContext({
+        TRANSLATIONS: {}, GAME_TITLES: { Backgammon: "Backgammon" }, gameItems: [item], accountReady: Promise.resolve(),
+        $: (id) => elements[id], el: (tag, className, text) => element(text), t: (text) => text,
+        authFetch: (url) => {
+            requests.push(url);
+            return answers.shift()();
+        },
+    });
+    const from = home.indexOf("const SEARCH_CATEGORIES");
+    const to = home.indexOf("function showSearch(");
+    const input = home.match(/searchText\.addEventListener\("input", [\s\S]*?\n\}\);/)[0];
+    assert.ok(from >= 0 && to > from);
+    vm.runInContext(`${read("wwwroot", "game-search.js")}\n${home.slice(from, to)}\n${input}`, context);
+    return {
+        item, requests, load: context.loadGameKeywords,
+        type: (text) => {
+            elements["search-text"].value = text;
+            elements["search-text"].listeners.input();
+        },
+        message: () => elements["search-none"].firstChild?.textContent,
+    };
+}
+
+const settled = () => new Promise(setImmediate);
+const keywordsAnswer = () => Promise.resolve({ ok: true, json: async () => ({ Backgammon: ["dice"] }) });
+
+test("no game is said to be missing until the keywords have arrived", async () => {
+    let answer;
+    const page = pageSearch([() => new Promise((resolve) => { answer = resolve; })]);
+    page.type("dice");
+    await settled();
+    page.type("dice");
+    assert.equal(page.message(), "Loading…");
+    assert.equal(page.requests.length, 1);
+    answer(await keywordsAnswer());
+    await settled();
+    assert.equal(page.item.hidden, false);
+    assert.equal(page.message(), undefined);
+    page.type("chess");
+    assert.equal(page.message(), "No games match your search");
+    assert.equal(page.requests.length, 1);
+});
+
+test("keywords that could not be read are asked for again at the next letter", async () => {
+    const page = pageSearch([() => Promise.reject(new Error("offline")), async () => ({ ok: false }), keywordsAnswer]);
+    page.load();
+    await settled();
+    page.type("dic");
+    await settled();
+    assert.equal(page.message(), "Could not reach the server. Check your connection and try again");
+    page.type("dice");
+    await settled();
+    assert.equal(page.requests.length, 3);
+    assert.equal(page.item.hidden, false);
+    assert.equal(page.message(), undefined);
 });

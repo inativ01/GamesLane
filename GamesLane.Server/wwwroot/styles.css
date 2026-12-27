@@ -1346,6 +1346,10 @@ main.home > footer {
     color: #fff;
 }
 
+.search-keywords button[aria-pressed="true"]:not(:disabled):hover {
+    background: var(--primary-dark);
+}
+
 .search-none:empty {
     display: none;
 }

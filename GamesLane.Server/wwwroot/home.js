@@ -222,15 +222,15 @@ function addHeart(item) {
 
 // The search of the list of games (see game-search.js): the button beside the title opens it, and each letter typed
 // filters the list. It finds the games by their names and kinds, in every language whichever is chosen, by
-// their other keywords, which the server sends when the search is first opened, and by their numbers of players. The suggested keywords are added
-// to the text, or removed from it, with a tap; only those that still find games are shown. Closing the search, or
-// leaving the list, shows every game again.
+// their other keywords, which the server sends when the search is first opened (asked again at the next letter if that
+// fails), and by their numbers of players. The suggested keywords are added to the text, or removed from it, with a tap;
+// only those that still find games are shown. Closing the search, or leaving the list, shows every game again.
 const SEARCH_CATEGORIES = { cards: "Cards", tiles: "Tiles", boards: "Board", dice: "Dice" };
 const SEARCH_SUGGESTIONS = [t("Cards"), t("Tiles"), t("Board"), t("Dice"), t("2 players")];
-const PLAYERS_WORDS = inEveryLanguage("2 players").flatMap(searchWords).filter((word) => !/^\p{N}+$/u.test(word));
 const searchText = $("search-text");
 const hiddenGames = new Set();
 let gameKeywords = null;
+let loadingKeywords = false;
 
 function searchEntries() {
     return gameItems.map((item) => item.firstChild).filter((tile) => !hiddenGames.has(tile.dataset.create)).map((tile) => {
@@ -244,7 +244,7 @@ function searchEntries() {
 
 function searchGames() {
     const entries = searchEntries();
-    const find = (text) => findGames(entries, text, PLAYERS_WORDS);
+    const find = (text) => findGames(entries, text);
     const found = new Set(find(searchText.value));
     gameItems.forEach((item) => {
         item.hidden = !found.has(item.firstChild.dataset.create);
@@ -264,16 +264,22 @@ function searchGames() {
             return button;
         }));
 
+    // Without the keywords, a game that is not found may still exist.
+    const message = gameKeywords ? t("No games match your search")
+        : loadingKeywords ? t("Loading…") : t("Could not reach the server. Check your connection and try again");
     if (found.size > 0) {
         $("search-none").replaceChildren();
-    } else if (!$("search-none").hasChildNodes()) {
+    } else if ($("search-none").hasChildNodes()) {
+        const shown = $("search-none").firstChild;
+        if (shown.textContent !== message) shown.textContent = message;
+    } else {
         const clear = el("button", "secondary small", t("Clear the search"));
         clear.type = "button";
         clear.addEventListener("click", () => {
             setSearch("");
             searchText.focus();
         });
-        $("search-none").append(el("span", null, t("No games match your search")), clear);
+        $("search-none").append(el("span", null, message), clear);
     }
 }
 
@@ -283,14 +289,14 @@ function setSearch(text) {
 }
 
 async function loadGameKeywords() {
-    if (gameKeywords) return;
+    if (gameKeywords || loadingKeywords) return;
+    loadingKeywords = true;
     await accountReady;
     const response = await authFetch("/api/game-keywords").catch(() => null);
     const keywords = response?.ok ? await response.json().catch(() => null) : null;
-    if (keywords) {
-        gameKeywords = keywords;
-        searchGames();
-    }
+    gameKeywords = keywords;
+    loadingKeywords = false;
+    searchGames();
 }
 
 function showSearch(open) {
@@ -304,7 +310,10 @@ function showSearch(open) {
 }
 
 $("search-button").addEventListener("click", () => showSearch($("game-search").hidden));
-searchText.addEventListener("input", searchGames);
+searchText.addEventListener("input", () => {
+    loadGameKeywords();
+    searchGames();
+});
 searchText.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
         event.preventDefault();
