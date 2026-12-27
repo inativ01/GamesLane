@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 namespace GamesLane.Server.Users;
 
 /// <summary>
-/// Reads the games' settings from the database and keeps them for <see cref="RefreshInterval"/>, so a change in the
-/// table takes effect within a minute, without a restart. Each read uses its own database context, so it can be a
+/// Reads the games' settings and search keywords from the database and keeps them for <see cref="RefreshInterval"/>, so a change in the
+/// tables takes effect within a minute, without a restart. Each read uses its own database context, so it can be a
 /// singleton. If the database cannot be read, the settings last read are kept (none before the first read).
 /// </summary>
 public class GameCatalog(IServiceScopeFactory scopeFactory, TimeProvider timeProvider, ILogger<GameCatalog> logger) : IGameCatalog
@@ -14,7 +14,8 @@ public class GameCatalog(IServiceScopeFactory scopeFactory, TimeProvider timePro
     /// <summary>How long the settings read are kept.</summary>
     public static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(1);
 
-    private static readonly GameCatalogSnapshot Empty = new(new Dictionary<GameType, int>(), new HashSet<GameType>());
+    private static readonly GameCatalogSnapshot Empty = new(new Dictionary<GameType, int>(), new HashSet<GameType>(),
+        new Dictionary<GameType, IReadOnlyList<string>>());
 
     private sealed record Snapshot(GameCatalogSnapshot Catalog, DateTimeOffset ReadAt);
 
@@ -34,7 +35,7 @@ public class GameCatalog(IServiceScopeFactory scopeFactory, TimeProvider timePro
         {
             await using var scope = scopeFactory.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<GamesLaneDbContext>();
-            var catalog = Parse(await db.Games.AsNoTracking().ToListAsync());
+            var catalog = Parse(await db.Games.AsNoTracking().ToListAsync(), await db.GameKeywords.AsNoTracking().ToListAsync());
             _snapshot = new Snapshot(catalog, now);
             return catalog;
         }
@@ -46,16 +47,24 @@ public class GameCatalog(IServiceScopeFactory scopeFactory, TimeProvider timePro
     }
 
     /// <summary>
-    /// The settings in <paramref name="rows"/>, leaving out rows whose name is not a <see cref="GameType"/>.
+    /// The settings in <paramref name="rows"/> and the keywords in <paramref name="keywords"/>, leaving out rows whose
+    /// name is not a <see cref="GameType"/> and blank keywords.
     /// </summary>
-    public static GameCatalogSnapshot Parse(IEnumerable<Game> rows)
+    public static GameCatalogSnapshot Parse(IEnumerable<Game> rows, IEnumerable<GameKeyword> keywords)
     {
         var games = rows
-            .Where(row => Enum.TryParse<GameType>(row.GameType, out var type) && Enum.IsDefined(type) && type.ToString() == row.GameType)
+            .Where(row => IsGameType(row.GameType))
             .Select(row => (Type: Enum.Parse<GameType>(row.GameType), Row: row))
             .ToList();
         return new GameCatalogSnapshot(
             games.ToDictionary(game => game.Type, game => game.Row.SortPriority),
-            games.Where(game => game.Row.IsPremium).Select(game => game.Type).ToHashSet());
+            games.Where(game => game.Row.IsPremium).Select(game => game.Type).ToHashSet(),
+            keywords
+                .Where(row => IsGameType(row.GameType) && !string.IsNullOrWhiteSpace(row.Keyword))
+                .GroupBy(row => Enum.Parse<GameType>(row.GameType), row => row.Keyword.Trim())
+                .ToDictionary(game => game.Key, IReadOnlyList<string> (game) => [.. game.Order(StringComparer.Ordinal)]));
     }
+
+    private static bool IsGameType(string name) =>
+        Enum.TryParse<GameType>(name, out var type) && Enum.IsDefined(type) && type.ToString() == name;
 }

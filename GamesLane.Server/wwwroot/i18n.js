@@ -74,12 +74,14 @@ function translateServerText(text) {
     return text;
 }
 
-// Translates the page's own texts: the title, the text of elements marked data-i18n, and the attributes listed in
+// Translates the page's own texts: the title, the text of elements marked data-i18n (which keeps
+// the English text), and the attributes listed in
 // data-i18n-attr (e.g. "title,aria-label").
 function translatePage() {
     document.title = t(document.title);
     document.querySelectorAll("[data-i18n]").forEach((element) => {
-        element.textContent = t(element.textContent.trim());
+        element.dataset.i18n = element.textContent.trim();
+        element.textContent = t(element.dataset.i18n);
     });
     document.querySelectorAll("[data-i18n-attr]").forEach((element) => {
         element.dataset.i18nAttr.split(",").forEach((name) => element.setAttribute(name, t(element.getAttribute(name))));

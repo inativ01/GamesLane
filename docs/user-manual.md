@@ -50,6 +50,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
 
 - **Create:** on the **Private games** tab, tap **Create a game** and choose a game. You are seated at once.
 - **The list of games:** with an account, tap a game's ♡ to like it (♥), and tap again to unlike it. The games you like come first, then the others; in each, the games you play most often and most recently come first.
+- **Search for a game:** tap 🔍 above the list and type the beginning of one or more words: a game's name, its kind (such as cards or board) or a number of players (such as 2 players). Only the games that match every word stay in the list. You can also tap the suggested words to add or remove them.
 - **Invite:** the lobby of a private game shows **Invite friends**: a QR code the others can scan to join, the game code (🔑; tap it to show the QR code larger), and **Share…** for the invite link (**Copy link** where the device cannot share). Once all the seats are taken, only the code and **Share…** stay, for people who want to watch. During a game, tap the game code in the bar under the top bar for the same. On a phone with the GamesLane app (iPhone or Android), the link opens in the app.
 - **Join:** open the link, or enter the code in the main lobby and tap **Join**. You are seated at once if a seat is free; otherwise you watch.
 - **Seats:** tap **Sit here** to take a seat, and tap your seat to leave it and watch. You can take more than one seat, to play for several players on one device.
