@@ -34,6 +34,7 @@ The pages have no build step. The `.js` page tests are not run by `dotnet test`,
 - **A new game:** read the [game guidebook](docs/game-guidebook.md) in full and go through its checklist, then follow the steps in the developer guide's [Adding a game](docs/developer-guide.md#adding-a-game).
 - **Changing an English message on the server:** change its key in every file in `GamesLane.Server/wwwroot/lang/`. `TranslationsTests` checks that every translation exists.
 - **Changing a saved session's fields:** saves made by the old code stop loading (`SessionSnapshot.Version`). See the developer guide's [Sessions and seats](docs/developer-guide.md#sessions-and-seats).
+- **After a pull request is merged:** `/pr-merged` merges the latest `main` into every open pull request.
 - **Source-size table:** the developer guide's table has its own rules (see [Documents](AGENTS.md#documents) in AGENTS.md).
 
 ## Gotchas
