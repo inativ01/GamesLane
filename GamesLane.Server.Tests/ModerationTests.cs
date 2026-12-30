@@ -278,6 +278,31 @@ public class ModerationTests
     }
 
     [Fact]
+    public async Task A_ban_is_listed_once_per_person_and_can_be_ended_after_its_report_is_deleted()
+    {
+        var session = Session(Ann, Bob);
+        var world = new World(session);
+        var report = await ReportBob(world, session, Say(session, Bob, "Bad"));
+        Assert.Empty(world.Moderation.GetBans());
+
+        Assert.Null(await world.Moderation.ResolveAsync(report.Id, ReportResolution.Banned));
+        Assert.True(Assert.Single(world.Moderation.GetBans()).Guest);
+        await world.Moderation.LinkUserAsync(Bob, Dan, Profile("Dan"));
+        world.Repository.Reports.Clear();
+
+        var ban = Assert.Single(world.Moderation.GetBans());
+        Assert.Equal((report.ReportedName, report.ReportedIcon, false, world.Repository.Sanctions[Bob].BannedAt),
+            (ban.Name, ban.Icon, ban.Guest, ban.BannedAt));
+        Assert.Null(await world.Moderation.EndBanAsync(ban.Id));
+
+        Assert.False(world.Moderation.IsBanned(Bob));
+        Assert.False(world.Moderation.IsBanned(Dan));
+        Assert.Empty(world.Moderation.GetBans());
+        Assert.Null(world.Repository.Sanctions[Dan].BannedName);
+        Assert.Equal("That ban has already ended", await world.Moderation.EndBanAsync(ban.Id));
+    }
+
+    [Fact]
     public async Task A_guest_who_logged_in_as_an_admin_cannot_be_banned()
     {
         var session = Session(Ann, Bob);

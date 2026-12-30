@@ -245,6 +245,8 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
         {
             sanction.HasKey(s => s.UserKey);
             sanction.Property(s => s.UserKey).HasMaxLength(100);
+            sanction.Property(s => s.BannedName).HasMaxLength(30);
+            sanction.Property(s => s.BannedIcon).HasMaxLength(100);
         });
     }
 }

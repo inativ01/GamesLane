@@ -2859,15 +2859,19 @@ function startChat(sessionId, view, report) {
     close.type = "button";
     close.title = t("Close the chat");
     close.setAttribute("aria-label", t("Close the chat"));
+    // The chat's own errors: the page's float over the bottom of the chat, where the message is written.
+    const error = el("p", "error chat-error");
+    error.setAttribute("role", "alert");
     const setting = (key, text) => {
         const box = el("input");
         box.type = "checkbox";
         box.name = key;
         box.addEventListener("change", async () => {
             box.disabled = true;
+            error.textContent = "";
             if (!(await saveSettings({ [key]: box.checked }))) {
                 box.checked = !box.checked;
-                showError(t("Something went wrong"));
+                error.textContent = t("Something went wrong");
             }
             box.disabled = false;
         });
@@ -2890,6 +2894,7 @@ function startChat(sessionId, view, report) {
         el("div", "chat-head", el("h2", null, t("Chat")), close),
         el("div", "chat-settings", setting("chat", t("Chat")), setting("sound", t("Sound"))),
         body,
+        error,
         form);
     panel.hidden = true;
     panel.setAttribute("role", "dialog");
@@ -3010,16 +3015,20 @@ function startChat(sessionId, view, report) {
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && isOpen()) show(false);
     });
+    // A refused message stays, to be corrected; its error goes once it is.
+    input.addEventListener("input", () => { error.textContent = ""; });
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const text = input.value.trim();
         if (!text) return;
         send.disabled = true;
+        error.textContent = "";
         try {
-            await call("SendChatMessage", sessionId, text);
+            await ready;
+            await connection.invoke("SendChatMessage", sessionId, text);
             input.value = "";
-        } catch {
-            // call() has shown the error.
+        } catch (err) {
+            error.textContent = errorText(err);
         } finally {
             send.disabled = false;
             input.focus();

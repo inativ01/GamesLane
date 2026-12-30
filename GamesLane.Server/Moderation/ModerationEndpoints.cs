@@ -73,7 +73,7 @@ public static class ModerationEndpoints
     }
 
     /// <summary>
-    /// Maps <c>/api/blocks</c> and <c>/api/admin/reports</c>.
+    /// Maps <c>/api/blocks</c>, <c>/api/admin/reports</c> and <c>/api/admin/bans</c>.
     /// </summary>
     public static void MapModerationEndpoints(this WebApplication app)
     {
@@ -157,6 +157,16 @@ public static class ModerationEndpoints
         app.MapPost("/api/admin/reports/{id:guid}/unban", async (Guid id, HttpContext context, IUserService users, ModerationService moderation) =>
             !await IsAdminAsync(context, users) ? Results.NotFound()
                 : await moderation.UnbanAsync(id) is { } error ? Results.BadRequest(new { error })
+                    : Results.NoContent());
+
+        // Admins only: everyone banned, latest first.
+        app.MapGet("/api/admin/bans", async (HttpContext context, IUserService users, ModerationService moderation) =>
+            await IsAdminAsync(context, users) ? Results.Ok(moderation.GetBans()) : Results.NotFound());
+
+        // Admins only: ends a ban.
+        app.MapPost("/api/admin/bans/{id:guid}/unban", async (Guid id, HttpContext context, IUserService users, ModerationService moderation) =>
+            !await IsAdminAsync(context, users) ? Results.NotFound()
+                : await moderation.EndBanAsync(id) is { } error ? Results.BadRequest(new { error })
                     : Results.NoContent());
     }
 
