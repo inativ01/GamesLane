@@ -1,6 +1,6 @@
 "use strict";
 
-// The admin page (English only): the games started per day over the last N days, as a line per game (each game can be
+// The admin page (English only): the users' reports, with what to do about each; the games started per day over the last N days, as a line per game (each game can be
 // shown or hidden), and each game's total; then the activity over the same days: the visits per day, each game from
 // opening its page to finishing a game, the visits by return, source and language, and the sign-up card's steps. Only
 // admins get the reports; anyone else is told the page is not available.
@@ -23,6 +23,14 @@ const CHART = { width: 800, height: 320, left: 44, right: 12, top: 12, bottom: 3
 const RETURN_LABELS = { New: "New", Within7Days: "Back within 7 days", After7Days: "Back after 7 days or more" };
 const SIGN_UP_CARD_LABELS = { Shown: "Shown", Tapped: "Create account tapped", SignedUp: "Account created" };
 const VISITS_COLOR = "#19285d";
+
+const REPORT_REASON_LABELS = {
+    OffensiveLanguage: "Offensive language", Harassment: "Harassment or threats", NameOrPicture: "Offensive name or picture",
+    Other: "Something else", Block: "Blocked, without a reason",
+};
+const RESOLUTION_LABELS = {
+    Dismissed: "Dismissed", MessageRemoved: "Message removed", ProfileReset: "Name and picture removed", Banned: "User banned",
+};
 
 let report = null;
 let activity = null;
@@ -200,9 +208,62 @@ async function load(days) {
     await loadActivity(days);
 }
 
+// Sends an admin's decision about a report, then loads the reports again.
+async function actOnReport(path, body) {
+    const response = await postJson(path, body).catch(() => null);
+    const error = response?.ok ? "" : (await response?.json().catch(() => null))?.error ?? "Could not reach the server. Try again";
+    await loadReports();
+    showError(error);
+}
+
+function reportItem(item) {
+    const path = `/api/admin/reports/${item.id}`;
+    const action = (text, resolution, className = "secondary small", question = "") => {
+        const button = el("button", className, text);
+        button.type = "button";
+        button.addEventListener("click", () => {
+            if (!question || confirm(question)) withBusyButton(button, "Saving…", () => actOnReport(path, { resolution }));
+        });
+        return button;
+    };
+    const unban = el("button", "secondary small", "End the ban");
+    unban.type = "button";
+    unban.addEventListener("click", () => withBusyButton(unban, "Saving…", () => actOnReport(`${path}/unban`, {})));
+    const lines = [
+        `${REPORT_REASON_LABELS[item.reason] ?? item.reason} · ${new Date(item.createdAt).toLocaleString()} · game ${item.sessionId} · from ${item.reporterName}`,
+        item.details && `Details: ${item.details}`,
+        item.messageText && `Message: ${item.messageText}`,
+        item.recentMessages && `Latest messages:\n${item.recentMessages}`,
+        item.resolution && `${RESOLUTION_LABELS[item.resolution] ?? item.resolution} · ${new Date(item.resolvedAt).toLocaleString()}`,
+    ].filter(Boolean);
+    return el("li", item.resolution ? "" : "open",
+        el("p", "report-player", iconElement(item.reportedIcon), el("strong", null, item.reportedName),
+            `${item.reportedGuest ? "(guest)" : "(account)"}${item.reportedBanned ? " · banned" : ""}`),
+        ...lines.map((line) => el("p", null, line)),
+        el("div", "report-actions",
+            ...(item.messageText && item.resolution !== "MessageRemoved" ? [action("Remove the message", "MessageRemoved")] : []),
+            ...(item.resolution !== "ProfileReset" ? [action("Remove name and picture", "ProfileReset")] : []),
+            item.reportedBanned ? unban : action("Ban the user", "Banned", "danger small",
+                "Ban this user? They leave their games, their messages are removed, and they can no longer use GamesLane"),
+            ...(item.resolution ? [] : [action("Dismiss", "Dismissed")])));
+}
+
+async function loadReports() {
+    const response = await authFetch("/api/admin/reports").catch(() => null);
+    if (!response?.ok) {
+        $("reports-status").textContent = response?.status === 404 ? "This page is only for admins" : "Could not load the reports. Try again";
+        return;
+    }
+    const reports = await response.json();
+    const open = reports.filter((item) => !item.resolution).length;
+    $("reports-status").textContent = open === 1 ? "1 open report" : `${open} open reports`;
+    $("reports").replaceChildren(...reports.map(reportItem));
+}
+
 $("admin-days").addEventListener("submit", (event) => {
     event.preventDefault();
     load(Number($("admin-days").elements.days.value));
 });
 
+accountReady.then(loadReports);
 accountReady.then(() => load(Number($("admin-days").elements.days.value)));

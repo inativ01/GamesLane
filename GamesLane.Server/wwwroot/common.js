@@ -139,6 +139,11 @@ const APP_SIGNIN_AUTHORIZATION_KEY = "appSignInAuthorization";
 const SIGN_UP_CARD_TAPPED_KEY = "signUpCardTapped";
 const ACCOUNT_CREATED_KEY = "accountCreated";
 
+// The version of the terms of use this browser's user agreed to (see agreeToTerms). Everyone is asked again when it changes.
+const TERMS_KEY = "termsAgreed";
+const TERMS_VERSION = "2026-12-30";
+const CONTACT_EMAIL = "info@gameslane.party";
+
 // The code of a TV to pair, from the QR code a TV shows (/pair/CODE, which the server sends to /?tv=CODE). It is kept until the TV is paired, also
 // through logging in, and the profile dialog opens with it filled in (see setUpTvs).
 const PENDING_TV_KEY = "pendingTvCode";
@@ -193,7 +198,7 @@ let busyTimer = null;
 
 // The current user, set once accountReady resolves:
 // { signedIn, kind, name, icon, uploadedIcon, likedGames, gameOrder, settings, providers, icons, feedback, userLevel,
-// isAdmin, premiumGames }. premiumGames lists the games only Premium and Admin users can find and start. kind
+// isAdmin, openReports, premiumGames }. openReports is how many reports wait for an admin. premiumGames lists the games only Premium and Admin users can find and start. kind
 // is "Guest", "Registered" or a provider such as "Google"; likedGames is the games a saved user likes (empty for
 // guests); gameOrder is every game in the order of the list of games; settings is a saved user's { chat, sound, cards, cardColors, gameCards, fastPlay }
 // (see userSettings), or null. Everyone is logged in, as a guest at least; signedIn is false only if the server could
@@ -210,6 +215,9 @@ let isNewExternalUser = false;
 // Pages listen for the SETTINGS_EVENT event, sent when they are known (once the user is) and whenever they change.
 const SETTINGS_KEY = "settings";
 const SETTINGS_EVENT = "settingschange";
+
+// Sent when the user unblocks a player in their profile, so that a game page shows the player again.
+const BLOCKS_EVENT = "blockschange";
 
 function userSettings() {
     if (tvDisplay) {
@@ -298,9 +306,56 @@ async function transferSeats() {
     }
 }
 
+// Nobody plays, becomes a guest, logs in or creates an account in this browser before agreeing to the terms of use. A TV,
+// which only watches, is not asked. The links open in this window, whose page asks again when the user comes back to it.
+function agreeToTerms() {
+    if (tvDisplay || localStorage.getItem(TERMS_KEY) === TERMS_VERSION) return Promise.resolve();
+    return new Promise((resolve) => {
+        const dialog = createDialog(`
+            <h2 tabindex="-1" autofocus>${t("Terms of use")}</h2>
+            <p>${t("To use GamesLane, you must agree to the terms of use")}</p>
+            <ul class="terms-points">
+                <li>${t("There is no tolerance for objectionable content or abusive users")}</li>
+                <li>${t("Offensive messages, names and pictures are removed, and the users who post them are banned")}</li>
+                <li>${t("You can report or block any player. Every report is acted on within 24 hours")}</li>
+            </ul>
+            <p class="terms-links"><a href="/terms.html">${t("Read the terms of use")}</a><a href="/privacy.html">${t("Privacy policy")}</a></p>
+            <div class="actions center"><button type="button" data-agree>${t("I agree")}</button></div>`);
+        dialog.classList.add("terms-dialog");
+        dialog.addEventListener("cancel", (event) => event.preventDefault());
+        // Browsers close a dialog on a second Esc whatever the page says.
+        dialog.addEventListener("close", () => dialog.isConnected && dialog.showModal());
+        dialog.querySelector("[data-agree]").addEventListener("click", () => {
+            localStorage.setItem(TERMS_KEY, TERMS_VERSION);
+            dialog.remove();
+            resolve();
+        });
+        dialog.showModal();
+    });
+}
+
+// A banned user sees only this.
+function showBanned() {
+    hideBusy();
+    const dialog = createDialog(`
+        <h2>${t("Your access has ended")}</h2>
+        <p>${t("You can no longer use GamesLane, because you broke its terms of use")}</p>
+        <p class="terms-links"><a href="/terms.html">${t("Read the terms of use")}</a><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>`);
+    dialog.classList.add("terms-dialog");
+    dialog.addEventListener("cancel", (event) => event.preventDefault());
+    dialog.addEventListener("close", () => dialog.showModal());
+    dialog.showModal();
+}
+
 const accountReady = (async () => {
+    await agreeToTerms();
     await completeExternalSignIn();
     account = await fetchAccount();
+    if (account?.banned) {
+        showBanned();
+        // The page stays as it is: whatever waits for the user never goes on.
+        await new Promise(() => {});
+    }
     if (account && !account.signedIn && !tvDisplay) {
         saveToken("");
         if (await becomeGuest()) {
@@ -467,6 +522,8 @@ async function linkTv() {
 
 ready.then((ok) => ok && linkTv());
 addEventListener(RECONNECTED_EVENT, linkTv);
+// An admin banned the user or removed their name or picture.
+connection.on("AccountChanged", () => location.reload());
 connection.on("WatchOnTvEnded", (tvId) => setWatchedTvs(watchedTvs().filter((id) => id !== tvId)));
 
 // Anonymous visit counts (see the privacy policy, and VisitReport on the server), from the main screen and the games'
@@ -636,7 +693,8 @@ async function completeExternalSignIn() {
         isNewExternalUser = result.isNew;
         sessionStorage.setItem(PROFILE_AFTER_RELOAD_KEY, "1");
     } else {
-        showError(t("Sign-in did not complete. Please try again"));
+        const refused = response?.status === 403 ? (await response.json().catch(() => null))?.error : null;
+        showError(refused ? translateServerText(refused) : t("Sign-in did not complete. Please try again"));
     }
 }
 
@@ -988,6 +1046,7 @@ function openProfileDialog({ signUp = false } = {}) {
                     <div class="actions"><button type="submit">${t("Create account")}</button></div>
                 </form>
                 <div class="login-providers"><p class="hint">${t("Or")}</p></div>
+                <p class="hint terms-note">${t("By logging in or creating an account, you agree to the terms of use")} · <a href="/terms.html">${t("Terms of use")}</a></p>
             </div>
         </section>` : ""}
         <form data-profile>
@@ -1028,6 +1087,13 @@ function openProfileDialog({ signUp = false } = {}) {
                 </div>
             </details>
         </form>
+        <details class="profile-fold" data-blocked>
+            <summary><h3>${t("Blocked players")}</h3></summary>
+            <div class="profile-section">
+                <p class="hint" data-blocked-status></p>
+                <ul class="blocked-list" data-blocked-list hidden></ul>
+            </div>
+        </details>
         ${isGuest ? "" : `
         <details class="profile-fold profile-tvs" data-tvs>
             <summary><h3>${t("TVs")}</h3><span class="tv-summary" data-tv-summary></span></summary>
@@ -1044,7 +1110,7 @@ function openProfileDialog({ signUp = false } = {}) {
             </div>
         </details>
         <div class="profile-footer">
-            ${account.isAdmin ? '<span class="profile-admin"><a class="button secondary small" href="/admin.html">Admin page</a><a class="button secondary small" href="/cards.html">All cards</a></span>' : ""}
+            ${account.isAdmin ? '<span class="profile-admin"><a class="button secondary small" href="/admin.html">Admin page${account.openReports ? ` (${account.openReports} open reports)` : ""}</a><a class="button secondary small" href="/cards.html">All cards</a></span>' : ""}
             <button type="button" class="small danger" data-delete-account>${t("Delete account")}</button>
         </div>`}`);
     dialog.classList.add("profile-dialog");
@@ -1141,6 +1207,7 @@ function openProfileDialog({ signUp = false } = {}) {
         target.focus();
     };
     preferences.forEach((input) => input.addEventListener("change", savePreference));
+    setUpBlockedPlayers(dialog);
     if (isGuest) {
         const showLogin = dialog.querySelector("[data-show-login]");
         showLogin.addEventListener("click", () => {
@@ -1284,9 +1351,111 @@ function setUpTvs(dialog) {
     if (form.elements.code.value) pair.focus();
 }
 
+// The profile's Blocked players: loaded when the section is opened, each with Unblock.
+function setUpBlockedPlayers(dialog) {
+    const section = dialog.querySelector("[data-blocked]");
+    const status = section.querySelector("[data-blocked-status]");
+    const list = section.querySelector("[data-blocked-list]");
+    const showCount = () => {
+        list.hidden = list.childElementCount === 0;
+        status.textContent = list.hidden ? t("You have not blocked anyone. To block a player, open the ☰ menu in a game, or tap ⋯ on their chat message") : "";
+    };
+    section.addEventListener("toggle", async () => {
+        if (!section.open) return;
+        status.textContent = t("Loading…");
+        const response = await authFetch("/api/blocks").catch(() => null);
+        if (!response?.ok) {
+            status.textContent = t("Something went wrong");
+            return;
+        }
+        list.replaceChildren(...(await response.json()).map(({ id, name }) => {
+            const item = el("li", null, el("span", "blocked-name", name));
+            const unblock = smallButton(t("Unblock"), () => withBusyButton(unblock, t("Saving…"), async () => {
+                const removed = await authFetch(`/api/blocks/${id}`, { method: "DELETE" }).catch(() => null);
+                if (!removed?.ok) {
+                    status.textContent = t("Something went wrong");
+                    return;
+                }
+                item.remove();
+                showCount();
+                dispatchEvent(new Event(BLOCKS_EVENT));
+            }));
+            item.append(unblock);
+            return item;
+        }));
+        showCount();
+    });
+}
+
+// Reporting or blocking a player ({ playerId, name, icon }) of a session, or one of their chat messages (`message`). Both
+// are sent to the admins, and a reported message disappears for this user. `done(blocked)` is called once it was sent.
+const REPORT_DETAILS_MAX_LENGTH = 500;
+const REPORT_REASONS = {
+    OffensiveLanguage: "Offensive language",
+    Harassment: "Harassment or threats",
+    NameOrPicture: "Offensive name or picture",
+    Other: "Something else",
+};
+
+function openReportDialog(sessionId, player, message, done) {
+    const dialog = createDialog(`
+        <form data-report-form>
+            <h2 tabindex="-1" autofocus>${t("Report or block")}</h2>
+            <p class="report-player"></p>
+            <blockquote class="report-message" hidden></blockquote>
+            <fieldset class="option inline report-reasons">
+                <legend>${t("What is wrong?")}</legend>
+                ${Object.entries(REPORT_REASONS).map(([value, text], i) => `<label class="option-choice"><input type="radio" name="reason" value="${value}"${i === 0 ? " checked" : ""}><span class="option-text"><strong>${t(text)}</strong></span></label>`).join("")}
+            </fieldset>
+            <label>${t("Details (optional)")} <textarea name="details" rows="2" maxlength="${REPORT_DETAILS_MAX_LENGTH}"></textarea></label>
+            <label class="check"><input type="checkbox" name="block"> <span>${t("Also block this player")}</span></label>
+            <p class="error" role="alert"></p>
+            <div class="actions"><button type="submit">${t("Send report")}</button><button type="button" class="danger" data-block>${t("Block without a report")}</button><button type="button" class="secondary" data-close>${t("Cancel")}</button></div>
+            <p class="hint">${t("Blocking hides the player's messages, name and picture from you, and tells GamesLane")}</p>
+        </form>
+        <div data-thanks hidden>
+            <h2>${t("Thank you!")}</h2>
+            <p data-thanks-text></p>
+            <div class="actions"><button type="button" data-close>${t("Close")}</button></div>
+        </div>`);
+    const form = dialog.querySelector("[data-report-form]");
+    const error = form.querySelector(".error");
+    form.querySelector(".report-player").append(iconElement(player.icon), el("strong", null, player.name));
+    if (message) {
+        const quote = form.querySelector(".report-message");
+        quote.hidden = false;
+        quote.textContent = message.text;
+    }
+    const send = (button, busyText, thanks, blocks, method, ...args) => withBusyButton(button, busyText, async () => {
+        error.textContent = "";
+        try {
+            await connection.invoke(method, sessionId, ...args);
+        } catch (err) {
+            error.textContent = errorText(err);
+            return;
+        }
+        done(blocks);
+        form.hidden = true;
+        dialog.querySelector("[data-thanks]").hidden = false;
+        dialog.querySelector("[data-thanks-text]").textContent = thanks;
+    });
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const block = form.elements.block.checked;
+        send(form.querySelector('[type="submit"]'), t("Sending…"), t("Your report was sent. We act on every report within 24 hours"), block,
+            "ReportPlayer", { playerId: player.playerId, messageNumber: message?.number ?? null, reason: form.elements.reason.value,
+                details: form.elements.details.value, block });
+    });
+    const blockButton = form.querySelector("[data-block]");
+    blockButton.addEventListener("click", () => send(blockButton, t("Blocking…"),
+        t("The player is blocked. You can unblock them in your profile"), true, "BlockPlayer", player.playerId, message?.number ?? null));
+    dialog.addEventListener("close", () => dialog.remove());
+    dialog.showModal();
+}
+
 // The feedback form: a problem, an idea or another comment, posted by the server as a public GitHub issue, with the
 // page and language it was sent from. The sender's display name is included only if they tick the box. Once sent, it
-// thanks them and links to the issue.
+// thanks them.
 const FEEDBACK_MAX_LENGTH = 2000;
 
 function openFeedbackDialog() {
@@ -1307,7 +1476,7 @@ function openFeedbackDialog() {
         </form>
         <div data-thanks hidden>
             <h2>${t("Thank you!")}</h2>
-            <p>${t("Your comment was posted")} <a data-issue target="_blank" rel="noopener">${t("See it on GitHub")}</a></p>
+            <p>${t("Your comment was posted")}</p>
             <div class="actions"><button type="button" data-close>${t("Close")}</button></div>
         </div>`);
     const form = dialog.querySelector("[data-feedback-form]");
@@ -1325,8 +1494,7 @@ function openFeedbackDialog() {
                 language: language.code,
             }).catch(() => null);
             const result = await response?.json().catch(() => null);
-            if (response?.ok && result?.url?.startsWith("https://github.com/")) {
-                dialog.querySelector("[data-issue]").href = result.url;
+            if (response?.ok) {
                 form.hidden = true;
                 dialog.querySelector("[data-thanks]").hidden = false;
                 return;
@@ -2663,12 +2831,14 @@ function placeScores(place) {
 // count on 💬, makes it flash, shows the message in a pop-up for a few seconds and plays a short sound. While it is
 // open, new messages only appear in it (and the sound plays if the tab is hidden). The chat and the sound follow the
 // user's settings (see userSettings), which the chat's Chat and Sound boxes change too: with the chat off, 💬 is hidden
-// and nothing is shown or played. Browsers play sound only once the user has tapped or pressed a key on the page.
+// and nothing is shown or played. ⋯ on someone else's message calls report(message), to report it or block its sender. Browsers play sound only once the user has tapped or pressed a key on the page.
 const CHAT_MAX_LENGTH = 300;
 
-function startChat(sessionId, view) {
+function startChat(sessionId, view, report) {
     const seenKey = `chatSeen:${sessionId}`;
     const messages = new Map();
+    // The messages received while the page enters the session: the answer may have been made before them.
+    let arrived = new Map();
     let seen = Number(sessionStorage.getItem(seenKey) ?? 0);
     let audio = null;
     let toastTimer = 0;
@@ -2748,11 +2918,20 @@ function startChat(sessionId, view) {
 
     function messageItem(message) {
         const time = new Date(message.time).toLocaleTimeString(language.locale, { hour: "2-digit", minute: "2-digit" });
-        return el("li", fromOthers(message) ? "chat-message" : "chat-message mine",
+        const item = el("li", fromOthers(message) ? "chat-message" : "chat-message mine",
             iconElement(message.icon, "chat-icon"),
             el("div", "chat-text",
                 el("span", "chat-meta", el("strong", null, message.name), " ", el("time", null, time)),
                 el("p", null, message.text)));
+        if (fromOthers(message)) {
+            const more = el("button", "chat-report", "⋯");
+            more.type = "button";
+            more.title = t("Report or block");
+            more.setAttribute("aria-label", t("Report or block"));
+            more.addEventListener("click", () => report(message));
+            item.append(more);
+        }
+        return item;
     }
 
     function render() {
@@ -2870,15 +3049,38 @@ function startChat(sessionId, view) {
             available = on;
             applySettings();
         },
-        // The messages from entering the session (again, after reconnecting): no notifications, only the unread count.
-        load(history) {
+        // The page starts to enter the session (see load).
+        entering() {
+            arrived = new Map();
+        },
+        // The messages from entering the session (again, after reconnecting): no notifications, only the unread count. Those
+        // that arrived meanwhile are kept, except from the blocked players.
+        load(history, blocked) {
+            messages.clear();
+            toast.hidden = true;
             history.forEach((m) => messages.set(m.number, m));
+            [...arrived.values()].filter((m) => !blocked.has(m.playerId)).forEach((m) => messages.set(m.number, m));
             render();
             if (isOpen()) markSeen(); else updateBadge();
+        },
+        // Those who wrote the messages shown: { playerId, name, icon }.
+        get authors() {
+            return [...messages.values()].filter(fromOthers).map(({ playerId, name, icon }) => ({ playerId, name, icon }));
+        },
+        // Messages an admin removed, or this user reported.
+        remove(numbers) {
+            numbers.forEach((number) => {
+                messages.delete(number);
+                arrived.delete(number);
+            });
+            toast.hidden = true;
+            render();
+            updateBadge();
         },
         receive(message) {
             if (messages.has(message.number)) return;
             messages.set(message.number, message);
+            arrived.set(message.number, message);
             render();
             if (isOpen()) {
                 markSeen();
@@ -3192,8 +3394,8 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     }
 
     // The session bar's menu (☰): how many players are seated and how many watch, during a game, Your cards, for players, Fast play, Leave my seat and (during
-    // a game) End game for everyone, for saved users in a private game, Save game (or Remove from saved games), and Send
-    // feedback when the server can post comments.
+    // a game) End game for everyone, for saved users in a private game, Save game (or Remove from saved games), Report or
+    // block a player when there are others, and Send feedback when the server can post comments.
     const menuButton = el("button", "session-menu-button", "☰");
     menuButton.type = "button";
     menuButton.title = t("Game menu");
@@ -3251,9 +3453,14 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         showMenu(false);
         openFeedbackDialog();
     });
+    const reportPlayer = menuAction(t("Report or block a player"), "secondary");
+    reportPlayer.addEventListener("click", () => {
+        showMenu(false);
+        openPlayersDialog();
+    });
     const menu = el("div", "session-menu",
         el("div", "session-menu-row", playerCount, observerCount),
-        el("div", "session-menu-actions", yourCards, fastPlay, standUp, endGame, saveGame, feedback));
+        el("div", "session-menu-actions", yourCards, fastPlay, standUp, endGame, saveGame, reportPlayer, feedback));
     menu.hidden = true;
     menu.setAttribute("role", "menu");
     const showMenu = (open) => {
@@ -3272,8 +3479,57 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     const sessionLogo = Object.assign(el("img", "session-logo"), { src: "images/name.png", alt: "GamesLane", hidden: true });
     $("session-code").closest(".code").after(sessionLogo, menuButton);
     $("session-info").closest(".session-bar").append(menu);
-    const chat = startChat(sessionId, view);
+    const chat = startChat(sessionId, view, (message) => reportOrBlock(message, message));
     menuButton.before(chat.button);
+
+    // The players this user blocked, by player ID: the server leaves out their chat messages, and the page shows them
+    // without their name and icon, wherever the state has them.
+    const blockedPlayers = new Set();
+
+    function hideBlocked(state) {
+        const people = [...state.seats, ...(state.game?.joinRequests ?? [])];
+        // The notice is about a player who left, who no longer has a seat.
+        if (state.notice && blockedPlayers.has(state.noticePlayerId)) state.notice = `${t("Blocked player")} left the game`;
+        for (const person of people.filter((p) => p && blockedPlayers.has(p.playerId))) {
+            person.name = t("Blocked player");
+            person.icon = "🚫";
+        }
+        return state;
+    }
+
+    // The others this user can report or block: those seated or asking to join, and those who wrote in the chat.
+    function otherPlayers() {
+        const people = [...(lastState?.seats ?? []), ...(lastState?.game?.joinRequests ?? []), ...chat.authors]
+            .filter((p) => p && p.playerId !== view.playerId && !blockedPlayers.has(p.playerId));
+        return [...new Map(people.map((p) => [p.playerId, p])).values()];
+    }
+
+    function reportOrBlock(player, message = null) {
+        openReportDialog(sessionId, player, message, (blocked) => {
+            if (message) chat.remove([message.number]);
+            // Entering again gets the game without the blocked player's messages.
+            if (blocked) {
+                blockedPlayers.add(player.playerId);
+                enter();
+            }
+        });
+    }
+
+    function openPlayersDialog() {
+        const dialog = createDialog(`
+            <h2 tabindex="-1" autofocus>${t("Report or block a player")}</h2>
+            <ul class="blocked-list"></ul>
+            <div class="actions center"><button type="button" class="secondary" data-close>${t("Cancel")}</button></div>`);
+        dialog.querySelector("ul").append(...otherPlayers().map((player) => {
+            const choose = smallButton(t("Report or block"), () => {
+                dialog.close();
+                reportOrBlock(player);
+            });
+            return el("li", null, iconElement(player.icon), el("span", "blocked-name", player.name), choose);
+        }));
+        dialog.addEventListener("close", () => dialog.remove());
+        dialog.showModal();
+    }
 
     // On a phone turned sideways, the top bar and the session bar are hidden to leave room for the game (see .masthead in
     // styles.css); a small tab under the top of the page shows them, and hides them again.
@@ -3620,7 +3876,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     }
 
     function update(state) {
-        lastState = state;
+        lastState = hideBlocked(state);
         view.mySeats = state.seats.flatMap((s, i) => (s && s.playerId === view.playerId ? [i] : []));
         // The server sends the state to everyone just before it answers EnterSession, so until then (no playerId yet)
         // the user's seats are not known. A TV watches a public game as any game.
@@ -3650,6 +3906,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         if (!fastPlaySwitch.disabled) fastPlaySwitch.checked = Boolean(userSettings().fastPlay);
         endGame.hidden = inLobby || !view.isPlayer || state.phase === "Over";
         updateSaveGame();
+        reportPlayer.hidden = tvDisplay || !view.playerId || otherPlayers().length === 0;
 
         updateWaiting(state);
         updateSeatOffer(state);
@@ -3708,6 +3965,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     async function enter() {
         let entry;
         showBusy(t("Opening the game…"));
+        chat.entering();
         try {
             entry = await call("EnterSession", sessionId);
         } catch {
@@ -3726,8 +3984,10 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         view.playerId = entry.playerId ?? null;
         view.private = entry.private ?? null;
         declined = false;
+        blockedPlayers.clear();
+        (entry.blockedPlayers ?? []).forEach((playerId) => blockedPlayers.add(playerId));
+        chat.load(entry.chat ?? [], blockedPlayers);
         update(entry.state);
-        chat.load(entry.chat ?? []);
 
         await accountReady;
         if (account.signedIn && account.kind !== "Guest" && !entry.state.isPublic) {
@@ -3750,8 +4010,15 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         view.private = privateState;
         view.refresh();
     });
-    connection.on("ChatMessageReceived", (message) => chat.receive(message));
+    connection.on("ChatMessageReceived", (message) => {
+        chat.receive(message);
+        reportPlayer.hidden = tvDisplay || !view.playerId || otherPlayers().length === 0;
+    });
+    connection.on("ChatMessagesRemoved", (numbers) => chat.remove(numbers));
+    // A player this user blocked opened the game.
+    connection.on("PlayersBlocked", (playerIds) => playerIds.forEach((playerId) => blockedPlayers.add(playerId)));
     addEventListener(RECONNECTED_EVENT, enter);
+    addEventListener(BLOCKS_EVENT, enter);
 
     endGame.addEventListener("click", () => {
         showMenu(false);
