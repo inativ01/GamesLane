@@ -17,7 +17,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 
 ## Getting started
 
-1. Open https://gameslane.onrender.com and agree to the **Terms of use**. You can then play straight away as a guest.
+1. Open https://gameslane.party/ and agree to the **Terms of use**. You can then play straight away as a guest.
 2. On the **Private games** tab, tap **Create a game** and choose a game.
 3. Send the others the invite link, or tell them the game code.
 4. Once enough players are seated, any player taps **Start**.
@@ -277,7 +277,7 @@ On iPhone and iPad, the installed app starts as a new guest: log in to your acco
 
 With the GamesLane app on a TV, the TV shows the games you open, as someone watching: the table and what every player sees, never your cards or anyone's hidden cards, with the game sounds and without the chat.
 
-- **Google TV and Android TV** (the GamesLane app from Google Play; coming soon), and any TV or computer with a browser at `gameslane.onrender.com/tv.html`: every game, as it shows on the website to someone watching. LG and Samsung TVs are planned.
+- **Google TV and Android TV** (the GamesLane app from Google Play; coming soon), and any TV or computer with a browser at `gameslane.party/tv.html`: every game, as it shows on the website to someone watching. LG and Samsung TVs are planned.
 - **Apple TV** (not in the App Store yet): every game's lobby (the players), and every game during the game, as it shows on the website to someone watching: the board, the dice or the table with the cards or tiles that everyone can see, the players and their scores, what just happened, and each round's results, with the game's sounds, banners and countdown.
 - **Run as a TV** (tablets and computers): in the main lobby, under the private and public games, tap **Run as a TV** to turn the screen you are on into a TV, in the browser or the GamesLane app. The TV is named from its device type and, when available, model; otherwise, its platform. It is shown on screens wider than 600 pixels, so a phone held sideways counts too, and it is not remembered: tap it again the next time. There is no way back in the TV screen except the browser's Back button, or closing and reopening the app.
 

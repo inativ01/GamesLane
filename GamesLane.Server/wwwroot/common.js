@@ -142,7 +142,7 @@ const ACCOUNT_CREATED_KEY = "accountCreated";
 // The version of the terms of use this browser's user agreed to (see agreeToTerms). Everyone is asked again when it changes.
 const TERMS_KEY = "termsAgreed";
 const TERMS_VERSION = "2026-12-30";
-const CONTACT_EMAIL = "gameslane@yahoo.com";
+const CONTACT_EMAIL = "info@gameslane.party";
 
 // The code of a TV to pair, from the QR code a TV shows (/pair/CODE, which the server sends to /?tv=CODE). It is kept until the TV is paired, also
 // through logging in, and the profile dialog opens with it filled in (see setUpTvs).

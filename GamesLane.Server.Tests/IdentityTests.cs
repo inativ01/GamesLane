@@ -487,7 +487,7 @@ public class IdentityTests
     [Fact]
     public void A_pairing_address_makes_the_smallest_qr_code_with_its_fixed_patterns()
     {
-        var qr = QrCode.Encode("https://gameslane.onrender.com/?tv=ABCDEF")!;
+        var qr = QrCode.Encode("https://gameslane.party/?tv=ABCDEF")!;
 
         Assert.Equal(3, qr.Version);
         Assert.Equal(29, qr.Size);
@@ -517,7 +517,7 @@ public class IdentityTests
         Assert.Equal(57, QrCode.Encode(new string('a', 213))!.Size);
         Assert.Null(QrCode.Encode(new string('a', 214)));
 
-        var svg = TvEndpoints.QrSvg("https://gameslane.onrender.com/?tv=ABCDEF")!;
+        var svg = TvEndpoints.QrSvg("https://gameslane.party/?tv=ABCDEF")!;
         Assert.StartsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 37 37\"", svg);
         Assert.Null(TvEndpoints.QrSvg(""));
         Assert.Null(TvEndpoints.QrSvg(null));
