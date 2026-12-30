@@ -118,3 +118,26 @@ test("the profile's link to the admin page tells how many reports are open", () 
     assert.match(links({ isAdmin: true, openReports: 0 }), />Admin page<\/a>/);
     assert.equal(links({ isAdmin: false }), "");
 });
+
+test("a refused chat message stays with its error in the chat, until the user changes it", async () => {
+    const start = common.indexOf('    input.addEventListener("input", () => { error.textContent');
+    const end = common.indexOf("\n    });\n", common.indexOf('form.addEventListener("submit"', start)) + 9;
+    const handlers = {};
+    const listen = { addEventListener: (type, handler) => { handlers[type] = handler; } };
+    let refuse = true;
+    const context = {
+        input: { value: "bad", focus() {}, ...listen }, form: listen, send: {}, error: { textContent: "" }, ready: Promise.resolve(), sessionId: "ABC123",
+        connection: { invoke: async () => { if (refuse) throw new Error("Refused"); } }, errorText: (err) => err.message,
+    };
+    vm.runInNewContext(common.slice(start, end), context);
+    const submit = () => handlers.submit({ preventDefault() {} });
+
+    await submit();
+    assert.deepEqual([context.input.value, context.error.textContent, context.send.disabled], ["bad", "Refused", false]);
+    context.input.value = "good";
+    handlers.input();
+    assert.equal(context.error.textContent, "");
+    refuse = false;
+    await submit();
+    assert.deepEqual([context.input.value, context.error.textContent], ["", ""]);
+});

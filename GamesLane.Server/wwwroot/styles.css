@@ -2105,6 +2105,16 @@ button.chat-report {
     overflow-wrap: anywhere;
 }
 
+.chat-error {
+    margin: 0;
+    padding: 0.5rem 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+.chat-error:empty {
+    display: none;
+}
+
 .chat-form {
     display: flex;
     gap: 0.4rem;
