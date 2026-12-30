@@ -7,23 +7,20 @@ namespace GamesLane.Server.Data;
 /// <summary>
 /// Connects to the PostgreSQL database given by the <c>ConnectionStrings:GamesLane</c> setting
 /// (on Render, the <c>ConnectionStrings__GamesLane</c> environment variable; locally, <c>dotnet user-secrets</c>).
+/// The Staging environment (Render's pull request previews) uses <c>ConnectionStrings:GamesLanePreview</c> instead.
 /// </summary>
 public static class DatabaseSetup
 {
-    private const string ConnectionStringName = "GamesLane";
+    private const string MainConnectionStringName = "GamesLane";
+    private const string PreviewConnectionStringName = "GamesLanePreview";
 
     /// <summary>
     /// Registers the database, and stores the keys that sign login tokens in it.
     /// </summary>
     public static void AddGamesLaneDatabase(this WebApplicationBuilder builder)
     {
-        var connectionString = builder.Configuration.GetConnectionString(ConnectionStringName);
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new InvalidOperationException(
-                $"The database connection string 'ConnectionStrings:{ConnectionStringName}' is not set. " +
-                "Locally, set it with 'dotnet user-secrets'; on Render, set the environment variable 'ConnectionStrings__GamesLane'.");
-        }
+        var connectionString = GetConnectionString(builder.Configuration, builder.Environment);
+        var connectionStringName = ConnectionStringName(builder.Environment);
 
         string npgsqlConnectionString;
         try
@@ -42,7 +39,7 @@ public static class DatabaseSetup
         {
             // The message never includes the value, which contains the password.
             throw new InvalidOperationException(
-                $"The database connection string 'ConnectionStrings:{ConnectionStringName}' could not be read ({ex.Message}). " +
+                $"The database connection string 'ConnectionStrings:{connectionStringName}' could not be read ({ex.Message}). " +
                 "Use the .NET format from Neon's Connect dialog (Host=...;Database=...;Username=...;Password=...).");
         }
 
@@ -53,6 +50,35 @@ public static class DatabaseSetup
             .SetApplicationName("GamesLane")
             .PersistKeysToDbContext<GamesLaneDbContext>();
     }
+
+    /// <summary>
+    /// The connection string for the environment. Staging never falls back to the main one, which Render copies into
+    /// pull request previews: it stops the server when its own is not set, or is the same as the main one.
+    /// </summary>
+    public static string GetConnectionString(IConfiguration configuration, IHostEnvironment environment)
+    {
+        var name = ConnectionStringName(environment);
+        var connectionString = configuration.GetConnectionString(name);
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                $"The database connection string 'ConnectionStrings:{name}' is not set. " +
+                $"Locally, set it with 'dotnet user-secrets'; on Render, set the environment variable 'ConnectionStrings__{name}'.");
+        }
+
+        if (environment.IsStaging() &&
+            string.Equals(connectionString.Trim(), configuration.GetConnectionString(MainConnectionStringName)?.Trim(), StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"The database connection string 'ConnectionStrings:{name}' is the same as 'ConnectionStrings:{MainConnectionStringName}'. " +
+                "Pull request previews must use their own database.");
+        }
+
+        return connectionString;
+    }
+
+    private static string ConnectionStringName(IHostEnvironment environment) =>
+        environment.IsStaging() ? PreviewConnectionStringName : MainConnectionStringName;
 
     /// <summary>
     /// Creates or updates the database tables to match the code.

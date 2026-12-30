@@ -85,6 +85,8 @@ GamesLane.slnx                 Solution file
 Dockerfile                     Build for Render
 GamesLane.Server/              ASP.NET Core backend
   Program.cs                   Services, endpoints and the hub
+  ApiDocs/ApiDocsSetup.cs      The Swagger page and OpenAPI document of the HTTP endpoints, in Development and Staging only
+  Hosting/PullRequestPreview.cs Runs Render's pull request previews in the Staging environment
   Auth/AuthSetup.cs            Login tokens, rate limiting, Apple/Google/Microsoft/Discord sign-in, the apps' sign-in
   Auth/AppleSignIn.cs          Apple settings and the site's apple-app-site-association; checking Sign in with Apple's identity tokens from the iPhone app
   Auth/AndroidSettings.cs      The Android app's package and signing certificates, and the site's assetlinks.json
@@ -630,6 +632,7 @@ The HTTP profile listens on `http://localhost:5171`. To check it from another te
 - Health check: `GET /health`
 - Cards page: `/cards.html`
 - SignalR hub: `/hubs/game`
+- Swagger page: `/swagger`, with the HTTP endpoints (not the hub methods), from the OpenAPI document at `/openapi/v1.json`. Both exist only in the Development environment, which the launch profiles set, and in Staging (Render's pull request previews). To call endpoints as a user, paste the `accessToken` from `POST /auth/guest` or `POST /auth/login` into **Authorize**. Requests change the database the server is connected to, so check that `ConnectionStrings:GamesLane` is not the `production` branch
 
 To try several players on one computer, use a separate tab for each user. To play from phones on the same Wi-Fi, run the server with `--urls http://0.0.0.0:5000` and open `http://<computer's IP address>:5000`.
 
@@ -795,9 +798,11 @@ Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv
 - Live site: https://gameslane.party/
 - Paid web service (it does not sleep), built from the `Dockerfile` at the repo root; auto-deploys from `main`. The image adds the Kerberos library (`libgssapi-krb5-2`), which the .NET image leaves out; without it, .NET logs "Cannot load library libgssapi_krb5.so.2" at startup.
 - Server reads the `PORT` setting; health check at `/health`.
+- Pull request previews: Render deploys each pull request as its own preview, with the service's environment variables copied in. Render sets `IS_PULL_REQUEST` to `true` there, and the server then runs in the Staging environment: it uses the `ConnectionStrings__GamesLanePreview` database, and has the Swagger page at `/swagger` (see [Running locally](#running-locally)). It does not start when that connection string is missing or the same as `ConnectionStrings__GamesLane`, so a preview never falls back to the live database. All previews share that one database, and each applies its pull request's migrations to it when it starts; when a closed pull request's migrations stop the others from starting, reset the database in Neon.
 - Sessions are saved in the database, so games survive restarts and deploys (unless a deploy changes a game's saved fields, see [Sessions and seats](#sessions-and-seats)); logins survive too.
 - Environment variables and secret files (values only in Render, never in the repo):
   - `ConnectionStrings__GamesLane`: the Neon `production` branch (required; the server does not start without it). Either the .NET (`Host=...;`) or the URL (`postgresql://...`) format works.
+  - `ConnectionStrings__GamesLanePreview`: the Neon `preview` branch, used only by pull request previews (required for them to start).
   - `Authentication__Google__ClientId` / `__ClientSecret`, `Authentication__Microsoft__ClientId` / `__ClientSecret`, `Authentication__Discord__ClientId` / `__ClientSecret`: the sign-in providers (see [Sign-in setup](#sign-in-setup)).
   - `Apple__KeyId`, with the secret file `apple-key.p8`: Sign in with Apple on the website, and the iPhone app's turn notifications.
   - The secret file `firebase-key.json`: the Android app's turn notifications.
@@ -806,7 +811,7 @@ Watch on TV for TVs that have a browser or a web view: `wwwroot/tv.html` and `tv
 
 ### Neon (PostgreSQL database)
 - Project `GamesLane` (ID `gentle-cherry-51286211`), region AWS US East 2 (Ohio).
-- Branches: `production` (the live site) and `dev` (local development; its connection string is in `dotnet user-secrets` as `ConnectionStrings:GamesLane`).
+- Branches: `production` (the live site), `preview` (Render's pull request previews) and `dev` (local development; its connection string is in `dotnet user-secrets` as `ConnectionStrings:GamesLane`).
 - Free plan: 1 GB, sleeps after 5 min idle and wakes automatically, 6-hour restore window.
 - Tables are created by EF Core migrations when the server starts (see [Database](#database)).
 

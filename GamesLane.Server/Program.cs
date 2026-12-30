@@ -1,7 +1,9 @@
 using System.Text.Json.Serialization;
+using GamesLane.Server.ApiDocs;
 using GamesLane.Server.Auth;
 using GamesLane.Server.Data;
 using GamesLane.Server.Feedback;
+using GamesLane.Server.Hosting;
 using GamesLane.Server.Hubs;
 using GamesLane.Server.Moderation;
 using GamesLane.Server.Notifications;
@@ -11,7 +13,11 @@ using GamesLane.Server.Tv;
 using GamesLane.Server.Users;
 using Microsoft.AspNetCore.SignalR;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    EnvironmentName = PullRequestPreview.EnvironmentName(Environment.GetEnvironmentVariable(PullRequestPreview.Variable)),
+});
 
 // Hosting platforms such as Render provide the port to listen on in the PORT environment variable.
 if (builder.Configuration["PORT"] is { Length: > 0 } port)
@@ -26,6 +32,7 @@ builder.AddGamesLaneStats();
 builder.AddGamesLaneNotifications();
 builder.AddGamesLaneModeration();
 builder.AddGamesLaneTv();
+builder.AddGamesLaneApiDocs();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IGameOptionsService, GameOptionsService>();
@@ -70,6 +77,7 @@ app.MapStatsEndpoints();
 app.MapNotificationEndpoints();
 app.MapModerationEndpoints();
 app.MapTvEndpoints();
+app.MapGamesLaneApiDocs();
 
 // Public games cannot be joined by code, so they are not found here.
 app.MapGet("/api/sessions/{code}", async (string code, IGameSessionStore store) =>
