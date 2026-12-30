@@ -4,7 +4,7 @@ import Foundation
 /// setting (`GamesLaneServer` in Info.plist) is empty for production, a pull request's number (e.g. 42) for its preview
 /// server, or a full address such as http://192.168.1.20:5171 for a server running locally.
 enum ServerAddress {
-    static let production = URL(string: "https://gameslane.onrender.com")!
+    static let production = URL(string: "https://gameslane.party")!
 
     /// The server for the build setting's value.
     static func resolve(_ value: String?) -> URL {

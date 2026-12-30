@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading.RateLimiting;
+using GamesLane.Server.Moderation;
 using GamesLane.Server.Sessions;
 using GamesLane.Server.Users;
 using Microsoft.AspNetCore.Authentication;
@@ -556,11 +557,17 @@ public static class AuthSetup
     }
 
     /// <summary>
-    /// Signs in with an external account (creating the user on first sign-in): <c>{ accessToken, isNew }</c>.
+    /// Signs in with an external account (creating the user on first sign-in): <c>{ accessToken, isNew }</c>, or 403 with
+    /// <c>{ error }</c> for a banned user.
     /// </summary>
     private static async Task<IResult> SignInExternalAsync(HttpContext context, IUserService users, ExternalAccount account)
     {
         var signIn = await users.SignInExternalAsync(account.Provider, account.Key, account.Name, account.PictureUrl, account.Token);
+        if (context.RequestServices.GetRequiredService<ModerationService>().IsBanned($"user:{signIn.User.Id}"))
+        {
+            return Results.Json(new { error = ModerationService.BannedError }, statusCode: StatusCodes.Status403Forbidden);
+        }
+
         var user = CreateUser(signIn.User.Id.ToString(), signIn.User.DisplayName, signIn.User.Icon, account.Provider);
         return Results.Ok(new { accessToken = IssueToken(context, user), isNew = signIn.IsNew });
     }

@@ -2,7 +2,7 @@
 
 GamesLane is an online platform for playing classic board and card games with friends and family, wherever they are.
 
-**Play now:** https://gameslane.onrender.com
+**Play now:** https://gameslane.party/
 
 ## Features
 
