@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using GamesLane.Server.Games.RichManPoorMan;
+using GamesLane.Server.Moderation;
 using GamesLane.Server.Notifications;
 using GamesLane.Server.Sessions;
 
@@ -260,6 +261,30 @@ public partial class TranslationsTests
         Assert.Empty(Directory.GetFiles(Wwwroot, "privacy.*.html"));
         Assert.Contains("<a id=\"privacy-link\" href=\"/privacy.html\"", File.ReadAllText(Path.Combine(Wwwroot, "index.html")));
         Assert.DoesNotContain("privacy-link", File.ReadAllText(Path.Combine(Wwwroot, "home.js")));
+    }
+
+    [Fact]
+    public void The_terms_of_use_are_only_in_English_and_the_main_screen_links_to_them()
+    {
+        Assert.Contains("There is no tolerance for objectionable content or abusive users", File.ReadAllText(Path.Combine(Wwwroot, "terms.html")));
+        Assert.Empty(Directory.GetFiles(Wwwroot, "terms.*.html"));
+        Assert.Contains("<a id=\"terms-link\" href=\"/terms.html\"", File.ReadAllText(Path.Combine(Wwwroot, "index.html")));
+    }
+
+    [Fact]
+    public void Every_report_reason_and_moderation_error_is_translated()
+    {
+        string[] texts =
+        [
+            "Offensive language", "Harassment or threats", "Offensive name or picture", "Something else",
+            "Your message has words that are not allowed", ContentFilter.NameError, ModerationService.BannedError,
+            "Choose a reason", "You cannot report or block yourself", "This player is no longer in the game",
+            "You have sent several reports. Try again in an hour",
+        ];
+        foreach (var code in Translated)
+        {
+            Assert.Empty(texts.Except(Translations(code).Keys));
+        }
     }
 
     [Fact]

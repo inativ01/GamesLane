@@ -7,7 +7,7 @@ def env = System.getenv()
 def releaseKeystore = env['GAMESLANE_KEYSTORE']
 // The site whose join links and sign-in end open the app (see AndroidManifest.xml and the site's assetlinks.json). The
 // manifest gets it as text (${appLinkHost}): Android ignores a resource reference in an App Link's host.
-def appLinkHost = "gameslane.onrender.com"
+def appLinkHost = "gameslane.party"
 
 android {
     namespace = "com.gameslane.app"

@@ -25,7 +25,7 @@ test("the other pages have the house too, and the GamesLane name is never a link
         const html = read(name);
         assert.equal(html.match(/class="home-link"/g)?.length, 1, name);
         assert.doesNotMatch(html, /<a [^>]*>\s*<img[^>]*images\/name\.png/, name);
-        assert.equal(/class="page-logo"/.test(html), /^(help|privacy)\b/.test(name), name);
+        assert.equal(/class="page-logo"/.test(html), /^(help|privacy|terms)\b/.test(name), name);
     }
     assert.match(read("index.html"), /<img id="home-logo"[^>]*>\s*<a id="home-link"[^>]* hidden>/);
 });

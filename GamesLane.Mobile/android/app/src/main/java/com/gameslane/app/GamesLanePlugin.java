@@ -36,7 +36,7 @@ import com.google.firebase.messaging.FirebaseMessaging;
  * the same as the iPhone app's (ios/App/App/GamesLanePlugin.swift): signing in with a provider in a Chrome Auth Tab,
  * vibrating when the user's turn comes, turn notifications, and keeping the screen on during a game; and, only here,
  * sharing an invite link (the iPhone's web view has navigator.share). Join links (App Links,
- * https://gameslane.onrender.com/join/...) and tapped notifications open their page in the app's web view, and
+ * https://gameslane.party/join/...) and tapped notifications open their page in the app's web view, and
  * the back button goes back in it (on a TV, it leaves the app: the web TV app has no pages to go back to).
  */
 @CapacitorPlugin(

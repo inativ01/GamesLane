@@ -69,7 +69,7 @@ public class IdentityTests
     {
         var session = new TicTacToeSession("ABC123");
         session.MakePublic();
-        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, null!, null!, null!, null!, null!, null!, null!, null!,
+        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             NullLogger<GameHub>.Instance)
         {
             Context = new TestHubCallerContext("observer", new ClaimsPrincipal(new ClaimsIdentity())),
@@ -487,7 +487,7 @@ public class IdentityTests
     [Fact]
     public void A_pairing_address_makes_the_smallest_qr_code_with_its_fixed_patterns()
     {
-        var qr = QrCode.Encode("https://gameslane.onrender.com/?tv=ABCDEF")!;
+        var qr = QrCode.Encode("https://gameslane.party/?tv=ABCDEF")!;
 
         Assert.Equal(3, qr.Version);
         Assert.Equal(29, qr.Size);
@@ -517,7 +517,7 @@ public class IdentityTests
         Assert.Equal(57, QrCode.Encode(new string('a', 213))!.Size);
         Assert.Null(QrCode.Encode(new string('a', 214)));
 
-        var svg = TvEndpoints.QrSvg("https://gameslane.onrender.com/?tv=ABCDEF")!;
+        var svg = TvEndpoints.QrSvg("https://gameslane.party/?tv=ABCDEF")!;
         Assert.StartsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 37 37\"", svg);
         Assert.Null(TvEndpoints.QrSvg(""));
         Assert.Null(TvEndpoints.QrSvg(null));
@@ -631,7 +631,7 @@ public class IdentityTests
         Assert.False(tvs.IsWatchingSession("tv:1", session.Id, "another-tv-connection"));
 
         var tvUser = AuthSetup.CreateUser("tv:1", "Living Room", UserRules.DefaultIcon, AuthSetup.TvKind);
-        var tvHub = new GameHub(new OneSessionStore(session), time, null!, null!, null!, null!, tvs, null!, null!,
+        var tvHub = new GameHub(new OneSessionStore(session), time, null!, null!, null!, null!, tvs, null!, null!, ModerationTests.Moderation(session),
             new RecordingHub(), NullLogger<GameHub>.Instance)
         {
             Context = new TestHubCallerContext("tv1", tvUser),
@@ -1107,7 +1107,7 @@ public class IdentityTests
         }
 
         Assert.True(session.TryTakeNextSeat(GameHub.GetUserKey(user, "conn"), AuthSetup.GetProfile(user)!, "conn", out var error), error);
-        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, options, null!, null!, new SilentNotifier(), null!, null!, null!,
+        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, options, null!, null!, new SilentNotifier(), null!, null!, null!, null!,
             new RecordingHub(), NullLogger<GameHub>.Instance)
         {
             Context = new TestHubCallerContext("conn", user),

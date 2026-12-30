@@ -110,7 +110,7 @@ public interface IUserService
 
     /// <summary>
     /// Deletes users (with their external accounts and icons) last active before <paramref name="cutoff"/>, except Admin
-    /// users. Returns how many.
+    /// users and banned users (who could otherwise sign in again as new users). Returns how many.
     /// </summary>
     Task<int> DeleteInactiveUsersAsync(DateTimeOffset cutoff);
 
