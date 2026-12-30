@@ -104,7 +104,7 @@ board games,card games,backgammon,hearts,spades,dominoes,yaniv,family,multiplaye
 
 | Field | Value |
 | --- | --- |
-| Support URL | https://github.com/inativ01/GamesLane/issues |
+| Support URL | https://gameslane.party/privacy.html#contact |
 | Marketing URL (optional) | https://gameslane.party/ |
 | Version | 1.0 |
 | What's New | Not shown for the first version |

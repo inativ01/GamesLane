@@ -160,7 +160,6 @@ TRANSLATIONS["zh-CN"] = {
     "Sending…": "正在发送…",
     "Thank you!": "谢谢！",
     "Your comment was posted": "您的反馈已发布",
-    "See it on GitHub": "在 GitHub 上查看",
     "You have sent several comments. Try again in an hour": "您已发送多条反馈。请一小时后再试",
     "Write a comment of 1 to {n} characters": "请输入 1 到 {n} 个字符的反馈",
     "Choose the kind of comment": "请选择反馈类型",

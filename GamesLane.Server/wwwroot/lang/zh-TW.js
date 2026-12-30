@@ -160,7 +160,6 @@ TRANSLATIONS["zh-TW"] = {
     "Sending…": "正在傳送…",
     "Thank you!": "謝謝！",
     "Your comment was posted": "您的意見已張貼",
-    "See it on GitHub": "在 GitHub 上查看",
     "You have sent several comments. Try again in an hour": "您已傳送多則意見。請一小時後再試",
     "Write a comment of 1 to {n} characters": "請輸入 1 到 {n} 個字元的意見",
     "Choose the kind of comment": "請選擇意見類型",

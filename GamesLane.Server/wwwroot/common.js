@@ -1455,7 +1455,7 @@ function openReportDialog(sessionId, player, message, done) {
 
 // The feedback form: a problem, an idea or another comment, posted by the server as a public GitHub issue, with the
 // page and language it was sent from. The sender's display name is included only if they tick the box. Once sent, it
-// thanks them and links to the issue.
+// thanks them.
 const FEEDBACK_MAX_LENGTH = 2000;
 
 function openFeedbackDialog() {
@@ -1476,7 +1476,7 @@ function openFeedbackDialog() {
         </form>
         <div data-thanks hidden>
             <h2>${t("Thank you!")}</h2>
-            <p>${t("Your comment was posted")} <a data-issue target="_blank" rel="noopener">${t("See it on GitHub")}</a></p>
+            <p>${t("Your comment was posted")}</p>
             <div class="actions"><button type="button" data-close>${t("Close")}</button></div>
         </div>`);
     const form = dialog.querySelector("[data-feedback-form]");
@@ -1494,8 +1494,7 @@ function openFeedbackDialog() {
                 language: language.code,
             }).catch(() => null);
             const result = await response?.json().catch(() => null);
-            if (response?.ok && result?.url?.startsWith("https://github.com/")) {
-                dialog.querySelector("[data-issue]").href = result.url;
+            if (response?.ok) {
                 form.hidden = true;
                 dialog.querySelector("[data-thanks]").hidden = false;
                 return;

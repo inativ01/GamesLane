@@ -161,7 +161,6 @@ TRANSLATIONS.he = {
     "Sending…": "שולחים…",
     "Thank you!": "תודה!",
     "Your comment was posted": "ההערה שלכם פורסמה",
-    "See it on GitHub": "לצפייה ב־GitHub",
     "You have sent several comments. Try again in an hour": "שלחתם כמה הערות. נסו שוב בעוד שעה",
     "Write a comment of 1 to {n} characters": "כתבו הערה באורך 1 עד {n} תווים",
     "Choose the kind of comment": "בחרו את סוג ההערה",

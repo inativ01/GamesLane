@@ -161,7 +161,6 @@ TRANSLATIONS.fr = {
     "Sending…": "Envoi…",
     "Thank you!": "Merci !",
     "Your comment was posted": "Ton commentaire a été publié",
-    "See it on GitHub": "Le voir sur GitHub",
     "You have sent several comments. Try again in an hour": "Tu as déjà envoyé plusieurs commentaires. Réessaie dans une heure",
     "Write a comment of 1 to {n} characters": "Écris un commentaire de 1 à {n} caractères",
     "Choose the kind of comment": "Choisis le type de commentaire",

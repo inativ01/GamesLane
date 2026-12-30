@@ -161,7 +161,6 @@ TRANSLATIONS.es = {
     "Sending…": "Enviando…",
     "Thank you!": "¡Gracias!",
     "Your comment was posted": "Se publicó tu comentario",
-    "See it on GitHub": "Verlo en GitHub",
     "You have sent several comments. Try again in an hour": "Ya enviaste varios comentarios. Inténtalo de nuevo en una hora",
     "Write a comment of 1 to {n} characters": "Escribe un comentario de 1 a {n} caracteres",
     "Choose the kind of comment": "Elige el tipo de comentario",
