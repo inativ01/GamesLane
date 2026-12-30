@@ -88,7 +88,7 @@ gh secret set ANDROID_UPLOAD_KEY_PASSWORD
 2. Play Console → **Test and release → Testing → Internal testing → Create new release**: upload the `.aab` (Play App Signing is on by default for new apps: Google keeps the app signing key and signs what users install), write the release notes between the `<en-US>` tags, then **Next** and **Save and publish**.
 3. **Testers** tab of Internal testing → **Create email list** with the Google account on your phone, saved and ticked → **Copy link** under "How testers join your test". Open the link in a browser signed in with that account (the phone or the computer), **Accept invitation**, then **Download it on Google Play** (from a computer: **Install** and choose the phone). A new release can take up to an hour to appear.
 4. **Protected with Play → Play Store protection → Protect app signing key → Manage Play app signing**: the page shows each fingerprint as a copy button. Copy **App signing key → Classical key → SHA-256 certificate fingerprint** (the one Android checks), and, further down, the upload key's SHA-256 (it matches `keytool -list -v` on `gameslane-upload.jks`). Listing more fingerprints does no harm, so also add the **Post-quantum cryptography key**'s SHA-256 (beta) and any key under **Previous app signing keys** (its ⋮ menu). Do not use **Change key**. Fingerprints are public, not secrets.
-5. On Render, set the environment variable `Android__CertificateFingerprints` to all of them, separated by commas. To try a debug build from Android Studio too, add the debug key's (see the developer guide's [Sign-in setup](developer-guide.md#sign-in-setup)). Then https://gameslane.onrender.com/.well-known/assetlinks.json lists them. Android checks the site when the app is installed or updated, so if the app was installed before they were listed, reinstall it, or turn on `gameslane.onrender.com` under **Settings → Apps → GamesLane → Open by default → Add link**.
+5. On Render, set the environment variable `Android__CertificateFingerprints` to all of them, separated by commas. To try a debug build from Android Studio too, add the debug key's (see the developer guide's [Sign-in setup](developer-guide.md#sign-in-setup)). Then https://gameslane.party/.well-known/assetlinks.json lists them. Android checks the site when the app is installed or updated, so if the app was installed before they were listed, reinstall it, or turn on `gameslane.party` under **Settings → Apps → GamesLane → Open by default → Add link**.
 6. Check the app ([Before submitting](#before-submitting)). Firebase needs no fingerprints: turn notifications work without them.
 
 ### 6. Automatic uploads to internal testing
@@ -112,7 +112,7 @@ The workflow's **Upload to Google Play** step then runs on `main`, on every push
 ## Before submitting
 
 - [ ] Setup done, and `assetlinks.json` lists the app signing key.
-- [ ] Checked on a phone, in the app installed from Play: sign-in with Apple, Google, Microsoft and Discord; a join link opened from another app opens the game in the app (**Settings → Apps → GamesLane → Open by default** lists `gameslane.onrender.com` as verified); turn notifications (allowed when first seated; shown with the phone locked, with another app in front and with the app closed; none while the game is on screen; a tap opens the game); the back button; the screen staying on during a game.
+- [ ] Checked on a phone, in the app installed from Play: sign-in with Apple, Google, Microsoft and Discord; a join link opened from another app opens the game in the app (**Settings → Apps → GamesLane → Open by default** lists `gameslane.party` as verified); turn notifications (allowed when first seated; shown with the phone locked, with another app in front and with the app closed; none while the game is on screen; a tap opens the game); the back button; the screen staying on during a game.
 - [ ] The closed test (12 testers, 14 days) done, if Play Console asks for it.
 - [ ] Graphics and screenshots.
 - [ ] **App content** and **Data safety** filled in, then the store listing; then a production release.
@@ -137,9 +137,9 @@ The same app and listing (`com.gameslane.app`) runs on TVs, where it shows the w
 | App name (30 characters) | `GamesLane` — if the name is taken: `GamesLane: Board & Card Games` |
 | Short description (80) | `Backgammon, Hearts, Dominoes and more, to play together with family and friends.` |
 | App category | Game → **Board** (tags: Board, Card, Multiplayer, Family) |
-| Email | gameslane@yahoo.com |
-| Website | https://gameslane.onrender.com |
-| Privacy policy | https://gameslane.onrender.com/privacy.html |
+| Email | info@gameslane.party |
+| Website | https://gameslane.party/ |
+| Privacy policy | https://gameslane.party/privacy.html |
 
 **Full description** (4000 characters): the App Store's [description](app-store.md#version-page-the-listing), with "sign in with Apple" changed to "sign in with Google, Apple, Microsoft or Discord", and "An iPad or TV shows the table" to "A tablet or TV shows the table". Google Play's listing can be translated too (Store presence → Store listings → Manage translations).
 
@@ -160,7 +160,7 @@ Policy and programs → App content:
 
 | Declaration | Answer |
 | --- | --- |
-| Privacy policy | https://gameslane.onrender.com/privacy.html |
+| Privacy policy | https://gameslane.party/privacy.html |
 | App access | All functionality is available without special access (everyone plays as a guest) |
 | Ads | No, the app does not contain ads |
 | Content rating | See [Content rating](#content-rating) |
@@ -170,7 +170,7 @@ Policy and programs → App content:
 | Government app | No |
 | Financial features | None |
 | Health | None |
-| Account deletion | Yes, accounts can be created. In the app: Profile → Delete account. On the web: https://gameslane.onrender.com, signed in, Profile → Delete account (the privacy policy describes it). Data deleted: the account, its picture, saved game options, saved games and notification devices, at once |
+| Account deletion | Yes, accounts can be created. In the app: Profile → Delete account. On the web: https://gameslane.party/, signed in, Profile → Delete account (the privacy policy describes it). Data deleted: the account, its picture, saved game options, saved games and notification devices, at once |
 
 ## Data safety
 
@@ -181,7 +181,7 @@ Policy and programs → App content:
 | Personal info → Name | The display name; with Google, Apple, Microsoft or Discord, the name given by the service as the first display name | Required (a guest gets a random name) | App functionality, Account management |
 | Personal info → User IDs | The account ID, and the account ID at Google, Apple, Microsoft or Discord | Required | App functionality, Account management |
 | Photos and videos → Photos | An uploaded profile picture | Optional | App functionality |
-| App activity → Other user-generated content | Chat messages in a game | Optional | App functionality |
+| App activity → Other user-generated content | Chat messages in a game; reports of players, with the messages they are about, and the players a user blocked | Optional | App functionality |
 | App activity → App interactions | The games created or joined and the moves made; anonymous daily counts (visits, games opened, created, joined, finished) | Required | App functionality, Analytics |
 | Device or other IDs | The Firebase registration token for turn notifications, if allowed; on a TV, the TV's ID, saved with the accounts paired with it | Optional | App functionality |
 | App info and performance → Other | On a TV, the TV's name (e.g. "Living Room TV"), saved with the accounts paired with it and shown to them | Optional | App functionality |
@@ -196,7 +196,7 @@ The IARC questionnaire (App content → Content rating), category **Game**:
 | --- | --- |
 | Violence, fear, sexuality, language, controlled substances, crude humour | No |
 | Gambling: simulated gambling | No (card and dice games played for points; no betting, no money, no prizes) |
-| Interactive elements: users interact | Yes: chat between the players of a private game, who invited each other by link or code; public games have no chat |
+| Interactive elements: users interact | Yes: chat between the players of a private game, who invited each other by link or code; public games have no chat. Offensive words are filtered, and players can be reported and blocked |
 | Users share personal information | No (display names only) |
 | Shares the user's location | No |
 | Digital purchases | No |
@@ -223,16 +223,16 @@ TRYING A GAME ON ONE DEVICE
 3. Tap Start. You now play for every seat you hold.
 
 TURN NOTIFICATIONS
-The first time you sit in a game, the app asks to send notifications. Create a Tic-tac-toe game on the phone, join it from a second device or a computer's browser at https://gameslane.onrender.com with the game code (so each holds one seat), start, make the phone's move, lock the phone, then make the move on the other device: the phone shows "Your turn". Tapping it opens the game.
+The first time you sit in a game, the app asks to send notifications. Create a Tic-tac-toe game on the phone, join it from a second device or a computer's browser at https://gameslane.party/ with the game code (so each holds one seat), start, make the phone's move, lock the phone, then make the move on the other device: the phone shows "Your turn". Tapping it opens the game.
 
 ACCOUNT DELETION
 Profile (your name at the top right) > Delete account deletes the account and its data at once.
 
 CONTENT
-Chat is available only in private games, played with people one invites by link or code; public games have no chat. Comments and reports: Send feedback, at the bottom of the main screen and in every game's menu.
+Chat is available only in private games, played with people one invites by link or code; public games have no chat. Everyone agrees to the terms of use (https://gameslane.party/terms.html) before playing. Offensive words are refused. To report or block a player, tap ... beside their chat message, or Report or block a player in the game's menu; we act on every report within 24 hours, removing the content and banning the user.
 
 CONTACT
-gameslane@yahoo.com
+info@gameslane.party
 ```
 
 ## Review notes for Google TV
@@ -244,7 +244,7 @@ On Google TV and Android TV, GamesLane shows a player's games on the TV, as some
 
 TO TRY IT (needs a second device, e.g. a phone or computer)
 1. Open GamesLane on the TV. It shows a QR code and a pairing code.
-2. On the phone or computer, open https://gameslane.onrender.com and log in with the review account (Log in, at the top right).
+2. On the phone or computer, open https://gameslane.party/ and log in with the review account (Log in, at the top right).
 3. Scan the QR code, or open the profile (the name at the top right) and enter the code under TVs, then Pair TV.
 4. In the profile, turn on Watch on TV for this TV. The TV says it is waiting for the player.
 5. On the phone or computer, create a game (for example Backgammon), sit on enough seats and Start. The TV shows the game and follows every move, with sounds.

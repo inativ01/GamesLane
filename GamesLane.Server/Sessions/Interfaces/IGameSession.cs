@@ -233,4 +233,44 @@ public interface IGameSession
     /// The session's latest chat messages, oldest first.
     /// </summary>
     IReadOnlyList<ChatMessage> GetChat();
+
+    /// <summary>
+    /// Everyone who has a player ID in the session: those who hold or held a seat, watched while logged in, or chatted.
+    /// </summary>
+    IReadOnlyList<string> UserKeys { get; }
+
+    /// <summary>
+    /// The user with this player ID, or null.
+    /// </summary>
+    string? FindUser(string playerId);
+
+    /// <summary>
+    /// The player IDs of those of <paramref name="userKeys"/> who have one.
+    /// </summary>
+    IReadOnlyList<string> PlayerIdsOf(IEnumerable<string> userKeys);
+
+    /// <summary>
+    /// The open connections of <paramref name="userKeys"/> to the session.
+    /// </summary>
+    IReadOnlyList<string> ConnectionsOf(IEnumerable<string> userKeys);
+
+    /// <summary>
+    /// The name and icon a user is shown with, on their seat or else on their latest chat message; null if on neither.
+    /// </summary>
+    PlayerProfile? ProfileOf(string userKey);
+
+    /// <summary>
+    /// Removes a chat message. Returns false if there is none with this number.
+    /// </summary>
+    bool RemoveChatMessage(int number);
+
+    /// <summary>
+    /// Removes a banned user: their seats, chat messages and connections. Returns true if they had any.
+    /// </summary>
+    bool RemoveUser(string userKey);
+
+    /// <summary>
+    /// Shows a user, also on their chat messages, with another name and icon. Returns true if anything changed.
+    /// </summary>
+    bool ResetProfile(string userKey, PlayerProfile profile);
 }

@@ -39,9 +39,10 @@ public class SavedGameService(ISessionRepository repository, IGameSessionStore s
         "You reached your saved games limit. Please delete one of your existing saved games to save a new one";
 
     /// <summary>
-    /// The user's saved games, most recently active first, and their limit.
+    /// The user's saved games, most recently active first, and their limit, without the names of the users in
+    /// <paramref name="blockedKeys"/>. <paramref name="clean"/> applies the admins' sanctions to each game.
     /// </summary>
-    public async Task<SavedGameList> GetAsync(Guid userId)
+    public async Task<SavedGameList> GetAsync(Guid userId, IReadOnlyCollection<string>? blockedKeys = null, Action<IGameSession>? clean = null)
     {
         var now = timeProvider.GetUtcNow();
         var games = new List<SavedGameInfo>();
@@ -55,8 +56,10 @@ public class SavedGameService(ISessionRepository repository, IGameSessionStore s
                 continue;
             }
 
+            clean?.Invoke(session);
             var state = session.GetPublicState();
-            var players = state.Seats.OfType<SeatInfo>().Select(s => s.Name).Distinct().ToArray();
+            var blocked = session.PlayerIdsOf(blockedKeys ?? []);
+            var players = state.Seats.OfType<SeatInfo>().Where(s => !blocked.Contains(s.PlayerId)).Select(s => s.Name).Distinct().ToArray();
             games.Add(new SavedGameInfo(row.SessionId, session.Type, true, state.Phase, players, daysLeft));
         }
 

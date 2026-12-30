@@ -2,6 +2,7 @@ using System.Security.Claims;
 using GamesLane.Server.Auth;
 using GamesLane.Server.Games.FinalCard;
 using GamesLane.Server.Games.FiveDice;
+using GamesLane.Server.Moderation;
 using GamesLane.Server.Notifications;
 using GamesLane.Server.Sessions;
 using GamesLane.Server.Stats;
@@ -19,7 +20,8 @@ namespace GamesLane.Server.Hubs;
 /// Games created and players joining someone else's game are counted in <see cref="ActivityCounter"/>. After every
 /// change, <see cref="ITurnNotifier"/> notifies the iPhone app's users whose turn it has become. TVs (the TV apps)
 /// connect here too, and show the games of the user who links them (<see cref="TvService"/>). Premium and Admin users
-/// can start, or join as a public game, the premium games (<see cref="IGameCatalog"/>).
+/// can start, or join as a public game, the premium games (<see cref="IGameCatalog"/>). Users report and block players through
+/// <see cref="ModerationService"/>.
 /// </summary>
 public class GameHub(
     IGameSessionStore store,
@@ -31,6 +33,7 @@ public class GameHub(
     TvService tvs,
     IUserService users,
     IGameCatalog games,
+    ModerationService moderation,
     IHubContext<GameHub> hubContext,
     ILogger<GameHub> logger) : Hub, IGameHub
 {
@@ -78,16 +81,29 @@ public class GameHub(
             }
         }
 
+        moderation.CleanSession(session);
         await Groups.AddToGroupAsync(Context.ConnectionId, SessionGroup(session.Id));
         var joinsOthers = !session.IsPublic && session.HasSeatedPlayers && !session.IsSeated(UserKey);
         var playerId = session.Enter(UserKey, AuthSetup.GetProfile(Context.User), Context.ConnectionId);
+        if (playerId is not null)
+        {
+            // Those who blocked this player know it before the state shows them.
+            var blockers = session.ConnectionsOf(await moderation.BlockersOfAsync(UserKey));
+            if (blockers.Count > 0)
+            {
+                await Clients.Clients(blockers).SendAsync(ModerationService.PlayersBlocked, new[] { playerId });
+            }
+        }
+
         await (playerId is not null ? BroadcastState(session) : SendPublicState(session));
         if (joinsOthers && session.IsSeated(UserKey))
         {
             await activity.CountAsync(ActivityEvent.JoinGame, session.Type, ActivityCounter.Private);
         }
 
-        return new SessionEntry(session.GetPublicState(), playerId, session.GetPrivateState(UserKey), session.GetChat());
+        var blocked = playerId is null ? [] : session.PlayerIdsOf(await moderation.BlockedByAsync(UserKey));
+        var chat = await moderation.GetChatAsync(session, UserKey, blocked);
+        return new SessionEntry(session.GetPublicState(), playerId, session.GetPrivateState(UserKey), chat, blocked);
     }
 
     /// <inheritdoc />
@@ -202,7 +218,9 @@ public class GameHub(
             throw new HubException("Unknown game type");
         }
 
-        var candidates = store.All.Where(s => s.Type == gameType && s.IsOpenToJoin).ToList();
+        // Users who blocked one another are not seated together.
+        var apart = (await moderation.BlockedByAsync(UserKey)).Union(await moderation.BlockersOfAsync(UserKey)).ToHashSet();
+        var candidates = store.All.Where(s => s.Type == gameType && s.IsOpenToJoin && !apart.Any(s.IsSeated)).ToList();
         while (candidates.Count > 0)
         {
             var session = candidates[Random.Shared.Next(candidates.Count)];
@@ -244,7 +262,7 @@ public class GameHub(
 
     /// <inheritdoc />
     public async Task<SavedGameList> SavedGames() =>
-        AuthSetup.GetSavedUserId(Context.User) is { } userId ? await savedGames.GetAsync(userId) : new SavedGameList(0, []);
+        AuthSetup.GetSavedUserId(Context.User) is { } userId ? await savedGames.GetAsync(userId, await moderation.BlockedByAsync(UserKey), moderation.CleanSession) : new SavedGameList(0, []);
 
     /// <inheritdoc />
     public async Task SaveGame(string sessionId)
@@ -422,8 +440,30 @@ public class GameHub(
             throw new HubException(error);
         }
 
-        await Clients.Group(SessionGroup(session.Id)).SendAsync(ChatMessageReceived, message);
+        var blockers = session.ConnectionsOf(await moderation.BlockersOfAsync(UserKey));
+        await (blockers.Count > 0 ? Clients.GroupExcept(SessionGroup(session.Id), blockers) : Clients.Group(SessionGroup(session.Id)))
+            .SendAsync(ChatMessageReceived, message);
         await store.SaveAsync(session);
+    }
+
+    /// <inheritdoc />
+    public async Task ReportPlayer(string sessionId, ReportRequest report)
+    {
+        var profile = RequireProfile("Log in to report a player");
+        if (await moderation.ReportAsync(await GetSession(sessionId), UserKey, profile, report) is { } error)
+        {
+            throw new HubException(error);
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task BlockPlayer(string sessionId, string playerId, int? messageNumber)
+    {
+        var profile = RequireProfile("Log in to block a player");
+        if (await moderation.BlockAsync(await GetSession(sessionId), UserKey, profile, playerId, messageNumber) is { } error)
+        {
+            throw new HubException(error);
+        }
     }
 
     /// <inheritdoc />
@@ -819,7 +859,7 @@ public class GameHub(
     /// <summary>
     /// The SignalR group of everyone who has the session's page open.
     /// </summary>
-    private static string SessionGroup(string sessionId) => $"session:{sessionId.ToUpperInvariant()}";
+    internal static string SessionGroup(string sessionId) => $"session:{sessionId.ToUpperInvariant()}";
 
     /// <summary>
     /// A session action that returns false with an error message when it is refused.
