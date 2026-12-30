@@ -4813,6 +4813,28 @@ button.danger:not(:disabled):hover {
 }
 
 /* The admin page's reports, the open ones first. */
+.admin-fold {
+    border-top: 1px solid var(--line);
+}
+
+.admin-fold > summary {
+    padding: 0.6rem 0.1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-fold > .hint {
+    margin: 0 0 0.6rem;
+}
+
+.admin-fold > ul {
+    margin-bottom: 0.8rem;
+}
+
+#reports-status:empty {
+    display: none;
+}
+
 .admin-reports {
     display: grid;
     gap: 0.75rem;

@@ -17,6 +17,12 @@ namespace GamesLane.Server.Moderation;
 public record ReportRequest(string? PlayerId, int? MessageNumber, ReportReason Reason, string? Details, bool Block);
 
 /// <summary>
+/// A banned person, for the admins: the ban's ID, the name and icon they were reported with, whether they never had an
+/// account, and when they were banned.
+/// </summary>
+public record BannedUser(Guid Id, string Name, string Icon, bool Guest, DateTimeOffset BannedAt);
+
+/// <summary>
 /// Keeps objectionable content and abusive users out: users report players and chat messages and block players, and admins
 /// act on the reports by removing a message, a name or a picture, or banning the user. Every report, and every block (sent
 /// as a report too), is notified to the admins' phones. The sanctions are kept in memory, and read again from the database
@@ -114,6 +120,16 @@ public class ModerationService(
     public bool IsBanned(string userKey) => _sanctions.GetValueOrDefault(userKey)?.BannedAt is not null;
 
     /// <summary>
+    /// Everyone banned, latest first, each person once.
+    /// </summary>
+    public IReadOnlyList<BannedUser> GetBans() =>
+        [.. _sanctions.Values.Where(s => s.BanId is not null)
+            .GroupBy(s => s.BanId!.Value)
+            .Select(ban => new BannedUser(ban.Key, ban.First().BannedName ?? ReplacementName, ban.First().BannedIcon ?? UserRules.DefaultIcon,
+                GameSessionStore.SavedUserIds([.. ban.Select(s => s.UserKey)]).Count == 0, ban.Min(s => s.BannedAt!.Value)))
+            .OrderByDescending(b => b.BannedAt)];
+
+    /// <summary>
     /// Whether an admin removed this display name from the user, who may not take it again.
     /// </summary>
     public bool IsNameRemoved(string userKey, string? name) =>
@@ -202,9 +218,9 @@ public class ModerationService(
         var to = SanctionOf(toKey);
         to.RemovedNames = [.. to.RemovedNames.Union(from.RemovedNames)];
         to.RemovedIcons = [.. to.RemovedIcons.Union(from.RemovedIcons)];
-        if (from.BannedAt is not null && !(await repository.GetAdminKeysAsync()).Contains(toKey))
+        if (from.BannedAt is not null && to.BannedAt is null && !(await repository.GetAdminKeysAsync()).Contains(toKey))
         {
-            to.BannedAt ??= from.BannedAt;
+            (to.BannedAt, to.BanId, to.BannedName, to.BannedIcon) = (from.BannedAt, from.BanId, from.BannedName, from.BannedIcon);
         }
 
         await SaveSanctionAsync(to);
@@ -475,14 +491,33 @@ public class ModerationService(
             return "That report no longer exists";
         }
 
-        foreach (var userKey in report.ReportedKeys.Where(IsBanned))
+        await EndBansAsync(report.ReportedKeys);
+        return null;
+    }
+
+    /// <summary>
+    /// Ends a ban (<see cref="BannedUser.Id"/>), whose report may be deleted. Returns an error message, or null on success.
+    /// </summary>
+    public Task<string?> EndBanAsync(Guid banId) => DecideAsync(async () =>
+    {
+        var userKeys = _sanctions.Values.Where(s => s.BanId == banId).Select(s => s.UserKey).ToList();
+        if (userKeys.Count == 0)
         {
-            var sanction = SanctionOf(userKey);
-            sanction.BannedAt = null;
-            await SaveSanctionAsync(sanction);
+            return "That ban has already ended";
         }
 
+        await EndBansAsync(userKeys);
         return null;
+    });
+
+    private async Task EndBansAsync(IReadOnlyList<string> userKeys)
+    {
+        foreach (var userKey in userKeys.Where(IsBanned))
+        {
+            var sanction = SanctionOf(userKey);
+            (sanction.BannedAt, sanction.BanId, sanction.BannedName, sanction.BannedIcon) = (null, null, null, null);
+            await SaveSanctionAsync(sanction);
+        }
     }
 
     /// <summary>
@@ -495,6 +530,9 @@ public class ModerationService(
         {
             UserKey = userKey,
             BannedAt = sanction?.BannedAt,
+            BanId = sanction?.BanId,
+            BannedName = sanction?.BannedName,
+            BannedIcon = sanction?.BannedIcon,
             RemovedNames = [.. sanction?.RemovedNames ?? []],
             RemovedIcons = [.. sanction?.RemovedIcons ?? []],
         };
@@ -564,10 +602,12 @@ public class ModerationService(
 
     private async Task BanAsync(UserReport report)
     {
+        var banId = Guid.NewGuid();
         foreach (var userKey in report.ReportedKeys)
         {
             var sanction = SanctionOf(userKey);
             sanction.BannedAt ??= timeProvider.GetUtcNow();
+            (sanction.BanId, sanction.BannedName, sanction.BannedIcon) = (banId, report.ReportedName, report.ReportedIcon);
             await SaveSanctionAsync(sanction);
             await devices.DeleteForUserAsync(userKey);
         }

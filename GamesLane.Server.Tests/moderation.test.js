@@ -119,6 +119,28 @@ test("the profile's link to the admin page tells how many reports are open", () 
     assert.equal(links({ isAdmin: false }), "");
 });
 
+test("the admin page folds the open reports, the closed ones and the banned users, each with its count", async () => {
+    const read = (name) => fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", name), "utf8").replace(/\r\n/g, "\n");
+    const html = read("admin.html");
+    assert.equal(html.match(/<details class="admin-fold">/g).length, 3);
+
+    const script = read("admin.js");
+    const elements = {};
+    const answers = { "/api/admin/reports": [{ id: 1 }, { id: 2, resolution: "Banned" }, { id: 3, resolution: "Dismissed" }], "/api/admin/bans": [{ id: 4 }] };
+    const context = {
+        $: (id) => {
+            assert.ok(html.includes(`id="${id}"`), id);
+            return elements[id] ??= { replaceChildren(...items) { this.items = items; } };
+        },
+        authFetch: async (url) => ({ ok: true, json: async () => answers[url] }), reportItem: (item) => item.id, banItem: (ban) => ban.id,
+    };
+    const source = script.slice(script.indexOf("function fillFold("), script.indexOf('$("admin-days").addEventListener'));
+    await vm.runInNewContext(`${source}\nloadReports();`, context);
+
+    assert.deepEqual(["open-reports", "closed-reports", "bans"].map((id) => [elements[`${id}-title`].textContent, elements[id].items]),
+        [["Open reports (1)", [1]], ["Closed reports (2)", [2, 3]], ["Banned users (1)", [4]]]);
+});
+
 test("a refused chat message stays with its error in the chat, until the user changes it", async () => {
     const start = common.indexOf('    input.addEventListener("input", () => { error.textContent');
     const end = common.indexOf("\n    });\n", common.indexOf('form.addEventListener("submit"', start)) + 9;

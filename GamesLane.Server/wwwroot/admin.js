@@ -1,6 +1,6 @@
 "use strict";
 
-// The admin page (English only): the users' reports, with what to do about each; the games started per day over the last N days, as a line per game (each game can be
+// The admin page (English only): the users' reports, open and closed, with what to do about each, and the banned users; the games started per day over the last N days, as a line per game (each game can be
 // shown or hidden), and each game's total; then the activity over the same days: the visits per day, each game from
 // opening its page to finishing a game, the visits by return, source and language, and the sign-up card's steps. Only
 // admins get the reports; anyone else is told the page is not available.
@@ -208,12 +208,19 @@ async function load(days) {
     await loadActivity(days);
 }
 
-// Sends an admin's decision about a report, then loads the reports again.
-async function actOnReport(path, body) {
+// Sends an admin's decision about a report or a ban, then loads them again.
+async function actOnReport(path, body = {}) {
     const response = await postJson(path, body).catch(() => null);
     const error = response?.ok ? "" : (await response?.json().catch(() => null))?.error ?? "Could not reach the server. Try again";
     await loadReports();
     showError(error);
+}
+
+function endBanButton(path) {
+    const button = el("button", "secondary small", "End the ban");
+    button.type = "button";
+    button.addEventListener("click", () => withBusyButton(button, "Saving…", () => actOnReport(path)));
+    return button;
 }
 
 function reportItem(item) {
@@ -226,9 +233,6 @@ function reportItem(item) {
         });
         return button;
     };
-    const unban = el("button", "secondary small", "End the ban");
-    unban.type = "button";
-    unban.addEventListener("click", () => withBusyButton(unban, "Saving…", () => actOnReport(`${path}/unban`, {})));
     const lines = [
         `${REPORT_REASON_LABELS[item.reason] ?? item.reason} · ${new Date(item.createdAt).toLocaleString()} · game ${item.sessionId} · from ${item.reporterName}`,
         item.details && `Details: ${item.details}`,
@@ -243,21 +247,35 @@ function reportItem(item) {
         el("div", "report-actions",
             ...(item.messageText && item.resolution !== "MessageRemoved" ? [action("Remove the message", "MessageRemoved")] : []),
             ...(item.resolution !== "ProfileReset" ? [action("Remove name and picture", "ProfileReset")] : []),
-            item.reportedBanned ? unban : action("Ban the user", "Banned", "danger small",
+            item.reportedBanned ? endBanButton(`${path}/unban`) : action("Ban the user", "Banned", "danger small",
                 "Ban this user? They leave their games, their messages are removed, and they can no longer use GamesLane"),
             ...(item.resolution ? [] : [action("Dismiss", "Dismissed")])));
 }
 
+function banItem(ban) {
+    return el("li", null,
+        el("p", "report-player", iconElement(ban.icon), el("strong", null, ban.name), ban.guest ? "(guest)" : "(account)"),
+        el("p", null, `Banned · ${new Date(ban.bannedAt).toLocaleString()}`),
+        el("div", "report-actions", endBanButton(`/api/admin/bans/${ban.id}/unban`)));
+}
+
+// Fills a folded list, with how many it has in its title. It stays open or folded as it was.
+function fillFold(id, title, items) {
+    $(`${id}-title`).textContent = `${title} (${items.length})`;
+    $(id).replaceChildren(...items);
+}
+
 async function loadReports() {
-    const response = await authFetch("/api/admin/reports").catch(() => null);
-    if (!response?.ok) {
+    const [response, bans] = await Promise.all(["/api/admin/reports", "/api/admin/bans"].map((path) => authFetch(path).catch(() => null)));
+    if (!response?.ok || !bans?.ok) {
         $("reports-status").textContent = response?.status === 404 ? "This page is only for admins" : "Could not load the reports. Try again";
         return;
     }
     const reports = await response.json();
-    const open = reports.filter((item) => !item.resolution).length;
-    $("reports-status").textContent = open === 1 ? "1 open report" : `${open} open reports`;
-    $("reports").replaceChildren(...reports.map(reportItem));
+    $("reports-status").textContent = "";
+    fillFold("open-reports", "Open reports", reports.filter((item) => !item.resolution).map(reportItem));
+    fillFold("closed-reports", "Closed reports", reports.filter((item) => item.resolution).map(reportItem));
+    fillFold("bans", "Banned users", (await bans.json()).map(banItem));
 }
 
 $("admin-days").addEventListener("submit", (event) => {
