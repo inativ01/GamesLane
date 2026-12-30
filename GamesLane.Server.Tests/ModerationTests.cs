@@ -36,6 +36,9 @@ public class ModerationTests
     [InlineData("יא שרמוטה")]
     [InlineData("你是傻逼吗")]
     [InlineData("你是個婊子")]
+    [InlineData("口交")]
+    [InlineData("操你")]
+    [InlineData("黑鬼")]
     public void Offensive_messages_are_found_in_every_language(string text) => Assert.True(ContentFilter.IsOffensive(text));
 
     [Theory]
@@ -50,12 +53,25 @@ public class ModerationTests
     [InlineData("Nazir, a b c d")]
     [InlineData("see u")]
     [InlineData("你好，我赢了")]
+    [InlineData("kkk boa jogada")]
+    [InlineData("Shiitake or shitake?")]
+    [InlineData("יש לי תואר בתזונה")]
+    [InlineData("路口交通很堵")]
+    [InlineData("体操你会吗")]
+    [InlineData("异性交友")]
+    [InlineData("这个角色情节很好")]
+    [InlineData("做爱好的事")]
+    [InlineData("我有黑鬼牌")]
     public void Ordinary_messages_pass(string? text) => Assert.False(ContentFilter.IsOffensive(text));
 
     [Theory]
     [InlineData("xXfuckXx", true)]
     [InlineData("f_u_c_k", true)]
     [InlineData("Sh.it", true)]
+    [InlineData("fu ck", true)]
+    [InlineData("Ana L", false)]
+    [InlineData("ana_l", false)]
+    [InlineData("Shiitake", false)]
     [InlineData("Guest-042", false)]
     [InlineData("Dana Cohen", false)]
     public void Names_are_also_checked_without_their_signs(string name, bool offensive) =>
@@ -243,6 +259,195 @@ public class ModerationTests
     }
 
     [Fact]
+    public async Task A_ban_follows_a_reported_guest_who_logged_in_and_so_does_its_end()
+    {
+        var session = Session(Ann, Bob);
+        var world = new World(session);
+        var report = await ReportBob(world, session, Say(session, Bob, "Bad"));
+        await world.Moderation.LinkUserAsync(Bob, Dan, Profile("Dan"));
+        Assert.True(session.TransferSeats(Bob, Dan, Profile("Dan"), Now));
+
+        Assert.Null(await world.Moderation.ResolveAsync(report.Id, ReportResolution.Banned));
+
+        Assert.True(world.Moderation.IsBanned(Bob));
+        Assert.True(world.Moderation.IsBanned(Dan));
+        Assert.False(session.IsSeated(Dan));
+        Assert.Null(await world.Moderation.UnbanAsync(report.Id));
+        Assert.False(world.Moderation.IsBanned(Bob));
+        Assert.False(world.Moderation.IsBanned(Dan));
+    }
+
+    [Fact]
+    public async Task A_guest_who_logged_in_as_an_admin_cannot_be_banned()
+    {
+        var session = Session(Ann, Bob);
+        var world = new World(session);
+        var report = await ReportBob(world, session, Say(session, Bob, "Bad"));
+        world.Repository.Admins.Add(Dan);
+        await world.Moderation.LinkUserAsync(Bob, Dan, Profile("Dan"));
+
+        Assert.Equal("An admin cannot be banned", await world.Moderation.ResolveAsync(report.Id, ReportResolution.Banned));
+    }
+
+    [Fact]
+    public async Task Sanctions_follow_a_user_who_logs_in_or_out()
+    {
+        var session = Session(Ann, Bob);
+        var world = new World(session);
+        var report = await ReportBob(world, session, Say(session, Bob, "Bad"));
+        Assert.Null(await world.Moderation.ResolveAsync(report.Id, ReportResolution.ProfileReset));
+
+        await world.Moderation.LinkUserAsync(Bob, Dan, Profile("Bob"));
+        Assert.True(world.Moderation.IsNameRemoved(Dan, "Bob"));
+        Assert.Equal([DanId], world.Repository.ProfilesReset);
+        Assert.False(world.Moderation.IsBanned(Dan));
+
+        Assert.Null(await world.Moderation.ResolveAsync(report.Id, ReportResolution.Banned));
+        await world.Moderation.LinkUserAsync(Dan, Cat, Profile("Cat"));
+        Assert.True(world.Moderation.IsBanned(Cat));
+    }
+
+    [Fact]
+    public async Task Every_name_removed_from_a_user_stays_removed()
+    {
+        var session = Session(Ann, Bob);
+        var world = new World(session);
+        Assert.Null(await world.Moderation.ResolveAsync((await ReportBob(world, session, Say(session, Bob, "Hi"))).Id, ReportResolution.ProfileReset));
+
+        // The second report is of "Player", then of another name.
+        Assert.Null(await world.Moderation.ResolveAsync((await ReportBob(world, session, 1)).Id, ReportResolution.ProfileReset));
+        Assert.True(world.Moderation.IsNameRemoved(Bob, "Bob"));
+        session.ResetProfile(Bob, Profile("Worse"));
+        Assert.Null(await world.Moderation.ResolveAsync((await ReportBob(world, session, 1)).Id, ReportResolution.ProfileReset));
+
+        Assert.True(world.Moderation.IsNameRemoved(Bob, "Bob"));
+        Assert.True(world.Moderation.IsNameRemoved(Bob, "Worse"));
+    }
+
+    [Fact]
+    public async Task A_reported_message_stays_hidden_from_a_reporter_who_logs_in()
+    {
+        var session = Session(Ann, Bob);
+        var world = new World(session);
+        await ReportBob(world, session, Say(session, Bob, "Bad"));
+
+        await world.Moderation.LinkUserAsync(Ann, Dan, Profile("Dan"));
+
+        Assert.Empty(await world.Moderation.GetChatAsync(session, Dan, []));
+        Assert.Single(await world.Moderation.GetChatAsync(session, Cat, []));
+    }
+
+    [Fact]
+    public async Task A_message_sent_while_the_chat_is_read_is_in_it()
+    {
+        var session = Session(Ann, Bob);
+        var world = new World(session);
+        world.Repository.WhileReading = () =>
+        {
+            Say(session, Bob, "Hi");
+            return Task.CompletedTask;
+        };
+
+        Assert.Equal("Hi", Assert.Single(await world.Moderation.GetChatAsync(session, Ann, [])).Text);
+    }
+
+    [Fact]
+    public async Task A_blocked_player_who_logged_in_and_out_is_listed_and_unblocked_once()
+    {
+        var session = Session(Ann, Bob);
+        var world = new World(session);
+        Assert.Null(await world.Moderation.BlockAsync(session, Ann, Profile("Ann"), PlayerId(session, Bob), null));
+        await world.Moderation.LinkUserAsync(Bob, Dan, Profile("Dan"));
+        await world.Moderation.LinkUserAsync(Dan, Cat, Profile("Cat"));
+        Assert.Equal(3, (await world.Moderation.BlockedByAsync(Ann)).Count);
+
+        await world.Moderation.UnblockAsync(Ann, Assert.Single(await world.Moderation.GetBlocksAsync(Ann)).Id);
+
+        Assert.Empty(await world.Moderation.BlockedByAsync(Ann));
+    }
+
+    [Fact]
+    public async Task A_failure_to_link_a_user_who_logs_in_is_not_thrown_and_the_rest_is_still_done()
+    {
+        var session = Session(Ann, Bob);
+        var world = new World(session);
+        await ReportBob(world, session, Say(session, Bob, "Bad"));
+        world.Repository.FailCopyingBlocks = true;
+
+        await world.Moderation.LinkUserAsync(Bob, Dan, Profile("Dan"));
+        await world.Moderation.DeleteBlocksAsync(Bob);
+
+        Assert.Equal([Dan], world.Repository.Reports[0].OtherReportedKeys);
+    }
+
+    [Fact]
+    public async Task A_ban_made_while_the_sanctions_are_read_again_is_kept()
+    {
+        var session = Session(Ann, Bob);
+        var world = new World(session);
+        var report = await ReportBob(world, session, Say(session, Bob, "Bad"));
+        var reading = new TaskCompletionSource();
+        world.Repository.WhileReadingSanctions = () => reading.Task;
+
+        var refresh = world.Moderation.RefreshAsync();
+        var ban = world.Moderation.ResolveAsync(report.Id, ReportResolution.Banned);
+        Assert.False(ban.IsCompleted);
+        reading.SetResult();
+        await refresh;
+        Assert.Null(await ban);
+
+        Assert.True(world.Moderation.IsBanned(Bob));
+    }
+
+    [Fact]
+    public async Task Everyone_waits_until_the_sanctions_were_read_once()
+    {
+        var world = new World(Session(Ann, Bob));
+        world.Repository.Sanctions[Bob] = new UserSanction { UserKey = Bob, BannedAt = Now };
+        var reading = new TaskCompletionSource();
+        world.Repository.WhileReadingSanctions = () => reading.Task;
+
+        var first = world.Moderation.RefreshAsync();
+        var second = world.Moderation.RefreshAsync();
+        Assert.False(second.IsCompleted);
+        reading.SetResult();
+        await second;
+
+        Assert.True(world.Moderation.IsBanned(Bob));
+        await first;
+    }
+
+    [Fact]
+    public async Task A_failed_first_read_of_the_sanctions_is_not_ignored()
+    {
+        var world = new World(Session(Ann, Bob));
+        world.Repository.Sanctions[Bob] = new UserSanction { UserKey = Bob, BannedAt = Now };
+        world.Repository.WhileReadingSanctions = () => throw new InvalidOperationException();
+        await Assert.ThrowsAsync<InvalidOperationException>(world.Moderation.RefreshAsync);
+
+        world.Repository.WhileReadingSanctions = null;
+        await world.Moderation.RefreshAsync();
+
+        Assert.True(world.Moderation.IsBanned(Bob));
+    }
+
+    [Fact]
+    public void The_notice_that_a_player_left_a_public_game_says_which_player()
+    {
+        var session = new TicTacToeSession("ABC123");
+        session.MakePublic();
+        Assert.True(session.TryTakeNextSeat(Ann, Profile("Ann"), Ann, out _));
+        Assert.True(session.TryTakeNextSeat(Bob, Profile("Bob"), Bob, out _));
+        Assert.True(session.TryNewGame(Ann, 0, out var error), error);
+        var bob = PlayerId(session, Bob);
+
+        Assert.True(session.RemoveUser(Bob));
+
+        var state = session.GetPublicState();
+        Assert.Equal(("Bob left the game", bob), (state.Notice, state.NoticePlayerId));
+    }
+
+    [Fact]
     public async Task An_admin_cannot_be_banned()
     {
         var session = Session(Ann, Dan);
@@ -418,8 +623,17 @@ public class ModerationTests
         public List<UserBlock> Blocks { get; } = [];
         public List<UserReport> Reports { get; } = [];
         public List<string> Admins { get; } = [];
+        public List<Guid> ProfilesReset { get; } = [];
+        public Func<Task>? WhileReading { get; set; }
+        public Func<Task>? WhileReadingSanctions { get; set; }
+        public bool FailCopyingBlocks { get; set; }
 
-        public Task<IReadOnlyList<UserSanction>> GetSanctionsAsync() => Task.FromResult<IReadOnlyList<UserSanction>>([.. Sanctions.Values]);
+        public async Task<IReadOnlyList<UserSanction>> GetSanctionsAsync()
+        {
+            UserSanction[] read = [.. Sanctions.Values];
+            await (WhileReadingSanctions?.Invoke() ?? Task.CompletedTask);
+            return read;
+        }
 
         public Task SaveSanctionAsync(UserSanction sanction)
         {
@@ -444,8 +658,40 @@ public class ModerationTests
             return Task.FromResult(isNew);
         }
 
-        public Task RemoveBlockAsync(string blockerKey, Guid id) => Task.FromResult(Blocks.RemoveAll(b => b.BlockerKey == blockerKey && b.Id == id));
-        public Task CopyBlocksAsync(string fromKey, string toKey, DateTimeOffset now) => throw new NotSupportedException();
+        public Task RemoveBlockAsync(string blockerKey, Guid id)
+        {
+            var group = Blocks.Find(b => b.BlockerKey == blockerKey && b.Id == id)?.GroupId;
+            return Task.FromResult(Blocks.RemoveAll(b => b.GroupId == group));
+        }
+
+        public Task CopyBlocksAsync(string fromKey, string toKey, DateTimeOffset now)
+        {
+            if (FailCopyingBlocks)
+            {
+                throw new InvalidOperationException();
+            }
+
+            foreach (var block in Blocks.Where(b => b.BlockedKey == fromKey).ToList())
+            {
+                Blocks.Add(new UserBlock
+                {
+                    Id = Guid.NewGuid(), GroupId = block.GroupId, BlockerKey = block.BlockerKey, BlockedKey = toKey,
+                    BlockedName = block.BlockedName, CreatedAt = now,
+                });
+            }
+
+            return Task.CompletedTask;
+        }
+
+        public Task LinkReportsAsync(string fromKey, string toKey)
+        {
+            Reports.Where(r => IsReporter(r, fromKey)).ToList().ForEach(r => r.OtherReporterKeys.Add(toKey));
+            Reports.Where(r => r.ReportedKeys.Contains(fromKey)).ToList().ForEach(r => r.OtherReportedKeys.Add(toKey));
+            return Task.CompletedTask;
+        }
+
+        private static bool IsReporter(UserReport report, string userKey) => report.ReporterKey == userKey || report.OtherReporterKeys.Contains(userKey);
+
         public Task DeleteBlocksAsync(string userKey) => throw new NotSupportedException();
 
         public Task AddReportAsync(UserReport report)
@@ -455,10 +701,13 @@ public class ModerationTests
         }
 
         public Task<int> CountReportsAsync(string reporterKey, DateTimeOffset since) =>
-            Task.FromResult(Reports.Count(r => r.ReporterKey == reporterKey && r.CreatedAt >= since));
+            Task.FromResult(Reports.Count(r => IsReporter(r, reporterKey) && r.CreatedAt >= since));
 
-        public Task<IReadOnlyList<int>> GetReportedMessagesAsync(string reporterKey, string sessionId) =>
-            Task.FromResult<IReadOnlyList<int>>([.. Reports.Where(r => r.ReporterKey == reporterKey && r.SessionId == sessionId).Select(r => r.MessageNumber).OfType<int>()]);
+        public async Task<IReadOnlyList<int>> GetReportedMessagesAsync(string reporterKey, string sessionId)
+        {
+            await (WhileReading?.Invoke() ?? Task.CompletedTask);
+            return [.. Reports.Where(r => IsReporter(r, reporterKey) && r.SessionId == sessionId).Select(r => r.MessageNumber).OfType<int>()];
+        }
 
         public Task<UserReport?> FindReportAsync(Guid id) => Task.FromResult(Reports.Find(r => r.Id == id));
         public Task<IReadOnlyList<UserReport>> GetReportsAsync(int resolved) => throw new NotSupportedException();
@@ -466,7 +715,7 @@ public class ModerationTests
 
         public Task ResolveAsync(UserReport report, ReportResolution resolution, bool allOfUser, DateTimeOffset now)
         {
-            foreach (var item in Reports.Where(r => r == report || (allOfUser && r.ReportedKey == report.ReportedKey && r.ResolvedAt is null)))
+            foreach (var item in Reports.Where(r => r == report || (allOfUser && r.ReportedKeys.Intersect(report.ReportedKeys).Any() && r.ResolvedAt is null)))
             {
                 (item.Resolution, item.ResolvedAt) = (resolution, now);
             }
@@ -475,7 +724,13 @@ public class ModerationTests
         }
 
         public Task<IReadOnlyList<string>> GetAdminKeysAsync() => Task.FromResult<IReadOnlyList<string>>(Admins);
-        public Task ResetProfileAsync(Guid userId, string name, string icon) => Task.CompletedTask;
+
+        public Task ResetProfileAsync(Guid userId, string name, string icon)
+        {
+            ProfilesReset.Add(userId);
+            return Task.CompletedTask;
+        }
+
         public Task<int> CleanUpAsync(DateTimeOffset resolvedBefore, DateTimeOffset guestBlocksBefore) => throw new NotSupportedException();
     }
 }

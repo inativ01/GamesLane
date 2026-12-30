@@ -183,14 +183,14 @@ public class UserService(
             return UserResult.Fail($"Enter a display name of 1 to {UserRules.MaxNameLength} characters");
         }
 
-        if (ContentFilter.IsOffensiveName(name))
-        {
-            return UserResult.Fail(ContentFilter.NameError);
-        }
-
         if (await db.Users.FindAsync(userId) is not { } user)
         {
             return UserResult.Fail("Your account no longer exists. Log in again");
+        }
+
+        if (name != user.DisplayName && ContentFilter.IsOffensiveName(name))
+        {
+            return UserResult.Fail(ContentFilter.NameError);
         }
 
         if (!UserRules.IsBuiltInIcon(icon) && (icon is null || icon != await GetUploadedIconPathAsync(userId)))

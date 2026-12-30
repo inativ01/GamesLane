@@ -238,14 +238,13 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
             block.Property(b => b.BlockedName).HasMaxLength(30);
             block.HasIndex(b => new { b.BlockerKey, b.BlockedKey }).IsUnique();
             block.HasIndex(b => b.BlockedKey);
+            block.HasIndex(b => b.GroupId);
         });
 
         modelBuilder.Entity<UserSanction>(sanction =>
         {
             sanction.HasKey(s => s.UserKey);
             sanction.Property(s => s.UserKey).HasMaxLength(100);
-            sanction.Property(s => s.RemovedName).HasMaxLength(30);
-            sanction.Property(s => s.RemovedIcon).HasMaxLength(100);
         });
     }
 }

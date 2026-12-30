@@ -19,7 +19,7 @@ public interface IModerationRepository
     Task SaveSanctionAsync(UserSanction sanction);
 
     /// <summary>
-    /// The users <paramref name="blockerKey"/> blocked, latest first.
+    /// The users <paramref name="blockerKey"/> blocked, latest first, with each person once for every user key they had.
     /// </summary>
     Task<IReadOnlyList<UserBlock>> GetBlocksAsync(string blockerKey);
 
@@ -34,7 +34,7 @@ public interface IModerationRepository
     Task<bool> AddBlockAsync(UserBlock block);
 
     /// <summary>
-    /// Ends one of <paramref name="blockerKey"/>'s blocks.
+    /// Ends one of <paramref name="blockerKey"/>'s blocks, with the others of the same person (<see cref="UserBlock.GroupId"/>).
     /// </summary>
     Task RemoveBlockAsync(string blockerKey, Guid id);
 
@@ -43,6 +43,12 @@ public interface IModerationRepository
     /// or out.
     /// </summary>
     Task CopyBlocksAsync(string fromKey, string toKey, DateTimeOffset now);
+
+    /// <summary>
+    /// Adds <paramref name="toKey"/>, the same person as <paramref name="fromKey"/> after logging in or out, to the reports
+    /// by and of them.
+    /// </summary>
+    Task LinkReportsAsync(string fromKey, string toKey);
 
     /// <summary>
     /// Deletes the blocks by and of a user whose account is deleted.
@@ -55,12 +61,12 @@ public interface IModerationRepository
     Task AddReportAsync(UserReport report);
 
     /// <summary>
-    /// How many reports <paramref name="reporterKey"/> sent since <paramref name="since"/>.
+    /// How many reports <paramref name="reporterKey"/> sent since <paramref name="since"/>, also before logging in or out.
     /// </summary>
     Task<int> CountReportsAsync(string reporterKey, DateTimeOffset since);
 
     /// <summary>
-    /// The numbers of the chat messages <paramref name="reporterKey"/> reported in a session.
+    /// The numbers of the chat messages <paramref name="reporterKey"/> reported in a session, also before logging in or out.
     /// </summary>
     Task<IReadOnlyList<int>> GetReportedMessagesAsync(string reporterKey, string sessionId);
 
@@ -80,7 +86,7 @@ public interface IModerationRepository
     Task<int> CountOpenReportsAsync();
 
     /// <summary>
-    /// Marks a report as resolved, and with <paramref name="allOfUser"/> every open report of the same user.
+    /// Marks a report as resolved, and with <paramref name="allOfUser"/> every open report of the same person.
     /// </summary>
     Task ResolveAsync(UserReport report, ReportResolution resolution, bool allOfUser, DateTimeOffset now);
 

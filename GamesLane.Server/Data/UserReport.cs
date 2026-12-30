@@ -61,6 +61,11 @@ public class UserReport
     public required string ReporterKey { get; set; }
 
     /// <summary>
+    /// The same person's other user keys, after logging in or out.
+    /// </summary>
+    public List<string> OtherReporterKeys { get; set; } = [];
+
+    /// <summary>
     /// The display name of the user who sent it, then.
     /// </summary>
     public required string ReporterName { get; set; }
@@ -69,6 +74,16 @@ public class UserReport
     /// The user reported.
     /// </summary>
     public required string ReportedKey { get; set; }
+
+    /// <summary>
+    /// The reported person's other user keys, after logging in or out.
+    /// </summary>
+    public List<string> OtherReportedKeys { get; set; } = [];
+
+    /// <summary>
+    /// Every user key of the reported person, to whom an admin's decision applies.
+    /// </summary>
+    public IReadOnlyList<string> ReportedKeys => [ReportedKey, .. OtherReportedKeys];
 
     /// <summary>
     /// The display name of the user reported, then.
@@ -123,6 +138,11 @@ public class UserBlock
     public Guid Id { get; set; }
 
     /// <summary>
+    /// The same for every block of one person by another, who each have another user key after logging in or out.
+    /// </summary>
+    public Guid GroupId { get; set; }
+
+    /// <summary>
     /// The user who blocked.
     /// </summary>
     public required string BlockerKey { get; set; }
@@ -160,12 +180,12 @@ public class UserSanction
     public DateTimeOffset? BannedAt { get; set; }
 
     /// <summary>
-    /// The display name the user may no longer use, or null.
+    /// The display names the user may no longer use.
     /// </summary>
-    public string? RemovedName { get; set; }
+    public List<string> RemovedNames { get; set; } = [];
 
     /// <summary>
-    /// The address of the uploaded picture that was removed, or null.
+    /// The addresses of the uploaded pictures that were removed.
     /// </summary>
-    public string? RemovedIcon { get; set; }
+    public List<string> RemovedIcons { get; set; } = [];
 }

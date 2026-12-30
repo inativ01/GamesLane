@@ -341,6 +341,7 @@ function showBanned() {
         <h2>${t("Your access has ended")}</h2>
         <p>${t("You can no longer use GamesLane, because you broke its terms of use")}</p>
         <p class="terms-links"><a href="/terms.html">${t("Read the terms of use")}</a><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>`);
+    dialog.classList.add("terms-dialog");
     dialog.addEventListener("cancel", (event) => event.preventDefault());
     dialog.addEventListener("close", () => dialog.showModal());
     dialog.showModal();
@@ -2837,6 +2838,8 @@ const CHAT_MAX_LENGTH = 300;
 function startChat(sessionId, view, report) {
     const seenKey = `chatSeen:${sessionId}`;
     const messages = new Map();
+    // The messages received while the page enters the session: the answer may have been made before them.
+    let arrived = new Map();
     let seen = Number(sessionStorage.getItem(seenKey) ?? 0);
     let audio = null;
     let toastTimer = 0;
@@ -3047,11 +3050,17 @@ function startChat(sessionId, view, report) {
             available = on;
             applySettings();
         },
-        // The messages from entering the session (again, after reconnecting): no notifications, only the unread count.
-        load(history) {
+        // The page starts to enter the session (see load).
+        entering() {
+            arrived = new Map();
+        },
+        // The messages from entering the session (again, after reconnecting): no notifications, only the unread count. Those
+        // that arrived meanwhile are kept, except from the blocked players.
+        load(history, blocked) {
             messages.clear();
             toast.hidden = true;
             history.forEach((m) => messages.set(m.number, m));
+            [...arrived.values()].filter((m) => !blocked.has(m.playerId)).forEach((m) => messages.set(m.number, m));
             render();
             if (isOpen()) markSeen(); else updateBadge();
         },
@@ -3061,7 +3070,10 @@ function startChat(sessionId, view, report) {
         },
         // Messages an admin removed, or this user reported.
         remove(numbers) {
-            numbers.forEach((number) => messages.delete(number));
+            numbers.forEach((number) => {
+                messages.delete(number);
+                arrived.delete(number);
+            });
             toast.hidden = true;
             render();
             updateBadge();
@@ -3069,6 +3081,7 @@ function startChat(sessionId, view, report) {
         receive(message) {
             if (messages.has(message.number)) return;
             messages.set(message.number, message);
+            arrived.set(message.number, message);
             render();
             if (isOpen()) {
                 markSeen();
@@ -3476,8 +3489,9 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
 
     function hideBlocked(state) {
         const people = [...state.seats, ...(state.game?.joinRequests ?? [])];
+        // The notice is about a player who left, who no longer has a seat.
+        if (state.notice && blockedPlayers.has(state.noticePlayerId)) state.notice = `${t("Blocked player")} left the game`;
         for (const person of people.filter((p) => p && blockedPlayers.has(p.playerId))) {
-            if (state.notice) state.notice = state.notice.replace(person.name, t("Blocked player"));
             person.name = t("Blocked player");
             person.icon = "🚫";
         }
@@ -3952,6 +3966,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
     async function enter() {
         let entry;
         showBusy(t("Opening the game…"));
+        chat.entering();
         try {
             entry = await call("EnterSession", sessionId);
         } catch {
@@ -3972,7 +3987,7 @@ function startSessionPage(gameType, render, seatRole = (seat, state) => seatTitl
         declined = false;
         blockedPlayers.clear();
         (entry.blockedPlayers ?? []).forEach((playerId) => blockedPlayers.add(playerId));
-        chat.load(entry.chat ?? []);
+        chat.load(entry.chat ?? [], blockedPlayers);
         update(entry.state);
 
         await accountReady;

@@ -84,7 +84,8 @@ public record SeatInfo(string PlayerId, string Name, string Icon, SeatStatus Sta
 /// every present player has done what they can (empty otherwise); <see cref="CanSkipWaiting"/> tells whether the game
 /// can skip them (otherwise the players can only end the game).
 /// <see cref="IsPublic"/> tells a public game; <see cref="HostPlayerId"/> is the player ID of the session's creator
-/// (who alone chooses the options and starts a public game), and <see cref="Notice"/> a message for everyone, e.g. that a player left the game.
+/// (who alone chooses the options and starts a public game), and <see cref="Notice"/> a message for everyone, that
+/// the player <see cref="NoticePlayerId"/> left the game.
 /// <see cref="ObserverCount"/> is the number of open connections to the session of users who hold no seat.
 /// <see cref="SeatOffers"/> are the player IDs of the users offered an absent seat of the game in progress (see
 /// <see cref="GameSession.HasSeatOffer"/>). <see cref="SeatNames"/> are the English names of the seats of a game whose
@@ -111,6 +112,7 @@ public record SessionState(
     bool IsPublic,
     string? HostPlayerId,
     string? Notice,
+    string? NoticePlayerId,
     int ObserverCount,
     IReadOnlyList<string> SeatOffers,
     IReadOnlyList<string> SeatNames,
@@ -203,6 +205,8 @@ public abstract class GameSession : IGameSession
     private bool _isPublic;
     private string? _host;
     private string? _notice;
+    [NotSaved]
+    private string? _noticePlayerId;
     [NotSaved]
     private DateTimeOffset? _idleSince;
     private IReadOnlyDictionary<string, string> _options;
@@ -1029,6 +1033,7 @@ public abstract class GameSession : IGameSession
         _gameSeats = seats;
         GameNumber++;
         _notice = null;
+        _noticePlayerId = null;
         StartNewGame(seats);
         _onGameScreen = true;
         _declinedSeatOffers.Clear();
@@ -1167,6 +1172,7 @@ public abstract class GameSession : IGameSession
                 _isPublic,
                 _host is null ? null : PlayerIdFor(_host),
                 _notice,
+                _noticePlayerId,
                 _connections.Values.Count(userKey => !HoldsSeat(userKey)),
                 [.. _connections.Values.Distinct().Where(IsOfferedASeat).Select(PlayerIdFor)],
                 SeatNames,
@@ -1543,20 +1549,21 @@ public abstract class GameSession : IGameSession
     }
 
     /// <summary>
-    /// The name on <paramref name="seats"/> if giving them up ends a public game in progress (one of them plays it, and the
+    /// The holder of <paramref name="seats"/> if giving them up ends a public game in progress (one of them plays it, and the
     /// game does not go on without its players), otherwise null.
     /// </summary>
-    private string? LeaverOfPublicGame(IEnumerable<int> seats) =>
+    private Seat? LeaverOfPublicGame(IEnumerable<int> seats) =>
         _isPublic && HasUnfinishedGame && !ContinuesWithAbsentPlayers
-            ? seats.Where(s => _gameSeats.Contains(s)).Select(s => _seats[s]?.Profile.Name).FirstOrDefault()
+            ? seats.Where(s => _gameSeats.Contains(s)).Select(s => _seats[s]).FirstOrDefault()
             : null;
 
     /// <summary>
     /// A player left a public game in progress: everyone goes back to the lobby, and is told who left.
     /// </summary>
-    private void EndGameAfterLeaving(string name)
+    private void EndGameAfterLeaving(Seat leaver)
     {
-        _notice = $"{name} left the game";
+        _notice = $"{leaver.Profile.Name} left the game";
+        _noticePlayerId = _playerIds.GetValueOrDefault(leaver.UserKey);
         EndGameInLobby();
     }
 

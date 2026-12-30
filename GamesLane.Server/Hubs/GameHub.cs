@@ -260,7 +260,7 @@ public class GameHub(
 
     /// <inheritdoc />
     public async Task<SavedGameList> SavedGames() =>
-        AuthSetup.GetSavedUserId(Context.User) is { } userId ? await savedGames.GetAsync(userId, await moderation.BlockedByAsync(UserKey)) : new SavedGameList(0, []);
+        AuthSetup.GetSavedUserId(Context.User) is { } userId ? await savedGames.GetAsync(userId, await moderation.BlockedByAsync(UserKey), moderation.CleanSession) : new SavedGameList(0, []);
 
     /// <inheritdoc />
     public async Task SaveGame(string sessionId)

@@ -2,6 +2,11 @@ html.admin-only-page:not(.admin-authorized) body {
     visibility: hidden;
 }
 
+/* The terms of use come before the user is known, and a banned user is told so. */
+html.admin-only-page .terms-dialog {
+    visibility: visible;
+}
+
 /* Colors taken from the GamesLane logo: gold, orange and dark red on black. */
 :root {
     --black: #0d0c0b;

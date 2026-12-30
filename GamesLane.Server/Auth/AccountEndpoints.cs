@@ -98,8 +98,16 @@ public static class AccountEndpoints
                 return Error("Your previous login has expired");
             }
 
-            await moderation.CopyBlocksAsync(GameHub.GetUserKey(previous, ""), GameHub.GetUserKey(context.User, ""));
-            await TransferSeatsAsync(store, hub, notifier, previous, context.User, timeProvider.GetUtcNow());
+            var toKey = GameHub.GetUserKey(context.User, "");
+            await moderation.LinkUserAsync(GameHub.GetUserKey(previous, ""), toKey, AuthSetup.GetProfile(context.User)!);
+            if (moderation.IsBanned(toKey))
+            {
+                return Error(ModerationService.BannedError);
+            }
+
+            // The previous user's name may have been removed, and with it the current one's.
+            var user = moderation.WithoutRemovedProfile(context.User) ?? context.User;
+            await TransferSeatsAsync(store, hub, notifier, previous, user, timeProvider.GetUtcNow());
             return Results.NoContent();
         });
 
@@ -124,7 +132,7 @@ public static class AccountEndpoints
             await devices.DeleteForUserAsync(GameHub.GetUserKey(context.User, ""));
             await tvs.StopAsync(id);
             var guest = NewGuest();
-            await moderation.CopyBlocksAsync(GameHub.GetUserKey(context.User, ""), GameHub.GetUserKey(guest, ""));
+            await moderation.LinkUserAsync(GameHub.GetUserKey(context.User, ""), GameHub.GetUserKey(guest, ""), AuthSetup.GetProfile(guest)!);
             await moderation.DeleteBlocksAsync(GameHub.GetUserKey(context.User, ""));
             await TransferSeatsAsync(store, hub, notifier, context.User, guest, timeProvider.GetUtcNow());
             return Token(context, guest);
@@ -167,7 +175,7 @@ public static class AccountEndpoints
                 return Error($"Enter a name of 1 to {UserRules.MaxNameLength} characters");
             }
 
-            if (ContentFilter.IsOffensiveName(name))
+            if (name != AuthSetup.GetProfile(context.User)?.Name && ContentFilter.IsOffensiveName(name))
             {
                 return Error(ContentFilter.NameError);
             }

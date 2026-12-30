@@ -113,8 +113,8 @@ public static class ModerationEndpoints
                 r.ReporterName,
                 r.ReportedName,
                 r.ReportedIcon,
-                reportedGuest = GameSessionStore.SavedUserIds([r.ReportedKey]).Count == 0,
-                reportedBanned = moderation.IsBanned(r.ReportedKey),
+                reportedGuest = GameSessionStore.SavedUserIds(r.ReportedKeys).Count == 0,
+                reportedBanned = r.ReportedKeys.Any(moderation.IsBanned),
                 r.SessionId,
                 r.MessageText,
                 r.RecentMessages,
@@ -142,10 +142,12 @@ public static class ModerationEndpoints
                 return Results.BadRequest(new { error });
             }
 
-            if (resolution == ReportResolution.Banned && await repository.FindReportAsync(id) is { } report
-                && GameSessionStore.SavedUserIds([report.ReportedKey]) is [var userId])
+            if (resolution == ReportResolution.Banned && await repository.FindReportAsync(id) is { } report)
             {
-                await tvs.StopAsync(userId);
+                foreach (var userId in GameSessionStore.SavedUserIds(report.ReportedKeys))
+                {
+                    await tvs.StopAsync(userId);
+                }
             }
 
             return Results.NoContent();

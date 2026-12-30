@@ -90,6 +90,7 @@ app.MapGet("/join/{code}", async (string code, IGameSessionStore store, Activity
 app.MapHub<GameHub>("/hubs/game");
 
 await app.MigrateDatabaseAsync();
+await app.Services.GetRequiredService<ModerationService>().RefreshAsync();
 app.Run();
 
 // The response of GET /api/sessions/{code}: the session code, its game, and the page that plays it.

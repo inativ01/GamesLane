@@ -62,6 +62,7 @@ test("blocked players are shown without their name and picture, also in the noti
         seats: [{ playerId: "a", name: "Ann", icon: "🦊" }, null, { playerId: "b", name: "Bob", icon: "🐼" }],
         game: { joinRequests: [{ playerId: "b", name: "Bob", icon: "🐼" }] },
         notice: "Bob left the game",
+        noticePlayerId: "b",
     });
 
     assert.equal(state.seats[0].name, "Ann");
@@ -69,4 +70,42 @@ test("blocked players are shown without their name and picture, also in the noti
     assert.equal(state.game.joinRequests[0].name, "Blocked player");
     assert.equal(state.notice, "Blocked player left the game");
     assert.equal(context.hide({ seats: [null], game: null, notice: null }).notice, null);
+
+    // The player who left has no seat any more; another's notice stays as it is.
+    assert.equal(context.hide({ seats: [null], game: null, notice: "Bob left the game", noticePlayerId: "b" }).notice, "Blocked player left the game");
+    assert.equal(context.hide({ seats: [null], game: null, notice: "Bobby left the game", noticePlayerId: "c" }).notice, "Bobby left the game");
+});
+
+test("a message that arrives while the game is entered stays in the chat, unless it is removed or its sender blocked", () => {
+    const start = common.indexOf("        entering() {");
+    const end = common.indexOf("\n    };\n}\n", start);
+    const context = {
+        messages: new Map(), arrived: new Map(), toast: {}, document: {}, render() {}, isOpen: () => true, markSeen() {}, updateBadge() {},
+        fromOthers: () => true, notify() {}, chime() {},
+    };
+    vm.runInNewContext(`this.chat = {\n${common.slice(start, end)}\n};`, context);
+    const { chat, messages } = context;
+    const message = (number, playerId = "a") => ({ number, playerId });
+    const numbers = () => [...messages.keys()];
+
+    chat.entering();
+    chat.receive(message(2));
+    chat.receive(message(3, "b"));
+    chat.receive(message(4));
+    chat.remove([4]);
+    chat.load([message(1)], new Set(["b"]));
+    assert.deepEqual(numbers(), [1, 2]);
+
+    // Entering again shows what the server has: message 2 was removed while the page was disconnected.
+    chat.entering();
+    chat.load([message(1)], new Set());
+    assert.deepEqual(numbers(), [1]);
+});
+
+test("the terms of use and the end of access show on the admin pages, whose content is hidden until the user is known", () => {
+    const styles = fs.readFileSync(path.join(__dirname, "..", "GamesLane.Server", "wwwroot", "styles.css"), "utf8");
+    assert.match(styles, /html\.admin-only-page \.terms-dialog \{\s*visibility: visible;/);
+    for (const name of ["agreeToTerms", "showBanned"]) {
+        assert.match(functionSource(name), /classList\.add\("terms-dialog"\)/);
+    }
 });

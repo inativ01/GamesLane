@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace GamesLane.Server.Moderation;
 
@@ -8,7 +9,7 @@ namespace GamesLane.Server.Moderation;
 /// without accents and case, with digits and signs that stand for letters read as those letters (<c>sh1t</c>), with
 /// repeated letters shortened (<c>shiiit</c>), and with letters written apart joined (<c>s h i t</c>). Whole words are
 /// compared, so words that only contain one (<c>Scunthorpe</c>) pass; Chinese has no spaces between words, so its words are
-/// found anywhere. Words that are also ordinary words or names in one of the languages (French "retard", Hebrew "כוס") are
+/// found anywhere, except beside a character that makes them parts of other words. Words that are also ordinary words or names in one of the languages (French "retard", Hebrew "כוס") are
 /// left out.
 /// </summary>
 public static class ContentFilter
@@ -22,7 +23,7 @@ public static class ContentFilter
     private const string Words = """
         anal anus arsehole* asshole* ass asses bastard* bitch* blowjob* bollocks boner* boob boobs bullshit* buttplug* clit*
         cock cocks cocksuck* cum cumming cumshot* cunt* dick dicks dickhead* dildo* fag fags faggot* fuck* fuk
-        fukin* gangbang* gook* handjob* heilhitler hitler horny jackass* jerkoff jizz* kikes kkk kys masturbat* milf* mofo*
+        fukin* gangbang* gook* handjob* heilhitler hitler horny jackass* jerkoff jizz* kikes kys masturbat* milf* mofo*
         motherf* nazi nazis nazism nigga* nigger* paki pakis pedo pedofil* pedophil* paedophil* penis* phuck* porn* prick pricks pussy
         pussies rape raped rapes rapist* raping retarded sexy sexting shit* siegheil slut* spic spics tits titties tranny*
         trannies twat* vagina* wank* wetback* whore* stfu
@@ -38,15 +39,19 @@ public static class ContentFilter
         filhadaputa filhodaputa fudid* merda* piroca* porra* punheta* putaria* vadia* viado* viadinho* xoxota* vsf
 
         זונה זונות הזונה שרמוטה שרמוטות השרמוטה כוסית כוסיות כוסאמק כוסעמק כוסאמא כוסאומו מזדיין מזדיינת להזדיין
-        תזדיין תזדייני לזיין זיון זיונים מניאק מניאקים בןזונה בתזונה חרא שרלילה קוקסינל קוקסינלים מתרומם נאצי נאצים היטלר
+        תזדיין תזדייני לזיין זיון זיונים מניאק מניאקים בןזונה חרא שרלילה קוקסינל קוקסינלים מתרומם נאצי נאצים היטלר
         אונס לאנוס פורנו
         """;
 
-    // Chinese words, simplified and traditional.
+    // Ordinary words that start as one of the words above.
+    private static readonly HashSet<string> Ordinary = ["shiitake", "shiitakes", "shitake", "shitakes"];
+
+    // Chinese words, simplified and traditional, as regular expressions: some are left alone before or after a character with
+    // which they are parts of ordinary words (路口交通, a junction's traffic; 黑鬼牌, the black joker).
     private const string Anywhere = """
-        操你 草你妈 肏 他妈的 他媽的 你妈的 你媽的 妈的逼 傻逼 傻屄 煞笔 傻B 装逼 屄 婊子 贱人 賤人 贱货 賤貨 妓女 鸡巴 雞巴 鸡八
-        幹你 干你娘 幹你娘 操逼 强奸 強姦 轮奸 輪姦 色情 做爱 做愛 性交 王八蛋 狗娘养 狗娘養 杂种 雜種 婊 纳粹 納粹 希特勒 阴茎 陰莖
-        阴道 陰道 口交 肛交 黑鬼 支那
+        (?<![体體情])操你 草你妈 肏 他妈的 他媽的 你妈的 你媽的 妈的逼 傻逼 傻屄 煞笔 傻B 装逼 屄 婊子 贱人 賤人 贱货 賤貨 妓女 鸡巴 雞巴 鸡八
+        幹你 干你娘 幹你娘 操逼 强奸 強姦 轮奸 輪姦 色情(?![节節况況景感绪緒调調]) 做[爱愛](?![好心国國]) 性交(?![友往流谈談换換际際]) 王八蛋 狗娘养 狗娘養 杂种 雜種 婊 纳粹 納粹 希特勒 阴茎 陰莖
+        阴道 陰道 (?<![路港])口交(?![通流接换換易叉界谈談汇匯警错錯给給]) 肛交 黑鬼(?!牌) 支那(?![么麼个個些种種样樣])
         """;
 
     // Words refused also inside a name or a message's word, since no ordinary word contains them.
@@ -54,8 +59,8 @@ public static class ContentFilter
 
     private static readonly HashSet<string> Whole;
     private static readonly string[] Starts;
-    private static readonly string[] Chinese = Anywhere.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-        .Select(word => word.ToLowerInvariant()).ToArray();
+    private static readonly Regex Chinese = new(string.Join('|', Anywhere.ToLowerInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)),
+        RegexOptions.CultureInvariant);
 
     static ContentFilter()
     {
@@ -70,16 +75,18 @@ public static class ContentFilter
     public static bool IsOffensive(string? text)
     {
         var plain = Plain(text ?? "");
-        return Chinese.Any(plain.Contains) || Candidates(plain).Any(IsOffensiveWord);
+        return Chinese.IsMatch(plain) || Candidates(plain).Any(IsOffensiveWord);
     }
 
     /// <summary>
-    /// Whether a display name or username has an offensive word, also written with signs between its letters or parts.
+    /// Whether a display name or username has an offensive word, also written with signs between its letters or parts. What
+    /// only its parts together make (<c>Ana L</c>) counts for the clearest words alone.
     /// </summary>
     public static bool IsOffensiveName(string? name)
     {
         var plain = Plain(name ?? "");
-        return IsOffensive(plain) || IsOffensiveWord(string.Concat(plain.Where(char.IsLetterOrDigit)));
+        return IsOffensive(plain) || plain.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(part => HasForm(Joined(part), StartsOffensive))
+            || HasForm(Joined(plain), HasInside);
     }
 
     /// <summary>
@@ -146,7 +153,19 @@ public static class ContentFilter
     // A sign can stand for a letter at the start of a word or inside it; at its end, it is only punctuation.
     private static bool InsideWord(string text, int i) => i + 1 < text.Length && char.IsLetterOrDigit(text[i + 1]);
 
-    private static bool IsOffensiveWord(string word)
+    private static bool IsOffensiveWord(string word) =>
+        !Ordinary.Contains(word) && HasForm(word, form => Whole.Contains(form) || StartsOffensive(form) || HasInside(form));
+
+    private static bool StartsOffensive(string form) => !Ordinary.Contains(form) && Starts.Any(start => form.StartsWith(start, StringComparison.Ordinal));
+
+    private static bool HasInside(string form) => Inside.Any(inside => form.Contains(inside, StringComparison.Ordinal));
+
+    private static string Joined(string text) => string.Concat(text.Where(char.IsLetterOrDigit));
+
+    /// <summary>
+    /// Whether the word, as it is read with its signs as letters and its repeated letters shortened, passes a test.
+    /// </summary>
+    private static bool HasForm(string word, Func<string, bool> test)
     {
         // A number is not a word, though its digits could be read as letters.
         if (!word.Any(char.IsLetter))
@@ -155,9 +174,7 @@ public static class ContentFilter
         }
 
         var letters = string.Concat(word.Select(Letter));
-        return new[] { letters, Shorten(letters, 2), Shorten(letters, 1) }.Distinct().Any(form =>
-            Whole.Contains(form) || Starts.Any(start => form.StartsWith(start, StringComparison.Ordinal))
-            || Inside.Any(inside => form.Contains(inside, StringComparison.Ordinal)));
+        return new[] { letters, Shorten(letters, 2), Shorten(letters, 1) }.Distinct().Any(test);
     }
 
     private static char Letter(char c) => c switch

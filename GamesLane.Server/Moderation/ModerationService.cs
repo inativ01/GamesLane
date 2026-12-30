@@ -66,35 +66,47 @@ public class ModerationService(
 
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(1);
 
-    private readonly SemaphoreSlim _refreshing = new(1, 1);
+    private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
+
+    // Held while the sanctions are read or changed, so that a read never replaces a decision made meanwhile, and while a user
+    // who logged in or out is linked, so that a decision reaches both their user keys.
+    private readonly SemaphoreSlim _changing = new(1, 1);
     private ConcurrentDictionary<string, UserSanction> _sanctions = new();
-    private DateTimeOffset _refreshedAt = DateTimeOffset.MinValue;
+    private volatile bool _loaded;
+    private DateTimeOffset _refreshAt = DateTimeOffset.MinValue;
 
     /// <summary>
-    /// Reads the sanctions from the database if they were read more than <see cref="RefreshInterval"/> ago. If that fails,
-    /// those already known still apply.
+    /// Reads the sanctions from the database if they were read more than <see cref="RefreshInterval"/> ago. Until they were
+    /// read once, everyone waits for them. If that fails later, those already known still apply.
     /// </summary>
     public async Task RefreshAsync()
     {
-        if (timeProvider.GetUtcNow() - _refreshedAt < RefreshInterval || !await _refreshing.WaitAsync(0))
+        if (!IsRefreshDue() || !await _changing.WaitAsync(_loaded ? 0 : Timeout.Infinite))
         {
             return;
         }
 
         try
         {
-            _refreshedAt = timeProvider.GetUtcNow();
-            _sanctions = new((await repository.GetSanctionsAsync()).ToDictionary(s => s.UserKey));
+            if (IsRefreshDue())
+            {
+                _sanctions = new((await repository.GetSanctionsAsync()).ToDictionary(s => s.UserKey));
+                _refreshAt = timeProvider.GetUtcNow() + RefreshInterval;
+                _loaded = true;
+            }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (_loaded)
         {
+            _refreshAt = timeProvider.GetUtcNow() + RetryInterval;
             logger.LogWarning(ex, "Could not load the users' sanctions.");
         }
         finally
         {
-            _refreshing.Release();
+            _changing.Release();
         }
     }
+
+    private bool IsRefreshDue() => !_loaded || timeProvider.GetUtcNow() >= _refreshAt;
 
     /// <summary>
     /// Whether the user was banned.
@@ -105,7 +117,7 @@ public class ModerationService(
     /// Whether an admin removed this display name from the user, who may not take it again.
     /// </summary>
     public bool IsNameRemoved(string userKey, string? name) =>
-        _sanctions.GetValueOrDefault(userKey)?.RemovedName is { } removed && removed == name?.Trim();
+        name is not null && _sanctions.GetValueOrDefault(userKey)?.RemovedNames.Contains(name.Trim()) == true;
 
     /// <summary>
     /// The user in a login token issued before their name or picture was removed, with <see cref="ReplacementName"/> and
@@ -124,7 +136,7 @@ public class ModerationService(
 
     private bool HasRemovedProfile(string userKey, PlayerProfile profile) =>
         _sanctions.GetValueOrDefault(userKey) is { } sanction
-        && (sanction.RemovedName == profile.Name || (sanction.RemovedIcon is { } icon && icon == profile.Icon));
+        && (sanction.RemovedNames.Contains(profile.Name) || sanction.RemovedIcons.Contains(profile.Icon));
 
     /// <summary>
     /// Applies the sanctions to a session that may have been saved before them: removes its banned users, and the names and
@@ -146,9 +158,10 @@ public class ModerationService(
     }
 
     /// <summary>
-    /// The users <paramref name="userKey"/> blocked, latest first.
+    /// The users <paramref name="userKey"/> blocked, latest first, each person once.
     /// </summary>
-    public Task<IReadOnlyList<UserBlock>> GetBlocksAsync(string userKey) => repository.GetBlocksAsync(userKey);
+    public async Task<IReadOnlyList<UserBlock>> GetBlocksAsync(string userKey) =>
+        [.. (await repository.GetBlocksAsync(userKey)).DistinctBy(b => b.GroupId)];
 
     /// <summary>
     /// Ends one of <paramref name="userKey"/>'s blocks.
@@ -156,15 +169,67 @@ public class ModerationService(
     public Task UnblockAsync(string userKey, Guid id) => repository.RemoveBlockAsync(userKey, id);
 
     /// <summary>
-    /// Keeps the blocks by and of a user who logged in or out, who then has another user key.
+    /// Keeps the blocks, reports and sanctions of a user who logged in or out, who then has another user key and
+    /// <paramref name="profile"/>. Never throws, so that the user still gets their seats.
     /// </summary>
-    public Task CopyBlocksAsync(string fromKey, string toKey) =>
-        fromKey == toKey ? Task.CompletedTask : repository.CopyBlocksAsync(fromKey, toKey, timeProvider.GetUtcNow());
+    public async Task LinkUserAsync(string fromKey, string toKey, PlayerProfile profile)
+    {
+        if (fromKey == toKey)
+        {
+            return;
+        }
+
+        await _changing.WaitAsync();
+        try
+        {
+            await TryAsync("copy the blocks", () => repository.CopyBlocksAsync(fromKey, toKey, timeProvider.GetUtcNow()));
+            await TryAsync("link the reports", () => repository.LinkReportsAsync(fromKey, toKey));
+            await TryAsync("copy the sanctions", () => CopySanctionAsync(fromKey, toKey, profile));
+        }
+        finally
+        {
+            _changing.Release();
+        }
+    }
+
+    private async Task CopySanctionAsync(string fromKey, string toKey, PlayerProfile profile)
+    {
+        if (_sanctions.GetValueOrDefault(fromKey) is not { } from)
+        {
+            return;
+        }
+
+        var to = SanctionOf(toKey);
+        to.RemovedNames = [.. to.RemovedNames.Union(from.RemovedNames)];
+        to.RemovedIcons = [.. to.RemovedIcons.Union(from.RemovedIcons)];
+        if (from.BannedAt is not null && !(await repository.GetAdminKeysAsync()).Contains(toKey))
+        {
+            to.BannedAt ??= from.BannedAt;
+        }
+
+        await SaveSanctionAsync(to);
+        if (HasRemovedProfile(toKey, profile))
+        {
+            await ResetSavedProfileAsync(toKey);
+        }
+    }
 
     /// <summary>
-    /// Forgets the blocks by and of a user whose account is deleted.
+    /// Forgets the blocks by and of a user whose account is deleted. Never throws, as the account is already gone.
     /// </summary>
-    public Task DeleteBlocksAsync(string userKey) => repository.DeleteBlocksAsync(userKey);
+    public Task DeleteBlocksAsync(string userKey) => TryAsync("delete the blocks", () => repository.DeleteBlocksAsync(userKey));
+
+    private async Task TryAsync(string what, Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not {Action} of a user who logged in or out, or deleted their account.", what);
+        }
+    }
 
     /// <summary>
     /// The users <paramref name="userKey"/> blocked. Empty if they cannot be read, so the game still goes on.
@@ -197,12 +262,6 @@ public class ModerationService(
     /// </summary>
     public async Task<IReadOnlyList<ChatMessage>> GetChatAsync(IGameSession session, string userKey, IReadOnlyList<string> blocked)
     {
-        var chat = session.GetChat();
-        if (chat.Count == 0)
-        {
-            return chat;
-        }
-
         IReadOnlyList<int> reported = [];
         try
         {
@@ -213,7 +272,8 @@ public class ModerationService(
             logger.LogWarning(ex, "Could not load the reported messages of session {SessionId}.", session.Id);
         }
 
-        return [.. chat.Where(m => !blocked.Contains(m.PlayerId) && !reported.Contains(m.Number))];
+        // Read last, so that no message sent meanwhile is missing.
+        return [.. session.GetChat().Where(m => !blocked.Contains(m.PlayerId) && !reported.Contains(m.Number))];
     }
 
     /// <summary>
@@ -279,15 +339,19 @@ public class ModerationService(
         return error is null ? found : null;
     }
 
-    private Task<bool> AddBlockAsync(IGameSession session, string blockerKey, string blockedKey) =>
-        repository.AddBlockAsync(new UserBlock
+    private Task<bool> AddBlockAsync(IGameSession session, string blockerKey, string blockedKey)
+    {
+        var id = Guid.NewGuid();
+        return repository.AddBlockAsync(new UserBlock
         {
-            Id = Guid.NewGuid(),
+            Id = id,
+            GroupId = id,
             BlockerKey = blockerKey,
             BlockedKey = blockedKey,
             BlockedName = session.ProfileOf(blockedKey)?.Name ?? ReplacementName,
             CreatedAt = timeProvider.GetUtcNow(),
         });
+    }
 
     private async Task AddReportAsync(IGameSession session, string reporterKey, PlayerProfile reporter, string reportedKey,
         int? messageNumber, ReportReason reason, string details)
@@ -350,16 +414,32 @@ public class ModerationService(
     }
 
     /// <summary>
-    /// Does what an admin decided about a report. Returns an error message, or null on success.
+    /// Does what an admin decided about a report, for every user key of the reported person. Returns an error message, or null
+    /// on success.
     /// </summary>
-    public async Task<string?> ResolveAsync(Guid reportId, ReportResolution resolution)
+    public Task<string?> ResolveAsync(Guid reportId, ReportResolution resolution) => DecideAsync(() => DoResolveAsync(reportId, resolution));
+
+    private async Task<string?> DecideAsync(Func<Task<string?>> decision)
+    {
+        await _changing.WaitAsync();
+        try
+        {
+            return await decision();
+        }
+        finally
+        {
+            _changing.Release();
+        }
+    }
+
+    private async Task<string?> DoResolveAsync(Guid reportId, ReportResolution resolution)
     {
         if (await repository.FindReportAsync(reportId) is not { } report)
         {
             return "That report no longer exists";
         }
 
-        if (resolution is ReportResolution.Banned && (await repository.GetAdminKeysAsync()).Contains(report.ReportedKey))
+        if (resolution is ReportResolution.Banned && (await repository.GetAdminKeysAsync()).Intersect(report.ReportedKeys).Any())
         {
             return "An admin cannot be banned";
         }
@@ -386,24 +466,38 @@ public class ModerationService(
     /// <summary>
     /// Lets the banned user of a report use GamesLane again. Returns an error message, or null on success.
     /// </summary>
-    public async Task<string?> UnbanAsync(Guid reportId)
+    public Task<string?> UnbanAsync(Guid reportId) => DecideAsync(() => DoUnbanAsync(reportId));
+
+    private async Task<string?> DoUnbanAsync(Guid reportId)
     {
         if (await repository.FindReportAsync(reportId) is not { } report)
         {
             return "That report no longer exists";
         }
 
-        if (_sanctions.GetValueOrDefault(report.ReportedKey) is { BannedAt: not null } sanction)
+        foreach (var userKey in report.ReportedKeys.Where(IsBanned))
         {
-            await SaveSanctionAsync(new UserSanction
-            {
-                UserKey = sanction.UserKey,
-                RemovedName = sanction.RemovedName,
-                RemovedIcon = sanction.RemovedIcon,
-            });
+            var sanction = SanctionOf(userKey);
+            sanction.BannedAt = null;
+            await SaveSanctionAsync(sanction);
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// A copy of the user's sanction to change and save, or a new one.
+    /// </summary>
+    private UserSanction SanctionOf(string userKey)
+    {
+        var sanction = _sanctions.GetValueOrDefault(userKey);
+        return new UserSanction
+        {
+            UserKey = userKey,
+            BannedAt = sanction?.BannedAt,
+            RemovedNames = [.. sanction?.RemovedNames ?? []],
+            RemovedIcons = [.. sanction?.RemovedIcons ?? []],
+        };
     }
 
     private async Task SaveSanctionAsync(UserSanction sanction)
@@ -429,23 +523,28 @@ public class ModerationService(
     // The name and picture removed are those reported, which may have changed since.
     private async Task ResetProfileAsync(UserReport report)
     {
-        await SaveSanctionAsync(new UserSanction
+        foreach (var userKey in report.ReportedKeys)
         {
-            UserKey = report.ReportedKey,
-            BannedAt = _sanctions.GetValueOrDefault(report.ReportedKey)?.BannedAt,
-            RemovedName = report.ReportedName == ReplacementName ? null : report.ReportedName,
-            RemovedIcon = UserRules.IsBuiltInIcon(report.ReportedIcon) ? null : report.ReportedIcon,
-        });
-        if (GameSessionStore.SavedUserIds([report.ReportedKey]) is [var userId])
-        {
-            await repository.ResetProfileAsync(userId, ReplacementName, UserRules.DefaultIcon);
+            var sanction = SanctionOf(userKey);
+            if (report.ReportedName != ReplacementName && !sanction.RemovedNames.Contains(report.ReportedName))
+            {
+                sanction.RemovedNames.Add(report.ReportedName);
+            }
+
+            if (!UserRules.IsBuiltInIcon(report.ReportedIcon) && !sanction.RemovedIcons.Contains(report.ReportedIcon))
+            {
+                sanction.RemovedIcons.Add(report.ReportedIcon);
+            }
+
+            await SaveSanctionAsync(sanction);
+            await ResetSavedProfileAsync(userKey);
         }
 
         var profile = new PlayerProfile(ReplacementName, UserRules.DefaultIcon);
-        foreach (var session in await SessionsOfAsync(report))
+        foreach (var (session, userKey) in await SessionsOfAsync(report))
         {
-            var connections = session.ConnectionsOf([report.ReportedKey]);
-            if (session.ResetProfile(report.ReportedKey, profile))
+            var connections = session.ConnectionsOf([userKey]);
+            if (session.ResetProfile(userKey, profile))
             {
                 await GameHub.BroadcastState(hub.Clients, store, turnNotifier, session);
             }
@@ -454,28 +553,36 @@ public class ModerationService(
         }
     }
 
+    // Guests have no saved name and picture: theirs are in their login token (see WithoutRemovedProfile).
+    private async Task ResetSavedProfileAsync(string userKey)
+    {
+        if (GameSessionStore.SavedUserIds([userKey]) is [var userId])
+        {
+            await repository.ResetProfileAsync(userId, ReplacementName, UserRules.DefaultIcon);
+        }
+    }
+
     private async Task BanAsync(UserReport report)
     {
-        var previous = _sanctions.GetValueOrDefault(report.ReportedKey);
-        await SaveSanctionAsync(new UserSanction
+        foreach (var userKey in report.ReportedKeys)
         {
-            UserKey = report.ReportedKey,
-            BannedAt = previous?.BannedAt ?? timeProvider.GetUtcNow(),
-            RemovedName = previous?.RemovedName,
-            RemovedIcon = previous?.RemovedIcon,
-        });
-        await devices.DeleteForUserAsync(report.ReportedKey);
-        foreach (var session in await SessionsOfAsync(report))
+            var sanction = SanctionOf(userKey);
+            sanction.BannedAt ??= timeProvider.GetUtcNow();
+            await SaveSanctionAsync(sanction);
+            await devices.DeleteForUserAsync(userKey);
+        }
+
+        foreach (var (session, userKey) in await SessionsOfAsync(report))
         {
-            var connections = session.ConnectionsOf([report.ReportedKey]);
-            var playerIds = session.PlayerIdsOf([report.ReportedKey]);
+            var connections = session.ConnectionsOf([userKey]);
+            var playerIds = session.PlayerIdsOf([userKey]);
             var messages = session.GetChat().Where(m => playerIds.Contains(m.PlayerId)).Select(m => m.Number).ToList();
             foreach (var connection in connections)
             {
                 await hub.Groups.RemoveFromGroupAsync(connection, GameHub.SessionGroup(session.Id));
             }
 
-            if (session.RemoveUser(report.ReportedKey))
+            if (session.RemoveUser(userKey))
             {
                 await SendMessagesRemovedAsync(session, messages);
                 await GameHub.BroadcastState(hub.Clients, store, turnNotifier, session);
@@ -489,12 +596,12 @@ public class ModerationService(
         connections.Count == 0 ? Task.CompletedTask : hub.Clients.Clients(connections).SendAsync(AccountChanged);
 
     /// <summary>
-    /// The sessions in memory that know the reported user, and the one the report came from, if it still exists. Others are
-    /// cleaned when they are next opened (see <see cref="CleanSession"/>).
+    /// The sessions in memory that know the reported user, and the one the report came from, if it still exists, with the
+    /// user key each knows them by. Others are cleaned when they are next opened (see <see cref="CleanSession"/>).
     /// </summary>
-    private async Task<IReadOnlyList<IGameSession>> SessionsOfAsync(UserReport report)
+    private async Task<IReadOnlyList<(IGameSession Session, string UserKey)>> SessionsOfAsync(UserReport report)
     {
         await store.GetAsync(report.SessionId);
-        return [.. store.All.Where(s => s.UserKeys.Contains(report.ReportedKey))];
+        return [.. store.All.SelectMany(s => s.UserKeys.Intersect(report.ReportedKeys).Select(key => (s, key)))];
     }
 }
