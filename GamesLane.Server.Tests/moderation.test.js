@@ -109,3 +109,12 @@ test("the terms of use and the end of access show on the admin pages, whose cont
         assert.match(functionSource(name), /classList\.add\("terms-dialog"\)/);
     }
 });
+
+test("the profile's link to the admin page tells how many reports are open", () => {
+    const line = common.split("\n").find((text) => text.includes('class="profile-admin"')).trim();
+    const links = (account) => vm.runInNewContext(`\`${line}\``, { account });
+
+    assert.match(links({ isAdmin: true, openReports: 2 }), />Admin page \(2 open reports\)<\/a>/);
+    assert.match(links({ isAdmin: true, openReports: 0 }), />Admin page<\/a>/);
+    assert.equal(links({ isAdmin: false }), "");
+});

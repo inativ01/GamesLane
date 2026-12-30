@@ -1118,7 +1118,7 @@ function openProfileDialog({ signUp = false, createPick = null } = {}) {
             </div>
         </details>
         <div class="profile-footer">
-            ${account.isAdmin ? '<span class="profile-admin"><a class="button secondary small" href="/admin.html">Admin page${account.openReports ? ` (${account.openReports} open reports)` : ""}</a><a class="button secondary small" href="/cards.html">All cards</a></span>' : ""}
+            ${account.isAdmin ? `<span class="profile-admin"><a class="button secondary small" href="/admin.html">Admin page${account.openReports ? ` (${account.openReports} open reports)` : ""}</a><a class="button secondary small" href="/cards.html">All cards</a></span>` : ""}
             <button type="button" class="small danger" data-delete-account>${t("Delete account")}</button>
         </div>`}`);
     dialog.classList.add("profile-dialog");
