@@ -16,10 +16,12 @@ public class ModerationRepository(IServiceScopeFactory scopeFactory) : IModerati
     /// <inheritdoc />
     public Task SaveSanctionAsync(UserSanction sanction) =>
         Use(db => db.Database.ExecuteSqlInterpolatedAsync($"""
-            INSERT INTO "UserSanctions" ("UserKey", "BannedAt", "RemovedNames", "RemovedIcons")
-            VALUES ({sanction.UserKey}, {sanction.BannedAt}, {sanction.RemovedNames}, {sanction.RemovedIcons})
+            INSERT INTO "UserSanctions" ("UserKey", "BannedAt", "BanId", "BannedName", "BannedIcon", "RemovedNames", "RemovedIcons")
+            VALUES ({sanction.UserKey}, {sanction.BannedAt}, {sanction.BanId}, {sanction.BannedName}, {sanction.BannedIcon},
+                {sanction.RemovedNames}, {sanction.RemovedIcons})
             ON CONFLICT ("UserKey")
-            DO UPDATE SET "BannedAt" = EXCLUDED."BannedAt", "RemovedNames" = EXCLUDED."RemovedNames", "RemovedIcons" = EXCLUDED."RemovedIcons"
+            DO UPDATE SET "BannedAt" = EXCLUDED."BannedAt", "BanId" = EXCLUDED."BanId", "BannedName" = EXCLUDED."BannedName",
+                "BannedIcon" = EXCLUDED."BannedIcon", "RemovedNames" = EXCLUDED."RemovedNames", "RemovedIcons" = EXCLUDED."RemovedIcons"
             """));
 
     /// <inheritdoc />

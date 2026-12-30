@@ -180,6 +180,21 @@ public class UserSanction
     public DateTimeOffset? BannedAt { get; set; }
 
     /// <summary>
+    /// The ban's ID, the same for every user key of the banned person, or null if they are not banned.
+    /// </summary>
+    public Guid? BanId { get; set; }
+
+    /// <summary>
+    /// The display name in the report they were banned for, kept for the admins once the report is deleted.
+    /// </summary>
+    public string? BannedName { get; set; }
+
+    /// <summary>
+    /// The icon in the report they were banned for.
+    /// </summary>
+    public string? BannedIcon { get; set; }
+
+    /// <summary>
     /// The display names the user may no longer use.
     /// </summary>
     public List<string> RemovedNames { get; set; } = [];

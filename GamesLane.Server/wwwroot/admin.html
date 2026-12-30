@@ -24,7 +24,20 @@
         <h2>Reports</h2>
         <p class="hint">Players and messages reported by users, and players they blocked. The terms of use promise to act within 24 hours.</p>
         <p id="reports-status" class="hint">Loading…</p>
-        <ul id="reports" class="admin-reports"></ul>
+        <details class="admin-fold">
+            <summary id="open-reports-title">Open reports</summary>
+            <ul id="open-reports" class="admin-reports"></ul>
+        </details>
+        <details class="admin-fold">
+            <summary id="closed-reports-title">Closed reports</summary>
+            <p class="hint">The latest 50. A report is deleted 90 days after it was closed.</p>
+            <ul id="closed-reports" class="admin-reports"></ul>
+        </details>
+        <details class="admin-fold">
+            <summary id="bans-title">Banned users</summary>
+            <p class="hint">Everyone who is banned now, with the name and picture they were reported with.</p>
+            <ul id="bans" class="admin-reports"></ul>
+        </details>
     </section>
     <section class="panel">
         <h2>Games played</h2>

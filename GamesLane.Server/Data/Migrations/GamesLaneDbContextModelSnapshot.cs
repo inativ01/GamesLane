@@ -524,8 +524,19 @@ namespace GamesLane.Server.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid?>("BanId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset?>("BannedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("BannedIcon")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("BannedName")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
                     b.PrimitiveCollection<List<string>>("RemovedIcons")
                         .IsRequired()
