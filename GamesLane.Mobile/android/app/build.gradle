@@ -17,7 +17,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode((env['GAMESLANE_VERSION_CODE'] ?: '1') as int)
-        versionName "1.0"
+        versionName "1.0.1"
         manifestPlaceholders = [appLinkHost: appLinkHost]
         resValue "string", "app_link_host", appLinkHost
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
