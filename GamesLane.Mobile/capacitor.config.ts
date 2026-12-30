@@ -6,7 +6,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 function serverUrl(value: string | undefined): string {
     const server = value?.trim() ?? "";
     if (server === "") {
-        return "https://gameslane.onrender.com";
+        return "https://gameslane.party";
     }
     if (/^\d+$/.test(server)) {
         return `https://gameslane-pr-${server}.onrender.com`;

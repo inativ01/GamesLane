@@ -5,11 +5,13 @@ using GamesLane.Server.Data;
 using GamesLane.Server.Feedback;
 using GamesLane.Server.Hosting;
 using GamesLane.Server.Hubs;
+using GamesLane.Server.Moderation;
 using GamesLane.Server.Notifications;
 using GamesLane.Server.Sessions;
 using GamesLane.Server.Stats;
 using GamesLane.Server.Tv;
 using GamesLane.Server.Users;
+using Microsoft.AspNetCore.SignalR;
 
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
@@ -28,6 +30,7 @@ builder.AddGamesLaneAuth();
 builder.AddGamesLaneFeedback();
 builder.AddGamesLaneStats();
 builder.AddGamesLaneNotifications();
+builder.AddGamesLaneModeration();
 builder.AddGamesLaneTv();
 builder.AddGamesLaneApiDocs();
 builder.Services.AddHttpClient();
@@ -49,6 +52,7 @@ builder.Services.AddSignalR(options =>
     {
         options.KeepAliveInterval = TimeSpan.FromSeconds(5);
         options.ClientTimeoutInterval = TimeSpan.FromSeconds(10);
+        options.AddFilter<ModerationHubFilter>();
     })
     .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -62,6 +66,7 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache",
 });
 app.UseAuthentication();
+app.UseGamesLaneModeration();
 app.UseRateLimiter();
 
 app.MapGet("/health", () => Results.Ok("Healthy"));
@@ -70,6 +75,7 @@ app.MapExternalSignInEndpoints();
 app.MapFeedbackEndpoints();
 app.MapStatsEndpoints();
 app.MapNotificationEndpoints();
+app.MapModerationEndpoints();
 app.MapTvEndpoints();
 app.MapGamesLaneApiDocs();
 
@@ -92,6 +98,7 @@ app.MapGet("/join/{code}", async (string code, IGameSessionStore store, Activity
 app.MapHub<GameHub>("/hubs/game");
 
 await app.MigrateDatabaseAsync();
+await app.Services.GetRequiredService<ModerationService>().RefreshAsync();
 app.Run();
 
 // The response of GET /api/sessions/{code}: the session code, its game, and the page that plays it.

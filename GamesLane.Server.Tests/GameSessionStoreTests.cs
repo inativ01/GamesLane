@@ -642,6 +642,21 @@ public class GameSessionStoreTests
     }
 
     [Fact]
+    public async Task Saved_games_are_listed_without_the_names_an_admin_removed()
+    {
+        var repository = new MemoryRepository();
+        var store = new GameSessionStore(repository, new Clock());
+        var games = new SavedGameService(repository, store, new Clock());
+        var saved = await Started(store);
+        Assert.Null(await games.SaveAsync(AliceId, saved));
+        await store.UnloadAsync(saved);
+
+        var listed = await games.GetAsync(AliceId, clean: session => session.ResetProfile("user:bob", new PlayerProfile("Player", "🦊")));
+
+        Assert.Equal(["Alice", "Player"], Assert.Single(listed.Games).Players);
+    }
+
+    [Fact]
     public async Task A_game_removed_from_saved_games_is_deleted_as_usual()
     {
         var repository = new MemoryRepository();
