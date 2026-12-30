@@ -1,7 +1,10 @@
+using GamesLane.Server.Moderation;
+
 namespace GamesLane.Server.Users;
 
 /// <summary>
-/// Deletes saved users who have not logged in or opened the site for <see cref="InactivityLimit"/>, except Admin users.
+/// Deletes saved users who have not logged in or opened the site for <see cref="InactivityLimit"/>, except Admin and banned
+/// users, then old reports and blocks (see <see cref="IModerationRepository.CleanUpAsync"/>).
 /// Runs shortly after the server starts, then every few hours.
 /// </summary>
 public class InactiveUserCleanup(
@@ -10,6 +13,8 @@ public class InactiveUserCleanup(
     ILogger<InactiveUserCleanup> logger) : BackgroundService
 {
     private static readonly TimeSpan InactivityLimit = TimeSpan.FromDays(30);
+    private static readonly TimeSpan ResolvedReportsKept = TimeSpan.FromDays(90);
+    private static readonly TimeSpan GuestBlocksKept = TimeSpan.FromDays(365);
     private static readonly TimeSpan FirstRunDelay = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan RunInterval = TimeSpan.FromHours(6);
 
@@ -31,6 +36,9 @@ public class InactiveUserCleanup(
                 {
                     logger.LogInformation("Deleted {Count} inactive users.", deleted);
                 }
+
+                await scope.ServiceProvider.GetRequiredService<IModerationRepository>()
+                    .CleanUpAsync(timeProvider.GetUtcNow() - ResolvedReportsKept, timeProvider.GetUtcNow() - GuestBlocksKept);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

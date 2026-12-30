@@ -181,7 +181,7 @@ Policy and programs → App content:
 | Personal info → Name | The display name; with Google, Apple, Microsoft or Discord, the name given by the service as the first display name | Required (a guest gets a random name) | App functionality, Account management |
 | Personal info → User IDs | The account ID, and the account ID at Google, Apple, Microsoft or Discord | Required | App functionality, Account management |
 | Photos and videos → Photos | An uploaded profile picture | Optional | App functionality |
-| App activity → Other user-generated content | Chat messages in a game | Optional | App functionality |
+| App activity → Other user-generated content | Chat messages in a game; reports of players, with the messages they are about, and the players a user blocked | Optional | App functionality |
 | App activity → App interactions | The games created or joined and the moves made; anonymous daily counts (visits, games opened, created, joined, finished) | Required | App functionality, Analytics |
 | Device or other IDs | The Firebase registration token for turn notifications, if allowed; on a TV, the TV's ID, saved with the accounts paired with it | Optional | App functionality |
 | App info and performance → Other | On a TV, the TV's name (e.g. "Living Room TV"), saved with the accounts paired with it and shown to them | Optional | App functionality |
@@ -196,7 +196,7 @@ The IARC questionnaire (App content → Content rating), category **Game**:
 | --- | --- |
 | Violence, fear, sexuality, language, controlled substances, crude humour | No |
 | Gambling: simulated gambling | No (card and dice games played for points; no betting, no money, no prizes) |
-| Interactive elements: users interact | Yes: chat between the players of a private game, who invited each other by link or code; public games have no chat |
+| Interactive elements: users interact | Yes: chat between the players of a private game, who invited each other by link or code; public games have no chat. Offensive words are filtered, and players can be reported and blocked |
 | Users share personal information | No (display names only) |
 | Shares the user's location | No |
 | Digital purchases | No |
@@ -229,7 +229,7 @@ ACCOUNT DELETION
 Profile (your name at the top right) > Delete account deletes the account and its data at once.
 
 CONTENT
-Chat is available only in private games, played with people one invites by link or code; public games have no chat. Comments and reports: Send feedback, at the bottom of the main screen and in every game's menu.
+Chat is available only in private games, played with people one invites by link or code; public games have no chat. Everyone agrees to the terms of use (https://gameslane.onrender.com/terms.html) before playing. Offensive words are refused. To report or block a player, tap ... beside their chat message, or Report or block a player in the game's menu; we act on every report within 24 hours, removing the content and banning the user.
 
 CONTACT
 gameslane@yahoo.com

@@ -1,5 +1,6 @@
 using GamesLane.Server.Games.FinalCard;
 using GamesLane.Server.Games.FiveDice;
+using GamesLane.Server.Moderation;
 using GamesLane.Server.Sessions;
 using GamesLane.Server.Tv;
 
@@ -156,8 +157,22 @@ public interface IGameHub
     /// <summary>
     /// Logged-in users who have the session open (players and watchers). Sends a chat message of 1 to
     /// <see cref="GameSession.MaxChatLength"/> characters to everyone in the session. Not in public games, which have no chat.
+    /// Those who blocked the caller do not receive it, and a message with offensive words is refused.
     /// </summary>
     Task SendChatMessage(string sessionId, string text);
+
+    /// <summary>
+    /// Logged-in users (guests too). Reports another player of the session, or one of their chat messages, to the admins,
+    /// and blocks the player if asked to.
+    /// </summary>
+    Task ReportPlayer(string sessionId, ReportRequest report);
+
+    /// <summary>
+    /// Logged-in users (guests too). Blocks another player of the session, and reports it to the admins.
+    /// <paramref name="messageNumber"/> is the chat message it was done from, if any. The caller then enters the session
+    /// again, to get it without the player's messages.
+    /// </summary>
+    Task BlockPlayer(string sessionId, string playerId, int? messageNumber);
 
     /// <summary>
     /// Tic-tac-toe: places the mark of <paramref name="seat"/>, which the caller must hold, in <paramref name="cell"/> (0-8).

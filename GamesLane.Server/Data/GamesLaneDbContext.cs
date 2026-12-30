@@ -7,7 +7,7 @@ namespace GamesLane.Server.Data;
 /// The GamesLane database: saved users, their external accounts, icons, game options, saved games and games played,
 /// saved game sessions, the number of games started per day, the anonymous daily activity counts, the iPhones that get
 /// turn notifications, the TVs paired with users, the games' settings and search
-/// keywords, and the keys that sign login tokens.
+/// keywords, the reports, blocks and sanctions of users, and the keys that sign login tokens.
 /// </summary>
 public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : DbContext(options), IDataProtectionKeyContext
 {
@@ -75,6 +75,21 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
     /// The words that find each game in the search of the list of games, besides its name.
     /// </summary>
     public DbSet<GameKeyword> GameKeywords => Set<GameKeyword>();
+
+    /// <summary>
+    /// Users' reports of other users and their chat messages.
+    /// </summary>
+    public DbSet<UserReport> UserReports => Set<UserReport>();
+
+    /// <summary>
+    /// The users each user blocked.
+    /// </summary>
+    public DbSet<UserBlock> UserBlocks => Set<UserBlock>();
+
+    /// <summary>
+    /// The users the admins banned, or whose name or picture they removed.
+    /// </summary>
+    public DbSet<UserSanction> UserSanctions => Set<UserSanction>();
 
     /// <summary>
     /// The keys ASP.NET Core uses to encrypt and sign login tokens, so tokens stay valid after a restart.
@@ -197,6 +212,40 @@ public class GamesLaneDbContext(DbContextOptions<GamesLaneDbContext> options) : 
             keyword.HasKey(k => new { k.GameType, k.Keyword });
             keyword.Property(k => k.GameType).HasMaxLength(50);
             keyword.Property(k => k.Keyword).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<UserReport>(report =>
+        {
+            report.Property(r => r.Reason).HasConversion<string>().HasMaxLength(20);
+            report.Property(r => r.Resolution).HasConversion<string>().HasMaxLength(20);
+            report.Property(r => r.Details).HasMaxLength(UserReport.MaxDetailsLength);
+            report.Property(r => r.ReporterKey).HasMaxLength(100);
+            report.Property(r => r.ReporterName).HasMaxLength(30);
+            report.Property(r => r.ReportedKey).HasMaxLength(100);
+            report.Property(r => r.ReportedName).HasMaxLength(30);
+            report.Property(r => r.ReportedIcon).HasMaxLength(100);
+            report.Property(r => r.SessionId).HasMaxLength(6);
+            report.Property(r => r.MessageText).HasMaxLength(300);
+            report.Property(r => r.RecentMessages).HasMaxLength(2000);
+            report.HasIndex(r => r.ResolvedAt);
+            report.HasIndex(r => new { r.ReporterKey, r.CreatedAt });
+        });
+
+        modelBuilder.Entity<UserBlock>(block =>
+        {
+            block.Property(b => b.BlockerKey).HasMaxLength(100);
+            block.Property(b => b.BlockedKey).HasMaxLength(100);
+            block.Property(b => b.BlockedName).HasMaxLength(30);
+            block.HasIndex(b => new { b.BlockerKey, b.BlockedKey }).IsUnique();
+            block.HasIndex(b => b.BlockedKey);
+        });
+
+        modelBuilder.Entity<UserSanction>(sanction =>
+        {
+            sanction.HasKey(s => s.UserKey);
+            sanction.Property(s => s.UserKey).HasMaxLength(100);
+            sanction.Property(s => s.RemovedName).HasMaxLength(30);
+            sanction.Property(s => s.RemovedIcon).HasMaxLength(100);
         });
     }
 }

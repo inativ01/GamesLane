@@ -1,4 +1,5 @@
 using GamesLane.Server.Data;
+using GamesLane.Server.Moderation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -36,6 +37,11 @@ public class UserService(
         if (UserRules.NormalizeName(displayName) is not { } name)
         {
             return UserResult.Fail($"Enter a display name of 1 to {UserRules.MaxNameLength} characters");
+        }
+
+        if (ContentFilter.IsOffensiveName(username) || ContentFilter.IsOffensiveName(name))
+        {
+            return UserResult.Fail(ContentFilter.NameError);
         }
 
         var normalized = UserRules.NormalizeUsername(username!);
@@ -122,7 +128,7 @@ public class UserService(
         var user = new User
         {
             Id = Guid.NewGuid(),
-            DisplayName = UserRules.FitName(name) ?? "Player",
+            DisplayName = UserRules.FitName(name) is { } fitted && !ContentFilter.IsOffensiveName(fitted) ? fitted : "Player",
             Icon = UserRules.DefaultIcon,
             CreatedAt = now,
             LastActiveAt = now,
@@ -175,6 +181,11 @@ public class UserService(
         if (UserRules.NormalizeName(displayName) is not { } name)
         {
             return UserResult.Fail($"Enter a display name of 1 to {UserRules.MaxNameLength} characters");
+        }
+
+        if (ContentFilter.IsOffensiveName(name))
+        {
+            return UserResult.Fail(ContentFilter.NameError);
         }
 
         if (await db.Users.FindAsync(userId) is not { } user)
@@ -297,7 +308,9 @@ public class UserService(
 
     /// <inheritdoc />
     public Task<int> DeleteInactiveUsersAsync(DateTimeOffset cutoff) =>
-        db.Users.Where(u => u.LastActiveAt < cutoff && u.UserLevel != UserLevel.Admin).ExecuteDeleteAsync();
+        db.Users.Where(u => u.LastActiveAt < cutoff && u.UserLevel != UserLevel.Admin
+                && !db.UserSanctions.Any(s => s.BannedAt != null && s.UserKey == "user:" + u.Id.ToString()))
+            .ExecuteDeleteAsync();
 
     /// <inheritdoc />
     public async Task<bool> DeleteUserAsync(Guid userId) =>

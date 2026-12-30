@@ -61,6 +61,7 @@ All of this is in the shared framework (`GameSession`, `startSessionPage` in `co
 - **LOBBY-5** [Games whose seats have roles] Seats with a role have names (`SeatNamesFor`): X and O, White and Black, Wolf and Sheep, South and North, and the compass points for four players in partnerships (North and South against East and West). With named seats, users choose their seat in the lobby and can move to another. See [D-19](#d-19).
 - **LOBBY-6** [All] A game whose number of players depends on its options overrides `SeatLimitFor` (and `MinSeatsFor` if needed), so the lobby, public games and the options dialog all respect it.
 - **LOBBY-7** [All] Private game information (hands) is never sent in the lobby.
+- **LOBBY-8** [All] Users who blocked one another are not seated together in public games.
 
 ## Game options
 
@@ -93,6 +94,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 - **PAGE-13** [All] On a game page, the top bar starts with 🏠 **Main Lobby** (`a.home-link` with `data-leave`), which leaves the game for the main screen (players see it called the main lobby). The GamesLane name is not in the top bar there, but in the lobby's session bar, as a picture only. When space is short, the link shows only the house (`fitHomeLink`). TVs have neither.
 - **PAGE-14** [All] Wherever the players are listed, the user's own name is in bold and the others' are not, instead of a "(you)" after it, which only screen readers get (`seatLabel` does both). In the lobby, where every name is bold, the user's seat has its own background and outline instead. The TVs, which have no user of their own, mark nobody.
 - **PAGE-15** [All] A personal way of playing, such as Backgammon's **Fast play**, is each user's own setting, never a game option: it is off by default, changes nothing for the other players, and is a switch in the ☰ menu during the game, for players only (`saveSettings`). [CARD-8](#cards-tiles-and-fitting) is the same rule for cards.
+- **PAGE-16** [All] In every game, a user can report or block another player, from ⋯ on a chat message and from the ☰ menu. A blocked player shows as "Blocked player" with 🚫 for that user only, wherever the state lists players (`seats` and `joinRequests`). It is all in the shared framework, so a game page takes names and icons only from there. The TVs do not hide blocked players ([TV-1](#tvs)).
 
 ## Cards, tiles and fitting
 
@@ -149,7 +151,7 @@ The page's structure, from the top. Rummy (`rummy.html`) is the reference for a 
 
 "TV" means both TV apps, as in [AGENTS.md](../AGENTS.md#tvs). See the developer guide's [Apple TV app](developer-guide.md#apple-tv-app) and [Web TV app](developer-guide.md#web-tv-app-google-tv-lg-samsung).
 
-- **TV-1** [All] A TV is an observer: it shows only public information, never a player's hand or hidden cards, has no controls and no chat, and keeps the screen on.
+- **TV-1** [All] A TV is an observer: it shows only public information, never a player's hand or hidden cards, has no controls and no chat, and keeps the screen on. It is for everyone in the room, so it shows every player's name, also those its user blocked.
 - **TV-2** [All] Both TV apps show every game the same way: the Apple TV screen follows the game's page on a TV (`?display=tv`), part for part, with the same texts (from the same translations), sounds, banners, countdowns and results. A change to a game's TV look is made in both apps in the same pull request. See [D-13](#d-13), [D-14](#d-14) and [D-16](#d-16).
 - **TV-3** [All] Every Apple TV game screen uses the shared top (`ScreenTop`, with `GameHeader` and `StatusBar`; `GameScreen` puts the game under it and fits it to the screen), so every game shows the same things there: the picture and name, and a private game's code with its invite QR code (never a public game's).
 - **TV-4** [All] Under the status bar, a game is two panels of green felt, both as tall as the screen: the players in a quarter of the width, a bubble each, and the game beside them. On the web: `setUpTvPanels` (the players' table and the felt), `setUpTvScorePanels` (board games with score chips) or `setUpTvPillPanel` (card games without a players' table on a TV); on the Apple TV: `TVPanels` with `PlayersPanel`, `PlayerRow`, `TVPlayerPill` or `ScoreChip`. A new game uses these panels.

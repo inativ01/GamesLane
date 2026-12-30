@@ -19,7 +19,7 @@ Both apps have the bundle ID `com.gameslane.app`, so they are **one app** in App
 
 Decided:
 
-- **Chat (guideline 1.2, user-generated content):** public games, which seat people who do not know each other, have no chat. Only private games, played with people one invited, have it.
+- **Chat (guideline 1.2, user-generated content):** public games, which seat people who do not know each other, have no chat. Only private games, played with people one invited, have it. That alone is not enough for Apple, since names and pictures show in public games and anyone with a code can join: everyone agrees to the [terms of use](https://gameslane.onrender.com/terms.html) before using the app, offensive words are refused, players and messages can be reported and blocked, and admins act on reports within 24 hours on the admin page (they get a notification, and can remove content and ban users).
 - **Game names (guideline 5.2, intellectual property):** every game has its own name in GamesLane. Poker Heist's challenge and specialist cards follow a published game's cards; make sure their texts and pictures may be used.
 
 Checklist:
@@ -27,6 +27,7 @@ Checklist:
 - [ ] Checked on an iPhone and an iPad, in the app: sign-in with Apple, Google, Microsoft and Discord; a join link opened from another app opens the game in the app; turn notifications (allowed when first seated; shown with the phone locked, with another app in front and with the app closed; none while the game is on screen; a tap opens the game, also when the app was closed); the screen staying on during a game. The Apple key on Render has APNs enabled.
 - [ ] A TestFlight build from Xcode Cloud, tested: it uses Apple's production push service, like the App Store version.
 - [ ] The version is right (`MARKETING_VERSION`, 1.0 for the first release; see the developer guide's [iPhone app](developer-guide.md#iphone-app)).
+- [ ] A screen recording from a physical iPhone, attached under App Review Information: opening the app for the first time and agreeing to the terms, reporting a chat message, and blocking a player.
 - [ ] Screenshots for iPhone and iPad.
 - [ ] Everything below filled in, then **Add for Review**.
 
@@ -187,7 +188,7 @@ App Store Connect answers cover both Apple platforms. Use the data types below f
 | Identifiers → Device ID | The device token for turn notifications, if allowed; on Apple TV, the TV's ID, saved with the accounts paired with it | Yes | App Functionality |
 | User Content → Photos or Videos | An uploaded profile picture (optional) | Yes | App Functionality |
 | User Content → Gameplay Content | The games created or joined and the moves made | Yes | App Functionality |
-| User Content → Other User Content | Chat messages in a game | Yes | App Functionality |
+| User Content → Other User Content | Chat messages in a game; reports of players, with the messages they are about, and the players a user blocked | Yes | App Functionality |
 | User Content → Customer Support | Feedback sent through the form, posted as a public GitHub issue; the display name is optional | Yes, when the name is included | App Functionality |
 | Usage Data → Product Interaction | Account-linked game counts and last-played times used to order the game list; anonymous daily counts of visits and game activity | Yes | Product Personalization; Analytics |
 | Other Data Types | Apple TV's name (e.g. "Living Room"), salted password hashes for username/password accounts, and Apple's encrypted account-revocation token | Yes | App Functionality |
@@ -205,7 +206,7 @@ Answer the questionnaire as follows; App Store Connect then computes the rating.
 | Contests | None |
 | Unrestricted web access | No (other sites open in Safari) |
 | User-generated content | Yes: display names and profile pictures, seen by the other players, and chat in private games |
-| Messaging and chat | Yes: chat between the players of a private game, who invited each other by link or code. Public games have no chat |
+| Messaging and chat | Yes: chat between the players of a private game, who invited each other by link or code. Public games have no chat. Offensive words are filtered, and players can be reported and blocked |
 | Advertising | No |
 | Parental controls, age assurance | No |
 | Medical or wellness topics | No |
@@ -226,7 +227,7 @@ The questionnaire decides the rating; with chat limited to invited players, expe
 | Demo account | iOS: none needed. tvOS: a username and password account made for the review (e.g. `applereview`, created on the website with **Create account**; its password only in App Store Connect, never in the repository). Keep it used, or it is deleted after 30 days unused |
 | Contact | Isaac Nativ, gameslane@yahoo.com, and a phone number (App Store Connect requires all four fields: first name, last name, phone and email; Apple uses them only during the review) |
 | Notes | iOS: the text under [Review notes](#review-notes); tvOS: the text under [Review notes for Apple TV](#review-notes-for-apple-tv) |
-| Attachment (optional) | iOS: a short screen recording of a game with turn notifications. tvOS: a recording of pairing a TV from a phone and a game showing on it helps, since the reviewer needs a second device |
+| Attachment | iOS: the screen recording of agreeing to the terms, reporting and blocking (required by Apple's review). tvOS: a recording of pairing a TV from a phone and a game showing on it helps, since the reviewer needs a second device |
 
 ## Review notes
 
@@ -254,8 +255,14 @@ FEATURES OF THE APP (beyond the website)
 ACCOUNT DELETION
 Profile (your name at the top right) > Delete account deletes the account and its data at once; for Sign in with Apple, the app also revokes its Apple token.
 
-CONTENT
-Players choose a display name. Chat is available only in private games, which are played with people one invites by link or code; public games, which match people who do not know each other, have no chat. Each player can also hide the chat in their profile. Comments and reports can be sent from the Send feedback link at the bottom of the main screen and the menu of every game.
+USER-GENERATED CONTENT (guideline 1.2)
+Players choose a display name and picture. Chat is available only in private games, played with people one invites by link or code; public games have no chat.
+- Terms: on first opening, everyone must agree to the terms of use, with no tolerance for objectionable content or abusive users, before playing, logging in or creating an account (https://gameslane.onrender.com/terms.html).
+- Filter: messages, names and usernames with offensive words are refused.
+- Report: tap ... beside a chat message, or the game's menu > Report or block a player. The message disappears for the reporter at once.
+- Block: in the same dialog. The player's messages, name and picture disappear at once, and we are notified. Unblock in the profile > Blocked players.
+- We act on every report within 24 hours, removing the content and banning the user.
+The attached recording shows these steps on an iPhone.
 
 The server is always on; games are played live over the internet.
 

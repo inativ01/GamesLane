@@ -17,7 +17,7 @@ How to play on GamesLane. The rules of each game are in the [appendix](#appendix
 
 ## Getting started
 
-1. Open https://gameslane.onrender.com. You can play straight away as a guest.
+1. Open https://gameslane.onrender.com and agree to the **Terms of use**. You can then play straight away as a guest.
 2. On the **Private games** tab, tap **Create a game** and choose a game.
 3. Send the others the invite link, or tell them the game code.
 4. Once enough players are seated, any player taps **Start**.
@@ -42,6 +42,7 @@ Tap your icon and name in the top bar. Every change is saved as soon as you make
   - <a id="card-style"></a>**Preferred cards:** **Use game default** (each game's own: tiles in Tile Rummy, GamesLane cards in the others), **GamesLane**, **Byron Knoll Classic** or **Tiles** (a big number or letter over the suit). They apply to every card game that has them: Poker Heist, Canasta and Spit have no tiles, and Final Card always has its own cards.
   - **Your cards**, at the bottom of the game's options in the lobby and in the ☰ menu during a game, chooses the cards for that game only. The options also say when your cards come from your profile or are the game's default. The choice is remembered, and the other players do not see it.
   - **Card colors:** **4 colors** or **Black / Red**. Canasta always uses black and red; Final Card always uses four colors.
+- **Blocked players:** tap it to unfold the list of the players you blocked, each with **Unblock**. See [Offensive players](#offensive-players).
 - **TVs** (with an account): tap **TVs** to unfold it. Its title shows the TV your games are on, or how many TVs are paired. Pair a TV showing its GamesLane pairing code, and watch your games on it; see [Watching on a TV](#watching-on-a-tv).
 - **Log out** is next to your account type, under your name; **Delete account** is at the bottom. Logging in or out during a game keeps your seats.
 - You stay logged in for 30 days after your last visit. An account not used for 30 days is deleted.
@@ -94,13 +95,22 @@ Play with other people on GamesLane.
 - **The status bar** says what is happening. It turns gold when it is your turn or a button is waiting for you, with a chime, and the phone vibrates where it can.
 - **Notifications (iPhone and Android apps):** the first time you sit in a game, the app asks to send notifications. Allow them, and when your turn comes while the game is not on your screen (the phone is locked, another app is open, the app is closed or on another page), a notification says "Your turn" with the game's name. Tap it to go back to the game. To stop them, turn off notifications for GamesLane in the phone's Settings.
 - **Screen stays on (iPhone and Android apps):** while a game is being played, and for 5 minutes after it ends, the screen does not dim or lock, so a phone or tablet showing the table stays on. Elsewhere it dims as usual.
-- **The ☰ menu:** how many play and watch, [**Your cards**](#card-style) (during a card game), [**Fast play**](#fast-play) (for players, during Backgammon), **Leave my seat (watch)**, **End game for everyone**, **Save game** or **Remove from saved games** (private games, with an account; see [Saved games](#saved-games)), and **Send feedback**.
+- **The ☰ menu:** how many play and watch, [**Your cards**](#card-style) (during a card game), [**Fast play**](#fast-play) (for players, during Backgammon), **Leave my seat (watch)**, **End game for everyone**, **Save game** or **Remove from saved games** (private games, with an account; see [Saved games](#saved-games)), **Report or block a player** (when there are others), and **Send feedback**.
 - <a id="chat"></a>**Chat:** 💬 opens the chat, for everyone in the game. Public games have no chat. New messages show on 💬 and in a short pop-up. In the chat, untick **Chat** to hide it, or **Sound** to turn off all sounds.
 - **Watching:** anyone without a seat watches. Watchers never see the players' hidden cards.
 - **The table:** in most card and tile games, **Hide table** hides the players' table (for example when a shared screen shows it), and **Show table** shows it again.
 - **Celebrations:** a short banner marks each round won (and other highlights, such as an Assaf in Yaniv or the vault opening in Poker Heist), with a short fanfare for the winners. In a game of two players or two teams, the losing side hears a sad oh-oh. Watchers and TVs see the banners without sounds; in Poker Heist, everyone hears whether the crew succeeded.
 - **After a game:** the results screen shows every player's place, with confetti and a victory tune for the winner, a medal and a short fanfare for second and third place, a sad falling tune for the loser in a game of two players or two teams, and the final scores. Then **Play again**, or **Back to the lobby** (in Rich Man, Poor Man, **Next round** starts the next game). **See the board** shows the game as it ended, with the same buttons in a bar at the bottom of the screen; **Results** there shows the results again. Guests also see what a free account gives, with **Create a free account**.
 - **Leaving:** tap 🏠 **Main Lobby** in the top bar. This gives up your seats. During a game, you may be asked to confirm or save before leaving. From the game's lobby or after a game, you leave directly; to keep the game, save it from the ☰ menu first.
+
+### Offensive players
+
+There is no tolerance for objectionable content or abusive users. Messages, names and usernames with offensive words are refused.
+
+- **Report:** tap ⋯ beside a chat message, or **Report or block a player** in the ☰ menu, say what is wrong and tap **Send report**. A message you report disappears for you at once. Every report is acted on within 24 hours: offensive messages, names and pictures are removed, and the users who post them are banned.
+- **Block:** tick **Also block this player** in the report, or tap **Block without a report**. You no longer see the player's messages, name or picture, the player shows as "Blocked player", and public games no longer seat you together. GamesLane is told too. The player is not told. To unblock, open your profile.
+- A TV showing your games still shows a blocked player's name.
+- A banned user can no longer use GamesLane.
 
 ### If you lose the connection
 
@@ -285,7 +295,7 @@ Tap the flag in the top bar to choose English, Hebrew, Spanish, French, Portugue
 
 - **?** in the top bar opens the help about the page you are on. Every game's rules are in it too.
 - <a id="feedback"></a>**Send feedback** (at the bottom of the main lobby, and in the ☰ menu): report a problem or share an idea. Comments are posted publicly on GitHub, so do not include personal details.
-- The **Privacy policy** is linked at the bottom of the main lobby.
+- The **Terms of use** and the **Privacy policy** are linked at the bottom of the main lobby.
 
 ## Appendix: game rules
 

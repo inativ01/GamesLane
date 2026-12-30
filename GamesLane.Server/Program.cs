@@ -3,11 +3,13 @@ using GamesLane.Server.Auth;
 using GamesLane.Server.Data;
 using GamesLane.Server.Feedback;
 using GamesLane.Server.Hubs;
+using GamesLane.Server.Moderation;
 using GamesLane.Server.Notifications;
 using GamesLane.Server.Sessions;
 using GamesLane.Server.Stats;
 using GamesLane.Server.Tv;
 using GamesLane.Server.Users;
+using Microsoft.AspNetCore.SignalR;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +24,7 @@ builder.AddGamesLaneAuth();
 builder.AddGamesLaneFeedback();
 builder.AddGamesLaneStats();
 builder.AddGamesLaneNotifications();
+builder.AddGamesLaneModeration();
 builder.AddGamesLaneTv();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IUserService, UserService>();
@@ -42,6 +45,7 @@ builder.Services.AddSignalR(options =>
     {
         options.KeepAliveInterval = TimeSpan.FromSeconds(5);
         options.ClientTimeoutInterval = TimeSpan.FromSeconds(10);
+        options.AddFilter<ModerationHubFilter>();
     })
     .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -55,6 +59,7 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache",
 });
 app.UseAuthentication();
+app.UseGamesLaneModeration();
 app.UseRateLimiter();
 
 app.MapGet("/health", () => Results.Ok("Healthy"));
@@ -63,6 +68,7 @@ app.MapExternalSignInEndpoints();
 app.MapFeedbackEndpoints();
 app.MapStatsEndpoints();
 app.MapNotificationEndpoints();
+app.MapModerationEndpoints();
 app.MapTvEndpoints();
 
 // Public games cannot be joined by code, so they are not found here.

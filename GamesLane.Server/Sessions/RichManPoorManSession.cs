@@ -350,6 +350,9 @@ public class RichManPoorManSession(string id, Action<Card[]>? shuffle = null, Ra
     }
 
     /// <inheritdoc />
+    protected override bool OnUserRemoved(string userKey) => _requests.RemoveAll(r => r.UserKey == userKey) > 0;
+
+    /// <inheritdoc />
     protected override void StartNewGame(IReadOnlyList<int> seats)
     {
         _requests.Clear();

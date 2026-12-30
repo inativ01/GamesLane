@@ -3,6 +3,7 @@ using GamesLane.Server.Data;
 using GamesLane.Server.Feedback;
 using GamesLane.Server.Games;
 using GamesLane.Server.Hubs;
+using GamesLane.Server.Moderation;
 using GamesLane.Server.Notifications;
 using GamesLane.Server.Sessions;
 using GamesLane.Server.Stats;
@@ -48,7 +49,7 @@ public static class AccountEndpoints
     public static void MapAccountEndpoints(this WebApplication app)
     {
         app.MapGet("/auth/me", async (HttpContext context, IUserService users, AuthProviders providers, IIssueTracker issues,
-            IGameCatalog games, IGamePlayRepository plays, TimeProvider timeProvider) =>
+            IGameCatalog games, IGamePlayRepository plays, IModerationRepository reports, TimeProvider timeProvider) =>
         {
             var user = await RefreshAsync(context.User, users);
             var savedId = AuthSetup.GetSavedUserId(user);
@@ -74,6 +75,7 @@ public static class AccountEndpoints
                 feedback = issues.IsConfigured,
                 userLevel,
                 isAdmin = UserLevelRules.IsAdmin(userLevel),
+                openReports = UserLevelRules.IsAdmin(userLevel) ? await reports.CountOpenReportsAsync() : 0,
                 premiumGames = catalog.Premium.Order(),
             });
         });
@@ -84,7 +86,7 @@ public static class AccountEndpoints
         // After logging in or out, gives the seats of the previous user (proven by their login token) to the current one,
         // in every session in memory.
         app.MapPost("/auth/transfer", async (TransferRequest request, HttpContext context, IGameSessionStore store,
-            IHubContext<GameHub> hub, ITurnNotifier notifier, TimeProvider timeProvider) =>
+            IHubContext<GameHub> hub, ITurnNotifier notifier, ModerationService moderation, TimeProvider timeProvider) =>
         {
             if (AuthSetup.GetProfile(context.User) is null)
             {
@@ -96,6 +98,7 @@ public static class AccountEndpoints
                 return Error("Your previous login has expired");
             }
 
+            await moderation.CopyBlocksAsync(GameHub.GetUserKey(previous, ""), GameHub.GetUserKey(context.User, ""));
             await TransferSeatsAsync(store, hub, notifier, previous, context.User, timeProvider.GetUtcNow());
             return Results.NoContent();
         });
@@ -105,7 +108,7 @@ public static class AccountEndpoints
         // memory, as after logging out. Sign in with Apple's tokens are revoked first, as Apple requires.
         app.MapPost("/auth/delete", async (HttpContext context, IUserService users, IGameSessionStore store,
             IHubContext<GameHub> hub, ITurnNotifier notifier, IDeviceTokenRepository devices, TimeProvider timeProvider,
-            AppleAccountTokens appleTokens, TvService tvs) =>
+            AppleAccountTokens appleTokens, TvService tvs, ModerationService moderation) =>
         {
             if (AuthSetup.GetSavedUserId(context.User) is not { } id)
             {
@@ -121,6 +124,8 @@ public static class AccountEndpoints
             await devices.DeleteForUserAsync(GameHub.GetUserKey(context.User, ""));
             await tvs.StopAsync(id);
             var guest = NewGuest();
+            await moderation.CopyBlocksAsync(GameHub.GetUserKey(context.User, ""), GameHub.GetUserKey(guest, ""));
+            await moderation.DeleteBlocksAsync(GameHub.GetUserKey(context.User, ""));
             await TransferSeatsAsync(store, hub, notifier, context.User, guest, timeProvider.GetUtcNow());
             return Token(context, guest);
         });
@@ -131,17 +136,24 @@ public static class AccountEndpoints
             return result.User is { } user ? Token(context, Saved(user, AuthSetup.RegisteredKind)) : Error(result.Error);
         }).RequireRateLimiting(AuthSetup.LoginRateLimit);
 
-        app.MapPost("/auth/login", async (LoginRequest request, HttpContext context, IUserService users) =>
-            await users.LogInAsync(request.Username, request.Password) is { } user
-                ? Token(context, Saved(user, AuthSetup.RegisteredKind))
-                : Error("The username or password is not correct"))
+        app.MapPost("/auth/login", async (LoginRequest request, HttpContext context, IUserService users, ModerationService moderation) =>
+            await users.LogInAsync(request.Username, request.Password) is not { } user
+                ? Error("The username or password is not correct")
+                : moderation.IsBanned($"user:{user.Id}")
+                    ? Error(ModerationService.BannedError)
+                    : Token(context, Saved(user, AuthSetup.RegisteredKind)))
             .RequireRateLimiting(AuthSetup.LoginRateLimit);
 
-        app.MapPost("/auth/profile", async (ProfileRequest request, HttpContext context, IUserService users) =>
+        app.MapPost("/auth/profile", async (ProfileRequest request, HttpContext context, IUserService users, ModerationService moderation) =>
         {
             if (AuthSetup.GetKind(context.User) is not { } kind)
             {
                 return Results.Unauthorized();
+            }
+
+            if (moderation.IsNameRemoved(GameHub.GetUserKey(context.User, ""), request.Name))
+            {
+                return Error("Choose another name. This one was removed");
             }
 
             if (AuthSetup.GetSavedUserId(context.User) is { } id)
@@ -153,6 +165,11 @@ public static class AccountEndpoints
             if (UserRules.NormalizeName(request.Name) is not { } name)
             {
                 return Error($"Enter a name of 1 to {UserRules.MaxNameLength} characters");
+            }
+
+            if (ContentFilter.IsOffensiveName(name))
+            {
+                return Error(ContentFilter.NameError);
             }
 
             if (!UserRules.IsBuiltInIcon(request.Icon))

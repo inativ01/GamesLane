@@ -69,7 +69,7 @@ public class IdentityTests
     {
         var session = new TicTacToeSession("ABC123");
         session.MakePublic();
-        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, null!, null!, null!, null!, null!, null!, null!, null!,
+        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             NullLogger<GameHub>.Instance)
         {
             Context = new TestHubCallerContext("observer", new ClaimsPrincipal(new ClaimsIdentity())),
@@ -631,7 +631,7 @@ public class IdentityTests
         Assert.False(tvs.IsWatchingSession("tv:1", session.Id, "another-tv-connection"));
 
         var tvUser = AuthSetup.CreateUser("tv:1", "Living Room", UserRules.DefaultIcon, AuthSetup.TvKind);
-        var tvHub = new GameHub(new OneSessionStore(session), time, null!, null!, null!, null!, tvs, null!, null!,
+        var tvHub = new GameHub(new OneSessionStore(session), time, null!, null!, null!, null!, tvs, null!, null!, ModerationTests.Moderation(session),
             new RecordingHub(), NullLogger<GameHub>.Instance)
         {
             Context = new TestHubCallerContext("tv1", tvUser),
@@ -1107,7 +1107,7 @@ public class IdentityTests
         }
 
         Assert.True(session.TryTakeNextSeat(GameHub.GetUserKey(user, "conn"), AuthSetup.GetProfile(user)!, "conn", out var error), error);
-        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, options, null!, null!, new SilentNotifier(), null!, null!, null!,
+        var hub = new GameHub(new OneSessionStore(session), TimeProvider.System, options, null!, null!, new SilentNotifier(), null!, null!, null!, null!,
             new RecordingHub(), NullLogger<GameHub>.Instance)
         {
             Context = new TestHubCallerContext("conn", user),

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using GamesLane.Server.Games;
+using GamesLane.Server.Moderation;
 
 namespace GamesLane.Server.Sessions;
 
@@ -125,9 +126,11 @@ public record WaitingGame(string SessionId, GameType GameType, bool IsPublic);
 /// <summary>
 /// Returned when a page enters a session: the public state, plus the caller's player ID if they are logged in, and
 /// their private game information (e.g. their cards) if they hold seats in a game that has any, and the session's latest
-/// chat messages, oldest first.
+/// chat messages, oldest first, without those the caller reported and those of the players they blocked, whose player IDs are
+/// <see cref="BlockedPlayers"/>.
 /// </summary>
-public record SessionEntry(SessionState State, string? PlayerId, object? Private, IReadOnlyList<ChatMessage> Chat);
+public record SessionEntry(SessionState State, string? PlayerId, object? Private, IReadOnlyList<ChatMessage> Chat,
+    IReadOnlyList<string> BlockedPlayers);
 
 /// <summary>
 /// A chat message, as everyone in the session sees it. <see cref="Number"/> counts the session's messages from 1;
@@ -309,6 +312,12 @@ public abstract class GameSession : IGameSession
     /// users than their seats (e.g. requests to join). Returns true if anything changed.
     /// </summary>
     protected virtual bool OnUserReplaced(string fromUserKey, string toUserKey, PlayerProfile profile) => false;
+
+    /// <summary>
+    /// Called by <see cref="RemoveUser"/>, while holding <see cref="Sync"/>, for a game that keeps more about its users
+    /// than their seats. Returns true if anything changed.
+    /// </summary>
+    protected virtual bool OnUserRemoved(string userKey) => false;
 
     /// <summary>
     /// Called after the session was loaded from a save (see <see cref="Restore"/>), while holding <see cref="Sync"/>:
@@ -1168,7 +1177,8 @@ public abstract class GameSession : IGameSession
 
     /// <summary>
     /// Adds a chat message from <paramref name="userKey"/>, shown with <paramref name="profile"/>. Anyone with the session
-    /// open can chat, seated or watching, except in public games (played with strangers), which have no chat. Runs of
+    /// open can chat, seated or watching, except in public games (played with strangers), which have no chat. A
+    /// message with offensive words (see <see cref="ContentFilter"/>) is refused. Runs of
     /// spaces and line breaks become one space. Only the latest
     /// <see cref="ChatHistoryLength"/> messages are kept.
     /// </summary>
@@ -1188,6 +1198,12 @@ public abstract class GameSession : IGameSession
             if (_isPublic)
             {
                 error = "Public games have no chat";
+                return false;
+            }
+
+            if (ContentFilter.IsOffensive(text))
+            {
+                error = "Your message has words that are not allowed";
                 return false;
             }
 
@@ -1217,6 +1233,107 @@ public abstract class GameSession : IGameSession
         lock (Sync)
         {
             return [.. _chat];
+        }
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> UserKeys
+    {
+        get
+        {
+            lock (Sync)
+            {
+                return [.. _playerIds.Keys];
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public string? FindUser(string playerId)
+    {
+        lock (Sync)
+        {
+            return UserKeyOf(playerId);
+        }
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> PlayerIdsOf(IEnumerable<string> userKeys)
+    {
+        lock (Sync)
+        {
+            return [.. userKeys.Where(_playerIds.ContainsKey).Select(key => _playerIds[key])];
+        }
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> ConnectionsOf(IEnumerable<string> userKeys)
+    {
+        lock (Sync)
+        {
+            var keys = userKeys.ToHashSet();
+            return [.. _connections.Where(c => keys.Contains(c.Value)).Select(c => c.Key)];
+        }
+    }
+
+    /// <inheritdoc />
+    public PlayerProfile? ProfileOf(string userKey)
+    {
+        lock (Sync)
+        {
+            return _seats.FirstOrDefault(s => s?.UserKey == userKey)?.Profile
+                ?? (_playerIds.TryGetValue(userKey, out var playerId) && _chat.LastOrDefault(m => m.PlayerId == playerId) is { } message
+                    ? new PlayerProfile(message.Name, message.Icon)
+                    : null);
+        }
+    }
+
+    /// <inheritdoc />
+    public bool RemoveChatMessage(int number)
+    {
+        lock (Sync)
+        {
+            return _chat.RemoveAll(m => m.Number == number) > 0;
+        }
+    }
+
+    /// <inheritdoc />
+    public bool RemoveUser(string userKey)
+    {
+        lock (Sync)
+        {
+            var playerId = _playerIds.GetValueOrDefault(userKey);
+            var messages = _chat.RemoveAll(m => m.PlayerId == playerId);
+            var connections = _connections.Where(c => c.Value == userKey).Select(c => c.Key).ToList();
+            connections.ForEach(connection => _connections.Remove(connection));
+            var asked = OnUserRemoved(userKey);
+            return FreeSeats(userKey) > 0 || messages > 0 || connections.Count > 0 || asked;
+        }
+    }
+
+    /// <inheritdoc />
+    public bool ResetProfile(string userKey, PlayerProfile profile)
+    {
+        lock (Sync)
+        {
+            var changed = OnUserReplaced(userKey, userKey, profile);
+            foreach (var seat in _seats.Where(s => s?.UserKey == userKey && s.Profile != profile))
+            {
+                seat!.Profile = profile;
+                changed = true;
+            }
+
+            var playerId = _playerIds.GetValueOrDefault(userKey);
+            for (var i = 0; i < _chat.Count; i++)
+            {
+                if (_chat[i].PlayerId == playerId && (_chat[i].Name != profile.Name || _chat[i].Icon != profile.Icon))
+                {
+                    _chat[i] = _chat[i] with { Name = profile.Name, Icon = profile.Icon };
+                    changed = true;
+                }
+            }
+
+            return changed;
         }
     }
 
